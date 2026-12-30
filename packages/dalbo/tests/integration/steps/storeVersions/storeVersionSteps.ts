@@ -39,10 +39,9 @@ Given("the store hasn't been set up", async (world: Scenario) => {
 Given("the store is version 1's", async (world: Scenario) => {
   await emptied(world);
   const store = setStoreId();
-  // Version 1 was SQLite and Evolu, made before the JSON store was (slice-003a3): none to make.
-  if (store === JSONL_FS) {
-    world.context.skip();
-  }
+  // Version 1 was SQLite and Evolu, made before the JSON store was (slice-003a3): none to make, so its scenario says where it's done.
+  if (store === JSONL_FS)
+    throw new Error("version 1 had no JSON store: tag the scenario @store-setup:not-json-alone");
   world.aboutThePair();
   await makeVersionOne(storeOf(world.folder), store, world.relay);
 });

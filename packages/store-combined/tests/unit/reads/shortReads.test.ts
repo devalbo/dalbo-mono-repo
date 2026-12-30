@@ -1,4 +1,4 @@
-import { type DalboFacts, type FactId, type HeldStore, JSONL_FS } from "dalbo-facts";
+import { type DalboFacts, type HeldStore, JSONL_FS } from "dalbo-facts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import { describe, expect, it, vi } from "vitest";
 import { type Combining, devParityStore, type ParityParts } from "dalbo-store-combined";
@@ -11,12 +11,11 @@ import {
 import { StoreParityError } from "dalbo-store-interface";
 import { explainedBy } from "#src/stopped/explained.ts";
 import { shortReadsOver } from "#src/shortReads.ts";
-import { combining, lastOf, ME, togetherBy, trio } from "#tests/helpers/together.ts";
+import { combining, lastOf, ME, togetherBy } from "#tests/helpers/together.ts";
 
 /** How the combined store reads for a command's two calls (slice-033c, Design 11; combinedStore.contract.ts). */
 
 const [ONE, TWO] = [sliceAddedFact(), sliceAddedFact({ sliceId: "slice-002" })];
-const NONE = new Set<FactId>();
 
 const emptyRows = (): RowsInMemory => new Map();
 
@@ -92,6 +91,28 @@ describe("the combined store, its kinds read together", () => {
     // Assert
     expect(read.list("sliceAdded")).toStrictEqual([]);
     expect(locks).not.toHaveBeenCalled();
+  });
+});
+
+describe("the combined store's kinds, read of its first store", () => {
+  it("are read the once, together, and never listed again", async () => {
+    // Arrange
+    const { sqlite, evolu } = stored();
+    const listed = vi.fn<() => null>(() => null);
+    const list: typeof sqlite.list = (kind) => {
+      listed();
+      return sqlite.list(kind);
+    };
+    const heldOpen = { ...sqlite, list };
+    const parity = devParityStore({ heldOpen, takenBack: null, last: lastOf(evolu) }, combining());
+    await parity.write([ONE]);
+
+    // Act
+    const read = await parity.readTogether(["sliceAdded"]);
+
+    // Assert
+    expect(read.list("sliceAdded")).toHaveLength(1);
+    expect(listed).not.toHaveBeenCalled();
   });
 });
 
@@ -186,81 +207,6 @@ describe("a write under way, in the combined store", () => {
     // Assert
     expect(inTrio).toStrictEqual([JSONL_FS]);
     expect(inPair).toStrictEqual(["folder"]);
-  });
-});
-
-describe("what's been added, in the combined store", () => {
-  it("is SQLite's and the JSON store's, Evolu not asked where both are there", async () => {
-    // Arrange
-    const { alone, parity } = trio({});
-    await alone.sqlite.write([ONE]);
-    await alone[JSONL_FS].write([ONE]);
-
-    // Act
-    const added = await parity.addedSince("sliceAdded", NONE);
-
-    // Assert
-    expect(added).toMatchObject({ is: "added", rows: [{ sliceId: "slice-001" }] });
-  });
-
-  it.each<HeldStore>(["sqlite", JSONL_FS])("is refused where %s alone has a row", async (name) => {
-    // Arrange
-    const { alone, parity } = trio({});
-    await alone[name].write([ONE]);
-
-    // Act
-    const added = parity.addedSince("sliceAdded", NONE);
-
-    // Assert
-    await expect(added).rejects.toThrow(StoreParityError);
-  });
-
-  it("asks Evolu where it's one of two", async () => {
-    // Arrange
-    const { sqlite, evolu } = stored();
-    await sqlite.write([ONE]);
-    const parity = devParityStore(
-      { heldOpen: sqlite, takenBack: null, last: lastOf(evolu) },
-      combining(),
-    );
-
-    // Act
-    const added = parity.addedSince("sliceAdded", NONE);
-
-    // Assert
-    await expect(added).rejects.toThrow(StoreParityError);
-  });
-});
-
-/** The three hold a slice, and the ids that were read have another's too, which none has. */
-const gone = async () => {
-  const { alone, parity } = trio({});
-  await parity.write([ONE]);
-  return { alone, parity, known: new Set([ONE, TWO].map((fact) => idOf(fact, ME))) };
-};
-
-describe("a row that was read and is gone, in the combined store", () => {
-  it("from every store gives the kind whole", async () => {
-    // Arrange
-    const { parity, known } = await gone();
-
-    // Act
-    const since = await parity.addedSince("sliceAdded", known);
-
-    // Assert
-    expect(since).toMatchObject({ is: "whole", rows: [{ sliceId: "slice-001" }] });
-  });
-
-  it("from one alone is a gap, the kind read whole from each", async () => {
-    // Arrange
-    const { alone, parity, known } = await gone();
-    await alone.sqlite.write([TWO]);
-
-    // Act
-    const since = parity.addedSince("sliceAdded", known);
-
-    // Assert
-    await expect(since).rejects.toThrow("1 facts held by one and not another");
   });
 });
 

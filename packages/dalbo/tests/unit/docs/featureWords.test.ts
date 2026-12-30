@@ -1,7 +1,10 @@
+import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import { asShown, commandSchema, readCommand } from "#tests/helpers/featureWords.ts";
 
+type Words = Parameters<typeof shownWords>[0];
+const shownAs = (said: Words, shown: Words) => asShown(shownWords(said), shownWords(shown));
 const read = (command: z.input<typeof commandSchema>) => readCommand(commandSchema.parse(command));
 
 describe("readCommand", () => {
@@ -31,7 +34,7 @@ describe("readCommand", () => {
 describe("asShown", () => {
   it("is what's shown where every line matches, … standing for some of a line", () => {
     // Act, Assert
-    expect(asShown("added … (a.b)\nto … and …", "added 3m9 (a.b)\nto x and y")).toBe(
+    expect(shownAs("added … (a.b)\nto … and …", "added 3m9 (a.b)\nto x and y")).toBe(
       "added 3m9 (a.b)\nto x and y",
     );
   });
@@ -46,6 +49,6 @@ describe("asShown", () => {
     ["a line's beginning alone", "one", "one more"],
   ])("isn't what's shown: %s", (_what, said, shown) => {
     // Act, Assert
-    expect(asShown(said, shown)).not.toBe(shown);
+    expect(shownAs(said, shown)).not.toBe(shown);
   });
 });

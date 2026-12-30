@@ -604,7 +604,7 @@ Feature: Every dalbo command
       And nothing was written
 
     # S12's first half: stores version 1 made, which no config names yet.
-    @test-id:ALL-21
+    @test-id:ALL-21 @store-setup:not-json-alone
     Scenario: a store version 1 made, not set up
       Given the store is version 1's
       When I run "pnpm dalbo slices --author devalbo"
@@ -617,7 +617,7 @@ Feature: Every dalbo command
       And nothing was written
 
     # S2: a migration a newer dalbo, or a draft, applied.
-    @test-id:ALL-23
+    @test-id:ALL-23 @store-setup:not-json-alone
     Scenario: a store from a dalbo this one doesn't know
       Given the store is version 1's
       And the store has been set up

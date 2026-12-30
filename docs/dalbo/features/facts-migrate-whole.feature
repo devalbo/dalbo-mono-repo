@@ -284,6 +284,24 @@ Feature: dalbo facts migrate, every store in one run
       And the old rows are brought up, each once
       And no row has an old id, or refers to one
 
+    @slice:062h @test-id:MIGRATE-57 @store-setup:all-together
+    Scenario: Evolu lost after cl-b's run was killed, and cl-c finishes it
+      Given every store is an older dalbo's, with its five old rows
+      And cl-b's facts migrate was killed once it had kept what they're all to hold
+      And Evolu has gone
+      When cl-c runs "pnpm dalbo facts migrate"
+      Then it exits 0
+      And it says once "pnpm dalbo facts copy --author cl-vk7"
+      And it says once "pnpm dalbo facts copy --author cl-b"
+      When cl-vk7 runs "pnpm dalbo facts copy"
+      Then it exits 0
+      When cl-albo1 runs "pnpm dalbo facts copy"
+      Then it exits 0
+      When cl-b runs "pnpm dalbo facts copy"
+      Then it exits 0
+      When cl-c runs "pnpm dalbo sliks"
+      Then it exits 0
+
   Rule: What Evolu can't take is found before anything is changed
 
     @slice:062h @test-id:MIGRATE-60 @store-setup:all-together

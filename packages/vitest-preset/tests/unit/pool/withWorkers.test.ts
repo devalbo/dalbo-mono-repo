@@ -4,7 +4,15 @@ import { CHECK_RUN_VARIABLE } from "dalbo-shared-dalbo-folder";
 import { describe, expect, it } from "vitest";
 import { ONLY_LISTS, RUN_HAS } from "#src/pool/loadedFor.ts";
 import { withWorkers } from "#src/pool/withWorkers.ts";
-import { CONFIG, hostWith, packageIn, PLAIN, RULES, RUN } from "#tests/helpers/hosts.ts";
+import {
+  CONFIG,
+  hostWith,
+  packageCopied,
+  packageIn,
+  PLAIN,
+  RULES,
+  RUN,
+} from "#tests/helpers/hosts.ts";
 
 /** A run's config, with the workers it asks for and is given (slices 031h, 031h2). */
 
@@ -44,6 +52,19 @@ describe("a run about to run its tests", () => {
     expect(say.mock.calls).toStrictEqual([
       ["vitest-preset: 13 of 13 workers for a-repo dalbo:unit"],
     ]);
+  });
+});
+
+describe("a package whose folder has capitals, as StrykerJS's copy of one has", () => {
+  it("is asked for in small letters", () => {
+    // Arrange
+    const { host, suiteStarting } = hostWith();
+
+    // Act
+    withWorkers(packageCopied(RULES), "unit", CONFIG, host);
+
+    // Assert
+    expect(suiteStarting.mock.calls).toMatchObject([[{ package: "sandbox-wkbbzf" }]]);
   });
 });
 

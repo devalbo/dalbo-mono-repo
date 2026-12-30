@@ -5,7 +5,7 @@ import { allIn, filesOf, isSeen } from "#tests/helpers/owed/files.ts";
 import { keptIn } from "#tests/helpers/owed/keepings.ts";
 import { tillCutShort } from "#tests/helpers/owed/killing.ts";
 import type { Told } from "#tests/helpers/owed/scene.ts";
-import { inTurn, MORE_TRIES } from "#tests/helpers/owed/tries.ts";
+import { inTurn } from "#tests/helpers/owed/tries.ts";
 import { heldCalled, realCalled, type StepWord } from "#tests/helpers/owed/words.ts";
 import { namesIn } from "#tests/helpers/readThenWrite/numbered.ts";
 
@@ -17,13 +17,16 @@ const ENDED = shownWords("ended before the other began");
 Given(/^a folder with no (?<store>\w+) store in it$/u, ({ scene }: Told, store: StepWord) => {
   scene.disk.set(scene.unmade(realCalled(store)));
 });
+Given(
+  /^for each, a folder with no (?<store>\w+) store in it$/u,
+  ({ scene }: Told, store: StepWord) => {
+    scene.tried.set(scene.tries.get().map(() => scene.unmade(realCalled(store))));
+  },
+);
 When(
-  "two other dalbos make the store there at the same moment, and each writes a slice of its own",
+  "in each, two other dalbos make the store at the same moment, and each writes a slice of its own",
   async ({ scene }: Told) => {
-    const first = scene.disk.get();
-    const { kind } = first;
-    const more = Array.from({ length: MORE_TRIES }, () => scene.unmade(kind));
-    const met = await inTurn([first, ...more], async (disk) => {
+    const met = await inTurn(scene.tried.get(), async (disk) => {
       const makers = await Promise.all([disk.maker(), disk.maker()]);
       const going = await Promise.all(
         makers.map((one, at) => one.begins({ does: "write", of: [at === 0 ? "one" : "two"] })),
@@ -34,13 +37,12 @@ When(
       return asBegan;
     });
     scene.asBothBegan.set(met.flat());
-    scene.tried.set([first, ...more]);
   },
 );
 Then("neither is refused", ({ scene }: Told) => {
-  expect(scene.tried.get()).toHaveLength(1 + MORE_TRIES);
+  expect(scene.asBothBegan.get()).toHaveLength(2 * scene.tries.get().length);
 });
-Then("the store lists both slices", async ({ scene }: Told) => {
+Then("each store lists both slices", async ({ scene }: Told) => {
   for (const disk of scene.tried.get()) {
     const store = await disk.opened(...scene.asMe);
     const names = await namesIn(store);

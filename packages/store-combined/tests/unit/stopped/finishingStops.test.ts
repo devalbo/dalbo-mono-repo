@@ -46,6 +46,7 @@ describe("a finishing that can't go on", () => {
         "evolu didn't take them (as it finished unfinished/20261229t161900-left.json: disk full)",
       store: "evolu",
       heldBy: [],
+      cause: { cause: new Error("disk full") },
     });
     await expect(alone[JSONL_FS].list("sliceAdded")).resolves.toHaveLength(1);
     expect(notes.found()).toStrictEqual([{ is: "note", note: goingBy(ME) }]);

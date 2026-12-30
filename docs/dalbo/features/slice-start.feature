@@ -28,7 +28,7 @@ Feature: dalbo slice start
 
   Rule: Started
 
-    A repo in git, on `main`, with a commit: slice-002e's e2e tier runs these, and defines the steps
+    A repo in git, on `main`, with a commit: item 436 runs these, on a git that stands in, and defines the steps
     that make their branches. The plan is drafted from a short template, or read against it.
 
     Background:
@@ -37,7 +37,7 @@ Feature: dalbo slice start
         {{short-template}}
         """
 
-    @slice:002a @test-id:START-01 @blocked-by:slice-002e
+    @slice:002a @test-id:START-01 @blocked-by:item-436
     Scenario: drafted from the template
       Given these slices have been added:
         | slice     | name     |
@@ -52,7 +52,7 @@ Feature: dalbo slice start
         """
       And it exits 0
 
-    @slice:002a @test-id:START-02 @blocked-by:slice-002e
+    @slice:002a @test-id:START-02 @blocked-by:item-436
     Scenario: the plan it wrote
       Given these slices have been added:
         | slice     | name     |
@@ -66,7 +66,7 @@ Feature: dalbo slice start
         {{plan-written-slice-001}}
         """
 
-    @slice:002a @test-id:START-03 @blocked-by:slice-002e
+    @slice:002a @test-id:START-03 @blocked-by:item-436
     Scenario: from a plan's file
       Given these slices have been added:
         | slice     | name     |
@@ -95,7 +95,7 @@ Feature: dalbo slice start
         {{plan-written-slice-001}}
         """
 
-    @slice:002a @test-id:START-04 @blocked-by:slice-002e
+    @slice:002a @test-id:START-04 @blocked-by:item-436
     Scenario: a slice planned already
       Given these slices have been added:
         | slice     | name     |
@@ -113,7 +113,7 @@ Feature: dalbo slice start
         """
       And it exits 0
 
-    @slice:002a @test-id:START-05 @blocked-by:slice-002e
+    @slice:002a @test-id:START-05 @blocked-by:item-436
     Scenario: a part, its parent started
       Given these slices have been added:
         | slice     | name     |
@@ -136,7 +136,7 @@ Feature: dalbo slice start
         """
       And it exits 0
 
-    @slice:002a @test-id:START-06 @blocked-by:slice-002e
+    @slice:002a @test-id:START-06 @blocked-by:item-436
     Scenario: a part whose parent has no start, with --onto
       Given these slices have been added:
         | slice      | name   | parent    |
@@ -156,7 +156,7 @@ Feature: dalbo slice start
         """
       And it exits 0
 
-    @slice:002a @test-id:START-07 @blocked-by:slice-002e
+    @slice:002a @test-id:START-07 @blocked-by:item-436
     Scenario: a part whose parent is dropped, or landed
       Given these slices have been added:
         | slice     | name     |
@@ -226,7 +226,7 @@ Feature: dalbo slice start
       And it exits 2
       And nothing was written
 
-    @slice:002a @test-id:START-11 @blocked-by:slice-002e
+    @slice:002a @test-id:START-11 @blocked-by:item-436
     Scenario: a slice started already
       Given these slices have been added:
         | slice     | name     |
@@ -246,7 +246,7 @@ Feature: dalbo slice start
       And nothing was written
       And the stores hold 1 sliceStartedOnBranch facts
 
-    # For `pnpm quick`, a refusal: every start that goes through needs git, so it's blocked by slice-002e.
+    # For `pnpm quick`, a refusal: every start that goes through needs git, so it's blocked by item 436.
     @slice:002a @test-id:START-12 @test-phase:quick+
     Scenario: a slice past planned
       Given these slices have been added:
@@ -288,7 +288,7 @@ Feature: dalbo slice start
       And it exits 2
       And nothing was written
 
-    @slice:002a @test-id:START-14 @blocked-by:slice-002e
+    @slice:002a @test-id:START-14 @blocked-by:item-436
     Scenario: --onto other than the parent's recorded branch
       Given these slices have been added:
         | slice     | name     |
@@ -310,7 +310,7 @@ Feature: dalbo slice start
       And nothing was written
       And the stores hold 1 sliceStartedOnBranch facts
 
-    @slice:002a @test-id:START-15 @blocked-by:slice-002e
+    @slice:002a @test-id:START-15 @blocked-by:item-436
     Scenario: --onto a branch that isn't there
       Given these slices have been added:
         | slice      | name   | parent    |
@@ -328,7 +328,7 @@ Feature: dalbo slice start
       And it exits 2
       And nothing was written
 
-    @slice:002a @test-id:START-16 @blocked-by:slice-002e
+    @slice:002a @test-id:START-16 @blocked-by:item-436
     Scenario: the branch there already
       Given these slices have been added:
         | slice     | name   |
@@ -347,7 +347,7 @@ Feature: dalbo slice start
       And it exits 2
       And nothing was written
 
-    @slice:002a @test-id:START-17 @blocked-by:slice-002e
+    @slice:002a @test-id:START-17 @blocked-by:item-436
     Scenario: a file at the plan's path already
       Given these slices have been added:
         | slice     | name  |
@@ -577,7 +577,7 @@ Feature: dalbo slice start
         {{short-template}}
         """
 
-    @slice:002a @test-id:START-30 @blocked-by:slice-002e
+    @slice:002a @test-id:START-30 @blocked-by:item-436
     Scenario: the plans folder not writable
       Given these slices have been added:
         | slice     | name   |
@@ -627,7 +627,7 @@ Feature: dalbo slice start
         {{short-template}}
         """
 
-    @test-id:START-31a @blocked-by:slice-002e
+    @test-id:START-31a @blocked-by:item-436
     Scenario: refused, the store read-only, nothing written
       Given these slices have been added:
         | slice     | name     |
@@ -646,7 +646,7 @@ Feature: dalbo slice start
       And nothing was written
 
     # START-31a's advice, followed (the Gherkin guide's rule 11).
-    @test-id:START-31b @blocked-by:slice-002e
+    @test-id:START-31b @blocked-by:item-436
     Scenario: run again, the store made writable, and it finishes
       Given these slices have been added:
         | slice     | name     |
@@ -669,7 +669,7 @@ Feature: dalbo slice start
 
     # START-30's advice, followed (the Gherkin guide's rule 11): the facts there already, the plan
     # written, git's commands given.
-    @test-id:START-32 @blocked-by:slice-002e
+    @test-id:START-32 @blocked-by:item-436
     Scenario: run again, the plans folder made writable, and the plan's written
       Given these slices have been added:
         | slice     | name     |
@@ -699,7 +699,7 @@ Feature: dalbo slice start
     branch, from its parent's, and no plan; the branch's command printed, with no commit (cl-rv1's
     verification of slice-003a2a, V21; built at its part 6).
 
-    @slice:003a2 @test-id:START-33 @blocked-by:slice-002e
+    @slice:003a2 @test-id:START-33 @blocked-by:item-436
     Scenario: started, its branch from its parent's
       Given these slices have been added:
         | slice       | name       |
@@ -726,7 +726,7 @@ Feature: dalbo slice start
     # Made by hand already, as clankers make their purpose branches (AGENTS.md, 2026-12-14): its
     # branch is its id, with no --short to name another, so it's switched to, not refused
     # (cl-vk7's choice, agreed by cl-albo1, msg 217).
-    @slice:003a2 @test-id:START-38 @blocked-by:slice-002e
+    @slice:003a2 @test-id:START-38 @blocked-by:item-436
     Scenario: started, its branch there already, switched to
       Given these slices have been added:
         | slice       | name       |

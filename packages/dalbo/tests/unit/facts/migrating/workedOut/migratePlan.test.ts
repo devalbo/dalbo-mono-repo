@@ -131,7 +131,7 @@ describe("what a store can't take", () => {
         },
       },
     });
-    const stores = [having(SQLITE, OLD_MESSAGES), having(LOGS, null)];
+    const stores = [having(SQLITE, OLD_MESSAGES), having(LOGS, [])];
 
     // Act
     const { hold } = await planned(
@@ -147,8 +147,30 @@ describe("what a store can't take", () => {
     ]);
     expect(authors.some((author) => isLabels(author))).toBe(true);
   });
+});
 
-  it("is said of a store that's made again, as of one that's there", async () => {
+describe("what a store that's made again can't take", () => {
+  it("is asked as who runs it now alone, who alone fills it", async () => {
+    // Arrange
+    const asked = new Set<Agent>();
+    const lost = having(LOGS, null);
+    const cantTake: typeof lost.keeping.cantTake = (as) => {
+      asked.add(as);
+      return nobody();
+    };
+    const stores = [
+      having(SQLITE, OLD_MESSAGES),
+      { ...lost, keeping: { ...lost.keeping, cantTake } },
+    ];
+
+    // Act
+    await planned(stores, { runner: ALBO1 });
+
+    // Assert
+    expect([...asked]).toStrictEqual([ALBO1]);
+  });
+
+  it("is said as it is of one that's there", async () => {
     // Arrange
     const nobodys = { ...SLICE, author: null };
 

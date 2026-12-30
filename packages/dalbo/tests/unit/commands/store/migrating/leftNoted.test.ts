@@ -21,9 +21,10 @@ const sliceOf = (letter: "N" | "O"): OldRow => ({
   fields: rawRowOf("sliceAdded", { sliceId: "slice-014" }),
 });
 
-/** A write of slice N that stopped before Evolu had it, as whoever looked under the lock left it. */
+/** A write of slices N and O that stopped before Evolu had N, and SQLite O, as whoever looked under the lock left it. */
 const noteOfN = (): EndedNote => {
   const row = { type: "sliceAdded", id: oldIdOf("N"), author: VK7 };
+  const other = { ...row, id: oldIdOf("O") };
   const note = noteSchema.parse({
     is: "ended",
     format: 1,
@@ -33,15 +34,18 @@ const noteOfN = (): EndedNote => {
     at: "2026-12-30T14:19:00.000Z",
     process: 4242,
     dalbo: "fb5da3f1d1239750d10ac333ed9410150c78fbe6",
-    rows: [row],
+    rows: [row, other],
     into: [SQLITE, EVOLU],
-    lacking: [{ row, notIn: EVOLU }],
+    lacking: [
+      { row, notIn: EVOLU },
+      { row: other, notIn: SQLITE },
+    ],
   });
   if (note.is !== "ended") throw new Error("the note is of a write that ended");
   return note;
 };
 
-/** What's said of slices N and O, left out of Evolu because of `why`, where a note explains N alone. */
+/** What's said of slices N and O, left out of Evolu because of `why`, where a note explains N there, and O in SQLite alone. */
 const saidOfBoth = async (why: LeftRow["why"]): Promise<ReturnType<typeof leftWords>> => {
   const { ctx } = fakeContext({});
   const { facts } = ctx;

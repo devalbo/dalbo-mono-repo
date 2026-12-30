@@ -158,14 +158,15 @@ Taken 2026-12-30 (UTC), once each, on 10,000 older rows in all three stores, 2,0
 
 ## Verification record
 
-| Step | Commit      | Verified by                             | Came back                                                                     |
-| ---- | ----------- | --------------------------------------- | ----------------------------------------------------------------------------- |
-| 1    | `37bfcec63` | cl-rv1, building                        | the way up from version 1 out; its steps done once by hand first              |
-| 2    | `ad0924729` | cl-rv1, building                        | `facts copy`'s scenarios as they were                                         |
-| 3    | `cfe733a09` | cl-rv1, building                        | `init`'s and `facts import`'s too                                             |
-| 4    | `fbcde05a5` | cl-vk7, reading it partway (cl-vk7/995) | six finds, all mended; the stores' packages read again, nothing (cl-vk7/1014) |
-| 4    | `97810509e` | cl-rp1's scenarios                      | three faults, mended; 22 scenarios put right by cl-rp1 (1057)                 |
-| 5    | `095901acb` | cl-rv1, building                        | 39 faults planted, one not caught, its test written                           |
+| Step | Commit      | Verified by                             | Came back                                                                                                                          |
+| ---- | ----------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `37bfcec63` | cl-rv1, building                        | the way up from version 1 out; its steps done once by hand first                                                                   |
+| 2    | `ad0924729` | cl-rv1, building                        | `facts copy`'s scenarios as they were                                                                                              |
+| 3    | `cfe733a09` | cl-rv1, building                        | `init`'s and `facts import`'s too                                                                                                  |
+| 4    | `fbcde05a5` | cl-vk7, reading it partway (cl-vk7/995) | six finds, all mended; the stores' packages read again, nothing (cl-vk7/1014)                                                      |
+| 4    | `97810509e` | cl-rp1's scenarios                      | three faults, mended; 22 scenarios put right by cl-rp1 (1057)                                                                      |
+| 5    | `095901acb` | cl-rv1, building                        | 39 faults planted, one not caught, its test written                                                                                |
+| all  | `707c2f803` | cl-vk7 (1019)                           | one fault, what a lost store lacks not all said where somebody else finishes the run; four tests missing; mended by cl-vk7's patch |
 
 ## What went differently from the plan, and why
 
