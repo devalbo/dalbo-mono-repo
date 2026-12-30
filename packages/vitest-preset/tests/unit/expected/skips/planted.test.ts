@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { runOver } from "#tests/unit/writtenOff/planted.ts";
 
 // Its tests start programs (slice-031h).
@@ -93,6 +93,20 @@ describe("a run that ends another way", () => {
     expect(refused).toStrictEqual([]);
   });
 
+  it("isn't told that a test skipped itself where it was stopped before it, by a bail", () => {
+    // Arrange
+    const fails = 'it("first", () => { throw new Error("the first"); });';
+
+    // Act
+    const { status, refused, counts } = ranOver(
+      `${fails} it("a", () => {}); it("b", { tags: ["blocked-by:item-436"] }, () => {});`,
+      { words: ["--bail=1"] },
+    );
+
+    // Assert
+    expect([status, refused, counts]).toStrictEqual([1, [], []]);
+  });
+
   it("is judged by one that skips itself beside one that fails", () => {
     // Act
     const { refused } = ranOver(
@@ -101,6 +115,27 @@ describe("a run that ends another way", () => {
 
     // Assert
     expect(refused).toHaveLength(2);
+  });
+});
+
+describe("a run with a project that has no name", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("fails though its tests pass, and says which file's it is", () => {
+    // Arrange
+    vi.stubEnv("PLANTED_UNNAMED", "yes");
+
+    // Act
+    const { status, said } = ranOver("");
+
+    // Assert
+    expect(status, said).toBe(1);
+    expect(said).toContain("Tests  1 passed (1)");
+    expect(said).toContain(
+      "\n  tests/unit/a.test.ts: its project has no name: give its config one\n",
+    );
   });
 });
 

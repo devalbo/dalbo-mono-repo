@@ -27,7 +27,11 @@ const finished = (
   result: () => ({ state }),
 });
 
-const saidIn = (project: Finished["fullName"], tests: readonly Finished[]) => {
+type Run = Partial<{
+  readonly project: Finished["fullName"];
+  readonly how: Parameters<ReturnType<typeof judgingSkips>["onTestRunEnd"]>[2];
+}>;
+const saidIn = (run: Run, tests: readonly Finished[]) => {
   const [said, refused] = [new Set<ShownWords>(), new Set<ShownWords>()];
   const { onInit, onTestRunStart, onTestRunEnd } = judgingSkips(
     forEveryRun,
@@ -40,19 +44,23 @@ const saidIn = (project: Finished["fullName"], tests: readonly Finished[]) => {
   );
   onInit({ config: {} });
   onTestRunStart([]);
-  onTestRunEnd([
-    {
-      relativeModuleId: "a.test.ts",
-      children: { allTests: () => tests },
-      project: {
-        name: project,
-        config: { tags: [BLOCKED, DAILY].map((name) => ({ name, skip: true })) },
+  onTestRunEnd(
+    [
+      {
+        relativeModuleId: "a.test.ts",
+        children: { allTests: () => tests },
+        project: {
+          name: run.project ?? "unit",
+          config: { tags: [BLOCKED, DAILY].map((name) => ({ name, skip: true })) },
+        },
       },
-    },
-  ]);
+    ],
+    [],
+    run.how ?? "passed",
+  );
   return { said: [...said], refused: [...refused] };
 };
-const saidOf = (tests: readonly Finished[]) => saidIn("unit", tests);
+const saidOf = (tests: readonly Finished[]) => saidIn({}, tests);
 
 describe("a test at a run's end", () => {
   it("is refused where it skipped itself, under a heading that says what to do", () => {
@@ -68,14 +76,6 @@ describe("a test at a run's end", () => {
         "",
       ].join("\n"),
     ]);
-  });
-
-  it("is of a run called unnamed, where its config gives it no name", () => {
-    // Act
-    const { refused } = saidIn("", [finished("run", "skipped")]);
-
-    // Assert
-    expect(refused.join("\n")).toContain("  unnamed: a.test.ts > a: ");
   });
 
   it.each<readonly [name: Finished["fullName"], tags: Tags]>([
@@ -109,5 +109,33 @@ describe("a test that a run's end has nothing to say of", () => {
   ])("is one that %s", (_name, test) => {
     // Act, Assert
     expect(saidOf([test])).toStrictEqual({ said: [], refused: [] });
+  });
+});
+
+describe("a run whose project has no name", () => {
+  it.each(["", "0"])("is refused by its file, called %j, and nothing else is said", (project) => {
+    // Act, Assert
+    expect(
+      saidIn({ project }, [finished("run", "passed"), finished("run", "skipped")]),
+    ).toStrictEqual({
+      said: [],
+      refused: [
+        [
+          "A test project has a name, so a run can say whose each test is (slice-040b):",
+          "  a.test.ts: its project has no name: give its config one",
+          "",
+        ].join("\n"),
+      ],
+    });
+  });
+});
+
+describe("a run that was stopped", () => {
+  it("says nothing of what's skipped in it, by itself or by a tag", () => {
+    // Arrange
+    const skipped = [finished("run", "skipped"), finished("skip", "skipped", { tags: [BLOCKED] })];
+
+    // Act, Assert
+    expect(saidIn({ how: "interrupted" }, skipped)).toStrictEqual({ said: [], refused: [] });
   });
 });

@@ -26,7 +26,7 @@ runs, with nothing beside it to say so, fails its run, by name, and so does one 
 run. A package whose steps leave tests out gives `packageIntegrationConfig`, or `settingsOf`, a `NotForThisRun`, which says by a test's project,
 name and tags what's written, as `store-setup`; one that gives none has only tests that are for every run. Each run says at its end how many
 were skipped, by what's written, and apart from them how many were for another run; a filtered run says none by tag, since it can't tell them
-from what it left out.
+from what it left out. It says nothing of a test whose hook failed, or of what's skipped in a run that was stopped, as by `--bail`: both runs fail already. **A project with no name fails its run,** with a line for each of its files.
 
 **A test skipped where it's written says why by a tag** (slice-040; `src/expected/writtenOff.ts`): one skipped or `todo`, by its own
 name, an option or its `describe`'s, fails the run unless it has a tag the run is told to skip, as `blocked-by:`. A run asked

@@ -4,7 +4,7 @@ Branch `slice-040b-skips-itself`. Decided by devalbo.
 
 Affects: `packages/vitest-preset/src/expected/`, `src/preset.ts`, `src/index.ts`, `src/tags/tags.contract.ts` (one value of `store-setup`); the configs of `packages/dalbo` (scenarios and stress) and `packages/store-tests`; `packages/dalbo/tests/helpers/sets/`; two feature files' tags; `docs/guide/test-design.md`
 
-**State: approved by devalbo with its contract, 2026-12-30T14:27:37.042Z: "yes" (ask 319). The second draft, by cl-albo1, 2026-12-30 (UTC): made again round what devalbo said of skips that day; [the first](reviews/plan-draft.first.md) caught a wrong skip, and showed nobody the right ones. Nobody else has read it yet.** Read against the open candidate at `dd5ac87d22313b9ce8776f1ae0574a91a614c677`, which it joins, and `slice-062d.tries` at `e946c5605acc396d21dec1e6a6ec99a35b8d39ed`. slice-040b, `lvZ9CfIn`, a part of slice-040, where the gap was first written down (item 283). Nobody owns it.
+**State: approved by devalbo with its contract, 2026-12-30T14:27:37.042Z: "yes" (ask 319), and again with what its two readers found, 2026-12-30T14:48:23.956Z: "i don't think an unnamed test project should be valid; other than that, ok to 40b updates" (ask 321). The second draft, by cl-albo1, 2026-12-30 (UTC): made again round what devalbo said of skips that day; [the first](reviews/plan-draft.first.md) caught a wrong skip, and showed nobody the right ones. Nobody else has read it yet.** Read against the open candidate at `dd5ac87d22313b9ce8776f1ae0574a91a614c677`, which it joins, and `slice-062d.tries` at `e946c5605acc396d21dec1e6a6ec99a35b8d39ed`. slice-040b, `lvZ9CfIn`, a part of slice-040, where the gap was first written down (item 283). Nobody owns it.
 
 ## Why this slice
 
@@ -43,7 +43,7 @@ The contract is [skipsItself.contract.ts](skipsItself.contract.ts), with what ea
 
 The third isn't a skip: it was never asked of this run. So it's counted apart, and the deliberate skips are few enough to read.
 
-1. **The preset judges at a run's end,** by a reporter beside the three it has, in every run, a filtered one too.
+1. **The preset judges at a run's end,** by a reporter beside the three it has, in every run, a filtered one too. **It says nothing of what it can't know:** a test under a hook that failed, one that a stopped run never came to, and in a filtered run any skipped by a tag. The first two runs fail already (cl-vk7/997, cl-rp1/1051). **And a project with no name fails its run** (devalbo, 2026-12-30T14:48:23.956Z: "i don't think an unnamed test project should be valid"). Two have none today, both `planted.config.ts` in `vitest-preset`'s own tests, and each is named for what's planted in it (devalbo, the same day: "name our setups"): `planted-expected-failures`, in `tests/unit/expected/`, and `planted-written-off`, in `tests/unit/writtenOff/`.
 2. **A package says which of its tests aren't for this run,** by `NotForThisRun`, and answers with the words a reader finds beside the test. A package that gives none has none, and any test there that skips itself fails: that's every package but two.
 3. **It's given as the second argument of `packageIntegrationConfig`, and the third of `settingsOf`.** The type's own words say what leaving it out means.
 4. **`dalbo`'s scenarios:** the project's name says which stores it runs on, and `store-setup:` which the scenario is for. `setsFor`, there today, says whether they meet. The step asks `setsFor` too. A fault in the step is caught here; one in `setsFor`'s table is caught by its unit test, which has the table written again.
@@ -54,7 +54,7 @@ The third isn't a skip: it was never asked of this run. So it's counted apart, a
 9. **What a run says,** after Vitest's own count, and nothing where there's nothing to say. The numbers here are made up:
 
    ```
-   skipped, as written beside them: 30 by blocked-by:slice-002e
+   skipped, as written beside them: 28 by blocked-by:item-436
    not for this run: 2310 by store-setup, 36 by tries
    not built yet, and failing for that: 8 for item-404, 8 for item-405
    ```
@@ -64,6 +64,8 @@ The third isn't a skip: it was never asked of this run. So it's counted apart, a
 - **A reason given by the step that skips.** The planted fault would have given its reason 137 times.
 - **A new tag for a skip, with a reason in words.** The two we have name what it waits for, a slice or an item, whose own page says why. A third would be for a case that nobody has.
 - **Each scenario done on one store at least.** It would catch the 137, and not a skip on one store alone. It would also refuse a run of one project.
+
+**The first skips to be confirmed: the 28 wait for the wrong thing** (cl-ops1/1575). They say `blocked-by:slice-002e`, which a reader would now take for installing dalbo in another repo. By cl-albo1's reading, all 28 are of `slice start` and `slices`, both built, and wait for the same: a git that a scenario can ask, with branches in it. slice-044 has since made one that stands in for git, which other scenarios of `slice start` use. So here each gets the tag of what it does wait for, `blocked-by:item-436`, and that item runs them.
 
 **What it doesn't catch:** a scenario that's done, and looks at nothing: that's what planted faults are for. And whether a written skip still makes sense: that's a reader's to say, as below.
 
@@ -92,7 +94,8 @@ The third isn't a skip: it was never asked of this run. So it's counted apart, a
 2. **The judge, the reporter and what's said,** with a planted run for each kind of refusal.
 3. **The three `NotForThisRun`s,** each in a helper with its unit tests, and given in its config.
 4. **The version 1 step and its scenarios' tags.** A search of `docs/dalbo/features` for "the store is version 1's" finds four: `ALL-21`, `ALL-23` and `INIT-02`, with no `store-setup` tag, and `MIGRATE-02`, which has one and keeps it.
-5. **The two faults of Done when, planted and taken out,** in `dalbo` and in `store-tests`; and what's skipped, counted beside the candidate's.
+5. **The 28 tags,** from `slice-002e` to `item-436`, with the features' README and the line of `slice-002e`'s e2e tier there.
+6. **The two faults of Done when, planted and taken out,** in `dalbo` and in `store-tests`; and what's skipped, counted beside the candidate's.
 
 ## Validation
 
@@ -102,7 +105,10 @@ The third isn't a skip: it was never asked of this run. So it's counted apart, a
 - **One written as for SQLite alone, that passes on Evolu** since its step no longer leaves it out: fails, and says what's written.
 - **What's said:** each count beside a count of the tags by a search of the files; and nothing where every test was done.
 - **One tagged `not-built:` that's let by:** passes, as today.
-- **A filtered run, by name and by project:** passes where its tests do.
+- **A filtered run, by name and by project:** passes where its tests do, and says nothing of what's skipped by a tag. One that skips itself there is still refused.
+- **A hook that fails over several tests,** its own `describe`'s and its file's: the run fails by the hook's error, with no line of ours. A hook that skips them is refused.
+- **A run stopped by `--bail`:** no line of ours.
+- **A project with no name:** the run fails, though its tests pass, and says which file's it is.
 - **`pnpm tests:list` ends 0,** and lists as many as before.
 - **As many done and skipped as before,** by project, in an ordinary run and in a whole one.
 - **Two at once:** it can't stop partway, and keeps nothing, so there's no case of two callers.
@@ -129,3 +135,5 @@ None is taken.
 - 2026-12-30, cl-albo1: drafted, for the open candidate, by cl-rv1's find and cl-ops1/1565.
 - 2026-12-30, cl-albo1: made again, by devalbo's words of 14:22:18.519Z and cl-ops1/1574. The first was asked of devalbo, and not answered.
 - 2026-12-30T14:27:37.042Z, devalbo: approved, with its contract.
+- 2026-12-30, cl-albo1: read by its builder, cl-rp1 (1051), and its reviewer, cl-vk7 (997). Four cases added in which it says nothing, and the 28 given what they wait for.
+- 2026-12-30T14:48:23.956Z, devalbo: approved again, but for a project with no name, which I'd let be, and which now fails its run. So the shape is as it was first approved.

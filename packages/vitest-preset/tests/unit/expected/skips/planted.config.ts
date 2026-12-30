@@ -13,8 +13,14 @@ const on = (name: "on-sqlite" | "on-evolu"): TestProjectInlineConfiguration => (
   test: { name, include: ["tests/unit/*.test.ts"], env: { ON: name } },
 });
 
+const NAMED = [on("on-sqlite"), on("on-evolu")];
+/** One that its config gives no name, where the run is told to leave it out. */
+const UNNAMED: readonly TestProjectInlineConfiguration[] = [
+  { extends: true, test: { include: ["tests/unit/*.test.ts"] } },
+];
+
 export default settingsOf(
   packageRootSchema.parse(process.env.PLANTED_ROOT),
-  { globals: true, projects: [on("on-sqlite"), on("on-evolu")] },
+  { globals: true, projects: [...(process.env.PLANTED_UNNAMED === "yes" ? UNNAMED : NAMED)] },
   forSqliteAlone,
 );

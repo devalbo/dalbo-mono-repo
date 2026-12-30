@@ -8,7 +8,10 @@ import { type reportLineSchema, testFileSchema, testTagSchema } from "#src/tags/
  * 2026-12-30. In `packages/vitest-preset/src/expected/`, beside `writtenOff.contract.ts`, which refuses one skipped where it's written with no tag.
  */
 
-/** A Vitest project's name, as "scenarios-on-evolu-store". */
+/**
+ * A Vitest project's name, as "scenarios-on-evolu-store". Every project has one (devalbo, 2026-12-30T14:48:23.956Z: "i don't think an unnamed test project should be valid"). Vitest gives "" for
+ * one that has none, and a run with such a project fails, whatever its tests did, with a line for each of its files: `  <file>: its project has no name: give its config one`.
+ */
 export const projectNameSchema = defaultBranded("TestProjectName", z.string().min(1)).schema();
 
 export const testInRunSchema = z.strictObject({
@@ -27,8 +30,15 @@ export type TestInRun = Inferred<typeof testInRunSchema>;
 export type NotForThisRun = (test: TestInRun) => Inferred<typeof shownWordsSchema> | null;
 
 /**
- * How a test ended. `skipped-itself`: its mode is `run`, and it ended skipped. `skipped-by-tag`: Vitest skipped it by `tag`, one of those the run was told to
- * skip. One tagged `not-built:` isn't here, being slice-041's to judge; nor is one that a filter left out.
+ * How a test ended. `skipped-itself`: its mode is `run`, it ended skipped, and nothing it's under failed, up to its file. `skipped-by-tag`: Vitest skipped it by
+ * `tag`, one of those the run was told to skip; with two such tags it's once, by the deliberate one.
+ *
+ * Not here, since each would be said of a test that it isn't so of (cl-vk7/997, cl-rp1/1051):
+ *
+ * - one tagged `not-built:`, which is slice-041's to judge;
+ * - one under a hook that failed, which never came to be run: the run fails by the hook's own error;
+ * - any that was skipped in a run that was stopped, as by `--bail`: it fails already;
+ * - in a filtered run, any skipped by a tag: nothing tells it from one that the filter left out.
  */
 export const endedSchema = z.discriminatedUnion("is", [
   z.strictObject({ is: z.literal("passed"), test: testInRunSchema }),
