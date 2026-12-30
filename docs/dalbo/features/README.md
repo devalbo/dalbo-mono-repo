@@ -132,8 +132,8 @@ times over, by `pnpm stress` and each daily.
 - **`@store-setup:none` marks what opens no store** (slice-024's secrets scan, the commit message's check): run once, in the
   all-together set, skipped in the others by the steps. The scan's runs aren't `pnpm dalbo`: `When scrubCheck runs with <args>` runs the
   bin in the scenario's folder, a stand-in git first on its PATH listing the files the `Given`s say, never real git.
-- **`@blocked-by:slice-002e` marks a scenario that needs git.** Every run skips what's `@blocked-by:` a slice or an item; slice-002e's e2e tier
-  runs it, and defines the steps that make its branches (`slice-001's branch has been made with its
+- **`@blocked-by:item-436` marks a scenario that needs git with branches in it.** Every run skips what's `@blocked-by:` a slice or an item; item 436
+  runs these, on a git that stands in (slice-044 made one), and defines the steps that make its branches (`slice-001's branch has been made with its
   plan committed`, and the like), which nothing here defines. A
   command designed and not built is `@blocked-by:` its slice, and one done by hand `@test-phase:by-hand`, skipped too.
   `npx vitest list --config vitest.scenarios.config.ts --tagsFilter 'blocked-by:*'` lists them.
@@ -176,7 +176,7 @@ scenarios ([its plan](../plans/slice-002a2-parity-dalbo-author.md)):
   ALL-09d, its advice followed, and ALL-19, dalbo's default; then ran them in three sets: 87 passed
   in the parity set, ALL-09c not yet, 62 passed in each of the SQLite and Evolu sets, the 26
   about the pair skipped there.
-- **26 need git, `@blocked-by:slice-002e`,** skipped until slice-002e and not run yet: START-01 to START-07, START-11,
+- **28 need git, `@blocked-by:item-436`,** skipped until then and not run yet, and `@blocked-by:slice-002e` until slice-040b: START-01 to START-07, START-11,
   START-14 to START-17, START-30, START-31a, START-31b, START-32 (slice-003a1's, a start run
   again); SLICES-04 to SLICES-12, SLICES-14, and since, START-33 and START-38: 28. Until then unit tests hold
   them, each named in slice-031a's sweep (`slices/slice-031/e2e-sweep.md` on `records`), and slice-002a's validation in a scratch clone (its plan) shows all but SLICES-14 on real
