@@ -25,8 +25,9 @@ describe("rowsAt, a row for each different match (Design 5)", () => {
 
     // Assert
     const row = await rowLine("a.md", RELAY);
+    const other = await rowLine("a.md", OTHER);
     expect(said).toStrictEqual({
-      rows: [row, await rowLine("a.md", OTHER)],
+      rows: [row, other],
       words: [],
       exit: 0,
     });
@@ -45,8 +46,9 @@ describe("rowsAt, a row for each different match (Design 5)", () => {
     const alone = await asked({ "a.md": RELAY }, "a.md:1", list);
 
     // Assert
+    const other = await rowLine("a.md", OTHER);
     expect(beside).toStrictEqual({
-      rows: [await rowLine("a.md", OTHER)],
+      rows: [other],
       words: [already],
       exit: 0,
     });

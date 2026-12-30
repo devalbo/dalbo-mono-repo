@@ -42,7 +42,8 @@ describe("facts copy over the trio: what each store takes", () => {
     // Act, Assert
     const told = await copy(fake);
     expect(told.printed.at(-1)).toBe("dalbo: nothing to copy");
-    expect((await cli(fake, "slices")).code).toBe(0);
+    const after = await cli(fake, "slices");
+    expect(after.code).toBe(0);
   });
 
   it("gives SQLite and the JSON store another author's fact, as theirs, and leaves their Evolu's gap", async () => {
@@ -57,9 +58,8 @@ describe("facts copy over the trio: what each store takes", () => {
       `dalbo: copied sliceStateSet slice-001 ${id} to jsonl-fs`,
       `dalbo: sliceStateSet slice-001 ${id} isn't in evolu, and it's cl-albo1's\n  cl-albo1 copies it: pnpm dalbo facts copy --author cl-albo1`,
     ]);
-    expect(await inJson(fake, "sliceStateSet")).toStrictEqual([
-      { id: idOf(stateSetFact(), OTHER), author: OTHER },
-    ]);
+    const kept = await inJson(fake, "sliceStateSet");
+    expect(kept).toStrictEqual([{ id: idOf(stateSetFact(), OTHER), author: OTHER }]);
     expect(fake.rows.evolu.size).toBe(1);
   });
 });
@@ -147,7 +147,8 @@ describe("a JSON store added to the config by hand (Design 6; Done when 5)", () 
     // Once to write them, and once to read what their pages are made from.
     const journals = written.mock.calls.filter(([path]) => path.endsWith("journal.jsonl"));
     expect([fake.json.lock.tries(), journals.length]).toStrictEqual([2, 1]);
-    expect(await inJson(fake, "sliceAdded")).toStrictEqual([
+    const kept = await inJson(fake, "sliceAdded");
+    expect(kept).toStrictEqual([
       { id: idOf(FIRST, ME), author: ME },
       { id: idOf(SECOND, OTHER), author: OTHER },
     ]);
@@ -169,7 +170,8 @@ describe("a JSON store added by hand, with no fact to fill it or a lost file bes
     // Act, Assert
     const told = await copy(fake);
     expect(told.printed).toStrictEqual([`dalbo: made ${STORE}, filled from the others`]);
-    expect((await cli(fake, "slices")).code).toBe(0);
+    const after = await cli(fake, "slices");
+    expect(after.code).toBe(0);
   });
 
   it("is filled with SQLite's lost file, both from Evolu", async () => {

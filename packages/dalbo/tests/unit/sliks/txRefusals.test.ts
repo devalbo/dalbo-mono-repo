@@ -70,7 +70,8 @@ const REFUSALS: readonly (readonly [Word, Words, Word])[] = [
 describe("each refusal alone, nothing written (TX-04)", () => {
   it.each(REFUSALS)("%s", async (_name, words, said) => {
     // Act
-    const ran = await refusedWith(await withTheirs("sqlite"), ...words);
+    const fake = await withTheirs("sqlite");
+    const ran = await refusedWith(fake, ...words);
 
     // Assert
     expect(ran.code).toBe(2);
@@ -129,14 +130,16 @@ describe("the writer's box imported (TX-07)", () => {
     fake.files.set(`${BOX}/msg-1.md`, "first");
 
     // Act, Assert
-    expect((await tx(fake, "second", "--to", "cl-rv1")).code).toBe(0);
+    const second = await tx(fake, "second", "--to", "cl-rv1");
+    expect(second.code).toBe(0);
 
     // Arrange
     const bare = await txWorld();
     bare.files.set(`${BOX}/msg-1.md`, "old");
 
     // Act, Assert
-    expect((await tx(bare, "hi", "--to", "cl-rv1")).code).toBe(0);
+    const first = await tx(bare, "hi", "--to", "cl-rv1");
+    expect(first.code).toBe(0);
   });
 });
 

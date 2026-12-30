@@ -151,12 +151,11 @@ describe("repoScan, a row refused (Designs 3 and 9)", () => {
 
     // Assert
     expect(scan.exit).toBe(1);
-    expect(scan.lines).toContain(
-      await refusedLine(
-        rowOf("gone.md", RELAY),
-        shownWords("it matches nothing there now, so take it out"),
-      ),
+    const refused = await refusedLine(
+      rowOf("gone.md", RELAY),
+      shownWords("it matches nothing there now, so take it out"),
     );
+    expect(scan.lines).toContain(refused);
   });
 });
 
@@ -171,9 +170,8 @@ describe("repoScan, a row listed twice (Designs 3 and 9)", () => {
     // Assert
     expect(scan.exit).toBe(1);
     expect(scan.lines).toContain(`1 row of ${LIST} refused:`);
-    expect(scan.lines).toContain(
-      await refusedLine(rowOf("a.md", RELAY), shownWords("it's listed twice")),
-    );
+    const refused = await refusedLine(rowOf("a.md", RELAY), shownWords("it's listed twice"));
+    expect(scan.lines).toContain(refused);
   });
 });
 
@@ -220,12 +218,11 @@ describe("repoScan, in a file that has made-up secrets", () => {
 
       // Assert
       expect(scan.exit).toBe(1);
-      expect(scan.lines).toContain(
-        await refusedLine(
-          rowOf(file, RELAY),
-          shownWords("a test value is built from its parts, never allowed"),
-        ),
+      const refused = await refusedLine(
+        rowOf(file, RELAY),
+        shownWords("a test value is built from its parts, never allowed"),
       );
+      expect(scan.lines).toContain(refused);
       expect(scan.lines).toContain(`  ${file}:1: a relay address`);
     },
   );
@@ -250,7 +247,8 @@ describe("repoScan, a list it can't use (Design 3)", () => {
     "exits 2 for a row not filled in, as --row leaves it (A2, 2): %j",
     async (blank) => {
       // Arrange
-      const row = { ...(await rowOf("a.md", RELAY)), ...blank };
+      const filled = await rowOf("a.md", RELAY);
+      const row = { ...filled, ...blank };
 
       // Act
       const scan = await repoScan(fakeScan({ "a.md": RELAY, [LIST]: listOf(row) }), LIST);

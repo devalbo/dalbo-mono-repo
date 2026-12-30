@@ -138,7 +138,8 @@ describe("what a write does with a torn line, and with another author's", () => 
     const fake = await tornIn(".writing-999-a");
 
     // Act, Assert
-    expect((await add(fake)).code).toBe(0);
+    const added = await add(fake);
+    expect(added.code).toBe(0);
     expect(ranIn(fake)).toStrictEqual(["slice add"]);
     expect(besideIn(fake)).toStrictEqual([]);
   });

@@ -254,11 +254,10 @@ describe("serveRelay", () => {
     const heard: RelayAddress[] = [];
 
     // Act, Assert
-    expect(
-      await serveRelay(fake.ctx, IN_REPO, 4398, (address) => {
-        heard.push(address);
-      }),
-    ).toStrictEqual(succeeded({ port: 4398 }));
+    const served = await serveRelay(fake.ctx, IN_REPO, 4398, (address) => {
+      heard.push(address);
+    });
+    expect(served).toStrictEqual(succeeded({ port: 4398 }));
     expect(heard).toStrictEqual([DALBO_RELAY]);
   });
 

@@ -55,7 +55,8 @@ describe("a start by hand and by --in", () => {
     const into = await world({ files });
 
     // Act
-    ok(await byHand(hand, given));
+    const first = await byHand(hand, given);
+    ok(first);
     const by = await byIn(into, given);
     ok(by);
 
@@ -75,7 +76,8 @@ describe("a start by hand and by --in", () => {
       const into = await partIn(made);
 
       // Act
-      ok(await purposeByHand(hand, PART, BRANCH));
+      const first = await purposeByHand(hand, PART, BRANCH);
+      ok(first);
       const purpose = await purposeIn(into, PART);
       ok(purpose);
 
@@ -90,7 +92,8 @@ describe("the two ways compared", () => {
     // Arrange
     const hand = await world();
     const into = await world();
-    ok(await byHand(hand));
+    const first = await byHand(hand);
+    ok(first);
     const by = await byIn(into);
     ok(by);
 
@@ -100,8 +103,13 @@ describe("the two ways compared", () => {
     const states = end.states.map((row) => ({ ...row, note: "another" }));
 
     // Assert
-    expect({ ...end, steps: fewer }).not.toEqual(endOf(hand));
-    expect({ ...end, states }).not.toEqual(endOf(hand));
+    const other = endOf(hand);
+    expect(() => {
+      expect({ ...end, steps: fewer }).toStrictEqual(other);
+    }).toThrow("to strictly equal");
+    expect(() => {
+      expect({ ...end, states }).toStrictEqual(other);
+    }).toThrow("to strictly equal");
   });
 });
 
@@ -126,9 +134,13 @@ describe("a start by --in, stopped and run again as typed", () => {
     moved.git.failAt(...words);
 
     // Act
-    const stops = [await byIn(still), await byIn(moved)];
+    const stillStopped = await byIn(still);
+    const movedStopped = await byIn(moved);
+    const stops = [stillStopped, movedStopped];
     for (const files of since) moved.git.grow(MAIN, files);
-    const agains = [await byIn(still), await byIn(moved)];
+    const stillAgain = await byIn(still);
+    const movedAgain = await byIn(moved);
+    const agains = [stillAgain, movedAgain];
 
     // Assert
     expect(stops).toMatchObject([

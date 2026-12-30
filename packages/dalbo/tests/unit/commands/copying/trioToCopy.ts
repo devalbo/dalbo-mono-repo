@@ -60,7 +60,10 @@ export const putIn = async (
   for (const store of stores) {
     if (store !== JSONL_FS) fake.rows[store].set(id, { fact, author });
   }
-  if (stores.includes(JSONL_FS)) await (await fake.json.open(author)).keep([{ id, author, fact }]);
+  if (stores.includes(JSONL_FS)) {
+    const json = await fake.json.open(author);
+    await json.keep([{ id, author, fact }]);
+  }
   return shownWords(id.slice(0, 8));
 };
 

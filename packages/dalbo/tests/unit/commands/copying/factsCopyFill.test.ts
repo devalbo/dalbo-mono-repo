@@ -45,9 +45,8 @@ describe("facts copy with one store (choice 9)", () => {
 
   it("is refused, VALUE_INVALID, for DALBO_STORE naming no store of the config", async () => {
     // Act, Assert
-    expect((await copiedWith(ONE, { store: "evolu" })).words).toMatch(
-      /^dalbo: VALUE_INVALID: DALBO_STORE: evolu isn't a store/u,
-    );
+    const refused = await copiedWith(ONE, { store: "evolu" });
+    expect(refused.words).toMatch(/^dalbo: VALUE_INVALID: DALBO_STORE: evolu isn't a store/u);
   });
 
   it("is so for DALBO_STORE naming one of the pair", async () => {
@@ -140,7 +139,8 @@ describe("facts copy's second look, refused (choice 9)", () => {
     const older: FolderSeen = { ...EVOLU_LOST, list: listOf(VERSION_1.slice(0, 4)) };
 
     // Act, Assert
-    expect((await copied(older)).words).toMatch(/^dalbo: STORE_OLDER/u);
+    const stopped = await copied(older);
+    expect(stopped.words).toMatch(/^dalbo: STORE_OLDER/u);
   });
 
   it("is refused once the lock is had, when another dalbo left worse", async () => {
@@ -164,7 +164,8 @@ describe("no store left to fill from (Design 1's words, no backup yet)", () => {
     const gone: StoreSeen = { ...SQLITE_LOST, evolu: "absent" };
 
     // Act, Assert
-    expect((await copied(gone)).words).toBe(none);
+    const stopped = await copied(gone);
+    expect(stopped.words).toBe(none);
     const slices = await slicesOn(gone);
     expect(slices.words).toBe(none);
   });

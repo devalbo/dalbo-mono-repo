@@ -78,9 +78,8 @@ describe("a stress case", () => {
     { timeout: 60_000 },
     async () => {
       // Act, Assert
-      expect(await taking(ORDINARY)).toStrictEqual([
-        join("packages", "dalbo", "vitest.scenarios.config.ts"),
-      ]);
+      const taken = await taking(ORDINARY);
+      expect(taken).toStrictEqual([join("packages", "dalbo", "vitest.scenarios.config.ts")]);
       await expect(taking(CASE)).resolves.toStrictEqual([]);
     },
   );

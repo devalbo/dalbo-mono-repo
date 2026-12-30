@@ -67,7 +67,8 @@ describe("DALBO_STORE naming the JSON store, or any id (slice-003a3, part 4; V20
     expect(main.fake.opened.map((o) => o.choice.kind)).toStrictEqual(["sqlite"]);
 
     // Act, Assert
-    expect((await saidWith({ ...SET_UP, config: ids }, { store: "sqlite" })).words).toMatch(
+    const named = await saidWith({ ...SET_UP, config: ids }, { store: "sqlite" });
+    expect(named.words).toMatch(
       /VALUE_INVALID: DALBO_STORE: sqlite isn't a store .* names\n.*give main, evolu, parity/u,
     );
   });

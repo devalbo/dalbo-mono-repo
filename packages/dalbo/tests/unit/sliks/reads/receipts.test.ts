@@ -56,9 +56,8 @@ describe("sliks receipts", () => {
     // Act, Assert
     const told = await receipts(fake, "--self");
     expect(told.printed[0]).toBe("--self is cl-vk7, from DALBO_CLANKER");
-    expect((await receipts(at(fake, 4000), "cl-vk7")).printed).toStrictEqual([
-      "no news on what you sent",
-    ]);
+    const later = await receipts(at(fake, 4000), "cl-vk7");
+    expect(later.printed).toStrictEqual(["no news on what you sent"]);
   });
 
   it("a look kept by the author's next write still counts", async () => {

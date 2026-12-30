@@ -18,14 +18,20 @@ describe("the table, a line a command", () => {
   it("counts each command's runs by how they ended, its median the lower middle and its longest, a block's git lines as git", async () => {
     // Arrange
     const kept = await stored("slices", DONE, 4);
+    const slower = await stored("slices", DONE, 9);
+    const refused = await stored("slices", { outcome: "refused", refusalCode: "STORE_LOCKED" }, 1);
+    const failed = await stored("slices", { outcome: "failed", refusalCode: null }, 30);
+    const init = await stored("init", DONE, 7);
+    const unknown = await stored(null, { outcome: "refused", refusalCode: null }, 2);
+    const git = await stored(null, DONE, 3);
     const rows = [
       kept,
-      await stored("slices", DONE, 9),
-      await stored("slices", { outcome: "refused", refusalCode: "STORE_LOCKED" }, 1),
-      await stored("slices", { outcome: "failed", refusalCode: null }, 30),
-      await stored("init", DONE, 7),
-      await stored(null, { outcome: "refused", refusalCode: null }, 2),
-      { ...(await stored(null, DONE, 3)), commandTyped: commandFreeTextSchema.parse("git status") },
+      slower,
+      refused,
+      failed,
+      init,
+      unknown,
+      { ...git, commandTyped: commandFreeTextSchema.parse("git status") },
     ];
 
     // Act, Assert
@@ -40,11 +46,9 @@ describe("the table, a line a command", () => {
   it("lays the table out a column each, names flush left and numbers right", async () => {
     // Arrange
     const kept = await stored("slices", DONE, 4);
-    const rows = [
-      kept,
-      await stored("slices", { outcome: "failed", refusalCode: null }, 30),
-      await stored(null, { outcome: "refused", refusalCode: null }, 2),
-    ];
+    const failed = await stored("slices", { outcome: "failed", refusalCode: null }, 30);
+    const refused = await stored(null, { outcome: "refused", refusalCode: null }, 2);
+    const rows = [kept, failed, refused];
 
     // Act, Assert
     expect(renderUsage(usageOf(rows, ALL))).toBe(
@@ -63,11 +67,9 @@ describe("what the table keeps to, and what it counts once", () => {
     // Arrange
     const cl = agentSchema.parse("cl-vk7");
     const kept = await stored("slices", DONE, 4);
-    const rows = [
-      kept,
-      await stored("init", DONE, 7, { by: cl }),
-      await stored("slices", DONE, 5, { day: 1 }),
-    ];
+    const init = await stored("init", DONE, 7, { by: cl });
+    const nextDay = await stored("slices", DONE, 5, { day: 1 });
+    const rows = [kept, init, nextDay];
     const names = (asked: Partial<UsageAsked>) =>
       usageOf(rows, { ...ALL, ...asked }).map(({ command, runs }) => [command, runs]);
 
@@ -135,6 +137,7 @@ describe("dalbo usage, through the CLI", () => {
     expect(table).toContain("slices");
 
     // Act, Assert
-    expect((await cli(fake, "usage", "--since", "yesterday")).code).toBe(2);
+    const wrong = await cli(fake, "usage", "--since", "yesterday");
+    expect(wrong.code).toBe(2);
   });
 });

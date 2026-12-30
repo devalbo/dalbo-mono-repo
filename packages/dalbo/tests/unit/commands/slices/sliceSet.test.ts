@@ -53,9 +53,8 @@ describe("slice set: a state only a subslice can hold", () => {
     const building = await sliceIn(SLICE, "building");
 
     // Act, Assert
-    expect(plainResult(await updateSlice(building.ctx, IN_REPO, WRITE, top))).toStrictEqual(
-      refused,
-    );
+    const again = await updateSlice(building.ctx, IN_REPO, WRITE, top);
+    expect(plainResult(again)).toStrictEqual(refused);
     expect(holdsState("landed-on-main", false)).toBe(true);
   });
 });
@@ -162,8 +161,9 @@ describe("slice set: smelly moves (Design 15)", () => {
     await expect(warnedOf(null, "landed-on-main")).resolves.toBeNull();
 
     // Act
+    const slices = await withSlices();
     const owner = await updateSlice(
-      (await withSlices()).ctx,
+      slices.ctx,
       IN_REPO,
       WRITE,
       set({ slice: PART, owner: CLANKER }),

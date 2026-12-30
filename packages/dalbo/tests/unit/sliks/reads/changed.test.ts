@@ -52,9 +52,8 @@ describe("slices --changed", () => {
     // Act, Assert
     const told = await cli(fake, "slices", "--changed", "--self");
     expect(told.printed).toStrictEqual(["--self is cl-vk7, from DALBO_CLANKER", `\n${CHANGES}`]);
-    expect((await cli(at(fake, 4000), "slices", "--changed", "cl-vk7")).printed).toStrictEqual([
-      "no change to your slices",
-    ]);
+    const later = await cli(at(fake, 4000), "slices", "--changed", "cl-vk7");
+    expect(later.printed).toStrictEqual(["no change to your slices"]);
   });
 
   it("a plain slices run is no look for it", async () => {
@@ -140,7 +139,8 @@ describe("slices --changed refused (answer 26)", () => {
     // Act, Assert
     const told = await cli(fake, "slices");
     expect(told.code).toBe(0);
-    expect((await cli(fake, "slices", "--state", "building")).code).toBe(0);
+    const filtered = await cli(fake, "slices", "--state", "building");
+    expect(filtered.code).toBe(0);
   });
 
   it("--changed with a filter says why, then the usage", async () => {

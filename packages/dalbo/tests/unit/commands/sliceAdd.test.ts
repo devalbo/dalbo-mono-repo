@@ -121,9 +121,8 @@ describe("slice add: refusals", () => {
       const added = await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }));
       expect(sliceOf(added)).toBe(`slice-001${letter}`);
     }
-    expect(
-      plainResult(await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }))),
-    ).toMatchObject({
+    const refused = await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }));
+    expect(plainResult(refused)).toMatchObject({
       success: false,
       error: {
         code: "SLICE_INVALID",

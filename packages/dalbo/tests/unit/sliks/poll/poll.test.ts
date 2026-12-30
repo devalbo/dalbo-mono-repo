@@ -131,7 +131,8 @@ describe("poll --exit-code (POLL-05, as a unit)", () => {
     await tx(fake, "done", "--to", "cl-rv1", "--re", "cl-rv1/1");
 
     // Act, Assert
-    expect((await poll(fake, "cl-vk7", "--exit-code")).code).toBe(0);
+    const after = await poll(fake, "cl-vk7", "--exit-code");
+    expect(after.code).toBe(0);
   });
 
   it("2 when it's refused", async () => {

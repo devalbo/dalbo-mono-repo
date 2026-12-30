@@ -53,11 +53,14 @@ describe("the lines", () => {
   it("one a command and lock: its runs, those refused, the lower middle and the longest of each", async () => {
     // Arrange
     const kept = await stored("sliks tx", DONE, 1);
+    const second = await stored("sliks tx", DONE, 2);
+    const third = await stored("sliks tx", DONE, 3);
+    const init = await stored("init", DONE, 4);
     const told: readonly Told[] = [
       [kept, took("sqlite", 0, 31)],
-      [await stored("sliks tx", DONE, 2), took("sqlite", 3, 40)],
-      [await stored("sliks tx", DONE, 3), took("sqlite", 200, null)],
-      [await stored("init", DONE, 4), took("folder", 9, 8)],
+      [second, took("sqlite", 3, 40)],
+      [third, took("sqlite", 200, null)],
+      [init, took("folder", 9, 8)],
     ];
     const runs = told.map(([run]) => run);
     const measures = await Promise.all(told.map(([run, tell]) => measuresOf(run, tell)));
@@ -185,7 +188,8 @@ describe("dalbo usage --locks, through the CLI", () => {
     fake.printed.length = 0;
 
     // Act, Assert
-    expect((await cli(fake, ...asked)).printed).toStrictEqual(before);
+    const after = await cli(fake, ...asked);
+    expect(after.printed).toStrictEqual(before);
   });
 
   it("says none has, where none has", async () => {

@@ -69,7 +69,8 @@ describe("CONFIG_INVALID where slik pages render (R11)", () => {
     // Act, Assert
     const told = await cli(fake, "slice", "set", "slice-001", "--state", "building");
     expect(told.code).toBe(0);
-    expect((await cli(fake, "slices")).code).toBe(0);
+    const read = await cli(fake, "slices");
+    expect(read.code).toBe(0);
   });
 });
 

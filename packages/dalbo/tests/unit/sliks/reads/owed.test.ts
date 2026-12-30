@@ -57,6 +57,7 @@ describe("sliks owed", () => {
 
   it("refuses no agent, nothing read", async () => {
     // Act, Assert
-    expect((await owed()).printed[0]).toMatch(/^dalbo: AGENT_REQUIRED: sliks owed needs an agent/u);
+    const told = await owed();
+    expect(told.printed[0]).toMatch(/^dalbo: AGENT_REQUIRED: sliks owed needs an agent/u);
   });
 });

@@ -30,7 +30,8 @@ const backupIn = ({ json }: Fake) =>
 describe("dalbo config", () => {
   it("lists every setting, its value now, what's shipped and where it's from", async () => {
     // Act
-    const { code, printed } = await cli(await holding(OFF), "config");
+    const fake = await holding(OFF);
+    const { code, printed } = await cli(fake, "config");
 
     // Assert
     expect(code).toBe(0);
@@ -56,7 +57,8 @@ describe("dalbo config", () => {
     // Act, Assert
     const told = await cli(fake, "config", "featureFlags");
     expect(told.printed.join("\n").split("\n")).toHaveLength(2);
-    expect((await cli(fake, "config", "featureFlags.messagePages")).printed).toStrictEqual([
+    const flag = await cli(fake, "config", "featureFlags.messagePages");
+    expect(flag.printed).toStrictEqual([
       [
         "featureFlags.messagePages",
         "  what it does: each message has a page of its own",
@@ -65,7 +67,8 @@ describe("dalbo config", () => {
         "  shipped: true",
       ].join("\n"),
     ]);
-    const rules = (await cli(fake, "config", "branchNaming.nameRules")).printed.join("\n");
+    const named = await cli(fake, "config", "branchNaming.nameRules");
+    const rules = named.printed.join("\n");
     expect(rules).toContain(', as shipped\n  which comes to: 6 rules\n  shipped: [{"name":"main"');
   });
 });

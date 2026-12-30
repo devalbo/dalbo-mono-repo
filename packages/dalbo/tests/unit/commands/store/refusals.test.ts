@@ -46,9 +46,8 @@ describe("refusals naming the newest backup (choice 8)", () => {
     // Act, Assert
     const outcome = await said(oneSqlite({ sqlite: "absent" }), THERE);
     expect(outcome).toMatch(new RegExp(newest, "u"));
-    expect(await said(oneSqlite({ sqlite: "there", list: UNREADABLE }), THERE)).toMatch(
-      new RegExp(newest, "u"),
-    );
+    const unread = await said(oneSqlite({ sqlite: "there", list: UNREADABLE }), THERE);
+    expect(unread).toMatch(new RegExp(newest, "u"));
   });
 
   it("puts the mv's paths in double quotes, escaping what a shell would read", async () => {
@@ -120,7 +119,8 @@ describe("a relay silent past the wait, refused RELAY_SLOW (slice-022a, A17)", (
     await expect(slowRefused(now, () => Promise.reject(SLOW))).resolves.toMatchObject({
       success: false,
     });
-    expect(await slowRefused(now, () => Promise.resolve(succeeded(1)))).toStrictEqual(succeeded(1));
+    const passed = await slowRefused(now, () => Promise.resolve(succeeded(1)));
+    expect(passed).toStrictEqual(succeeded(1));
     await expect(slowRefused(now, () => Promise.reject(new Error("other")))).rejects.toThrow(
       "other",
     );

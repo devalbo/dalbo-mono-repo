@@ -138,7 +138,8 @@ describe("what a checkpoint leaves out", () => {
     await cli(at.fake, ...LINE, PAGE);
 
     // Assert
-    expect((await held(at))?.get(name(PAGE))).toBe("kept by hand\n");
+    const files = await held(at);
+    expect(files?.get(name(PAGE))).toBe("kept by hand\n");
   });
 
   it("never takes the store's own files or a half-written one, a folder named or not", async () => {

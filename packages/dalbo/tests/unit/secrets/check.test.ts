@@ -95,7 +95,8 @@ describe("an export the check refuses (Design 4; C3)", () => {
   it("refuses an export with no row, whatever else is given, and one it can't read (C3)", async () => {
     // Arrange
     const none = await exportedOf([]);
-    const strange = await zipWith({ ...textsOf(await exportOf()), "other.csv": "x\r\n" });
+    const exported = await exportOf();
+    const strange = await zipWith({ ...textsOf(exported), "other.csv": "x\r\n" });
 
     // Act
     const empty = checkOf(none, [], [file("/m/msg-1.md", "a line")]);

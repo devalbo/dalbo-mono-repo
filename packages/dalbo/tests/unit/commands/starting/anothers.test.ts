@@ -108,20 +108,25 @@ const ANOTHERS: readonly (readonly [
     "BRANCH_EXISTS",
     async (at) => {
       const changed = fileTextSchema.parse("{}");
-      at.git.grow(BRANCH, new Map([...(await planOf()), [path("package.json"), changed]]));
+      const plan = await planOf();
+      at.git.grow(BRANCH, new Map([...plan, [path("package.json"), changed]]));
     },
   ],
   [
     "its branch, its plan's commit adding another file",
     "BRANCH_EXISTS",
-    async (at) => void at.git.grow(BRANCH, new Map([...(await planOf()), ...more])),
+    async (at) => {
+      const plan = await planOf();
+      at.git.grow(BRANCH, new Map([...plan, ...more]));
+    },
   ],
   [
     "its branch, its plan put right by a second commit",
     "BRANCH_EXISTS",
     async (at) => {
       at.git.grow(BRANCH, new Map([[PLAN_PATH, fileTextSchema.parse("earlier")]]));
-      at.git.grow(BRANCH, await planOf());
+      const plan = await planOf();
+      at.git.grow(BRANCH, plan);
     },
   ],
   [
@@ -162,7 +167,8 @@ describe("a start by --in, with something of another's in its way", () => {
 
     // Act
     const by = await byIn(clean, START, { folder: TOP });
-    const results = [by, await byIn(own, START, { folder: TOP })];
+    const mine = await byIn(own, START, { folder: TOP });
+    const results = [by, mine];
 
     // Assert
     expect(results.map((each) => refusal(each)?.code)).toStrictEqual([
@@ -203,7 +209,8 @@ describe("a start by --in, not as an earlier try was", () => {
 
     // Act
     const by = await byIn(written);
-    const results = [by, await byIn(committed)];
+    const second = await byIn(committed);
+    const results = [by, second];
 
     // Assert
     expect(results.map((each) => refusal(each)?.code)).toStrictEqual([
@@ -235,12 +242,10 @@ describe("a start by --in, refused as one by hand is", () => {
 
     // Act
     const by = await byIn(at, { ...START, slice: id("slice-009") });
-    const results = [
-      by,
-      await byIn(at, { ...START, planFrom: path("/drafts/none.md"), title: null }),
-      await byIn(at, { ...START, slice: part }),
-      await byIn(at, { ...START, slice: part, onto }),
-    ];
+    const none = await byIn(at, { ...START, planFrom: path("/drafts/none.md"), title: null });
+    const inPart = await byIn(at, { ...START, slice: part });
+    const ontoPart = await byIn(at, { ...START, slice: part, onto });
+    const results = [by, none, inPart, ontoPart];
 
     // Assert
     expect(results.map((each) => refusal(each)?.code)).toStrictEqual([
@@ -265,7 +270,9 @@ describe("a part's start by --in", () => {
     worked.git.grow(branchNameSchema.parse(PART), more);
 
     // Act
-    const results = [await purposeIn(early, PART), await purposeIn(worked, PART, path("/w/part"))];
+    const first = await purposeIn(early, PART);
+    const next = await purposeIn(worked, PART, path("/w/part"));
+    const results = [first, next];
 
     // Assert
     expect(results.map((each) => refusal(each)?.code)).toStrictEqual([

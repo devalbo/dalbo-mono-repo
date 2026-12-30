@@ -195,7 +195,8 @@ describe("facts migrate refuses the JSON store before it's read", () => {
     expect(outcome.words).toMatch(
       /^dalbo: STORE_MISSING: store isn't in .*, and dalbo-store.json says it was made/u,
     );
-    expect((await migrated(TRIO, {})).words).toMatch(
+    const whole = await migrated(TRIO, {});
+    expect(whole.words).toMatch(
       /run it for each: DALBO_STORE=sqlite pnpm dalbo facts migrate, then DALBO_STORE=evolu pnpm dalbo facts migrate, then DALBO_STORE=jsonl-fs pnpm dalbo facts migrate$/u,
     );
   });

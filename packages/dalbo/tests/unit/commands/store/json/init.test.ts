@@ -188,7 +188,8 @@ describe("dalbo init's root, one it can't be, nothing made", () => {
 /** A fake with no store, the zip of a slice's row at `facts.zip`, and what the import is over. */
 const importOn = async (more: FakeOptions) => {
   const fake = fakeOn({ ...more });
-  fake.bytes.set(ZIP, await exportedOf([{ fact: sliceAddedFact(), author: CLANKER }]));
+  const exported = await exportedOf([{ fact: sliceAddedFact(), author: CLANKER }]);
+  fake.bytes.set(ZIP, exported);
   return fake;
 };
 

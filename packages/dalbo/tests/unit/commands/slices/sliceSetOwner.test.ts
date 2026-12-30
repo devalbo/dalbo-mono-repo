@@ -142,7 +142,8 @@ describe("slice set: refused", () => {
     const alone = set({ slice: SLICE, note: note("just this") });
 
     // Act, Assert
-    expect(plainResult(await updateSlice(fake.ctx, IN_REPO, WRITE, alone))).toStrictEqual({
+    const unset = await updateSlice(fake.ctx, IN_REPO, WRITE, alone);
+    expect(plainResult(unset)).toStrictEqual({
       success: false,
       error: {
         code: "NOTHING_TO_SET",
@@ -150,11 +151,13 @@ describe("slice set: refused", () => {
           "a note goes on a state or an owner set, not alone\ngive it with --state or --owner",
       },
     });
-    expect(
-      plainResult(
-        await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE, state: "building" })),
-      ),
-    ).toMatchObject({
+    const early = await updateSlice(
+      fake.ctx,
+      IN_REPO,
+      WRITE,
+      set({ slice: SLICE, state: "building" }),
+    );
+    expect(plainResult(early)).toMatchObject({
       success: false,
       error: { code: "SLICE_NOT_FOUND", message: "no slice slice-001\nadd it before setting it" },
     });

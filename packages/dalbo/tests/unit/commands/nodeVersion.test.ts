@@ -19,8 +19,10 @@ const on = (node: Node, nvmrc: Nvmrc) =>
     files: { ...workspaceFiles(), ...(nvmrc === null ? {} : { "/repo/.nvmrc": nvmrc }) },
   });
 
-const fits = async (node: Node, nvmrc: Nvmrc) =>
-  (await nodeFits(on(node, nvmrc).ctx, IN_REPO)).success;
+const fits = async (node: Node, nvmrc: Nvmrc) => {
+  const found = await nodeFits(on(node, nvmrc).ctx, IN_REPO);
+  return found.success;
+};
 
 /** A Node, and the `.nvmrc` it's held to. */
 type Pair = readonly [Node, Nvmrc];
@@ -48,7 +50,8 @@ describe("node version", () => {
 
   it("lets anything run outside a repo, without .nvmrc, or with one that isn't a number", async () => {
     // Act, Assert
-    expect((await nodeFits(fakeContext({ node: "20.0.0" }).ctx, IN_REPO)).success).toBe(true);
+    const outside = await nodeFits(fakeContext({ node: "20.0.0" }).ctx, IN_REPO);
+    expect(outside.success).toBe(true);
     await expect(fits("20.0.0", null)).resolves.toBe(true);
     await expect(fits("20.0.0", "lts/*")).resolves.toBe(true);
   });
@@ -57,7 +60,8 @@ describe("node version", () => {
 describe("node version, an older one", () => {
   it("refuses an older Node, naming both, and saying nvm use", async () => {
     // Act, Assert
-    expect(plainResult(await nodeFits(on("24.12.0", "26\n").ctx, IN_REPO))).toStrictEqual({
+    const refused = await nodeFits(on("24.12.0", "26\n").ctx, IN_REPO);
+    expect(plainResult(refused)).toStrictEqual({
       success: false,
       error: {
         code: "NODE_TOO_OLD",
@@ -98,7 +102,8 @@ describe('node version, compared whole (slice-029, Design 4; devalbo: "compare w
 
   it("refuses a Node below the pinned release, naming both, and saying nvm use", async () => {
     // Act, Assert
-    expect(plainResult(await nodeFits(on("26.14.0", "v26.15.1\n").ctx, IN_REPO))).toStrictEqual({
+    const refused = await nodeFits(on("26.14.0", "v26.15.1\n").ctx, IN_REPO);
+    expect(plainResult(refused)).toStrictEqual({
       success: false,
       error: {
         code: "NODE_TOO_OLD",

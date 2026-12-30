@@ -198,7 +198,8 @@ describe("slice start on a purpose subslice: refused, its parent's branch or its
     const fake = await withParent({});
 
     // Act, Assert
-    expect(refusalOf(await startIt(fake, {}))).toMatchObject({ code: "SLICE_NOT_FOUND" });
+    const unknown = await startIt(fake, {});
+    expect(refusalOf(unknown)).toMatchObject({ code: "SLICE_NOT_FOUND" });
   });
 
   it("writes nothing and asks git for nothing when the store refuses", async () => {

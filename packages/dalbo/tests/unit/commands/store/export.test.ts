@@ -56,20 +56,21 @@ describe("facts export", () => {
       "id,author,repoId,atTime,sliceId,sliceName,parentSliceId\r\n",
     );
     expect(Object.keys(written(fake)).at(-1)).toBe("manifest.json");
+    const files = await Promise.all(
+      FACT_TYPES.map(async (type) => {
+        const hash = await sha256Of(text(kinds[`${type}.csv`]));
+        return {
+          name: `${type}.csv`,
+          rows: 0,
+          sha256: hash,
+        };
+      }),
+    );
     expect(JSON.parse(String(manifest))).toStrictEqual({
       format: 1,
       repo: { id: "0123456789ab", name: "dalbo-mono-repo" },
       version: fake.ctx.facts.known.at(-1),
-      files: await Promise.all(
-        FACT_TYPES.map(async (type) => {
-          const hash = await sha256Of(text(kinds[`${type}.csv`]));
-          return {
-            name: `${type}.csv`,
-            rows: 0,
-            sha256: hash,
-          };
-        }),
-      ),
+      files,
     });
   });
 });

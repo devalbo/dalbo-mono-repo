@@ -66,7 +66,8 @@ describe("the config's repo (V38)", () => {
     const fake = rebuildFake(old, "sqlite", { seen });
 
     // Act
-    const { code, words } = await migrating(fake, null, "--reviewed", await reviewed(fake));
+    const hash = await reviewed(fake);
+    const { code, words } = await migrating(fake, null, "--reviewed", hash);
 
     // Assert
     expect(code, words).toBe(0);

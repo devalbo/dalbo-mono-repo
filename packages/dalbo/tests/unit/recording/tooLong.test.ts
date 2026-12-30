@@ -104,7 +104,8 @@ describe("a command a scrub takes past the most (A4)", () => {
     await expect(ranOf(fake, "slices")).resolves.toMatchObject({
       commandTyped: "dalbo slices <withheld>",
     });
-    expect((await cli(fake, "nosuch", ...relays)).code).toBe(2);
+    const unknown = await cli(fake, "nosuch", ...relays);
+    expect(unknown.code).toBe(2);
     await expect(ranOf(fake, null)).resolves.toMatchObject({ commandTyped: "dalbo <withheld>" });
   });
 });

@@ -69,7 +69,8 @@ describe("status --agent", () => {
 
     // Act
     const told = await cli(fake, "status", "--agent", "devalbo");
-    const said = [told.printed, (await cli(fake, "status", "--agent", "cl-zz9")).printed];
+    const nobody = await cli(fake, "status", "--agent", "cl-zz9");
+    const said = [told.printed, nobody.printed];
 
     // Assert
     expect(said).toStrictEqual([

@@ -48,7 +48,8 @@ const STOPPED: readonly Stopped[] = [
 describe("a checkpoint refused, nothing committed", () => {
   it("for a store with no JSON store", async () => {
     // Act, Assert
-    const refusal = await refusing(await recordsOver("sqlite", () => ({})));
+    const pair = await recordsOver("sqlite", () => ({}));
+    const refusal = await refusing(pair);
     expect(refusal).toMatch(refused("JSON_STORE_REQUIRED"));
   });
 
@@ -68,7 +69,8 @@ describe("a checkpoint refused, nothing committed", () => {
 
   it("for a path with no change, each named, however many times it was given", async () => {
     // Act
-    const refusal = await refusing(await records(), "docs/none.md", "docs/none.md", "docs/also.md");
+    const fake = await records();
+    const refusal = await refusing(fake, "docs/none.md", "docs/none.md", "docs/also.md");
 
     // Assert
     expect(refusal).toMatch(refused("PATH_NOT_CHANGED"));

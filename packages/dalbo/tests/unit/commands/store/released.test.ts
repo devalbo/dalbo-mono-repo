@@ -79,7 +79,8 @@ describe("an unreleased dalbo never migrates the shared store (V36)", () => {
     expect(outcome.words).toMatch(
       /^dalbo: DALBO_UNRELEASED: this dalbo isn't released: it has changes not committed in packages\/facts$/mu,
     );
-    expect((await ran(OLDER, "fails", MIGRATE)).words).toMatch(
+    const unsure = await ran(OLDER, "fails", MIGRATE);
+    expect(unsure.words).toMatch(
       /^dalbo: DALBO_UNRELEASED: this dalbo isn't released: git couldn't say whether it is: spawn git ENOENT$/mu,
     );
   });
@@ -103,9 +104,8 @@ describe("the shared store, known by its folder (V36)", () => {
       { storeDir: "/home/me/.local/share/../share/dalbo" },
       { storeDir: "/elsewhere", links: { "/elsewhere": "/home/me/.local/share/dalbo" } },
     ]) {
-      expect((await ranWith(OLDER, BY_COMMIT, MIGRATE, more)).words).toMatch(
-        /^dalbo: DALBO_UNRELEASED: /u,
-      );
+      const outcome = await ranWith(OLDER, BY_COMMIT, MIGRATE, more);
+      expect(outcome.words).toMatch(/^dalbo: DALBO_UNRELEASED: /u);
     }
   });
 });

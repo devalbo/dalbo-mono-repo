@@ -58,7 +58,8 @@ describe("a gap in the trio (slice-003a3, Design 5)", () => {
     inThePair(fake, THEM);
 
     // Act, Assert
-    expect(plainResult(await listed(fake))).toStrictEqual({
+    const read = await listed(fake);
+    expect(plainResult(read)).toStrictEqual({
       success: false,
       error: {
         code: "STORE_PARITY",
@@ -73,7 +74,8 @@ describe("a gap in the trio (slice-003a3, Design 5)", () => {
     fake.rows.sqlite.set(idOf(FACT, ME), { fact: FACT, author: ME });
 
     // Act, Assert
-    expect(plainResult(await listed(fake))).toMatchObject({
+    const read = await listed(fake);
+    expect(plainResult(read)).toMatchObject({
       error: {
         message: `the stores differ: sliceAdded slice-001 ${SHORT} isn't in evolu; sliceAdded slice-001 ${SHORT} isn't in jsonl-fs\ncopy what each is missing: pnpm dalbo facts copy --author cl-vk7`,
       },
@@ -137,7 +139,8 @@ describe("a write the trio refuses", () => {
     const fake = onTrio({ failing: "evolu" });
 
     // Act, Assert
-    expect(plainResult(await written(fake))).toStrictEqual({
+    const refused = await written(fake);
+    expect(plainResult(refused)).toStrictEqual({
       success: false,
       error: {
         code: "STORE_WRITE_FAILED",
@@ -149,7 +152,8 @@ describe("a write the trio refuses", () => {
 
   it("held by the JSON store and Evolu, says copying them to SQLite completes it", async () => {
     // Act, Assert
-    expect(plainResult(await written(onTrio({ failingCommit: true })))).toStrictEqual({
+    const held = await written(onTrio({ failingCommit: true }));
+    expect(plainResult(held)).toStrictEqual({
       success: false,
       error: {
         code: "STORE_WRITE_FAILED",

@@ -76,7 +76,8 @@ describe("slices: a started slice's branch made, changed or merged", () => {
       kind: "made",
       changed: true,
     });
-    expect(await seen(began(added("a.md")))).toStrictEqual({
+    const other = await seen(began(added("a.md")));
+    expect(other).toStrictEqual({
       kind: "other-plan",
       commit: COMMIT,
       added: [added("a.md")],

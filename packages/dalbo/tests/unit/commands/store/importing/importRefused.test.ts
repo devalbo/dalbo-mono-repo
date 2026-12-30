@@ -118,7 +118,8 @@ describe("facts import, refused for a zip or a row this dalbo can't take", () =>
     const zip = await zipWith(textsOf(exported), { version });
 
     // Act, Assert
-    expect(await refusal(into(zip))).toBe(
+    const refused = await refusal(into(zip));
+    expect(refused).toBe(
       `dalbo: IMPORT_OLDER: ${ZIP} was exported by an older dalbo, at ${version.name}\n  import it with a dalbo at that version, then bring the store up: pnpm dalbo facts migrate`,
     );
   });
@@ -160,13 +161,15 @@ describe("facts import, refused for another repo's zip", () => {
     expect(told.code).toBe(0);
 
     // Arrange
-    const other = await zipWith(textsOf(await exportedOf(FACTS)), {
+    const others = await exportedOf(FACTS);
+    const other = await zipWith(textsOf(others), {
       repo: { id: "fedcba987654", name: "other-repo" },
     });
     const fake = intoWith(other, { testStoreDir: "/scratch/store" });
 
     // Act, Assert
-    expect((await cli(fake, "facts", "import", "facts.zip")).code).toBe(0);
+    const again = await cli(fake, "facts", "import", "facts.zip");
+    expect(again.code).toBe(0);
     expect(fake.layout.written[0]?.repo).toBeNull();
   });
 });

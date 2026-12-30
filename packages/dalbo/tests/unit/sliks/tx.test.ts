@@ -71,7 +71,8 @@ describe("a message's page, and its text from a file (TX-01)", () => {
     fake.files.set("/elsewhere/words.md", "from afar");
 
     // Act, Assert
-    expect((await tx(fake, "--file", "/elsewhere/words.md", "--to", "cl-rv1")).code).toBe(0);
+    const fromFile = await tx(fake, "--file", "/elsewhere/words.md", "--to", "cl-rv1");
+    expect(fromFile.code).toBe(0);
   });
 });
 

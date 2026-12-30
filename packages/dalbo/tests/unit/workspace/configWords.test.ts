@@ -172,7 +172,8 @@ describe("a right file whose copy can't be written", () => {
     const { config, said } = over(holding("{}"), ABSENT);
 
     // Act, Assert
-    expect((await config.judged()).inForce).toBe("file");
+    const read = await config.judged();
+    expect(read.inForce).toBe("file");
     expect(said).toStrictEqual([
       "dalbo: config.json is right, and its copy, dalbo-config.backup.json, can't be written: EACCES. After a slip in it there'd be no right one to put back",
     ]);
@@ -201,6 +202,7 @@ describe("the copy a refusal points to", () => {
     ["one cut short", holding("{"), null],
   ])("%s", async (_case, copy, pointed) => {
     // Act, Assert
-    expect((await over(holding("{"), copy).config.judged()).copy).toStrictEqual(pointed);
+    const read = await over(holding("{"), copy).config.judged();
+    expect(read.copy).toStrictEqual(pointed);
   });
 });

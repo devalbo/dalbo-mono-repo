@@ -50,7 +50,8 @@ describe("a run called by hand: its writes, and a throw", () => {
       {},
       async (ctx) => {
         const joined = await joinedBy(ctx);
-        carried.push(joined, await joinedBy(ctx));
+        const again = await joinedBy(ctx);
+        carried.push(joined, again);
         return 0;
       },
       refuse,

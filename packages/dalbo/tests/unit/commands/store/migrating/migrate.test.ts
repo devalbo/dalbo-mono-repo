@@ -49,7 +49,8 @@ describe("facts migrate, one store a run (Design 2; devalbo: one store at a time
     const missing: StoreSeen = { ...SQLITE_OLDER, sqlite: "absent" };
 
     // Act, Assert
-    expect((await migrated(missing, { store: "sqlite" })).words).toMatch(/^dalbo: STORE_MISSING/u);
+    const stopped = await migrated(missing, { store: "sqlite" });
+    expect(stopped.words).toMatch(/^dalbo: STORE_MISSING/u);
   });
 });
 

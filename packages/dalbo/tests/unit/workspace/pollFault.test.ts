@@ -45,7 +45,8 @@ describe("poll, of a config that isn't right", () => {
     const told = await cli(fake, "poll", "cl-vk7");
     expect(told.printed.join("\n")).toContain("is it right?");
     expect([...fake.json.files.values()].join("\n")).toMatch(SEEN);
-    expect((await cli(fake, "poll", "cl-vk7")).printed.join("\n")).toContain("nothing new");
+    const again = await cli(fake, "poll", "cl-vk7");
+    expect(again.printed.join("\n")).toContain("nothing new");
   });
 });
 

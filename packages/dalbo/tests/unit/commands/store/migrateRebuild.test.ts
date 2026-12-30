@@ -114,7 +114,8 @@ describe("the second run refused, nothing moved", () => {
     await reviewed(fake);
 
     // Act, Assert
-    expect((await migrating(fake, "sqlite", "--reviewed", ANOTHERS_HASH)).words).toBe(
+    const refused = await migrating(fake, "sqlite", "--reviewed", ANOTHERS_HASH);
+    expect(refused.words).toBe(
       `dalbo: MIGRATE_NOT_REVIEWED: 0123456789ab isn't the review in ${FOLDER}, made at ${MADE_AT}\n  read ${FOLDER}/dalbo-store-migrating/review.md, which names its own hash, then run the command at its end`,
     );
     expect([fake.layout.rebuild.moved, fake.layout.imported]).toStrictEqual([[], []]);
@@ -133,8 +134,10 @@ describe("the second run refused, nothing moved", () => {
       `dalbo: MIGRATE_STORE_CHANGED: sqlite was written to since the review made at ${MADE_AT}: 1 rows\n  make the review again: pnpm dalbo facts migrate`,
     );
     expect(fake.layout.imported).toStrictEqual([]);
-    expect((await migrating(fake, "evolu", "--reviewed", hash)).code).toBe(0);
-    expect((await migrating(fake, "sqlite", "--reviewed", hash)).words).toBe(
+    const evolu = await migrating(fake, "evolu", "--reviewed", hash);
+    expect(evolu.code).toBe(0);
+    const again = await migrating(fake, "sqlite", "--reviewed", hash);
+    expect(again.words).toBe(
       `dalbo: MIGRATE_STORE_CHANGED: sqlite was written to since the review made at ${MADE_AT}: 1 rows\n  evolu is rebuilt already: put its backup back, ${ASIDE}-evolu-${String(Date.parse(MADE_AT))}, then make the review again`,
     );
   });
@@ -165,7 +168,8 @@ describe("the second run by an unreleased dalbo on the shared store", () => {
     const old = await oldRows();
     const reviewing = rebuildFake(old);
     const hash = await reviewed(reviewing);
-    const fake = rebuildFake(await oldRows(), "parity", {
+    const rows = await oldRows();
+    const fake = rebuildFake(rows, "parity", {
       code: { landed: { is: "not-landed", why: "commit" } },
     });
     fake.layout.rebuild.made = reviewing.layout.rebuild.made;
@@ -230,10 +234,8 @@ describe("the second run: a new.zip that can't be read", () => {
     const repo = { id: null, name: "dalbo-mono-repo" };
 
     // Act, Assert
-    for (const newZip of [
-      new TextEncoder().encode("not a zip"),
-      zipOf([...odd, await manifestFileOf(odd, repo, VERSION_2.at(-1))]),
-    ]) {
+    const manifest = await manifestFileOf(odd, repo, VERSION_2.at(-1));
+    for (const newZip of [new TextEncoder().encode("not a zip"), zipOf([...odd, manifest])]) {
       replaceNewZip(fake, newZip);
       const hash = await reviewHashOf(newZip);
       const done = await migrating(fake, "sqlite", "--reviewed", hash);
