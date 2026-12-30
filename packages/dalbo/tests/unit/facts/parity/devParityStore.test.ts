@@ -134,6 +134,7 @@ describe("DevParityStore on the real stores", () => {
 
     // Arrange
     const onlyEvolu = sliceAddedFact({ sliceId: "slice-002" });
+    const id = idOf(onlyEvolu, AGENT_B);
     const other = await evoluAlone(stores.evoluFolder, AGENT_B);
     await other.write([sliceAddedFact(), onlyEvolu]);
     await other[Symbol.asyncDispose]();
@@ -144,7 +145,7 @@ describe("DevParityStore on the real stores", () => {
     const both = await gapsSeen(stores);
     expect(byGapId(both)).toStrictEqual(
       byGapId([
-        { type: "sliceAdded", id: idOf(onlyEvolu, AGENT_B), missingFrom: "sqlite" },
+        { type: "sliceAdded", id, missingFrom: "sqlite" },
         { type: "sliceAdded", id: idOf(sliceAddedFact(), AGENT_B), missingFrom: "sqlite" },
         { type: "sliceAdded", id: idOf(sliceAddedFact(), AGENT_A), missingFrom: "evolu" },
       ]),
@@ -154,17 +155,13 @@ describe("DevParityStore on the real stores", () => {
     // One id held under two authors, as rows kept with their ids can be: its authors differ
     // (cl-rp1's finding 8 on slice-002a).
     const kept = sqliteAs(stores.sqliteFile, AGENT_A);
-    const theirs = { id: idOf(onlyEvolu, AGENT_B), author: AGENT_A, fact: onlyEvolu };
+    const theirs = { id, author: AGENT_A, fact: onlyEvolu };
     await kept.keep([theirs]);
     await kept[Symbol.asyncDispose]();
 
     // Act, Assert
     const after = await gapsSeen(stores);
-    expect(after).toContainEqual({
-      type: "sliceAdded",
-      id: idOf(onlyEvolu, AGENT_B),
-      missingFrom: "neither",
-    });
+    expect(after).toContainEqual({ type: "sliceAdded", id, missingFrom: "neither" });
   });
 });
 

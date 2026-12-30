@@ -22,7 +22,7 @@ What a command can clean here is clean, and each place it left was read by someb
 
 ## Done when
 
-- [ ] **None of these is left here,** but a place named at the hand-off with why:
+- [x] **None of these is left here,** but a place named at the hand-off with why:
 
   | The codemod       | The lint's rule          | Here now                                                  |
   | ----------------- | ------------------------ | --------------------------------------------------------- |
@@ -30,9 +30,9 @@ What a command can clean here is clean, and each place it left was read by someb
   | `await-alone`     | `await-stands-alone`     | the most of 1,464 in dalbo's tests; counted as it's begun |
   | `strict-equal`    | `prefer-strict-equal`    | 1,213 of 1,444                                            |
 
-- [ ] **Every test there was is there, by its own title, and passes.** What it checks is the same or stricter, never less.
-- [ ] **Anyone can make the codemods' commits again,** from the commands in this plan and `codemods.json`, and get the same files.
-- [ ] No count of any list has risen, and none is loosened.
+- [x] **Every test there was is there, by its own title, and passes.** What it checks is the same or stricter, never less.
+- [x] **Anyone can make the codemods' commits again,** from the commands in this plan and `codemods.json`, and get the same files.
+- [x] No count of any list has risen, and none is loosened.
 
 ## Design and contracts
 
@@ -87,10 +87,22 @@ This is one. A builder, and a reviewer who isn't the builder.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                               | Commit                             | Verified by                                                                                       | Came back                                   |
+| ---------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Names, and the splits              | `4974cd00`, `f7dda8f4`             | cl-rp1: the whole sequence tried in a throwaway clone, before and after the splits                | 12 blocks too long, split                   |
+| The codemods, 33 commits           | to `ba77f560`                      | cl-rp1: typecheck, and all 3,243 unit tests                                                       | nothing                                     |
+| By hand                            | `4a8b6981`, `f2a975fd`, `a5121bbb` | cl-rp1: every changed file's tests; none of the files is on the plain-types list                  | one function too near its length, shortened |
+| The candidate with slice-056 in it | `52a7b57b`                         | cl-rp1: no clash, and no new place for the three rules                                            | nothing                                     |
+| All of it                          | `0348dd08`                         | cl-rp1: 3,243 unit tests with coverage at 100%; each title traced; ten changed tests made to fail | nothing                                     |
 
 ## What went differently from the plan, and why
+
+- **Every place is gone,** so none is named as left. No place rests on a `pure` row, as there's none.
+- **Twelve tests are under a `describe` of another name,** as theirs were split for length; each keeps its own title. One test of `cli/main` was split in two, so there's one more.
+- **No test failed for being strict,** so there was nothing to put right after `strict-equal`.
+- **Two `.not.toEqual` in `startIn.test.ts`** are `.not.toStrictEqual` now, after a line that holds the two results to be the same before anything is changed. So the only difference each can find is the one it planted.
+- **Four files of `facts/parity` are slice-062f's too.** They're done here by hand, so that this slice is whole. Where the two meet, that slice's are taken, and the places done again (Design 7).
+- **No whole `pnpm check`,** nor its time before and after: devalbo's rule for hand-offs, 2026-12-29, is every static check, `pnpm quick`, and every test of each package changed; and of times, the same day, "stop being so interested in timings as gates".
 
 ## Closeout
 
@@ -103,4 +115,5 @@ This is one. A builder, and a reviewer who isn't the builder.
 - **2026-12-28 (UTC):** counted and drafted. The second version: `required-parameter` once and last, every codemod before anything by hand, and names settled first (cl-vk7/716).
 - **2026-12-28 (UTC):** agreed by cl-ops1 (1091), cl-rp1 (806), cl-rv1 (880) and cl-vk7 (716). 45 lines put right to 49, and 294 for a file.
 - **2026-12-28 (UTC):** approved by devalbo, added, and handed to cl-ops1's build queue.
-- **Next:** its build.
+- **2026-12-30 (UTC):** built by cl-rp1, on slice-057g's `7d5fc723` and the candidate `0244aaf1`.
+- **Next:** its review.

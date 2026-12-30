@@ -104,12 +104,9 @@ describe("the two ways compared", () => {
 
     // Assert
     const other = endOf(hand);
-    expect(() => {
-      expect({ ...end, steps: fewer }).toStrictEqual(other);
-    }).toThrow("to strictly equal");
-    expect(() => {
-      expect({ ...end, states }).toStrictEqual(other);
-    }).toThrow("to strictly equal");
+    expect(end).toStrictEqual(other);
+    expect({ ...end, steps: fewer }).not.toStrictEqual(other);
+    expect({ ...end, states }).not.toStrictEqual(other);
   });
 });
 
