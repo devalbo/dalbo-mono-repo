@@ -32,7 +32,7 @@ const NOT_LOOKED_AT: Readonly<Partial<Record<string, Why>>> = {
   "IMPORT-R9d": "not-all-together",
   // Left a migration behind, by a refusal or by what's asked.
   "MIGRATE-12": "not-current",
-  "MIGRATE-13": "not-current",
+  "MIGRATE-61": "not-current",
   "MIGRATE-J4": "not-current",
 };
 

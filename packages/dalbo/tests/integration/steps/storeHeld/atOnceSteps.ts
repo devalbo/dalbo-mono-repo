@@ -31,3 +31,9 @@ Then("each of them exits 0", (world: Scenario) => {
     story,
   ).toEqual([]);
 });
+
+// The others may each go either way, by which had the lock first.
+Then("the first of these exits 0", (world: Scenario) => {
+  const [first] = together.get(world) ?? [];
+  expect(first?.code, `${first?.stdout ?? ""}${first?.stderr ?? ""}`).toBe(0);
+});
