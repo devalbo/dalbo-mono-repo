@@ -147,4 +147,46 @@ export const RENAMED: readonly RenameCase[] = [
         'import type { Keeping } from "./keeping.ts";\nexport interface Other {\n  readonly opened: number;\n}\nexport const both = (k: Keeping, o: Other) => k.openedFor + o.opened;\n',
     },
   },
+  {
+    ...MEMBER,
+    title: "a member taken apart and then used, where the file has something else of the new name",
+    files: {
+      [FILE]: KEEPING,
+      [USE]:
+        'import type { Keeping } from "./keeping.ts";\nconst openedFor = 5;\nexport const other = openedFor + 1;\nexport const read = (k: Keeping) => {\n  const { opened } = k;\n  return opened + other;\n};\n',
+    },
+    after: {
+      [FILE]: KEPT,
+      [USE]:
+        'import type { Keeping } from "./keeping.ts";\nconst openedFor = 5;\nexport const other = openedFor + 1;\nexport const read = (k: Keeping) => {\n  const { openedFor: opened } = k;\n  return opened + other;\n};\n',
+    },
+  },
+  {
+    ...MEMBER,
+    title: "a member taken apart by a name of its own, which it keeps",
+    files: {
+      [FILE]: KEEPING,
+      [USE]:
+        'import type { Keeping } from "./keeping.ts";\nconst openedFor = 5;\nexport const other = openedFor + 1;\nexport const read = (k: Keeping) => {\n  const { opened: mine } = k;\n  return mine + other;\n};\n',
+    },
+    after: {
+      [FILE]: KEPT,
+      [USE]:
+        'import type { Keeping } from "./keeping.ts";\nconst openedFor = 5;\nexport const other = openedFor + 1;\nexport const read = (k: Keeping) => {\n  const { openedFor: mine } = k;\n  return mine + other;\n};\n',
+    },
+  },
+  {
+    ...MEMBER,
+    title: "a member taken apart and given again, by its new name to its own type alone",
+    files: {
+      [FILE]: KEEPING,
+      [USE]:
+        'import type { Keeping } from "./keeping.ts";\nexport const again = (k: Keeping): Keeping => {\n  const { opened } = k;\n  return { opened };\n};\nexport const plain = ({ opened }: Keeping) => ({ opened });\n',
+    },
+    after: {
+      [FILE]: KEPT,
+      [USE]:
+        'import type { Keeping } from "./keeping.ts";\nexport const again = (k: Keeping): Keeping => {\n  const { openedFor: opened } = k;\n  return { openedFor: opened };\n};\nexport const plain = ({ openedFor: opened }: Keeping) => ({ opened });\n',
+    },
+  },
 ];
