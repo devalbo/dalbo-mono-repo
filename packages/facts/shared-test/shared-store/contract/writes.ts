@@ -157,15 +157,12 @@ const refusedWithinABody = (kind: SharedStore, fresh: Fresh): void => {
   );
 };
 
-/** What a list gives after a body that threw, as THROWN_BODY says it. */
+const THROWN = slice("before it threw");
+
+/** What a list gives of what a body wrote before it threw, as THROWN_BODY says it. */
 const leftBy = async (store: FactStore<DalboFacts>): Promise<ThrownBody> => {
-  try {
-    const listed = await store.list("sliceAdded");
-    return listed.length === 0 ? "undone" : "kept";
-  } catch (error) {
-    if (error instanceof Error && error.constructor.name === "StoreParityError") return "differs";
-    throw error;
-  }
+  const listed = await store.list("sliceAdded");
+  return listed.some(({ sliceName }) => sliceName === THROWN.sliceName) ? "kept" : "undone";
 };
 
 const throwingAfterAWrite = (kind: SharedStore, fresh: Fresh): void => {
@@ -181,15 +178,17 @@ const throwingAfterAWrite = (kind: SharedStore, fresh: Fresh): void => {
       // Act
       const refusal = await refusalOf(
         store.exclusive(async () => {
-          await store.write([sliceAddedFact()]);
+          await store.write([THROWN]);
           throw thrown;
         }),
       );
       const left = await leftBy(store);
+      await store.write([slice("after it threw")]);
+      const leftThen = await leftBy(store);
 
       // Assert
       expect(refusal).toBe(thrown);
-      expect(left).toBe(THROWN_BODY[kind]);
+      expect([left, leftThen]).toStrictEqual([THROWN_BODY[kind], THROWN_BODY[kind]]);
     },
   );
 };

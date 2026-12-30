@@ -9,6 +9,7 @@ import {
 import type {
   ParityGap,
   SaysOfItself,
+  SaysWhatItNeverTakes,
   WriteHoldingStore,
   WriteUndoingStore,
 } from "dalbo-store-interface";
@@ -19,7 +20,7 @@ type CopiedBy = ParityGap["copiedBy"];
 
 /** The store that's written last of those that keep at once, so nothing is asked of it but to write. */
 export interface LastStore<S extends FactSchemas<S>> {
-  readonly store: FactStore<S> & Look<S> & AskedById<S> & SaysOfItself;
+  readonly store: FactStore<S> & Look<S> & AskedById<S> & SaysOfItself & SaysWhatItNeverTakes<S>;
   /** Who may copy a fact into it: said by whoever puts the stores together, since it can't be told from what it does. */
   readonly copiedBy: CopiedBy;
 }

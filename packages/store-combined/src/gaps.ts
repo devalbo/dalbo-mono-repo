@@ -88,3 +88,15 @@ export const gapsIn = <Row extends Compared>(
     stores.flatMap((each) => gapOf(type, first, each)),
   );
 };
+
+/** Every row that any of them has, once each: all of the first's, and what it lacks as the next that has it does. */
+export const everyRowIn = <Row extends { readonly id: FactId }>(
+  lists: readonly (readonly Row[])[],
+): readonly Row[] => {
+  const had = new Set<FactId>();
+  return lists.flatMap((rows) => {
+    const more = rows.filter(({ id }) => !had.has(id));
+    for (const { id } of more) had.add(id);
+    return more;
+  });
+};

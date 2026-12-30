@@ -27,6 +27,7 @@ export {
   nextTopId,
   parentOf,
   purposeChild,
+  purposeOf,
   purposeSubsliceOf,
   sliceFolderOf,
 } from "#src/basics/sliceIds.ts";
@@ -221,7 +222,7 @@ export {
   type ShortHolds,
   shortHoldsOver,
 } from "#src/stores/shortHolds.ts";
-export { heldBy } from "#src/stores/holding/heldBy.ts";
+export { heldBy, whoseCommand } from "#src/stores/holding/heldBy.ts";
 export { namedOnce, noted, watching } from "#src/stores/holding/watching.ts";
 export { lockFileOf, notHad, StoreLocked } from "#src/stores/storeLocked.ts";
 export {

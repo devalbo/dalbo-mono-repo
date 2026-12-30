@@ -37,7 +37,7 @@ export const EVERY_STORE: Rows = {
   "refused-changes-nothing": {
     inFull: "A write that's refused leaves the store as it was",
     leftOut:
-      "A write that was done, in a command that then fails, is undone by SQLite alone, and the other two keep it. In a set that's together-or-told's.",
+      "A write that was done, in a command that then fails, is undone by SQLite alone, and the other two keep it, till the next write puts it back in SQLite. In a set that's together-or-told's.",
     from: [PRINCIPLES.failLoudly, SQLITE.allOrNone, EVOLU.undone],
     neededBy: ["every-write"],
   },

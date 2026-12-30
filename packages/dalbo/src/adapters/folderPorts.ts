@@ -2,6 +2,7 @@ import type { HoldingLock } from "#src/facts/storeHolding.contract.ts";
 import type { Backup, Backups, BackupOf, BackupPath } from "#src/facts/layout/backup.ts";
 import type {
   Agent,
+  AskedById,
   Clock,
   LockHold,
   Locked,
@@ -22,6 +23,7 @@ import type {
   EveryRow,
   FailedWhere,
   ListFound,
+  Met,
   Migration,
   SaysOfItself,
   StillCurrent,
@@ -38,6 +40,7 @@ import type { ConfigAt } from "#src/workspace/configPorts.ts";
 import type { StoreSeen, JudgedStore } from "#src/facts/layout/version.ts";
 import type { EvoluDatabase } from "dalbo-store-evolu";
 import type { SqliteStore } from "dalbo-store-sqlite";
+import type { WriteNotes } from "#src/adapters/opening/writeNotes.ts";
 
 /**
  * The store folder's part of `Facts` (slice-003a2c): what's in it, its lock, a store made, filled,
@@ -62,6 +65,8 @@ export interface FolderPorts {
   readonly holdingLock: HoldingLock;
   /** The folder's lock, for stores put together that have none of their own to take it: under `held` where it's given (slice-062f, Design 2). */
   readonly lockedIn: (folder: StoreFolder, held: LockHold | null) => Locked;
+  /** The notes of the folder's writes, for the stores put together: a store opened alone makes none (slice-062g, Design 1). */
+  readonly writeNotesIn: (folder: StoreFolder) => WriteNotes;
   /** Makes a store whole in `folder`, then closes it: `dalbo init`'s alone (choice 3). */
   readonly make: (folder: StoreFolder, store: DatabaseStore, author: Agent) => Promise<void>;
   /** A lost SQLite file filled apart, then put in its place: `facts copy`'s (choice 9). */
@@ -117,7 +122,7 @@ export interface FolderPorts {
 /**
  * Which store to open, as whom, and the relay its author's Evolu database syncs through.
  */
-export interface StoreChoice {
+export interface OneChosen {
   readonly kind: StoreType;
   readonly author: Agent;
   readonly relay: RelayAddress;
@@ -127,12 +132,26 @@ export interface StoreChoice {
   readonly stillCurrent: StillCurrent;
 }
 
+/** The stores together, chosen: they meet the writes that were stopped, and a store opened alone meets none (slice-062g). */
+export interface TogetherChosen extends OneChosen {
+  readonly kind: "parity";
+  /** Told of each write that was stopped, as it's met. */
+  readonly met: (met: Met) => void;
+}
+interface AloneChosen extends OneChosen {
+  readonly kind: Exclude<StoreType, TogetherChosen["kind"]>;
+}
+export type StoreChoice = AloneChosen | TogetherChosen;
+
 /** What of the choice the JSON store is opened with, and what Evolu is. */
 export type JsonChoice = Pick<StoreChoice, "author" | "held" | "stillCurrent">;
 export type EvoluChoice = Pick<StoreChoice, "author" | "relay">;
 
-/** A store as it's opened: what a command's two calls are made of, with it (slice-033c). */
-export type OpenedStore = FactStore<DalboFacts> & Readings<DalboFacts> & SaysOfItself;
+/** A store as it's opened: what a command's two calls are made of, with it (slice-033c), and its rows by their ids (slice-062g). */
+export type OpenedStore = FactStore<DalboFacts> &
+  Readings<DalboFacts> &
+  AskedById<DalboFacts> &
+  SaysOfItself;
 
 /** The store that keeps pages, and the folder it keeps them in. */
 export interface PagesStoreAt extends PagesStore {

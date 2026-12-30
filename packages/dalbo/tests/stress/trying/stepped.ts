@@ -8,7 +8,9 @@ import type { RunHere, Typed } from "./oneTry.ts";
 
 /** A slice added with its writer's steps counted, for STRESS-04 (slice-031e). */
 
-const MODULE = pathToFileURL(join(import.meta.dirname, "..", "killing", "killedAtAStep.ts")).href;
+const MODULE = pathToFileURL(
+  join(import.meta.dirname, "../../helpers/git/partway/killedAtAStep.ts"),
+).href;
 /** With an owner, it's two rows, so one left half there can be seen. */
 export const adding = (name: Typed[number]): Typed => [
   "slice",

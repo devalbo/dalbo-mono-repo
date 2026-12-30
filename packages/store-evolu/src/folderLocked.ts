@@ -1,5 +1,6 @@
 import {
   addedSinceIn,
+  type AskedById,
   lockedOver,
   type Locking,
   type DalboFacts,
@@ -17,9 +18,9 @@ import type { SaysOfItself } from "dalbo-store-interface";
  * refused. A list takes no lock, and nor do its kinds read together, but where they won't settle (slice-033c). In a pair or the trio, parity's order holds instead (`openEvolu`).
  */
 export const folderLocked = (
-  store: FactStore<DalboFacts> & Look<DalboFacts> & SaysOfItself,
+  store: FactStore<DalboFacts> & Look<DalboFacts> & AskedById<DalboFacts> & SaysOfItself,
   by: Locking,
-): FactStore<DalboFacts> & Readings<DalboFacts> & SaysOfItself => {
+): FactStore<DalboFacts> & Readings<DalboFacts> & AskedById<DalboFacts> & SaysOfItself => {
   const { locking, exclusive } = lockedOver(by);
   return {
     ...store,

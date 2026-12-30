@@ -9,11 +9,14 @@ import { z } from "zod";
  * Loaded before dalbo, by `--import`: counts each step of a writer, and kills it before the one it's told (slice-031e,
  * STRESS-04). A step is a file changed by `node:fs`, or a statement that changes something, by `node:sqlite` or by
  * Evolu's own driver, a compiled SQLite that goes by neither. `TEST_STEPS` names the file each step is written to, a
- * line each; `TEST_KILLED_AT` is the step it's killed before, and with none it only counts.
+ * line each; `TEST_KILLED_AT` is the step it's killed before, or `TEST_KILLED_BEFORE` a pattern of what it does, for the
+ * first that matches (slice-062g); with neither it only counts.
  */
 
-const { TEST_STEPS: LOG = "", TEST_KILLED_AT = "0" } = process.env;
+const { TEST_STEPS: LOG = "", TEST_KILLED_AT = "0", TEST_KILLED_BEFORE } = process.env;
 const KILLED_AT = Number(TEST_KILLED_AT);
+/** One that matches nothing, where none's given. */
+const KILLED_BEFORE = new RegExp(TEST_KILLED_BEFORE ?? "(?!)", "u");
 const { appendFileSync } = fs;
 
 /** What a call is given first, or what it does, in words: a path, a statement, or a query of Evolu's, by its `sql`. */
@@ -60,7 +63,8 @@ const step = (does: Words): void => {
   taken.push(does);
   whole(does, () => {
     appendFileSync(LOG, `${taken.length} ${does}\n`);
-    if (taken.length === KILLED_AT) process.kill(process.pid, "SIGKILL");
+    if (taken.length === KILLED_AT || KILLED_BEFORE.test(does))
+      process.kill(process.pid, "SIGKILL");
   });
 };
 

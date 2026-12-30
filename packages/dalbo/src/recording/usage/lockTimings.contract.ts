@@ -1,6 +1,7 @@
 import {
   type CommandName,
   type HeldLock,
+  type DalboVersion,
   type HolderNaming,
   type LockTimes,
   type LockTiming,
@@ -22,6 +23,7 @@ import {
 } from "dalbo-facts";
 import { z } from "zod";
 import type { Inferred } from "dalbo-brands";
+import type { KilledIn } from "#src/recording/trouble/killed/lookedFirst.ts";
 import type { Context } from "#src/adapters/ports.ts";
 import type { CommandResult } from "#src/commands/result.ts";
 import type { ReadArgs } from "#src/commands/storeAccess.ts";
@@ -81,6 +83,10 @@ export interface FactsTimed extends FactsGiven {
   readonly lockTimes: LockTimes;
   /** Who has each lock, and who this command is (slice-033d1). */
   readonly naming: HolderNaming;
+  /** Which dalbo this is, for a write's note (slice-062g). */
+  readonly version: () => Promise<DalboVersion>;
+  /** The log of killed commands in a store's folder (slice-062g): what comes of the write one left is told to it. */
+  readonly killedIn: KilledIn;
 }
 
 /** slice-033's, each given a `LockTiming`: in place of the clock where it had one, last where it had none. */

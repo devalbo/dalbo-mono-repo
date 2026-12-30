@@ -4,7 +4,7 @@ import type { ParityGap, StoreParityError } from "dalbo-store-interface";
 import { type RowAt, rowAt, rowRefusedIn, whyOf } from "dalbo-facts";
 import type { CommandError, Refused } from "#src/commands/result.ts";
 import type { SignedAs } from "#src/commands/storeAccess.ts";
-import { differing, gapWords } from "./faultsFound.ts";
+import { differing, gapWords, unreadableSaid } from "./faultsFound.ts";
 import { refusedFault, type Refusing } from "./refusedFault.ts";
 import { suggested } from "#src/catalog/said.ts";
 import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
@@ -28,6 +28,14 @@ const over = (row: RowAt | null): Pick<CommandError, "row"> => (row === null ? {
 const firstOf = ({ gaps: [gap] }: StoreParityError): Pick<CommandError, "row"> =>
   over(gap === undefined ? null : rowAt({ ...gap.fact, type: gap.type }, gap.author));
 
+/** What to do of gaps: copied, each by whoever can. */
+const mendedBy = ({ gaps }: StoreParityError, writer: SignedAs): ShownWords =>
+  shownWords(
+    gaps.some((gap) => gap.missingFrom === "neither")
+      ? "a fact under two authors is a store gone wrong: start the stores again"
+      : `copy what each is missing: ${[...new Set(gaps.map((gap) => copierOf(writer, gap)))].join(", then ")}`,
+  );
+
 /**
  * The stores differ: each fact one holds and another doesn't, then what to do: copy them over,
  * each by whoever can (slice-002a2, Designs 1 and 5; cl-rv1's validation, 2026-12-11: the copy
@@ -37,9 +45,7 @@ export const parityRefusal = (error: StoreParityError, writer: SignedAs): Refuse
   success: false,
   error: {
     code: "STORE_PARITY",
-    message: error.gaps.some((gap) => gap.missingFrom === "neither")
-      ? message`the stores differ: ${error.gaps.map((gap) => gapWords(gap)).join("; ")}${lineBreak()}a fact under two authors is a store gone wrong: start the stores again`
-      : message`the stores differ: ${error.gaps.map((gap) => gapWords(gap)).join("; ")}${lineBreak()}copy what each is missing: ${[...new Set(error.gaps.map((gap) => copierOf(writer, gap)))].join(", then ")}`,
+    message: message`the stores differ: ${error.gaps.map((gap) => gapWords(gap)).join("; ")}${unreadableSaid(error)}${lineBreak()}${mendedBy(error, writer)}`,
     fault: differing(error),
     ...firstOf(error),
   },
@@ -47,11 +53,9 @@ export const parityRefusal = (error: StoreParityError, writer: SignedAs): Refuse
 
 /**
  * A write refused, said with what to do (slice-003a1, implementation, chosen 3): held by the other
- * stores, SQLite's COMMIT having failed after they stored, copying them to SQLite completes the
- * write, so running it again would make another; the JSON store's undo failed, it may hold them, so
- * the same; anything else wasn't written, undone in every store when one refused, so it's run again
- * (Design 5). For `writeTo`, and for a COMMIT failing at the end of `exclusive`, after the body
- * (`signAndWriteWith`).
+ * stores, or perhaps, its undo having failed, the next write finishes it by its note, so running it again would make
+ * another (slice-062g, Design 9); anything else wasn't written, undone in every store when one refused, so it's run again
+ * (Design 5). For a COMMIT failing at the end of `exclusive` too, after the body.
  */
 export const refusalOf = (error: unknown, asMe: ShownWords, write: Refusing): Refused => {
   if (error instanceof ConfigInvalid) return { success: false, error: error.refusal };
@@ -68,10 +72,8 @@ export const refusalOf = (error: unknown, asMe: ShownWords, write: Refusing): Re
   });
   // Held, or perhaps: written in part, for a command that goes on after its facts to say so.
   switch (after.is) {
-    case "copy-over": {
-      const copying = suggested("facts copy", [], asMe);
-      return refused(shownWords(`${after.since}: ${copying}`), { partly: true });
-    }
+    case "next-write-finishes":
+      return refused(after.since, { partly: true });
     case "look-first": {
       const look = suggested("slices", [], asMe);
       return refused(shownWords(`look for them before running it again: ${look}`), {

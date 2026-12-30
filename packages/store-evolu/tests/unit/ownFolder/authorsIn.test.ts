@@ -75,6 +75,7 @@ describe("a database open to read", () => {
       // Act, Assert
       await expect(reader.write([stateSetFact()])).rejects.toThrow(refused);
       await expect(reader.keep([])).rejects.toThrow(refused);
+      expect(reader.neverTakes([])?.message).toBe(refused);
       await expect(reader.exclusive(() => reader.list("sliceAdded"))).resolves.toHaveLength(1);
       await expect(reader.list("sliceStateSet")).resolves.toStrictEqual([]);
       await reader[Symbol.asyncDispose]();

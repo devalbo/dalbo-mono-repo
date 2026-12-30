@@ -42,12 +42,13 @@ export const keptInSchema = z.enum(["kept", "not-kept", "perhaps"]);
 
 /**
  * What's to be done about a write that failed. The store says which; the command puts its own words to it, and the command to type, which no store knows.
- * `copy-over`'s `since` is the store's words for why, up to the command: "evolu and jsonl-fs took them, so copying them to sqlite completes the write".
+ * `next-write-finishes`' `since` is the store's words for it: "it's kept, and the next write puts it in sqlite too: don't run it again" (slice-062g, Design 9).
  */
 export const afterFailureSchema = z.discriminatedUnion("is", [
   /** Nothing has it: run it again. */
   z.strictObject({ is: z.literal("run-again") }),
-  z.strictObject({ is: z.literal("copy-over"), since: shownWordsSchema }),
+  /** Some store has it, or may, and its note is there: running it again would make another. */
+  z.strictObject({ is: z.literal("next-write-finishes"), since: shownWordsSchema }),
   /** The one store there is may have it: look before running it again. */
   z.strictObject({ is: z.literal("look-first") }),
 ]);
