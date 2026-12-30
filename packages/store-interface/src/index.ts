@@ -94,3 +94,19 @@ export {
 export { problemSaid } from "#src/saying/problemSaid.ts";
 export { storesSaid } from "#src/saying/storesSaid.ts";
 export { writesToOf } from "#src/saying/writesTo.ts";
+export {
+  type EndedNote,
+  type EndedNotes,
+  type FinishedNote,
+  type GoingNote,
+  type Met,
+  metSchema,
+  type Note,
+  type NotedRow,
+  type NoteFound,
+  type NoteName,
+  noteNameSchema,
+  noteSchema,
+  type NotesUnderTheLock,
+  type SameThing,
+} from "#src/saying/stoppedWrite.contract.ts";
