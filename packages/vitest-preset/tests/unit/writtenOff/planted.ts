@@ -26,7 +26,7 @@ interface Ran {
 /** Its exit, all it said, and the tests it refused, each as its file and name. */
 export const runOver = (
   files: Readonly<Record<z.input<typeof testFileSchema>, Text>>,
-  { words = [], run = "check" }: Asked = {},
+  { words = [], run = "check" }: Asked,
 ): Ran => {
   // A folder deeper: a run looks beside its package for others (preset.test.ts, packageWith).
   const root = join(tempFolder("planted-"), "package");

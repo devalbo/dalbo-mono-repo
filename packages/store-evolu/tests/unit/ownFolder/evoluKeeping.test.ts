@@ -125,9 +125,9 @@ describe("Evolu's rows as they were written, and as an export has them", () => {
     async () => {
       // Arrange
       const folder = emptyFolder();
-      const { type: _type, ...fields } = factOf("runStarted");
+      const { type: _type, ...fields } = factOf("runStarted", {});
       await using store = await keptIn(folder).opened(AGENT_A);
-      await store.write([factOf("runStarted")]);
+      await store.write([factOf("runStarted", {})]);
 
       // Act
       const rows = await keptIn(folder).rowsAsWritten(new Map([[RUN_STARTED, FACTS.runStarted]]));

@@ -24,7 +24,7 @@ const FACTS: Run["changes"][number] = {
   what: "internals-only",
   usedBy: USERS,
 };
-const runOf = (over: Over = {}): QuickRun =>
+const runOf = (over: Over): QuickRun =>
   quickRunSchema.parse({
     changes: [FACTS],
     tasks: [task("facts:quick-unit", "passed"), task("dalbo:quick-unit", "cached")],
@@ -43,7 +43,7 @@ const runOf = (over: Over = {}): QuickRun =>
     took: 17.2,
     ...over,
   });
-const said = (over?: Over, before: readonly z.input<typeof secondsSchema>[] = []) =>
+const said = (over: Over, ...before: readonly z.input<typeof secondsSchema>[]) =>
   quickSaid(
     runOf(over),
     before.map((took) => secondsSchema.parse(took)),
@@ -52,7 +52,7 @@ const said = (over?: Over, before: readonly z.input<typeof secondsSchema>[] = []
 describe("a quick run, by what changed", () => {
   it("says what changed, what ran, and all it left out", () => {
     // Act, Assert
-    expect(said({ tasks: [task("facts:quick-unit", "passed")] }, [15, 20, 17.4])).toStrictEqual({
+    expect(said({ tasks: [task("facts:quick-unit", "passed")] }, 15, 20, 17.4)).toStrictEqual({
       lines: [
         "quick: dalbo-facts, internals only since it last passed",
         "usually 15 to 20 s (last 3 runs)",
@@ -97,8 +97,8 @@ describe("a quick run, by what changed", () => {
 describe("a quick run, by what it usually takes", () => {
   it("says what usually it takes, by one run or by several the same", () => {
     // Act, Assert
-    expect(said({}, [15]).lines).toContain("usually 15 s (last run)");
-    expect(said({}, [15.1, 15.3]).lines).toContain("usually 15 s (last 2 runs)");
+    expect(said({}, 15).lines).toContain("usually 15 s (last run)");
+    expect(said({}, 15.1, 15.3).lines).toContain("usually 15 s (last 2 runs)");
   });
 });
 

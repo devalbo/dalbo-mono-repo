@@ -70,12 +70,12 @@ describe(
         await expect(stat(copy.cache)).rejects.toThrow("ENOENT");
 
         // Act, Assert
-        await expect(dalboAt(copy.bin, workspace, ["help"])).resolves.toStrictEqual(without);
+        await expect(dalboAt(copy.bin, workspace, ["help"], {})).resolves.toStrictEqual(without);
         const files = await filesIn(copy.cache);
         expect(files.length).toBeGreaterThan(0);
-        await expect(dalboAt(copy.bin, workspace, ["help"])).resolves.toStrictEqual(without);
+        await expect(dalboAt(copy.bin, workspace, ["help"], {})).resolves.toStrictEqual(without);
         await expect(
-          dalboAt(copy.bin, workspace, ["slices", "--author", "devalbo"]),
+          dalboAt(copy.bin, workspace, ["slices", "--author", "devalbo"], {}),
         ).resolves.toStrictEqual(slices);
       },
     );
@@ -88,13 +88,13 @@ describe(
         const copy = await copyOfDalbo();
         const workspace = await freshWorkspace();
         const without = await helpWithout(copy, workspace);
-        await dalboAt(copy.bin, workspace, ["help"]);
+        await dalboAt(copy.bin, workspace, ["help"], {});
         const files = await filesIn(copy.cache);
         expect(files.length).toBeGreaterThan(0);
         await damage(files);
 
         // Act, Assert
-        await expect(dalboAt(copy.bin, workspace, ["help"])).resolves.toStrictEqual(without);
+        await expect(dalboAt(copy.bin, workspace, ["help"], {})).resolves.toStrictEqual(without);
       },
     );
   },
@@ -116,7 +116,7 @@ describe(
         await chmod(copy.cache, 0o555);
 
         // Act, Assert
-        await expect(dalboAt(copy.bin, workspace, ["help"])).resolves.toStrictEqual(without);
+        await expect(dalboAt(copy.bin, workspace, ["help"], {})).resolves.toStrictEqual(without);
         await expect(readdir(copy.cache)).resolves.toStrictEqual([]);
 
         // Arrange
@@ -127,7 +127,7 @@ describe(
         );
 
         // Act, Assert
-        await expect(dalboAt(other.bin, workspace, ["help"])).resolves.toStrictEqual(without);
+        await expect(dalboAt(other.bin, workspace, ["help"], {})).resolves.toStrictEqual(without);
       },
     );
   },
@@ -148,14 +148,14 @@ describe(
 
         // Act
         const runs = await Promise.all(
-          Array.from({ length: 8 }, () => dalboAt(copy.bin, workspace, ["help"])),
+          Array.from({ length: 8 }, () => dalboAt(copy.bin, workspace, ["help"], {})),
         );
 
         // Assert
         expect(runs).toStrictEqual(runs.map(() => without));
 
         // Act, Assert
-        await expect(dalboAt(copy.bin, workspace, ["help"])).resolves.toStrictEqual(without);
+        await expect(dalboAt(copy.bin, workspace, ["help"], {})).resolves.toStrictEqual(without);
       },
     );
   },
@@ -172,8 +172,8 @@ describe(
         // Arrange
         const copy = await copyOfDalbo();
         const workspace = await freshWorkspace();
-        await dalboAt(copy.bin, workspace, ["help"]);
-        const ran = await dalboAt(copy.bin, workspace, ["help"]);
+        await dalboAt(copy.bin, workspace, ["help"], {});
+        const ran = await dalboAt(copy.bin, workspace, ["help"], {});
         expect(ran.stdout).toContain("a piece of work");
         const file = join(copy.src, "catalog/commands/groups.ts");
         const contents = await readFile(file, "utf8");
@@ -185,7 +185,7 @@ describe(
         await utimes(file, atime, mtime);
 
         // Act
-        const edited = await dalboAt(copy.bin, workspace, ["help"]);
+        const edited = await dalboAt(copy.bin, workspace, ["help"], {});
 
         // Assert
         expect(edited.stdout).toContain("a niece of work");
@@ -225,7 +225,7 @@ describe(
       const workspace = await freshWorkspace();
 
       // Act
-      await dalboAt(copy.bin, workspace, ["help"]);
+      await dalboAt(copy.bin, workspace, ["help"], {});
 
       // Assert
       const real = await realpath(copy.cache);
@@ -257,10 +257,10 @@ describe(
         await expect(stat(copy.cache)).rejects.toThrow("ENOENT");
 
         // Act, Assert
-        await expect(dalboAt(bin, workspace, [])).resolves.toStrictEqual(without);
+        await expect(dalboAt(bin, workspace, [], {})).resolves.toStrictEqual(without);
         const files = await filesIn(copy.cache);
         expect(files.length).toBeGreaterThan(0);
-        await expect(dalboAt(bin, workspace, [])).resolves.toStrictEqual(without);
+        await expect(dalboAt(bin, workspace, [], {})).resolves.toStrictEqual(without);
       },
     );
   },

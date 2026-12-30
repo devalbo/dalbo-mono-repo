@@ -83,7 +83,7 @@ Given(
 );
 
 Given("the trio has been set up", async (world: Scenario) => {
-  world.aboutThePair(false);
+  world.aboutTheTrio();
   await world.setUp(
     `pnpm dalbo init --store trio --root ${rootOf(world.folder)} --author ${MAINTAINER}`,
   );

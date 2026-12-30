@@ -5,7 +5,13 @@ import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { describe, expect, it } from "vitest";
 import { type FreeText, freeTextSchema } from "dalbo-brands";
-import { type FilePath, filePathSchema, type FileText, fileTextSchema } from "dalbo-facts";
+import {
+  type FilePath,
+  filePathSchema,
+  type FileText,
+  fileTextSchema,
+  JSONL_FS,
+} from "dalbo-facts";
 import {
   AS,
   filesUnder,
@@ -32,7 +38,7 @@ const logOf = (workspace: FilePath): FilePath => filePathSchema.parse(join(logsO
 
 /** A JSON store with one slice, its state set: two lines in its log. */
 const withTwoLines = async (): Promise<FilePath> => {
-  const workspace = await setUpJson();
+  const workspace = await setUpJson(JSONL_FS);
   const ran = await dalbo(workspace, ["slice", "add", "--name", "one"], AS);
   passed(ran);
   const set = await dalbo(workspace, ["slice", "set", "slice-001", "--state", "building"], AS);
@@ -160,7 +166,7 @@ describe("commands at once on one store (J7)", () => {
   it(
     "each ends with its facts all there, once, or refused STORE_LOCKED with none",
     async () => {
-      const workspace = await setUpJson();
+      const workspace = await setUpJson(JSONL_FS);
       const names = Array.from({ length: 6 }, (_none, at) => `at-once-${String(at)}`);
       const runs = await Promise.all(
         names.map((name) => dalbo(workspace, ["slice", "add", "--name", name], AS)),

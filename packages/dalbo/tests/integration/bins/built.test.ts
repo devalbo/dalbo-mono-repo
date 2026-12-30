@@ -13,7 +13,7 @@ import {
 } from "#tests/helpers/git/builtDalbo.ts";
 import { noGit } from "#tests/helpers/git/noGit.ts";
 import { AS, type initJson, passed, rootOf } from "#tests/helpers/jsonStoreHeld.ts";
-import { dalboAt, freshWorkspace, relayForTests } from "#tests/helpers/realDalbo.ts";
+import { dalboAt, dalboFed, freshWorkspace, relayForTests } from "#tests/helpers/realDalbo.ts";
 
 /**
  * dalbo built for real, by `bin/build.ts`, put in a folder outside the repo, and run there (slice-045b): each test takes a copy of
@@ -158,7 +158,7 @@ describe(
       const { builtAt, content } = await buildIn(dist);
 
       // Act
-      const version = await dalboAt(dalbo, workspace, ["--version"]);
+      const version = await dalboAt(dalbo, workspace, ["--version"], {});
       const ran = await dalboAt(
         dalbo,
         workspace,
@@ -185,7 +185,7 @@ describe(
       await rm(join(dist, "build.json"));
 
       // Act
-      const { stdout } = await dalboAt(dalbo, workspace, ["--version"]);
+      const { stdout } = await dalboAt(dalbo, workspace, ["--version"], {});
 
       // Assert
       expect(stdout).toMatch(
@@ -205,7 +205,7 @@ describe("a build's poll hook", { timeout: SPAWNS_MS, tags: ["slice:045b"] }, ()
     await writeFile(dalbo, 'process.stdout.write("the one beside it\\n");\n');
 
     // Act
-    const { stdout } = await dalboAt(
+    const { stdout } = await dalboFed(
       pollHook,
       workspace,
       [],

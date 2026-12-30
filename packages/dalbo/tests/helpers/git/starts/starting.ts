@@ -11,10 +11,10 @@ import type { StartRepo } from "./startRepo.ts";
 /** A start, both ways (slice-044): as a person does it today, line by line, and by `--in`. */
 
 /** The options, their folders put in: the main checkout, and the folder the start is to be in. */
-const filled = ({ main, folder }: StartRepo, words: FeatureCommand, at: FilePath = folder) =>
+const filled = ({ main, folder }: StartRepo, words: FeatureCommand, at: FilePath | undefined) =>
   words
     .replaceAll("{{main}}", main)
-    .replaceAll("{{the new folder}}", at)
+    .replaceAll("{{the new folder}}", at ?? folder)
     .replaceAll("{{outside}}", join(folder, ".."));
 
 const asked = (
@@ -47,7 +47,7 @@ interface HowByHand {
 export const byHand = async (
   repo: StartRepo,
   words: FeatureCommand,
-  { at = repo.folder, leaving = null }: HowByHand = {},
+  { at = repo.folder, leaving = null }: HowByHand,
 ): Promise<RealRun> => {
   await repo.typed(repo.main, commandSchema.parse(`git worktree add --detach '${at}' main`));
   const run = await repo.dalbo(at, asked(repo, words, null, at));
@@ -64,11 +64,8 @@ export const byHand = async (
 };
 
 const IN = commandSchema.parse("--in {{the new folder}}");
-export const byIn = (
-  repo: StartRepo,
-  words: FeatureCommand,
-  at: FilePath = repo.folder,
-): Promise<RealRun> => repo.dalbo(repo.main, asked(repo, words, IN, at));
+export const byIn = (repo: StartRepo, words: FeatureCommand, at: FilePath): Promise<RealRun> =>
+  repo.dalbo(repo.main, asked(repo, words, IN, at));
 
 /** What's told apart as a stop: a git step or the install, by the stand-ins; the plan's file and the start's row, by what's read-only. */
 export type StoppedAt = Stop | "plan" | "row";
@@ -104,7 +101,7 @@ export const stoppedAt = async (
 
 const failedOnce = async (repo: StartRepo, stop: Stop, words: FeatureCommand): Promise<RealRun> => {
   repo.change((state) => ({ ...state, stop }));
-  const run = await byIn(repo, words);
+  const run = await byIn(repo, words, repo.folder);
   if (repo.state().stop !== null)
     throw new Error(`the start never came to ${stop}: ${run.stdout}${run.stderr}`);
   return run;
@@ -118,7 +115,7 @@ const heldReadOnly = async (
   const paths = await neededBy(repo, at);
   const list = join(repo.kept, `read-only-after-${at === "plan" ? "folder" : "unmark"}`);
   await writeFile(list, paths.join("\n"));
-  const run = await byIn(repo, words);
+  const run = await byIn(repo, words, repo.folder);
   await writeFile(list, "");
   for (const path of paths) await chmod(path, 0o755).catch(() => null);
   return run;

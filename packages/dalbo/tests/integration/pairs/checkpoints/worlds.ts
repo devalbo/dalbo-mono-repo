@@ -37,7 +37,10 @@ const overTheStandIn = async (): Promise<World> => {
   return { top, git, checkpoints: gitAsked(nodeProcesses).checkpoints };
 };
 const inMemory = (): Promise<World> =>
-  Promise.resolve().then(() => ({ top: filePathSchema.parse("/records"), ...memoryCheckpoints() }));
+  Promise.resolve().then(() => ({
+    top: filePathSchema.parse("/records"),
+    ...memoryCheckpoints(() => new Map()),
+  }));
 
 type Raw = z.input<typeof changedFileSchema>;
 const name = (raw: Raw): ChangedFile => changedFileSchema.parse(raw);

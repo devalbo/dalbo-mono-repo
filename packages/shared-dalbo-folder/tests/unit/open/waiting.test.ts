@@ -5,7 +5,7 @@ import type { Living } from "#src/sharedDalboFolder.contract.ts";
 import { suiteStarted } from "#src/open/suiteStarting.ts";
 import { another, asking, ME } from "#tests/helpers/asking.ts";
 import { CHECK } from "#tests/helpers/cases/processes.ts";
-import { machineInMemory, processOn } from "#tests/helpers/inMemory/machine.ts";
+import { machineInMemory, processOn, ALL_FOR_ONE } from "#tests/helpers/inMemory/machine.ts";
 import { having, runOf, upTo } from "#shared-test/rows.ts";
 
 /** What slice-057d's review found that no test held, by faults put in on purpose: who gets workers, and who's alive. */
@@ -13,7 +13,7 @@ import { having, runOf, upTo } from "#shared-test/rows.ts";
 describe("a suite that waits", () => {
   it("says it's alive at each look, so nobody else that waits ends it", () => {
     // Arrange
-    const machine = machineInMemory(14);
+    const machine = machineInMemory(14, ALL_FOR_ONE);
     const other = another(machine, 13, {});
     const kept: Living["keptAt"][] = [];
     machine.life.at(119, () => {
@@ -35,7 +35,7 @@ describe("a suite that waits", () => {
 
   it("takes away what the dead left as it starts", () => {
     // Arrange
-    const needs = processOn(machineInMemory(14), ME);
+    const needs = processOn(machineInMemory(14, ALL_FOR_ONE), ME);
     const clearDead = vi.fn<typeof needs.life.clearDead>();
 
     // Act
@@ -49,7 +49,7 @@ describe("a suite that waits", () => {
 describe("a suite that waits with others", () => {
   it("leaves another project's what the first of them needs, and not the last", () => {
     // Arrange
-    const machine = machineInMemory(14);
+    const machine = machineInMemory(14, ALL_FOR_ONE);
     const workspace = poolWorkspaceSchema.parse("bfg-mono-repo");
     const both = [
       { asked: 1, least: 3 },
@@ -73,7 +73,7 @@ describe("a suite that waits with others", () => {
 
   it("says one it ended was abandoned, though the record was busy long after", () => {
     // Arrange
-    const machine = machineInMemory(14);
+    const machine = machineInMemory(14, ALL_FOR_ONE);
     const other = another(machine, 13, {});
     const third = another(machine, 0, { startedAt: null, had: null });
     machine.life.stops(other);
@@ -93,7 +93,7 @@ describe("a suite that waits with others", () => {
 describe("a run and its suite in one process", () => {
   it("have the view's second counted once", () => {
     // Arrange
-    const needs = processOn(machineInMemory(14), ME);
+    const needs = processOn(machineInMemory(14, ALL_FOR_ONE), ME);
     const eachSecond = vi.fn<typeof needs.eachSecond>(needs.eachSecond);
     const shared = openSharedDalboFolder({ ...needs, eachSecond });
     const run = shared.checkRunStarting(CHECK);

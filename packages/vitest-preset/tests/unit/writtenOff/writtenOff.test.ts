@@ -32,10 +32,13 @@ const UNTAGGED = [
 describe("a test skipped where it's written, with no tag that says why", () => {
   it("fails the run, though every other passed, each named with its file", () => {
     // Act
-    const { status, said, refused } = runOver({
-      "a.test.ts": PASSES + UNTAGGED.map(({ source }) => source).join("\n"),
-      "b.test.ts": PASSES,
-    });
+    const { status, said, refused } = runOver(
+      {
+        "a.test.ts": PASSES + UNTAGGED.map(({ source }) => source).join("\n"),
+        "b.test.ts": PASSES,
+      },
+      {},
+    );
 
     // Assert
     expect(status, said).toBe(1);
@@ -47,9 +50,12 @@ describe("a test skipped where it's written, with no tag that says why", () => {
 
   it("isn't found in a run with none, or with one that skips itself as it runs", () => {
     // Act
-    const { status, said, refused } = runOver({
-      "a.test.ts": `${PASSES}it("itself", (context) => { context.skip(); });\n`,
-    });
+    const { status, said, refused } = runOver(
+      {
+        "a.test.ts": `${PASSES}it("itself", (context) => { context.skip(); });\n`,
+      },
+      {},
+    );
 
     // Assert
     expect(status, said).toBe(0);
@@ -71,7 +77,7 @@ describe("a test skipped by a tag", () => {
     const both = 'it.skip("both", { tags: ["blocked-by:slice-002e"] }, () => {});\n';
 
     // Act
-    const { status, said } = runOver({ "a.test.ts": `${PASSES}${tagged}\n${both}` });
+    const { status, said } = runOver({ "a.test.ts": `${PASSES}${tagged}\n${both}` }, {});
 
     // Assert
     expect(status, said).toBe(0);
@@ -84,7 +90,7 @@ describe("a test skipped by a tag", () => {
     const files = { "a.test.ts": PASSES + daily };
 
     // Act, Assert
-    expect(runOver(files).status).toBe(0);
+    expect(runOver(files, {}).status).toBe(0);
 
     // Act
     const { status, said, refused } = runOver(files, { run: "daily" });
@@ -127,11 +133,14 @@ describe("a run asked for some of its tests", () => {
 describe("a test marked `only`", () => {
   it("fails, by its name, an option or its describe, each in a file of its own", () => {
     // Act
-    const { status, said } = runOver({
-      "a.test.ts": `${PASSES}it.only("by name", () => {});\n`,
-      "b.test.ts": 'it("by option", { only: true }, () => {});\n',
-      "c.test.ts": 'describe.only("by describe", () => { it("inside", () => {}); });\n',
-    });
+    const { status, said } = runOver(
+      {
+        "a.test.ts": `${PASSES}it.only("by name", () => {});\n`,
+        "b.test.ts": 'it("by option", { only: true }, () => {});\n',
+        "c.test.ts": 'describe.only("by describe", () => { it("inside", () => {}); });\n',
+      },
+      {},
+    );
 
     // Assert
     expect(status, said).toBe(1);

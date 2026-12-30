@@ -81,15 +81,23 @@ const stepOf = (raw: Args) => `dalbo ${raw.slice(0, 2).join(" ")}`.trim();
 export const dalbo = (workspace: FilePath, raw: Args, more: EnvLaid = {}): Promise<RealRun> =>
   spawnTimings.step(stepOf(raw), () => runUntimed(BIN, workspace, raw, more, null));
 
-/** Runs a bin of another copy of the package, by its path (slice-031c), its stdin empty unless given: the poll hook reads it to its end. */
+/** Runs a bin of another copy of the package, by its path (slice-031c), its stdin as given: the poll hook reads it to its end. */
+export const dalboFed = (
+  bin: FilePath,
+  workspace: FilePath,
+  raw: Args,
+  more: EnvLaid,
+  input: ToolInput,
+): Promise<RealRun> =>
+  spawnTimings.step(stepOf(raw), () => runUntimed(bin, workspace, raw, more, input));
+
+/** The same with nothing on its stdin. */
 export const dalboAt = (
   bin: FilePath,
   workspace: FilePath,
   raw: Args,
-  more: EnvLaid = {},
-  input: ToolInput = toolInputSchema.parse(""),
-): Promise<RealRun> =>
-  spawnTimings.step(stepOf(raw), () => runUntimed(bin, workspace, raw, more, input));
+  more: EnvLaid,
+): Promise<RealRun> => dalboFed(bin, workspace, raw, more, toolInputSchema.parse(""));
 
 /** Where a folder's stand-in `git` is, first on the `PATH` its check runs with. */
 export const standInGit = (folder: FilePath): FilePath =>
@@ -123,11 +131,7 @@ export const scrubCheckIn = async (folder: FilePath, raw: Args): Promise<RealRun
  * Runs the poll hook in `workspace` as Claude Code runs it, `input` its JSON on stdin (slice-012d,
  * cl-vk7's msg 229, 6: H2's runs by hand held as cases).
  */
-export const pollHook = (
-  workspace: FilePath,
-  input: unknown,
-  more: EnvLaid = {},
-): Promise<RealRun> =>
+export const pollHook = (workspace: FilePath, input: unknown, more: EnvLaid): Promise<RealRun> =>
   spawnTimings.step("pollHook", () =>
     runUntimed(POLL_HOOK, workspace, [], more, toolInputSchema.parse(input)),
   );

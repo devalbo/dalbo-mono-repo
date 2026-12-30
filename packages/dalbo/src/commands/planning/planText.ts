@@ -60,10 +60,10 @@ export const templateHeadings = (template: PlanText): readonly PlanHeading[] => 
 export const TEMPLATE_AT = "docs/dalbo/plans/TEMPLATE.md";
 
 /** What to do about most refusals: write the plan from the template, or have dalbo draft it. */
-const FROM_TEMPLATE = message`write it from ${value(TEMPLATE_AT)}, or give ${optionNamed("title")} for dalbo to draft it`;
+export const FROM_TEMPLATE = message`write it from ${value(TEMPLATE_AT)}, or give ${optionNamed("title")} for dalbo to draft it`;
 
 /** A plan refused as not the template's: why, then what to do (Design 13). */
-export const invalid = <T>(why: Message, todo: Message = FROM_TEMPLATE): CommandResult<T> =>
+export const invalid = <T>(why: Message, todo: Message): CommandResult<T> =>
   failed("PLAN_INVALID", message`the plan isn't the template: ${why}${lineBreak()}${todo}`);
 
 /**

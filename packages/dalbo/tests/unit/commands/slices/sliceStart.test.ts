@@ -51,7 +51,7 @@ const STARTED = [
 describe("slice start", () => {
   it("records the start and planned, writes the plan filled in, and asks Code for the branch", async () => {
     // Arrange
-    const fake = starting();
+    const fake = starting({});
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
 
     // Act
@@ -139,7 +139,7 @@ describe("slice start: a plan that can't be written", () => {
 describe("slice start: a slice planned already", () => {
   it("writes only the start for a slice planned already, its plan from where it runs", async () => {
     // Arrange
-    const fake = starting();
+    const fake = starting({});
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
     await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: id("slice-001"), state: "planned" }));
 

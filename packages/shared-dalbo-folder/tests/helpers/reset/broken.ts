@@ -3,7 +3,7 @@ import { shownWords } from "dalbo-brands";
 import { folderPathSchema, type Places } from "#src/node/places.ts";
 import { newRecordAt } from "#src/node/making/made.ts";
 import { openedToChange, type RawRow } from "#src/node/sqlite.ts";
-import { byHand as bySql } from "#tests/helpers/cases/recordBySql.ts";
+import { byHandUnheld as bySql } from "#tests/helpers/cases/recordBySql.ts";
 import { aHome, NOW } from "#tests/helpers/recordOnDisk.ts";
 import { dirname } from "node:path";
 
@@ -25,7 +25,7 @@ export const homeWithRecord = (): Places => {
   return places;
 };
 export const sqlIn = (places: Places, sql: Parameters<typeof bySql>[1]): void => {
-  bySql(homeOf(places), sql, false);
+  bySql(homeOf(places), sql);
 };
 
 const RUN_ROW = `insert into check_runs values ('11111111-1111-4111-8111-111111111111', 'cl-rp1', 'check', null, 'dalbo-mono-repo', '/repo',

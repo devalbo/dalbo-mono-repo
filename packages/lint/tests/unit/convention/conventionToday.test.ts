@@ -49,7 +49,7 @@ describe("conventionsToday", () => {
 describe("conventionsToday, a list made or lowered", () => {
   it("lists a task that isn't there as running nothing", async () => {
     // Arrange
-    const { brought, written } = conventionsOver(ALIKE, runnerOf(TASKS.slice(1)));
+    const { brought, written } = conventionsOver(ALIKE, runnerOf(TASKS.slice(1), "here"));
 
     // Act
     await brought(APPROVAL);
@@ -61,10 +61,13 @@ describe("conventionsToday, a list made or lowered", () => {
   it("takes out the rows nothing needs, and keeps the rest as they are", async () => {
     // Arrange
     const kept = { kind: "tsconfig", folder: "tools/saw", part: "strict" };
-    const { brought, written } = conventionsOver({
-      ...LOOSE,
-      ...listed(kept, { kind: "tsconfig", folder: "tools/file", part: "strict" }),
-    });
+    const { brought, written } = conventionsOver(
+      {
+        ...LOOSE,
+        ...listed(kept, { kind: "tsconfig", folder: "tools/file", part: "strict" }),
+      },
+      runnerOf(TASKS, "here"),
+    );
 
     // Act
     const answer = await brought(null);
@@ -78,7 +81,7 @@ describe("conventionsToday, a list made or lowered", () => {
 describe("conventionsToday, what it can't ask", () => {
   it("exits 2 and writes nothing where the runner can't be asked", async () => {
     // Arrange
-    const { brought, written } = conventionsOver(ALIKE, runnerOf(null));
+    const { brought, written } = conventionsOver(ALIKE, runnerOf(null, "here"));
 
     // Act
     const { exit } = await brought(null);
@@ -129,7 +132,7 @@ const NOTHING_WRITTEN = [
 describe("conventionsToday, with nothing to write", () => {
   it.each(NOTHING_WRITTEN)("writes nothing for $what", async ({ files, approval, last, exit }) => {
     // Arrange
-    const { brought, written } = conventionsOver(files);
+    const { brought, written } = conventionsOver(files, runnerOf(TASKS, "here"));
 
     // Act
     const answer = await brought(approval);

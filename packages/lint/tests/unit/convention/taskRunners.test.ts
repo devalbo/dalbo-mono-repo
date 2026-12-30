@@ -45,9 +45,9 @@ const RUNNERS: readonly {
 }[] = [
   {
     name: "moon",
-    runner: (made, is = "here") =>
+    runner: (made, is) =>
       moonRunner({
-        isIn: () => is === "here",
+        isIn: () => is !== "elsewhere",
         projects: () => {
           if (made === null) throw new Error("planted: no moon");
           return printed(made);
@@ -66,7 +66,7 @@ const RUNNERS: readonly {
                 ...runs(folder, "other", letBy === true ? `${line} (its failure is let by)` : line),
                 task,
               })),
-        is,
+        is ?? "here",
       ),
   },
 ];

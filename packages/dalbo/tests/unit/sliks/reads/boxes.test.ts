@@ -91,7 +91,7 @@ describe("the reads take a box that's no other's to import (IMP-01)", () => {
 
   it("no JSON store: a box is no store's, taken", async () => {
     // Arrange
-    const fake = await txWorld();
+    const fake = await txWorld("sqlite");
     fake.files.set(`${BOXES}/by-cl-albo1/msg-4.md`, "old");
 
     // Act, Assert

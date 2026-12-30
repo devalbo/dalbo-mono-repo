@@ -232,7 +232,7 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
   const startsAsked: SliceStartAsked[] = [];
   const folder = fakeLayout(options, json.lock.port);
   const ctx: Context = {
-    ...withoutProcesses(options.running),
+    ...withoutProcesses(options.running ?? []),
     files: filesOver(files, options.readOnly, options.links, bytes),
     ...versionsOver(options.code ?? {}, startsAsked),
     facts: parityOver({

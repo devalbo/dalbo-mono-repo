@@ -106,7 +106,7 @@ export const smallPackage = (files: Files) => {
   let runs = 0;
   return {
     /** Every test of a run and what became of it. */
-    ran: async (args: readonly Arg[] = [], run: TestRun = "check") => {
+    ran: async (args: readonly Arg[], run: TestRun) => {
       runs += 1;
       const report = join(root, `report-${runs}.json`);
       const reporting = ["--reporter=json", `--outputFile=${report}`];

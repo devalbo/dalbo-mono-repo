@@ -59,7 +59,7 @@ export const stored = async (
   name: Name,
   ending: Ending,
   ms: Took,
-  { day = 14, by = DEVALBO }: { readonly day?: Day; readonly by?: Agent } = {},
+  { day = 14, by = DEVALBO }: { readonly day?: Day; readonly by?: Agent },
 ): Promise<RanStored> => {
   const { type, ...fields } = factOf(name, ending, ms, day);
   const id = await factId({ type, ...fields }, by);

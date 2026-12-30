@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { repoScan } from "#src/secrets/scan/repo.ts";
 import { joined, wsAt } from "dalbo-facts/shared-test";
-import { fakeScan, hashOf } from "./fakeScan.ts";
+import { fakeScan, fakeScanOf, hashOf } from "./fakeScan.ts";
 
 /** The secrets scan over the repo: what it reads, stops on and counts (slice-024, Designs 2 and 7). */
 
@@ -22,7 +22,7 @@ describe("repoScan, the files read (Design 2)", () => {
 
   it("leaves out and counts an empty file and one gone from the working copy", async () => {
     // Arrange
-    const ports = fakeScan({ "a.ts": "a line", "empty.ts": "" }, ["a.ts", "empty.ts", "gone.ts"]);
+    const ports = fakeScanOf({ "a.ts": "a line", "empty.ts": "" }, ["a.ts", "empty.ts", "gone.ts"]);
 
     // Act, Assert
     await expect(repoScan(ports, null)).resolves.toStrictEqual({
@@ -96,17 +96,17 @@ describe("repoScan, what it counts (slice-023h)", () => {
 
 describe("repoScan, what it can't read (Design 2)", () => {
   it.each([
-    ["git fails", fakeScan({ "a.ts": "a" }, null), "git couldn't list the repo's files"],
+    ["git fails", fakeScanOf({ "a.ts": "a" }, null), "git couldn't list the repo's files"],
     ["a file can't be read", fakeScan({ "a.ts": "a", "b.ts": null }), "b.ts can't be read"],
     ["git lists nothing", fakeScan({}), "no file to read, so nothing was looked at"],
     [
       "every file is empty or gone",
-      fakeScan({ "a.ts": "" }, ["a.ts", "b.ts"]),
+      fakeScanOf({ "a.ts": "" }, ["a.ts", "b.ts"]),
       "no file to read, so nothing was looked at",
     ],
     [
       "a name isn't UTF-8, so the file can't be found by it",
-      fakeScan({ "a.ts": "a" }, ["a.ts", "caf\uFFFD.txt"]),
+      fakeScanOf({ "a.ts": "a" }, ["a.ts", "caf\uFFFD.txt"]),
       "caf\uFFFD.txt can't be read",
     ],
   ])("exits 2 when %s", async (_, ports, why) => {

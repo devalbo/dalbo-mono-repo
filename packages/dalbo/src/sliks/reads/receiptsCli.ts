@@ -45,7 +45,10 @@ export const receiptsShown = (lines: Receipts): ShownWords =>
 export const receiptsWords = merge(object({ who: whoWords("sliks receipts"), author, relay }), WHY);
 
 /** Its looks (Design 6, answer 29): its own runs, and `poll`'s, never a `--check`. */
-export const RECEIPTS_LOOKS = anyOf(lookedForBy("sliks receipts", receiptsWords), POLL_LOOKS);
+export const RECEIPTS_LOOKS = anyOf(
+  lookedForBy("sliks receipts", receiptsWords, () => false),
+  POLL_LOOKS,
+);
 
 /** `dalbo sliks receipts <agent>|--self`: `--self` said back first, then what's new. */
 export const RECEIPTS = recorded(

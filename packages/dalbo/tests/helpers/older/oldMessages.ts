@@ -42,7 +42,7 @@ export const OLD_MESSAGES: readonly OldRow[] = [
     id: oldIdOf("E"),
     author: ALBO1,
     fields: {
-      ...rawRowOf("rowLabelled"),
+      ...rawRowOf("rowLabelled", {}),
       atTime: at(5),
       aboutKind: "slikWritten",
       aboutId: oldIdOf("B"),

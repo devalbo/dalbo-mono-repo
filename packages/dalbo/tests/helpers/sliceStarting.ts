@@ -52,7 +52,7 @@ export const starting = ({
   failTimes,
   store,
   readOnly = [],
-}: Setup = {}) =>
+}: Setup) =>
   workspace({
     files: {
       ...workspaceFiles(),

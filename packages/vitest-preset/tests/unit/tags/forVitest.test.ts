@@ -11,6 +11,7 @@ import {
   type testFileSchema,
   type testFileTextSchema,
 } from "dalbo-vitest-preset";
+import { testRunNamed } from "#src/tags/forVitest.ts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
 import { tagsForVitest } from "#src/tags/forVitest.ts";
@@ -108,7 +109,7 @@ describe("which run it is", () => {
 
     // Act, Assert
     expect(testRunOf()).toBe("daily");
-    expect(() => testRunOf("dayly")).toThrow(
+    expect(() => testRunNamed("dayly")).toThrow(
       "DALBO_TEST_RUN is one of quick, check, whole, daily, not dayly",
     );
   });

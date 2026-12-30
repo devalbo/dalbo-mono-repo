@@ -52,10 +52,10 @@ type Told = readonly [run: RanStored, tell: ReturnType<typeof took>];
 describe("the lines", () => {
   it("one a command and lock: its runs, those refused, the lower middle and the longest of each", async () => {
     // Arrange
-    const kept = await stored("sliks tx", DONE, 1);
-    const second = await stored("sliks tx", DONE, 2);
-    const third = await stored("sliks tx", DONE, 3);
-    const init = await stored("init", DONE, 4);
+    const kept = await stored("sliks tx", DONE, 1, {});
+    const second = await stored("sliks tx", DONE, 2, {});
+    const third = await stored("sliks tx", DONE, 3, {});
+    const init = await stored("init", DONE, 4, {});
     const told: readonly Told[] = [
       [kept, took("sqlite", 0, 31)],
       [second, took("sqlite", 3, 40)],
@@ -95,7 +95,7 @@ describe("the lines", () => {
 describe("which runs and measures count", () => {
   it("the folder's before SQLite's, one refused on the lock it names alone, its hold none (case 18)", async () => {
     // Arrange
-    const run = await stored("sliks tx", DONE, 1);
+    const run = await stored("sliks tx", DONE, 1, {});
     const measures = await measuresOf(run, (times) => {
       took("sqlite", 10_000, null)(times);
       took("folder", 12_000, 5)(times);
@@ -116,7 +116,7 @@ describe("which runs and measures count", () => {
 
   it("leaves out measures about no run here, or by another than dalbo, and runs not asked for", async () => {
     // Arrange
-    const run = await stored("init", DONE, 1);
+    const run = await stored("init", DONE, 1, {});
     const measures = await measuresOf(run, took("folder", 1, 1));
     const about = rowIdSchema.parse("zzzzzzzzzzzzzzzzzzzzzz");
     const asked = { ...ALL, agent: agentSchema.parse("cl-rv1") };
@@ -144,7 +144,7 @@ describe("which runs and measures count", () => {
 describe("the table", () => {
   it("lines up as the contract's, a hold nobody had a dash; none at all says so", async () => {
     // Arrange
-    const run = await stored("sliks tx", DONE, 1);
+    const run = await stored("sliks tx", DONE, 1, {});
     const measures = await measuresOf(run, (times) => {
       took("folder", 10_003, null)(times);
       took("sqlite", 3, 40)(times);

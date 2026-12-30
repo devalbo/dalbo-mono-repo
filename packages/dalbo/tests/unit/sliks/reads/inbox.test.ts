@@ -10,7 +10,7 @@ import { countOf, rx, tx, txWorld } from "#tests/helpers/across/txWorld.ts";
 describe("inbox --unread (INBOX-01)", () => {
   it("a line an agent with messages unseen, by name, its count and oldest", async () => {
     // Arrange
-    const fake = await txWorld();
+    const fake = await txWorld("sqlite");
     await tx(fake, "one", "--to", "cl-rv1,devalbo");
     await tx(fake, "two", "--to", "cl-rv1");
     await tx(fake, "back", "--to", "cl-vk7", "--author", "cl-rv1");
@@ -29,7 +29,7 @@ describe("inbox --unread (INBOX-01)", () => {
 
   it("none unseen: nothing unseen", async () => {
     // Act, Assert
-    const fake = await txWorld();
+    const fake = await txWorld("sqlite");
     await expect(cli(fake, "inbox", "--unread")).resolves.toStrictEqual({
       code: 0,
       printed: ["nothing unseen"],
@@ -40,7 +40,7 @@ describe("inbox --unread (INBOX-01)", () => {
 describe("a bare inbox (INBOX-02)", () => {
   it("the parser's usage error, naming --unread, exit 2", async () => {
     // Act
-    const fake = await txWorld();
+    const fake = await txWorld("sqlite");
     const ran = await cli(fake, "inbox");
 
     // Assert

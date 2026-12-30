@@ -49,7 +49,7 @@ export const HEADS = "refs/heads/";
 export const fatal = (words: Word): ProcessOutput => out("", 128, `fatal: ${words}`);
 /** Lines as git ends each with `-z`. */
 export const nul = (lines: readonly Word[]): ProcessOutput =>
-  out(lines.map((line) => `${line}\0`).join(""));
+  out(lines.map((line) => `${line}\0`).join(""), 0, "");
 
 export const filesAt = ({ commits }: Repo, commit: Commit | null): Tree =>
   (commit === null ? undefined : commits.get(commit)?.files) ?? new Map();

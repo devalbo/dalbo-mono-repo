@@ -181,7 +181,7 @@ describe("slice start on a purpose subslice: refused", () => {
 describe("slice start on a purpose subslice: refused, its parent's branch or itself not there", () => {
   it("refuses it when its parent's branch isn't there, or it isn't added", async () => {
     // Arrange
-    const noBranch = starting();
+    const noBranch = starting({});
     await defineSlice(noBranch.ctx, IN_REPO, WRITE, asked());
     seedBoth(
       noBranch.rows,

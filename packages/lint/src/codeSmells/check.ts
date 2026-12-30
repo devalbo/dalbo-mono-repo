@@ -89,7 +89,7 @@ export const listToday: ListToday = (sites, list) => {
   return {
     lowered: {
       ...list,
-      rows: rowsToday(SMELLS, { today, rows: list.rows }),
+      rows: rowsToday(SMELLS, { today, rows: list.rows }, null),
     },
     wouldRise,
   };

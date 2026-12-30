@@ -19,7 +19,7 @@ const JOURNAL = jsonPathSchema.parse(`${JSON_ROOT}/store/journal.jsonl`);
 const BEFORE = sliceAddedFact();
 /** The next write, on a page of its own. */
 const NEXT = sliceAddedFact({ sliceId: "slice-002" });
-const WRITE = [stateSetFact(), factOf("repoNamed"), factOf("agentAdded")];
+const WRITE = [stateSetFact(), factOf("repoNamed", {}), factOf("agentAdded", {})];
 
 const countSchema = counted("file operations, or facts held", z.int().nonnegative());
 type Count = Inferred<typeof countSchema>;

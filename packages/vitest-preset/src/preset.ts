@@ -69,7 +69,7 @@ export const PROGRAM_LIMIT_HELD = fileURLToPath(
  * a run's `projects` too, each of which takes nothing from the run's own settings.
  */
 export const setupFilesWith = (
-  own: DeepReadonly<NonNullable<TestUserConfig["setupFiles"]>> = [],
+  own: DeepReadonly<NonNullable<TestUserConfig["setupFiles"]>>,
 ): Extract<TestUserConfig["setupFiles"], readonly (typeof TEMP_CLEANUP)[]> => [
   TEMP_CLEANUP,
   PROGRAM_LIMIT_HELD,
@@ -98,7 +98,7 @@ export const settingsOf = (root: PackageRoot, test: TestUserConfig): ViteUserCon
       // One marked `only` skips the rest of its file, and Vitest lets it by unless told, but on a build machine (slice-040).
       allowOnly: false,
       ...test,
-      setupFiles: setupFilesWith(test.setupFiles),
+      setupFiles: setupFilesWith(test.setupFiles ?? []),
       reporters: reportersWith(test),
     },
   });

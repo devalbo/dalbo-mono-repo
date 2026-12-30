@@ -16,7 +16,7 @@ import {
 } from "dalbo-facts";
 import type { z } from "zod";
 import { ROOT_COMMIT } from "dalbo-facts/shared-test";
-import { landedOver } from "./fakeLanded.ts";
+import { landedOver, LANDED } from "./fakeLanded.ts";
 import {
   type BranchAt,
   type Branches,
@@ -151,6 +151,6 @@ export const versionsOver = (
   startLooks: { worktrees: notHere, branchHas: notHere },
   itself: {
     running: () => Promise.resolve(state.running ?? { kind: "source", commit: null }),
-    landed: landedOver(state.landed, state.landedAsked),
+    landed: landedOver(state.landed ?? LANDED, state.landedAsked ?? []),
   },
 });

@@ -7,6 +7,7 @@ import {
   type MachineInMemory,
   machineInMemory,
   processOn,
+  ALL_FOR_ONE,
 } from "#tests/helpers/inMemory/machine.ts";
 import { runOf } from "#shared-test/rows.ts";
 
@@ -18,7 +19,7 @@ const files = (...each: readonly (typeof A)[]) => each.filter((file) => file !==
 
 /** A computer with one suite of ours started. */
 const started = (given: Partial<SuiteStarting>) => {
-  const machine = machineInMemory(14);
+  const machine = machineInMemory(14, ALL_FOR_ONE);
   const shared = openSharedDalboFolder(processOn(machine, ME));
   shared.suiteStarting(asking(given));
   return { machine, shared };
@@ -181,7 +182,7 @@ describe("a suite that ends within the second", () => {
 describe("a suite that ends where the folder has gone", () => {
   it("says it couldn't be told of, and ends as it would have", () => {
     // Arrange
-    const machine = machineInMemory(14);
+    const machine = machineInMemory(14, ALL_FOR_ONE);
     const needs = processOn(machine, ME);
     const living = vi.fn<typeof needs.life.living>(needs.life.living);
     openSharedDalboFolder({ ...needs, life: { ...needs.life, living } }).suiteStarting(asking({}));
@@ -203,7 +204,7 @@ describe("how far a suite has got, where it can't be told", () => {
     // Arrange
     const { machine, shared } = started({});
     machine.seconds.pass(5);
-    machine.stopsInChange(runOf().id);
+    machine.stopsInChange(runOf({}).id);
 
     // Act
     shared.progressed(quiet);
@@ -215,7 +216,7 @@ describe("how far a suite has got, where it can't be told", () => {
 
   it("can't be told by a process with no suite", () => {
     // Arrange
-    const shared = openSharedDalboFolder(processOn(machineInMemory(14), ME));
+    const shared = openSharedDalboFolder(processOn(machineInMemory(14, ALL_FOR_ONE), ME));
 
     // Act
     const telling = () => {

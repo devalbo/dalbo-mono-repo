@@ -171,7 +171,7 @@ describe("the seventh migration, slikRelatesTo in place of slikAnswers (slice-01
     const sixth = { ...DALBO_SQLITE, migrations: migrationsUpTo(6, false), lists };
     makeSqliteStore(sixth, file, TEN_SECONDS, NODE_TIMING);
     const older = openSqliteStore(sixth, file, AUTHOR, TEN_SECONDS, NODE_TIMING);
-    await older.write(REBUILT.map((kind) => factOf(kind)));
+    await older.write(REBUILT.map((kind) => factOf(kind, {})));
     await older[Symbol.asyncDispose]();
 
     // Act, Assert
@@ -193,7 +193,7 @@ describe("the seventh migration, slikRelatesTo in place of slikAnswers (slice-01
       rowLabelled: 2,
     });
     expect(listOnceIn(file)).toStrictEqual({ is: "list", migrations: VERSION_4 });
-    await now.write([factOf("slikRelatesTo")]);
+    await now.write([factOf("slikRelatesTo", {})]);
     await expect(now.list("slikRelatesTo")).resolves.toHaveLength(1);
     await now[Symbol.asyncDispose]();
   });

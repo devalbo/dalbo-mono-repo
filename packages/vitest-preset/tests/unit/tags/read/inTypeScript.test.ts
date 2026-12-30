@@ -11,7 +11,7 @@ const read = (...lines: Parameters<typeof carrying>[2]) =>
   taggedInTypeScript(FILE, textOf(...lines));
 const found = (
   tagged: readonly ReturnType<typeof carrying>[],
-  notRead: Parameters<typeof carrying>[3] = [],
+  notRead: Parameters<typeof carrying>[3],
 ) => ({
   is: "read",
   tagged: tagged.map((one) => ({ file: FILE, ...one })),
@@ -33,13 +33,16 @@ describe("a TypeScript file's tags", () => {
 
     // Act, Assert
     expect(read(...text)).toStrictEqual(
-      found([
-        carrying("describe", 1, ["slice:012d"]),
-        carrying("describe", 2, [], [1]),
-        carrying("test", 3, ["test-id:U-C", "flaky:load"], [1, 2]),
-        carrying("test", 4, [], [1, 2]),
-        carrying("test", 7, []),
-      ]),
+      found(
+        [
+          carrying("describe", 1, ["slice:012d"], []),
+          carrying("describe", 2, [], [1]),
+          carrying("test", 3, ["test-id:U-C", "flaky:load"], [1, 2]),
+          carrying("test", 4, [], [1, 2]),
+          carrying("test", 7, [], []),
+        ],
+        [],
+      ),
     );
   });
 
@@ -56,7 +59,7 @@ describe("a TypeScript file's tags", () => {
   ])("are read on %s, once", (call, on) => {
     // Act, Assert
     expect(read(`${call}("a", { tags: ["slice:012d"] }, () => {});`)).toStrictEqual(
-      found([carrying(on, 1, ["slice:012d"])]),
+      found([carrying(on, 1, ["slice:012d"], [])], []),
     );
   });
 });
@@ -71,7 +74,7 @@ describe("a TypeScript file's text", () => {
     ];
 
     // Act, Assert
-    expect(read(...text)).toStrictEqual(found([carrying("test", 3, ["slice:012d"])]));
+    expect(read(...text)).toStrictEqual(found([carrying("test", 3, ["slice:012d"], [])], []));
   });
 
   it("gives nothing that only looks like a test", () => {
@@ -83,7 +86,7 @@ describe("a TypeScript file's text", () => {
     ];
 
     // Act, Assert
-    expect(read(...text)).toStrictEqual(found([]));
+    expect(read(...text)).toStrictEqual(found([], []));
   });
 });
 
@@ -102,10 +105,12 @@ describe("a test's options", () => {
   ])("aren't read where they aren't plain strings, and its file's others are: %s", (line) => {
     // Act, Assert
     expect(read(line, `it("b", { tags: ["slice:012d"] }, () => {});`)).toStrictEqual(
-      found([carrying("test", 1, []), carrying("test", 2, ["slice:012d"])], [1]),
+      found([carrying("test", 1, [], []), carrying("test", 2, ["slice:012d"], [])], [1]),
     );
   });
+});
 
+describe("a test's options with no tags in them", () => {
   it("give no tags where they say none, or there are none", () => {
     // Arrange
     const text = [
@@ -116,13 +121,18 @@ describe("a test's options", () => {
     ];
 
     // Act, Assert
-    expect(read(...text)).toStrictEqual(found(text.map((_, at) => carrying("test", at + 1, []))));
+    expect(read(...text)).toStrictEqual(
+      found(
+        text.map((_, at) => carrying("test", at + 1, [], [])),
+        [],
+      ),
+    );
   });
 
   it("are read past a place in the list with nothing in it", () => {
     // Act, Assert
     expect(read(`it("a", { tags: [, "slice:012d"] }, () => {});`)).toStrictEqual(
-      found([carrying("test", 1, ["slice:012d"])]),
+      found([carrying("test", 1, ["slice:012d"], [])], []),
     );
   });
 

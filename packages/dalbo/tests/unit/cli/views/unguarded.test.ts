@@ -31,7 +31,7 @@ describe("the roadmap, where nothing held it", () => {
     );
 
     // Act
-    const rows = roadmapRowsOf(facts, askedOf());
+    const rows = roadmapRowsOf(facts, askedOf({}));
 
     // Assert
     expect(shown(rows)).toStrictEqual(["slice-001", "slice-002"]);

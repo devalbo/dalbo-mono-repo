@@ -76,7 +76,7 @@ const REFUSED = [
 describe("vitest-configs-by-preset", () => {
   it.each(ALLOWED)("lets %s by", async (_what, path, text) => {
     // Act, Assert
-    await expect(vitestConfigsRun([], repoOf({ [path]: text }))).resolves.toStrictEqual({
+    await expect(vitestConfigsRun([], repoOf({ [path]: text }, "lists"))).resolves.toStrictEqual({
       exit: 0,
       counts: [],
       lines: ["vitest-configs-by-preset ✓: 1 files"],
@@ -85,7 +85,7 @@ describe("vitest-configs-by-preset", () => {
 
   it.each(REFUSED)("refuses %s", async (_what, text) => {
     // Act, Assert
-    await expect(vitestConfigsRun([], repoOf({ [ROOMS]: text }))).resolves.toStrictEqual({
+    await expect(vitestConfigsRun([], repoOf({ [ROOMS]: text }, "lists"))).resolves.toStrictEqual({
       exit: 1,
       counts: [{ of: "made-by-hand", in: ROOMS, many: 1, needsApproval: false }],
       lines: [
@@ -99,7 +99,7 @@ describe("vitest-configs-by-preset", () => {
     // Act
     const { counts, lines } = await vitestConfigsRun(
       [],
-      repoOf({ [ROOMS]: "export const a = 1;" }),
+      repoOf({ [ROOMS]: "export const a = 1;" }, "lists"),
     );
 
     // Assert
@@ -113,7 +113,7 @@ describe("vitest-configs-by-preset", () => {
     // Act
     const { lines } = await vitestConfigsRun(
       [],
-      repoOf({ "packages/room/tests/vitest.config.ts": "" }),
+      repoOf({ "packages/room/tests/vitest.config.ts": "" }, "lists"),
     );
 
     // Assert

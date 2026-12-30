@@ -12,7 +12,7 @@ import { countOf, rowsOf, tx, txWorld } from "#tests/helpers/across/txWorld.ts";
 
 /** A world with slice-001 added, and cl-rv1's msg 1 to cl-vk7. */
 const withBoth = async () => {
-  const fake = await txWorld();
+  const fake = await txWorld("sqlite");
   await cli(fake, "slice", "add", "--name", "one");
   await tx(fake, "theirs", "--to", "cl-vk7", "--author", "cl-rv1");
   return fake;

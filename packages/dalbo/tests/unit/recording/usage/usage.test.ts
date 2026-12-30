@@ -17,13 +17,18 @@ const ALL: UsageAsked = { command: null, agent: null, since: null };
 describe("the table, a line a command", () => {
   it("counts each command's runs by how they ended, its median the lower middle and its longest, a block's git lines as git", async () => {
     // Arrange
-    const kept = await stored("slices", DONE, 4);
-    const slower = await stored("slices", DONE, 9);
-    const refused = await stored("slices", { outcome: "refused", refusalCode: "STORE_LOCKED" }, 1);
-    const failed = await stored("slices", { outcome: "failed", refusalCode: null }, 30);
-    const init = await stored("init", DONE, 7);
-    const unknown = await stored(null, { outcome: "refused", refusalCode: null }, 2);
-    const git = await stored(null, DONE, 3);
+    const kept = await stored("slices", DONE, 4, {});
+    const slower = await stored("slices", DONE, 9, {});
+    const refused = await stored(
+      "slices",
+      { outcome: "refused", refusalCode: "STORE_LOCKED" },
+      1,
+      {},
+    );
+    const failed = await stored("slices", { outcome: "failed", refusalCode: null }, 30, {});
+    const init = await stored("init", DONE, 7, {});
+    const unknown = await stored(null, { outcome: "refused", refusalCode: null }, 2, {});
+    const git = await stored(null, DONE, 3, {});
     const rows = [
       kept,
       slower,
@@ -42,12 +47,14 @@ describe("the table, a line a command", () => {
       { command: null, runs: 1, done: 0, refused: 1, failed: 0, median: 2, longest: 2 },
     ]);
   });
+});
 
+describe("the table, laid out", () => {
   it("lays the table out a column each, names flush left and numbers right", async () => {
     // Arrange
-    const kept = await stored("slices", DONE, 4);
-    const failed = await stored("slices", { outcome: "failed", refusalCode: null }, 30);
-    const refused = await stored(null, { outcome: "refused", refusalCode: null }, 2);
+    const kept = await stored("slices", DONE, 4, {});
+    const failed = await stored("slices", { outcome: "failed", refusalCode: null }, 30, {});
+    const refused = await stored(null, { outcome: "refused", refusalCode: null }, 2, {});
     const rows = [kept, failed, refused];
 
     // Act, Assert
@@ -66,7 +73,7 @@ describe("what the table keeps to, and what it counts once", () => {
   it("keeps to one command, one agent's runs, and those started since a time", async () => {
     // Arrange
     const cl = agentSchema.parse("cl-vk7");
-    const kept = await stored("slices", DONE, 4);
+    const kept = await stored("slices", DONE, 4, {});
     const init = await stored("init", DONE, 7, { by: cl });
     const nextDay = await stored("slices", DONE, 5, { day: 1 });
     const rows = [kept, init, nextDay];
@@ -88,7 +95,7 @@ describe("what the table keeps to, and what it counts once", () => {
 
   it("counts a row both in the store and still pending once, by its id, and one pending twice once", async () => {
     // Arrange
-    const both = await stored("slices", DONE, 4);
+    const both = await stored("slices", DONE, 4, {});
     const waiting = { fact: factOf("slices", DONE, 4, 14), author: DEVALBO, missing: null };
     const another = { fact: factOf("init", DONE, 3, 14), author: DEVALBO, missing: null };
 

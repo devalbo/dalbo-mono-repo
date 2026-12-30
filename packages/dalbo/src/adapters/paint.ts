@@ -109,7 +109,8 @@ const openingOf = (style: Style): ShownWords =>
  */
 export const sayFor = (colored: boolean, width: TerminalWidth | null): Say => {
   const format = createMessageFormatter(THEME);
-  return (message, { initialWidth = 0, margin = 0, within = null } = {}) => {
+  return (message, options) => {
+    const { initialWidth = 0, margin = 0, within = null } = options ?? {};
     const formatted = format(message, {
       quotes: false,
       colors: colored,

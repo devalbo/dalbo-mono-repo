@@ -15,7 +15,7 @@ const reported = (files: Parameters<typeof filesOf>[0]) => {
 };
 const SOUND = {
   "docs/dalbo/features/a.feature": [
-    carrying("feature", 1, []),
+    carrying("feature", 1, [], []),
     carrying("scenario", 3, ["test-id:AB-01"], [1]),
     carrying("scenario", 6, [], [1]),
     carrying("examples", 9, ["test-id:AB-02"], [1, 6]),
@@ -31,7 +31,7 @@ const READ = [
 ];
 
 const wrong = (line: Parameters<typeof carrying>[1], ...tags: Parameters<typeof carrying>[2]) =>
-  carrying("scenario", line, tags);
+  carrying("scenario", line, tags, []);
 
 describe("the check's report", () => {
   it("says what it read, and that nothing's wrong", () => {

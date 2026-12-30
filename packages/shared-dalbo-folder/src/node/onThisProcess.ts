@@ -28,6 +28,9 @@ const hereAlone = (): Checked => ({
   uncommitted: null,
 });
 
-/** `~/.dalbo`, by its one interface: the one place that asks where the home is. */
-export const sharedDalboFolder = (checked: Checked = hereAlone()): SharedDalboFolder =>
+/** `~/.dalbo`, by its one interface, for a run that says what it checks: the one place that asks where the home is. */
+export const sharedDalboFolderFor = (checked: Checked): SharedDalboFolder =>
   onThisProcess({ home: folderPathSchema.parse(homedir()), checked });
+
+/** The same, for a suite started by itself. */
+export const sharedDalboFolder = (): SharedDalboFolder => sharedDalboFolderFor(hereAlone());

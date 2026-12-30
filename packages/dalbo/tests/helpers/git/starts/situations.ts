@@ -40,14 +40,14 @@ const inTurn =
     for (const make of each) await make(repo);
   };
 
-const THEIRS = fileTextSchema.parse("somebody's own\n");
+export const THEIRS = fileTextSchema.parse("somebody's own\n");
 
 /** A commit on a branch, made there by somebody: `main`'s files put in the main checkout too. */
 export const committedOn = async (
   repo: StartRepo,
   branch: BranchName,
   file: FilePath,
-  text = THEIRS,
+  text: typeof THEIRS,
 ) => {
   repo.change((state) => {
     const from = state.branches[branch] ?? state.branches[MAIN] ?? null;
@@ -137,11 +137,11 @@ export const SITUATIONS = new Map([
   ],
   [
     "slice-001 is added, and its branch has somebody's work on it",
-    inTurn(ADDED, branched(OWN, MAIN), (repo) => committedOn(repo, OWN, WORK)),
+    inTurn(ADDED, branched(OWN, MAIN), (repo) => committedOn(repo, OWN, WORK, THEIRS)),
   ],
   [
     "slice-001 is added, and another file is committed at its plan's path",
-    inTurn(ADDED, (repo) => committedOn(repo, MAIN, PLAN_AT)),
+    inTurn(ADDED, (repo) => committedOn(repo, MAIN, PLAN_AT, THEIRS)),
   ],
   [
     "slice-001 is added, and a draft is committed on main",

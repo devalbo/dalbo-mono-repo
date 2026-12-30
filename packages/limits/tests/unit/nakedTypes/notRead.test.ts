@@ -30,7 +30,8 @@ interface Output {
 }
 const output = (over: Output) =>
   JSON.stringify({ diagnostics: [NAKED], number_of_files: 1, number_of_rules: 1, ...over });
-const read = (text: Words, files = held(A)) => nakedIn(lintOutputSchema.parse(text), files);
+const read = (text: Words, files: ReturnType<typeof held>) =>
+  nakedIn(lintOutputSchema.parse(text), files);
 /** Why it wasn't read; nothing where it was. */
 const whyOf = (said: ReturnType<typeof read>) =>
   said.is === "not-read" ? said.report.lines.join("") : "";
@@ -38,11 +39,11 @@ const whyOf = (said: ReturnType<typeof read>) =>
 describe("the lint's output", () => {
   it("is read where it's whole", () => {
     // Act, Assert
-    expect(read(output({}))).toStrictEqual({
+    expect(read(output({}), held(A))).toStrictEqual({
       is: "read",
       found: [{ file: A, line: 1, column: 15, word: "string" }],
     });
-    expect(read(output({ diagnostics: [] }))).toStrictEqual({ is: "read", found: [] });
+    expect(read(output({ diagnostics: [] }), held(A))).toStrictEqual({ is: "read", found: [] });
   });
 
   it.each([
@@ -67,7 +68,7 @@ describe("the lint's output", () => {
     ["a finding with no place", output({ diagnostics: [{ ...NAKED, labels: [] }] })],
   ])("isn't believed: %s", (_name, text) => {
     // Act
-    const said = read(text);
+    const said = read(text, held(A));
 
     // Assert
     expect(said).toMatchObject({ is: "not-read", report: { exit: 2 } });

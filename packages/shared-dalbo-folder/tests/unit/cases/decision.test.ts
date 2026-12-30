@@ -4,8 +4,9 @@ import { type Asking, decided, numbers } from "#tests/helpers/cases/onTheCompute
 
 /** cl-rp1's cases 1 to 8 of slice-031h2: the decision, with nothing outside it. The limit is 13 where none is said. */
 
-const on = (mine: Asking, others: readonly Asking[], inAll = 13) =>
+const onSo = (inAll: Parameters<typeof decided>[3], mine: Asking, others: readonly Asking[]) =>
   decided(workersFor, mine, others, inAll);
+const on = (mine: Asking, others: readonly Asking[]) => onSo(13, mine, others);
 /** One that has the first so many, and holds nobody back. */
 const has = (many: Asking["most"], more: Partial<Asking>): Asking => ({
   asked: 1,
@@ -97,7 +98,7 @@ describe("5 and 6: with a run left open to watch files", () => {
     const mine: Asking = { asked: 9, ...asking };
 
     // Act
-    const got = on(mine, [WATCHING], inAll);
+    const got = onSo(inAll, mine, [WATCHING]);
 
     // Assert
     expect(got).toStrictEqual(given);

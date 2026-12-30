@@ -4,6 +4,7 @@ import type { Most } from "#src/limitsApproved/limits.ts";
 import type { FolderPath } from "#src/report.ts";
 import { fakePorts, fakePortsAt } from "#tests/helpers/fakePorts.ts";
 import { APPROVAL } from "#tests/helpers/approval.ts";
+import { keptNowhere } from "#tests/helpers/written.ts";
 
 /** limits-approved over a repo, git and the files stood in (src/limitsApproved/command.ts). */
 
@@ -24,7 +25,10 @@ describe("limitsApprovedRun, reading", () => {
     const asked: FolderPath[] = [];
 
     // Act
-    const report = await limitsApprovedRun(["/a/repo"], fakePortsAt(fakePorts(REPO), asked));
+    const report = await limitsApprovedRun(
+      ["/a/repo"],
+      fakePortsAt(fakePorts(REPO, "git lists them"), asked),
+    );
 
     // Assert
     expect({ report, asked }).toStrictEqual({
@@ -49,7 +53,10 @@ describe("limitsApprovedRun, reading", () => {
     // Act
     const report = await limitsApprovedRun(
       [],
-      fakePortsAt(fakePorts({ ...REPO, "p/plain/package.json": loose })),
+      fakePortsAt(
+        fakePorts({ ...REPO, "p/plain/package.json": loose }, "git lists them"),
+        keptNowhere(),
+      ),
     );
 
     // Assert
@@ -60,7 +67,10 @@ describe("limitsApprovedRun, reading", () => {
 describe("limitsApprovedRun, refusing", () => {
   it("says its usage when given more than a root", async () => {
     // Act
-    const { lines } = await limitsApprovedRun(["a", "b"], fakePortsAt(fakePorts(REPO)));
+    const { lines } = await limitsApprovedRun(
+      ["a", "b"],
+      fakePortsAt(fakePorts(REPO, "git lists them"), keptNowhere()),
+    );
 
     // Assert
     expect(lines).toStrictEqual([USAGE]);
@@ -68,7 +78,10 @@ describe("limitsApprovedRun, refusing", () => {
 
   it("says when git can't list the files", async () => {
     // Act
-    const { lines } = await limitsApprovedRun([], fakePortsAt(fakePorts(REPO, "git can't")));
+    const { lines } = await limitsApprovedRun(
+      [],
+      fakePortsAt(fakePorts(REPO, "git can't"), keptNowhere()),
+    );
 
     // Assert
     expect(lines).toStrictEqual(["✗ git couldn't list the root's files"]);
@@ -79,12 +92,17 @@ describe("limitsApprovedRun, refusing", () => {
     const { "limits.approved.json": _, ...rest } = REPO;
 
     // Act
-    const { lines } = await limitsApprovedRun([], fakePortsAt(fakePorts(rest)));
+    const { lines } = await limitsApprovedRun(
+      [],
+      fakePortsAt(fakePorts(rest, "git lists them"), keptNowhere()),
+    );
 
     // Assert
     expect(lines).toStrictEqual(["✗ limits.approved.json: not there"]);
   });
+});
 
+describe("limitsApprovedRun, refusing a package's own limits", () => {
   it("names a package.json whose limits aren't the style guide's", async () => {
     // Arrange
     const odd = JSON.stringify({ name: "plain", limits: { fileLines: { most: 400 } } });
@@ -92,7 +110,10 @@ describe("limitsApprovedRun, refusing", () => {
     // Act
     const report = await limitsApprovedRun(
       [],
-      fakePortsAt(fakePorts({ ...REPO, "p/plain/package.json": odd })),
+      fakePortsAt(
+        fakePorts({ ...REPO, "p/plain/package.json": odd }, "git lists them"),
+        keptNowhere(),
+      ),
     );
 
     // Assert
@@ -119,7 +140,10 @@ describe("limitsApprovedRun, a row with no approval", () => {
     // Act
     const { exit, lines } = await limitsApprovedRun(
       [],
-      fakePortsAt(fakePorts({ ...REPO, "limits.approved.json": list })),
+      fakePortsAt(
+        fakePorts({ ...REPO, "limits.approved.json": list }, "git lists them"),
+        keptNowhere(),
+      ),
     );
 
     // Assert
@@ -136,7 +160,10 @@ describe("limitsApprovedRun, a list naming one package's limit twice (amended)",
     // Act
     const report = await limitsApprovedRun(
       [],
-      fakePortsAt(fakePorts({ ...REPO, "limits.approved.json": list })),
+      fakePortsAt(
+        fakePorts({ ...REPO, "limits.approved.json": list }, "git lists them"),
+        keptNowhere(),
+      ),
     );
 
     // Assert

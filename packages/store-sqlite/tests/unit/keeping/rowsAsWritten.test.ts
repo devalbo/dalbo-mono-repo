@@ -44,7 +44,9 @@ const withEveryKind = async () => {
     TEN_SECONDS,
     NODE_TIMING,
   );
-  await store.write(KIND_NAMES.flatMap((kind) => [factOf(kind), factOf(kind, emptyRawOf(kind))]));
+  await store.write(
+    KIND_NAMES.flatMap((kind) => [factOf(kind, {}), factOf(kind, emptyRawOf(kind))]),
+  );
   const lists = await Promise.all(
     KIND_NAMES.map(async (type) => {
       const rows = await store.list(type);

@@ -21,7 +21,7 @@ export class StressCase extends QuickPickleWorld {
   readonly set = storesSet();
   /** How many dalbos at one store together: `stress.ts` says it, as it says where the gate is. */
   readonly atOnce = atOnceSet();
-  readonly firstSeed = seedSchema.parse(firstSeed());
+  readonly firstSeed = seedSchema.parse(firstSeed(process.env.DALBO_SEED));
   /** `And a relay running`: a relay of its own for each try, since each is a copy with the same authors. */
   relayed = false;
   private startedFrom: Folder | null = null;

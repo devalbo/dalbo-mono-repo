@@ -115,7 +115,7 @@ export const twiceLines = <By, Site extends By & Placed, Row extends By & Held>(
 export const rowsToday = <By, Site extends By & Placed, Row extends By & Held>(
   list: ListKept<By, Site, Row>,
   { today, rows }: Readonly<Record<"today" | "rows", readonly Row[]>>,
-  approvedBy: Held["approvedBy"] | null = null,
+  approvedBy: Held["approvedBy"] | null,
 ): readonly Row[] => {
   const listed = byKeyOf(list, rows);
   const rose = new Set(approvedBy === null ? [] : rowsRisen(list, today, rows));

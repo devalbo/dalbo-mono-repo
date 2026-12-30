@@ -77,9 +77,9 @@ export type Left = Awaited<ReturnType<typeof left>>;
  * What a refusal may not change: what git knows, every row, and the files on disk in the main checkout and in the folder
  * asked for. What ran is left out, as a refusal may ask questions.
  */
-export const standing = async (repo: StartRepo, asked: StartRepo["folder"] = repo.folder) => {
+export const standing = async (repo: StartRepo, asked?: StartRepo["folder"]) => {
   const { ran: _ran, stop: _stop, ...git } = repo.state();
-  const files = { main: filesAt(repo.main), asked: filesAt(asked) };
+  const files = { main: filesAt(repo.main), asked: filesAt(asked ?? repo.folder) };
   const rows = await rowsKept(repo);
   return { git, rows, files };
 };

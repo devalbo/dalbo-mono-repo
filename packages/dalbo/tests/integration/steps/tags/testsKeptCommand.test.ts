@@ -35,7 +35,7 @@ const repoOf = (): KeptRepo => {
 const wordsFor = ({ records, root }: KeptRepo): readonly ToolArg[] =>
   [records, root].map((word) => toolArgSchema.parse(word));
 /** A repo whose first landing has its record, the second then landed with a test gone. */
-const afterFirst = async (log = landingLogged(SECOND, "slice-002 takes one out", ONE)) => {
+const afterFirst = async (log: ReturnType<typeof landingLogged>) => {
   const repo = repoOf();
   await expect(testsKept(repo, ...wordsFor(repo))).resolves.toMatchObject({
     exit: "0",
@@ -69,7 +69,9 @@ describe("pnpm tests:kept, the first time", () => {
 describe("pnpm tests:kept, at the next landing", () => {
   it("names the test gone and the landing that took it, keeps both, and exits 0", async () => {
     // Arrange
-    const { repo, before } = await afterFirst();
+    const { repo, before } = await afterFirst(
+      landingLogged(SECOND, "slice-002 takes one out", ONE),
+    );
 
     // Act
     const { exit, said } = await testsKept(repo, ...wordsFor(repo));
@@ -86,7 +88,7 @@ describe("pnpm tests:kept, at the next landing", () => {
 
   it("asks git for the branch's own line since the last record, each merge by what it brought", async () => {
     // Arrange
-    const { repo } = await afterFirst();
+    const { repo } = await afterFirst(landingLogged(SECOND, "slice-002 takes one out", ONE));
 
     // Act
     await testsKept(repo, ...wordsFor(repo));
@@ -102,7 +104,7 @@ describe("pnpm tests:kept, at the next landing", () => {
 describe("pnpm tests:kept, where a landing has its record, or hasn't", () => {
   it("run once more at the same commit, finds nothing gone and leaves the landing's record", async () => {
     // Arrange
-    const { repo } = await afterFirst();
+    const { repo } = await afterFirst(landingLogged(SECOND, "slice-002 takes one out", ONE));
     await testsKept(repo, ...wordsFor(repo));
     const before = recordsIn(repo);
     repo.landed(SECOND);
@@ -187,7 +189,7 @@ describe("pnpm tests:kept, with its records in the repo", () => {
 describe("pnpm tests:kept, where it can't look", () => {
   it.each(REFUSALS)("exits 2 where $how, saying so, and writes nothing", async (refusal) => {
     // Arrange
-    const { repo } = await afterFirst();
+    const { repo } = await afterFirst(landingLogged(SECOND, "slice-002 takes one out", ONE));
     refusal.breaks(repo);
     const before = recordsIn(repo);
 

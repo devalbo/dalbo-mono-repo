@@ -18,5 +18,5 @@ export { checkRunSchema, takenWorkerSchema } from "./sharedRecord.contract.ts";
 
 export type { ChecksNotSeen, ChecksNow, LookAtChecks } from "./checksNow.contract.ts";
 export { lookAtChecks } from "#src/look/lookAtChecks.ts";
-export { sharedDalboFolder } from "#src/node/onThisProcess.ts";
+export { sharedDalboFolder, sharedDalboFolderFor } from "#src/node/onThisProcess.ts";
 export type { Checked } from "#src/node/thisProcess.ts";

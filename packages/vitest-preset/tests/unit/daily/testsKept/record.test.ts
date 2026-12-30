@@ -33,7 +33,7 @@ const listed = (
   kind: z.input<typeof kindNameSchema>,
   path: z.input<typeof testFileSchema>,
   names: Names,
-  root = ROOT,
+  root: typeof ROOT,
 ): ListedWithTags => ({
   kind: kindNameSchema.parse(kind),
   files: [
@@ -58,7 +58,7 @@ describe("the record of every test at a commit", () => {
     ];
 
     // Act
-    const record = recordOf(FIRST, [listed("unit", UNIT, names)], ROOT);
+    const record = recordOf(FIRST, [listed("unit", UNIT, names, ROOT)], ROOT);
 
     // Assert
     expect(testsRecordSchema.parse(record)).toStrictEqual(record);
@@ -76,7 +76,7 @@ describe("the record of every test at a commit", () => {
 
   it("has a feature's scenario once, though four projects list it, and as integration", () => {
     // Arrange
-    const once = listed("scenarios", FEATURE, [["a one"]]);
+    const once = listed("scenarios", FEATURE, [["a one"]], ROOT);
 
     // Act
     const record = recordOf(FIRST, [once, once, once, once], ROOT);
@@ -94,7 +94,7 @@ describe("the record of every test at a commit", () => {
 describe("the files in a record", () => {
   it("has two of one name in a file twice", () => {
     // Arrange
-    const twice = listed("unit", UNIT, [["a one"], ["a one"]]);
+    const twice = listed("unit", UNIT, [["a one"], ["a one"]], ROOT);
 
     // Act
     const record = recordOf(FIRST, [twice], ROOT);
@@ -108,9 +108,9 @@ describe("the files in a record", () => {
     const FACTS = "packages/facts/tests/unit/b.test.ts";
     const STRESS = "docs/dalbo/features/stress/s.feature";
     const listing = [
-      listed("unit", UNIT, [["a one"]]),
-      listed("unit", FACTS, [["b one"]]),
-      listed("stress", STRESS, [["s one"]]),
+      listed("unit", UNIT, [["a one"]], ROOT),
+      listed("unit", FACTS, [["b one"]], ROOT),
+      listed("stress", STRESS, [["s one"]], ROOT),
     ];
 
     // Act
@@ -133,7 +133,7 @@ describe("a record beside another", () => {
     const names: Names = [["a one"], ["a two"]];
 
     // Act
-    const was = filesIn(recordOf(FIRST, [listed("unit", UNIT, names)], ROOT));
+    const was = filesIn(recordOf(FIRST, [listed("unit", UNIT, names, ROOT)], ROOT));
     const now = filesIn(recordOf(SECOND, [listed("unit", UNIT, names, elsewhere)], elsewhere));
 
     // Assert
@@ -180,7 +180,7 @@ describe("a file in a record", () => {
     // Act
     const record = recordOf(
       FIRST,
-      [listed("unit", "packages/facts/shared-test/a.ts", names)],
+      [listed("unit", "packages/facts/shared-test/a.ts", names, ROOT)],
       ROOT,
     );
 
@@ -211,12 +211,12 @@ describe("a file in a record", () => {
   });
 });
 
-const was = recordOf(FIRST, [listed("unit", UNIT, [["a one"]])], ROOT);
+const was = recordOf(FIRST, [listed("unit", UNIT, [["a one"]], ROOT)], ROOT);
 const now = recordOf(
   SECOND,
   [
-    listed("unit", UNIT, [["a one"], ["a two"], ["a three", "test-phase:daily+"]]),
-    listed("scenarios", FEATURE, [["s one"]]),
+    listed("unit", UNIT, [["a one"], ["a two"], ["a three", "test-phase:daily+"]], ROOT),
+    listed("scenarios", FEATURE, [["s one"]], ROOT),
   ],
   ROOT,
 );

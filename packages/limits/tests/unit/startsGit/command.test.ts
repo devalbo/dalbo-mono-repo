@@ -6,6 +6,7 @@ import { PUTS_TOGETHER } from "#src/startsGit/startsGit.contract.ts";
 import { fakePorts, fakePortsAt } from "#tests/helpers/fakePorts.ts";
 import type { Keeps, Words } from "#tests/helpers/written.ts";
 import { listText } from "./asked.ts";
+import { keptNowhere } from "#tests/helpers/written.ts";
 
 /** starts-git over a repo, its files and the lint stood in (slice-066, Design 8). */
 
@@ -60,7 +61,7 @@ const lintFinding =
 const run = (found: readonly Words[], said: Words) =>
   startsGitRun(
     [],
-    fakePortsAt(fakePorts(REPO)),
+    fakePortsAt(fakePorts(REPO, "git lists them"), keptNowhere()),
     lintFinding(found, said, Array.of<readonly RepoPath[]>()),
   );
 const never: LintAt = () => {
@@ -73,7 +74,11 @@ describe("starts-git, over a repo", () => {
     const asked: (readonly RepoPath[])[] = [];
 
     // Act
-    const report = await startsGitRun([], fakePortsAt(fakePorts(REPO)), lintFinding([], "", asked));
+    const report = await startsGitRun(
+      [],
+      fakePortsAt(fakePorts(REPO, "git lists them"), keptNowhere()),
+      lintFinding([], "", asked),
+    );
 
     // Assert
     expect(asked).toStrictEqual([HELD]);
@@ -104,7 +109,11 @@ describe("starts-git, refused before it asks the lint", () => {
     ["a list that isn't JSON", { [LIST]: "{" }, `✗ ${LIST}: not JSON`],
   ])("says %s", async (_what, files, line) => {
     // Act
-    const report = await startsGitRun([], fakePortsAt(fakePorts(files)), never);
+    const report = await startsGitRun(
+      [],
+      fakePortsAt(fakePorts(files, "git lists them"), keptNowhere()),
+      never,
+    );
 
     // Assert
     expect(report).toStrictEqual({ exit: 2, counts: [], lines: [line] });
@@ -112,7 +121,11 @@ describe("starts-git, refused before it asks the lint", () => {
 
   it("says its usage when given more than a root", async () => {
     // Act
-    const report = await startsGitRun(["a", "b"], fakePortsAt(fakePorts(REPO)), never);
+    const report = await startsGitRun(
+      ["a", "b"],
+      fakePortsAt(fakePorts(REPO, "git lists them"), keptNowhere()),
+      never,
+    );
 
     // Assert
     expect(report).toStrictEqual({ exit: 2, counts: [], lines: [USAGE] });
@@ -120,7 +133,11 @@ describe("starts-git, refused before it asks the lint", () => {
 
   it("says when the files can't be listed", async () => {
     // Act
-    const report = await startsGitRun(["/a"], fakePortsAt(fakePorts(REPO, "git can't")), never);
+    const report = await startsGitRun(
+      ["/a"],
+      fakePortsAt(fakePorts(REPO, "git can't"), keptNowhere()),
+      never,
+    );
 
     // Assert
     expect(report.lines).toStrictEqual(["✗ the root's files couldn't be listed"]);

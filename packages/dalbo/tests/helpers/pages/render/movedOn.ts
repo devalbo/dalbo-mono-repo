@@ -113,7 +113,7 @@ const checkpointMovedOn = async (at: Count): Promise<MovedOnRun | null> => {
     jsonPathSchema.parse(`${ROOT}/slices.md`),
     "Rendered by dalbo from x: never edited by hand.\n",
   );
-  const { checkpoints, git } = memoryCheckpoints();
+  const { checkpoints, git } = memoryCheckpoints(() => new Map());
   for (const [path, text] of files) {
     await git.file(changedFileSchema.parse(path.slice(TOP.length)), fileTextSchema.parse(text));
   }

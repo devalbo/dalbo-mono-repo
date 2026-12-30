@@ -16,19 +16,19 @@ const added = {
   type: "sliceAdded",
   id: "AAAAAAAAAAAAAAAAAAAAAA",
   author: "cl-vk7",
-  ...rowOf("sliceAdded"),
+  ...rowOf("sliceAdded", {}),
 };
 const owner = {
   type: "sliceOwnerSet",
   id: "BBBBBBBBBBBBBBBBBBBBBB",
   author: "cl-vk7",
-  ...rowOf("sliceOwnerSet"),
+  ...rowOf("sliceOwnerSet", {}),
 };
 const named = {
   type: "repoNamed",
   id: "CCCCCCCCCCCCCCCCCCCCCC",
   author: "cl-vk7",
-  ...rowOf("repoNamed"),
+  ...rowOf("repoNamed", {}),
 };
 
 const logs = (entries: readonly (readonly [LogPath, Words])[]): ReadonlyMap<LogPath, LogRead> =>

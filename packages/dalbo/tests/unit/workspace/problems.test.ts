@@ -4,12 +4,12 @@ import { ABSENT, holding, NOT_READ, SECTIONS, written } from "./given.ts";
 
 /** CONFIG-02 (slice-043): each way the file can be wrong, by name, and what each setting is where it's right. */
 
-const shownOf = (file: ReturnType<typeof written>, backup = ABSENT) =>
+const shownOf = (file: ReturnType<typeof written>, backup: typeof ABSENT) =>
   judge(SECTIONS, file, backup).shown;
 /** Each setting's name, value and where it's from, and what it comes to. */
 const settingsOf = (file: ReturnType<typeof written>) =>
   Object.fromEntries(
-    shownOf(file).settings.map(({ name, now, comesTo }) => [
+    shownOf(file, ABSENT).settings.map(({ name, now, comesTo }) => [
       name,
       [now?.shown, now?.from, comesTo],
     ]),
@@ -49,7 +49,7 @@ describe("CONFIG-02: a file that's right", () => {
 
   it("says what's shipped beside what's set, and what each setting is", () => {
     // Act
-    const { settings } = shownOf(written({ testWaiting: { looks: 5 } }));
+    const { settings } = shownOf(written({ testWaiting: { looks: 5 } }), ABSENT);
 
     // Assert
     expect(settings[0]).toMatchObject({
@@ -109,7 +109,7 @@ const FAULTS = [
 describe("CONFIG-02: a file that's wrong, each of the six ways", () => {
   it.each(FAULTS)("%s", (_which, file, problem, words) => {
     // Act
-    const { problems } = shownOf(file);
+    const { problems } = shownOf(file, ABSENT);
 
     // Assert
     expect(problems).toStrictEqual([expect.objectContaining(problem)]);
@@ -147,7 +147,7 @@ describe("CONFIG-02: a file that's wrong twice", () => {
   ])("says both: %s", (_where, file, found) => {
     // Act, Assert
     expect(
-      shownOf(written(file))
+      shownOf(written(file), ABSENT)
         .problems.map(({ is }) => is)
         .toSorted(),
     ).toStrictEqual(found);

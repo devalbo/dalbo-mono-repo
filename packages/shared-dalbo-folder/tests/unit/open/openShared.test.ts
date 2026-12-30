@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { openSharedDalboFolder } from "#src/open/openShared.ts";
 import { checkRunStartingSchema, type SharedFolderNeeds } from "#src/sharedDalboFolder.contract.ts";
 import { another, asking, ME, OTHER, suitesOf } from "#tests/helpers/asking.ts";
-import { machineInMemory, processOn } from "#tests/helpers/inMemory/machine.ts";
+import { machineInMemory, processOn, ALL_FOR_ONE } from "#tests/helpers/inMemory/machine.ts";
 import { runOf } from "#shared-test/rows.ts";
 
 /** Runs, the view and the ends of both, through the interface (slice-031h2), after cl-rp1's cases 33, 36 to 39 and 51. */
@@ -13,7 +13,7 @@ const CHECK = checkRunStartingSchema.parse({
   workspace: "dalbo-mono-repo",
 });
 const opened = (given: Partial<SharedFolderNeeds>) => {
-  const machine = machineInMemory(14);
+  const machine = machineInMemory(14, ALL_FOR_ONE);
   const shared = openSharedDalboFolder({ ...processOn(machine, ME), ...given });
   return { machine, shared };
 };
@@ -125,7 +125,7 @@ describe("a suite's process that ends by itself", () => {
     // Arrange
     const { machine, shared } = opened({});
     shared.suiteStarting(asking({}));
-    const stuck = runOf().id;
+    const stuck = runOf({}).id;
     machine.stopsInChange(stuck);
     machine.seconds.ends(ME);
     machine.ends(stuck);
@@ -187,7 +187,7 @@ describe("the view, not as the record is", () => {
     const before = shared.viewBesideRecord().inSync;
 
     // Act
-    machine.record.apply({ run: runOf(), ended: [] }, machine.life.now());
+    machine.record.apply({ run: runOf({}), ended: [] }, machine.life.now());
 
     // Assert
     expect(before).toBe(true);

@@ -46,7 +46,7 @@ const unlock = (folder: TempFolder): void => {
   }
 };
 
-const removeWhole: Remove = (folder) => {
+export const removeWhole: Remove = (folder) => {
   unlock(folder);
   rmSync(folder, { recursive: true, force: true });
 };
@@ -55,7 +55,7 @@ const removeWhole: Remove = (folder) => {
  * Every folder made so far removed, each tried; thrown, naming each, if any couldn't be. A folder not
  * removed stays listed, so a later call tries it again.
  */
-export const removeTempFolders = (remove: Remove = removeWhole): void => {
+export const removeTempFolders = (remove: Remove): void => {
   const failed = made.splice(0).flatMap((folder) => {
     try {
       remove(folder);

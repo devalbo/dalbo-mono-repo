@@ -27,12 +27,12 @@ const OTHER_FILE = "packages/a/src/b.ts";
 describe("what's switched off, and not listed (OFF-02)", () => {
   it("passes with nothing found and nothing listed", () => {
     // Act, Assert
-    expect(judged([]).exit).toBe(0);
+    expect(judged([], listOf(), [SRC, TEST], [SRC, TEST]).exit).toBe(0);
   });
 
   it.each([RULE, RULE_OFF, EXPECTED, NEXT, FORMAT])("fails, naming its file: $kind", (what) => {
     // Act
-    const said = judged([found(what)]);
+    const said = judged([found(what, SRC, 1)], listOf(), [SRC, TEST], [SRC, TEST]);
 
     // Assert
     expect(said.exit).toBe(1);
@@ -47,19 +47,28 @@ describe("what's switched off, and not listed (OFF-02)", () => {
     ["another thing coverage can be told", NEXT, row(FILE, {})],
   ])("fails, its row for %s, and that row is said too", (_name, what, listed) => {
     // Act
-    const said = judged([found(what)], listOf(listed), [SRC, TEST, OTHER_FILE]);
+    const said = judged(
+      [found(what, SRC, 1)],
+      listOf(listed),
+      [SRC, TEST, OTHER_FILE],
+      [SRC, TEST, OTHER_FILE],
+    );
 
     // Assert
     expect(said.exit).toBe(1);
     expect(said.all).toContain(`${SRC}:1`);
 
     // Act, Assert
-    expect(judged([], listOf(listed), [SRC, TEST, OTHER_FILE]).exit).toBe(1);
+    expect(judged([], listOf(listed), [SRC, TEST, OTHER_FILE], [SRC, TEST, OTHER_FILE]).exit).toBe(
+      1,
+    );
   });
 
   it("names the rule, so it can be looked up", () => {
     // Act, Assert
-    expect(judged([found(RULE)]).all).toContain("typescript/no-explicit-any");
+    expect(judged([found(RULE, SRC, 1)], listOf(), [SRC, TEST], [SRC, TEST]).all).toContain(
+      "typescript/no-explicit-any",
+    );
   });
 });
 
@@ -73,7 +82,7 @@ describe("what no row allows (OFF-02)", () => {
     ["every-lint-rule", TEST],
   ])("fails: %s in %s", (what, file) => {
     // Act
-    const said = judged([found(what, file)]);
+    const said = judged([found(what, file, 1)], listOf(), [SRC, TEST], [SRC, TEST]);
 
     // Assert
     expect(said.exit).toBe(1);
@@ -95,7 +104,7 @@ describe("`@ts-expect-error` in a test (OFF-02)", () => {
     "needs no row: %s",
     (file) => {
       // Act, Assert
-      expect(judged([found(EXPECTED, file)], listOf(), [file]).exit).toBe(0);
+      expect(judged([found(EXPECTED, file, 1)], listOf(), [file], [file]).exit).toBe(0);
     },
   );
 
@@ -103,19 +112,20 @@ describe("`@ts-expect-error` in a test (OFF-02)", () => {
     "needs one anywhere else: %s",
     (file) => {
       // Act, Assert
-      expect(judged([found(EXPECTED, file)], listOf(), [file]).exit).toBe(1);
+      expect(judged([found(EXPECTED, file, 1)], listOf(), [file], [file]).exit).toBe(1);
 
       // Arrange
       const listed = listOf(row(EXPECTED, { file }));
 
       // Act, Assert
-      expect(judged([found(EXPECTED, file)], listed, [file]).exit).toBe(0);
+      expect(judged([found(EXPECTED, file, 1)], listed, [file], [file]).exit).toBe(0);
     },
   );
 
   it("lets nothing else by there", () => {
     // Act, Assert
-    for (const what of [RULE, NEXT, FORMAT]) expect(judged([found(what, TEST)]).exit).toBe(1);
+    for (const what of [RULE, NEXT, FORMAT])
+      expect(judged([found(what, TEST, 1)], listOf(), [SRC, TEST], [SRC, TEST]).exit).toBe(1);
   });
 });
 
@@ -124,12 +134,12 @@ describe("a row (OFF-03)", () => {
 
   it("passes at its count", () => {
     // Act, Assert
-    expect(judged(twice, listOf(row(RULE, { most: 2 }))).exit).toBe(0);
+    expect(judged(twice, listOf(row(RULE, { most: 2 })), [SRC, TEST], [SRC, TEST]).exit).toBe(0);
   });
 
   it("fails over it, each place said, since which is new can't be known", () => {
     // Act
-    const said = judged(twice, listOf(row(RULE, { most: 1 })));
+    const said = judged(twice, listOf(row(RULE, { most: 1 })), [SRC, TEST], [SRC, TEST]);
 
     // Assert
     expect(said.exit).toBe(1);
@@ -141,7 +151,7 @@ describe("a row (OFF-03)", () => {
     ["matching nothing", [], 1],
   ])("fails %s, so a count only goes down", (_name, finds, count) => {
     // Act
-    const said = judged(finds, listOf(row(RULE, { most: count })));
+    const said = judged(finds, listOf(row(RULE, { most: count })), [SRC, TEST], [SRC, TEST]);
 
     // Assert
     expect(said.exit).toBe(1);
@@ -154,7 +164,12 @@ describe("a row (OFF-03)", () => {
     const list = listOf(row(RULE, { most: 1 }), row(NEXT, { file: OTHER_FILE, most: 2 }));
 
     // Act
-    const said = judged([...twice, found(NEXT, OTHER_FILE)], list, [SRC, OTHER_FILE]);
+    const said = judged(
+      [...twice, found(NEXT, OTHER_FILE, 1)],
+      list,
+      [SRC, OTHER_FILE],
+      [SRC, OTHER_FILE],
+    );
 
     // Assert
     expect(said.exit).toBe(1);
@@ -202,7 +217,12 @@ describe("the last line (OFF-04)", () => {
     ];
 
     // Act
-    const { exit, last } = judged(finds, listOf(row(RULE, { most: 2 }), row(EXPECTED, {})));
+    const { exit, last } = judged(
+      finds,
+      listOf(row(RULE, { most: 2 }), row(EXPECTED, {})),
+      [SRC, TEST],
+      [SRC, TEST],
+    );
 
     // Assert
     expect(exit).toBe(0);
@@ -213,7 +233,7 @@ describe("the last line (OFF-04)", () => {
 
   it("is there with none, and says so", () => {
     // Act, Assert
-    expect(judged([]).last).toMatch(/\b(?:none|no|0)\b/iu);
+    expect(judged([], listOf(), [SRC, TEST], [SRC, TEST]).last).toMatch(/\b(?:none|no|0)\b/iu);
   });
 });
 
@@ -237,7 +257,7 @@ describe("a file not read (OFF-04)", () => {
     const text = "// oxlint-disable\nexport const = 1;\n";
 
     // Act, Assert
-    expect(foundIn(text)).toBe("not-parsed");
+    expect(foundIn(text, SRC)).toBe("not-parsed");
 
     // Act
     const said = switchedOffIn(heldSourceSchema.parse({ file: SRC, text }));

@@ -28,7 +28,7 @@ const toldWith = (given: Partial<Told>) => {
 };
 
 /** A Vitest of one file of tests, its progress told to `told` by a plugin each project has. */
-const ranWith = async (told: Told, hookTimeout: Running["timeout"] = PROGRAM_LIMIT_MS) => {
+const ranWith = async (told: Told, hookTimeout: Running["timeout"]) => {
   const root = tempFolder("progress-");
   writeFileSync(join(root, "a.test.ts"), TESTS);
   const run = await startVitest(
@@ -51,7 +51,7 @@ describe("a run's progress", () => {
       const { told, progressed, waitsForPerson } = toldWith({});
 
       // Act
-      await ranWith(told);
+      await ranWith(told, PROGRAM_LIMIT_MS);
 
       // Assert
       const all = progressed.mock.calls.map(([now]) => now);
@@ -71,7 +71,7 @@ describe("a run's progress", () => {
       const { told, progressed } = toldWith({ workers: 0 });
 
       // Act, Assert
-      await expect(ranWith(told)).rejects.toThrow(
+      await expect(ranWith(told, PROGRAM_LIMIT_MS)).rejects.toThrow(
         "this run was given 0 workers, and Vitest settled on 1",
       );
       expect(progressed).not.toHaveBeenCalled();

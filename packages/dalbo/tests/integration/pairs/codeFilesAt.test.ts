@@ -126,7 +126,7 @@ const answered = (args: readonly ToolArg[], input: ToolInput | null): ProcessOut
  * resolved, a tree listed, and `cat-file --batch` over its stdin. Anything else fails, as an unscripted command does.
  */
 const gitStandIn = (): Processes => ({
-  ...noProcesses(),
+  ...noProcesses([]),
   run: (_tool, args, _cwd, input) => Promise.resolve(answered(args, input ?? null)),
 });
 

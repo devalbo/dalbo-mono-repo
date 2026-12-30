@@ -81,7 +81,7 @@ describe("a write's pages, and others' at once", () => {
     const store = await storage.open(AUTHOR);
 
     // Act
-    await store.write([factOf("repoNamed"), factOf("runStarted")].slice(0, 1));
+    await store.write([factOf("repoNamed", {}), factOf("runStarted", {})].slice(0, 1));
 
     // Assert
     expect(made).toStrictEqual([]);
@@ -171,7 +171,7 @@ describe("a write whose flags can't be read", () => {
     const store = await storage.open(AUTHOR);
 
     // Act
-    const refused = store.write([factOf("slikWritten")]);
+    const refused = store.write([factOf("slikWritten", {})]);
     await expect(refused).rejects.toThrow("not a config");
     const nothing = storage.files.size;
     const taken = await store.write([ONE]);

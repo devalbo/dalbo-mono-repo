@@ -62,7 +62,7 @@ describe("forLaterRun, of as many, and of no smells", () => {
 
   it("leaves the smells' lint unrun where none of them is for later", async () => {
     // Act
-    const { exit, lines } = await laterOf({ smellsSaid: printed("") });
+    const { exit, lines } = await laterOf({ smellsSaid: printed("", 3, 22) });
 
     // Assert
     expect(exit).toBe(0);
@@ -113,7 +113,7 @@ describe("forLaterRun, where it can't look", () => {
     { how: { git: "can't" }, says: "✗ couldn't look: git couldn't list the root's files" },
     { how: { smells: "{" }, says: "✗ couldn't look: code-smells.approved.json: not JSON" },
     {
-      how: { smells: LET_LATER, smellsSaid: printed("") },
+      how: { smells: LET_LATER, smellsSaid: printed("", 3, 22) },
       says: "✗ couldn't look: ✗ oxlint didn't print what it found as JSON",
     },
   ])("ends 2 and says $says", async ({ how, says }) => {
@@ -126,7 +126,7 @@ describe("forLaterRun, where it can't look", () => {
 
   it("ends 2 where the design rules' lint printed nothing", async () => {
     // Act
-    const { exit, lines } = await laterOf({ lintSaid: printed("") });
+    const { exit, lines } = await laterOf({ lintSaid: printed("", 3, 22) });
 
     // Assert
     expect(exit).toBe(2);

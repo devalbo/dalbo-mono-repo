@@ -54,7 +54,7 @@ const kept = ({ rows }: World) => [...rows.sqlite.values()].map(({ fact }) => fa
 describe("a start by --in, and others meanwhile", () => {
   it("keeps nobody waiting: another's write is taken while its install runs", async () => {
     // Arrange
-    const at = await world();
+    const at = await world({});
     const owner = agentSchema.parse("cl-rv1");
 
     // Act
@@ -62,6 +62,8 @@ describe("a start by --in, and others meanwhile", () => {
       meanwhile(at, () =>
         updateSlice(at.ctx, IN_REPO, WRITE, set({ slice: id("slice-001"), owner })),
       ),
+      START,
+      {},
     );
 
     // Assert
@@ -73,12 +75,14 @@ describe("a start by --in, and others meanwhile", () => {
 describe("a start by --in, another getting in first", () => {
   it("is refused where another start of the slice got in, and leaves what it made", async () => {
     // Arrange
-    const at = await world();
+    const at = await world({});
     const short = shortNameSchema.parse("other");
 
     // Act
     const result = await byIn(
       meanwhile(at, () => startSlice(at.ctx, IN_REPO, WRITE, start({ ...START, short }))),
+      START,
+      {},
     );
 
     // Assert
@@ -90,13 +94,15 @@ describe("a start by --in, another getting in first", () => {
 
   it("is refused where the slice was dropped meanwhile", async () => {
     // Arrange
-    const at = await world();
+    const at = await world({});
 
     // Act
     const result = await byIn(
       meanwhile(at, () =>
         updateSlice(at.ctx, IN_REPO, WRITE, set({ slice: id("slice-001"), state: "dropped" })),
       ),
+      START,
+      {},
     );
 
     // Assert
@@ -110,14 +116,14 @@ describe("a start by --in, the store refusing", () => {
     ["building", ["a write"]],
   ])("says so at %s, and run again ends the same", async (_at, taken) => {
     // Arrange
-    const whole = await world();
-    const at = await world();
-    await byIn(whole);
+    const whole = await world({});
+    const at = await world({});
+    await byIn(whole, START, {});
 
     // Act
-    const by = await byIn(refusing(at, ...taken));
+    const by = await byIn(refusing(at, ...taken), START, {});
     const refused = refusal(by);
-    const again = await byIn(at);
+    const again = await byIn(at, START, {});
 
     // Assert
     expect(refused?.code).toBe("STORE_WRITE_FAILED");
@@ -128,11 +134,11 @@ describe("a start by --in, the store refusing", () => {
 
   it("says the step it stopped at too, where that couldn't be kept", async () => {
     // Arrange
-    const at = await world();
+    const at = await world({});
     at.git.failAt("pnpm");
 
     // Act
-    const by = await byIn(refusing(at));
+    const by = await byIn(refusing(at), START, {});
     const refused = refusal(by);
 
     // Assert
@@ -143,13 +149,13 @@ describe("a start by --in, the store refusing", () => {
 describe("a start by --in, its steps kept", () => {
   it("keeps each step's line, and how each ended, as a block's run", async () => {
     // Arrange
-    const whole = await world();
-    const stopped = await world();
+    const whole = await world({});
+    const stopped = await world({});
     stopped.git.failAt("git", "switch");
 
     // Act
-    await byIn(whole);
-    await byIn(stopped);
+    await byIn(whole, START, {});
+    await byIn(stopped, START, {});
 
     // Assert
     expect(kept(whole)).toContainEqual(
@@ -168,7 +174,7 @@ describe("a start by --in, its steps kept", () => {
 describe("a start by --in, and the workspace's install", () => {
   it("runs no install where none is set", async () => {
     // Arrange
-    const at = await world();
+    const at = await world({});
 
     // Act
     const result = await byIn(at, START, { install: null });
@@ -181,11 +187,11 @@ describe("a start by --in, and the workspace's install", () => {
 
   it("gives the install its variables", async () => {
     // Arrange
-    const at = await world();
+    const at = await world({});
     const run = vi.fn<Context["processes"]["run"]>((...asked) => at.git.processes.run(...asked));
 
     // Act
-    await byIn({ ...at, ctx: { ...at.ctx, processes: { ...at.ctx.processes, run } } });
+    await byIn({ ...at, ctx: { ...at.ctx, processes: { ...at.ctx.processes, run } } }, START, {});
 
     // Assert
     const installs = run.mock.calls.filter(([tool]) => tool === "pnpm");

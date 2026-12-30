@@ -18,6 +18,7 @@ import {
   START,
   withPart,
   world,
+  BRANCH_MAIN,
 } from "#tests/helpers/git/startGit/bothWays.ts";
 import { IN_REPO, WRITE } from "#tests/helpers/sliceCommands.ts";
 import { PLAN, start } from "#tests/helpers/sliceStarting.ts";
@@ -33,7 +34,7 @@ const ok = <T>(result: CommandResult<T>) => {
 const partIn = async (made: boolean) => {
   const at = await withPart();
   at.git.checkouts.delete(FOLDER);
-  goneFrom(at);
+  goneFrom(at, FOLDER);
   const head = at.git.branches.get(BRANCH);
   if (made && head !== undefined) at.git.branches.set(branchNameSchema.parse(PART), head);
   return at;
@@ -55,9 +56,9 @@ describe("a start by hand and by --in", () => {
     const into = await world({ files });
 
     // Act
-    const first = await byHand(hand, given);
+    const first = await byHand(hand, given, BRANCH_MAIN);
     ok(first);
-    const by = await byIn(into, given);
+    const by = await byIn(into, given, {});
     ok(by);
 
     // Assert
@@ -78,7 +79,7 @@ describe("a start by hand and by --in", () => {
       // Act
       const first = await purposeByHand(hand, PART, BRANCH);
       ok(first);
-      const purpose = await purposeIn(into, PART);
+      const purpose = await purposeIn(into, PART, FOLDER, WRITE);
       ok(purpose);
 
       // Assert
@@ -90,11 +91,11 @@ describe("a start by hand and by --in", () => {
 describe("the two ways compared", () => {
   it("is seen to differ, by a step left out and by a row changed", async () => {
     // Arrange
-    const hand = await world();
-    const into = await world();
-    const first = await byHand(hand);
+    const hand = await world({});
+    const into = await world({});
+    const first = await byHand(hand, START, BRANCH_MAIN);
     ok(first);
-    const by = await byIn(into);
+    const by = await byIn(into, START, {});
     ok(by);
 
     // Act
@@ -122,21 +123,21 @@ describe("a start by --in, stopped and run again as typed", () => {
     ["unmark-folder", ["git", "worktree", "unlock"], [grown]],
   ])("ends the same, stopped at %s, main moved on or not", async (at, words, since) => {
     // Arrange
-    const whole = await world();
-    const still = await world();
-    const moved = await world();
-    const by = await byIn(whole);
+    const whole = await world({});
+    const still = await world({});
+    const moved = await world({});
+    const by = await byIn(whole, START, {});
     ok(by);
     still.git.failAt(...words);
     moved.git.failAt(...words);
 
     // Act
-    const stillStopped = await byIn(still);
-    const movedStopped = await byIn(moved);
+    const stillStopped = await byIn(still, START, {});
+    const movedStopped = await byIn(moved, START, {});
     const stops = [stillStopped, movedStopped];
     for (const files of since) moved.git.grow(MAIN, files);
-    const stillAgain = await byIn(still);
-    const movedAgain = await byIn(moved);
+    const stillAgain = await byIn(still, START, {});
+    const movedAgain = await byIn(moved, START, {});
     const agains = [stillAgain, movedAgain];
 
     // Assert
@@ -154,12 +155,12 @@ describe("a start by --in, stopped and run again as typed", () => {
 describe("a start by --in, gone on with", () => {
   it("goes on where the plan couldn't be written, and says why", async () => {
     // Arrange
-    const at = await world();
+    const at = await world({});
     const files = { ...at.ctx.files, writeText: () => Promise.reject(new Error("disk full")) };
 
     // Act
-    const stopped = await byIn({ ...at, ctx: { ...at.ctx, files } });
-    const again = await byIn(at);
+    const stopped = await byIn({ ...at, ctx: { ...at.ctx, files } }, START, {});
+    const again = await byIn(at, START, {});
 
     // Assert
     expect(stopped).toMatchObject({
@@ -170,13 +171,13 @@ describe("a start by --in, gone on with", () => {
 
   it("finishes one started by hand that isn't being built yet, and leaves one that is", async () => {
     // Arrange
-    const at = await world();
+    const at = await world({});
     const started = await startSlice(at.ctx, IN_REPO, WRITE, START);
     ok(started);
 
     // Act
-    const finished = await byIn(at);
-    const again = await byIn(at);
+    const finished = await byIn(at, START, {});
+    const again = await byIn(at, START, {});
 
     // Assert
     expect(finished).toMatchObject({ data: { is: "ran", already: ["write-start"] } });

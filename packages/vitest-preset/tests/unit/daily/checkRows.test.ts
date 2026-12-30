@@ -2,7 +2,7 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import { CHECK_LIST } from "#src/daily/checkList.contract.ts";
 import type { CheckRow } from "#src/daily/checkWords.contract.ts";
 import { CHECK_ROWS, type CheckRows, checkRowsSchema } from "#src/daily/checksOf.ts";
-import { OURS, rowsWith, saidOf, type Written } from "./asked.ts";
+import { OURS, rowsWith, saidByRows, type Written } from "./asked.ts";
 
 /** The rows of the one list, held to each other and to moon's files (slice-047a, Design 5 and 7). */
 
@@ -47,7 +47,7 @@ describe("a row", () => {
 
   it("that's in the list and in no moon file is found by its name", () => {
     // Act
-    const said = saidOf(OURS, checkRowsSchema.parse([...CHECK_LIST, ROW]));
+    const said = saidByRows(checkRowsSchema.parse([...CHECK_LIST, ROW]));
 
     // Assert
     expect(said).toStrictEqual(["no-task planted"]);
@@ -55,7 +55,7 @@ describe("a row", () => {
 
   it("is found by its name where another has it too", () => {
     // Act
-    const said = saidOf(OURS, checkRowsSchema.parse([...CHECK_LIST, CHECK_LIST[0]]));
+    const said = saidByRows(checkRowsSchema.parse([...CHECK_LIST, CHECK_LIST[0]]));
 
     // Assert
     expect(said).toStrictEqual(["named-twice typecheck"]);
@@ -65,8 +65,7 @@ describe("a row", () => {
 describe("the daily's kinds", () => {
   it("are each in one row, and the two that have one are named", () => {
     // Act
-    const said = saidOf(
-      OURS,
+    const said = saidByRows(
       rowsWith("property", { runs: ["check", "check:all", { daily: "integration" }] }),
     );
 
@@ -83,7 +82,7 @@ describe("DEVCHECK-04: what `check` and `check:all` run", () => {
     "is told apart by a check in %s alone",
     (command) => {
       // Act
-      const said = saidOf(OURS, rowsWith("sizes", { runs: [command, "quick"] }));
+      const said = saidByRows(rowsWith("sizes", { runs: [command, "quick"] }));
 
       // Assert
       expect(said).toStrictEqual([`in-one-alone ${command} sizes`]);
@@ -104,7 +103,7 @@ describe("DEVCHECK-04: the scenarios' two", () => {
     const few = rowsWith("scenarios", { runs: ["check:all"] });
 
     // Act
-    const said = saidOf(OURS, withScenariosOf(whole, few));
+    const said = saidByRows(withScenariosOf(whole, few));
 
     // Assert
     expect(said).toStrictEqual([
@@ -113,12 +112,12 @@ describe("DEVCHECK-04: the scenarios' two", () => {
     ]);
   });
 
-  it.each<[CheckRow["runs"], ReturnType<typeof saidOf>]>([
+  it.each<[CheckRow["runs"], ReturnType<typeof saidByRows>]>([
     [["quick"], ["wrong-scenarios check null"]],
     [["check", "check:all"], ["wrong-scenarios check:all scenarios"]],
   ])("are wrong with the ordinary ones run by %j", (runs, wrong) => {
     // Act
-    const said = saidOf(OURS, rowsWith("scenarios", { runs }));
+    const said = saidByRows(rowsWith("scenarios", { runs }));
 
     // Assert
     expect(said).toStrictEqual(wrong);
@@ -126,9 +125,8 @@ describe("DEVCHECK-04: the scenarios' two", () => {
 
   it("are wrong with the whole ones in no `check:all`, or in both", () => {
     // Act
-    const none = saidOf(OURS, rowsWith("scenarios-whole", { runs: [{ daily: "scenarios" }] }));
-    const both = saidOf(
-      OURS,
+    const none = saidByRows(rowsWith("scenarios-whole", { runs: [{ daily: "scenarios" }] }));
+    const both = saidByRows(
       rowsWith("scenarios-whole", { runs: ["check", "check:all", { daily: "scenarios" }] }),
     );
 

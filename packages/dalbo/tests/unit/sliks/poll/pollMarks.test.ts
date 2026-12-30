@@ -16,7 +16,7 @@ const CHECKING = { agent: VK7, check: false };
 
 /** cl-rv1's two messages to cl-vk7. */
 const twoSent = async () => {
-  const fake = await txWorld();
+  const fake = await txWorld("sqlite");
   await tx(fake, "one", "--to", "cl-vk7", "--author", "cl-rv1");
   await tx(fake, "two", "--to", "cl-vk7", "--author", "cl-rv1");
   return fake;
@@ -45,7 +45,7 @@ describe("poll stopped while showing (POLL-03)", () => {
 describe("a message to two agents", () => {
   it("is marked seen by each as each polls, whichever polled first", async () => {
     // Arrange
-    const fake = await txWorld();
+    const fake = await txWorld("sqlite");
     await tx(fake, "one", "--to", "cl-vk7,cl-rp1", "--author", "cl-rv1");
 
     // Act
@@ -98,7 +98,7 @@ describe("poll for an agent not the runner's", () => {
 describe("the rows waiting, as a write sees them", () => {
   it("those kept and those a drain holds, no other file's", async () => {
     // Arrange
-    const fake = await txWorld();
+    const fake = await txWorld("sqlite");
 
     // Act
     await cli(fake, "slices");

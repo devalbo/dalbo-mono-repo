@@ -18,7 +18,7 @@ import { exitCodeSchema, pidSchema } from "dalbo-facts";
  * (AGENTS.md). Each test says what git prints for the commands it's asked, and what it was asked.
  */
 
-export const out = (stdout: unknown, code: unknown = 0, stderr: unknown = ""): ProcessOutput => ({
+export const out = (stdout: unknown, code: unknown, stderr: unknown): ProcessOutput => ({
   code: exitCodeSchema.parse(code),
   stdout: toolOutputSchema.parse(stdout),
   stderr: toolOutputSchema.parse(stderr),
@@ -28,13 +28,13 @@ export const out = (stdout: unknown, code: unknown = 0, stderr: unknown = ""): P
 type Script = Readonly<Record<PropertyKey, ProcessOutput>>;
 
 /** Version control in git over scripted processes, recording each command, its stdin, and what it printed. */
-export const scripted = (script: Script, paint: Paint = (_style, words) => words) => {
+export const scripted = (script: Script, paint: Paint) => {
   const seen: { readonly args: readonly ToolArg[]; readonly input: ToolInput | null }[] = [];
   const printed: ShownWords[] = [];
   const processes: Processes = {
-    ...noProcesses(),
-    run: (_tool, args, _cwd, input = null) => {
-      seen.push({ args, input });
+    ...noProcesses([]),
+    run: (_tool, args, _cwd, input) => {
+      seen.push({ args, input: input ?? null });
       const answer = script[args.join(" ")];
       return answer === undefined
         ? Promise.reject(new Error(`unscripted: git ${args.join(" ")}`))
@@ -55,7 +55,7 @@ export const FAKE_PID = pidSchema.parse(4242);
  * Processes that run nothing (a test that runs none fails when one is run): the fake's own, and
  * those `running` names, still running; every other gone.
  */
-export const noProcesses = (running: readonly unknown[] = []): Processes => ({
+export const noProcesses = (running: readonly unknown[]): Processes => ({
   run: () => Promise.reject(new Error("the fake runs no processes")),
   pid: FAKE_PID,
   running: (pid) => Promise.resolve(pid === FAKE_PID || running.includes(pid)),

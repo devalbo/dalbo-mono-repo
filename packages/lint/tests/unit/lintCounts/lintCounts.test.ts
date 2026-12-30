@@ -105,7 +105,7 @@ describe("what can't be counted is refused", () => {
     ["no file read", printed([], 0, RULES), "read no file"],
     [
       "a report with no warnings in it",
-      printed(JSON.stringify({ number_of_rules: RULES })),
+      printed(JSON.stringify({ number_of_rules: RULES }), 3, 22),
       "diagnostics",
     ],
   ])("%s", (_what, report, why) => {

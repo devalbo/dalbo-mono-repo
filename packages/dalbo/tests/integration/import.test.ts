@@ -113,7 +113,7 @@ describe("facts import, every kind into real Evolu (cl-rp1's finding 5 on slice-
       const fake = await exportedOf([
         { fact: stateSetFact({ note: 'a note, "quoted"\nover two lines' }), author: VK7 },
         ...FACT_TYPES.map((type, at) => ({
-          fact: factOf(type),
+          fact: factOf(type, {}),
           author: at % 2 === 0 ? DEVALBO : VK7,
         })),
       ]);

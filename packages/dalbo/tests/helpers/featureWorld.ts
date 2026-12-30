@@ -128,9 +128,14 @@ export class Scenario extends QuickPickleWorld {
     return viaRelay()[1];
   }
 
-  /** The scenario is about the pair, or, set up as the trio by its own step, not: see `pairOnly`. */
-  aboutThePair(pair = true): void {
-    this.pairOnly = pair;
+  /** The scenario is about the pair: see `pairOnly`. */
+  aboutThePair(): void {
+    this.pairOnly = true;
+  }
+
+  /** It's set up as the trio by its own step, so it isn't. */
+  aboutTheTrio(): void {
+    this.pairOnly = false;
   }
 
   /** Rows were written to `store` alone, by hand: how many it alone holds as the scenario ends. */

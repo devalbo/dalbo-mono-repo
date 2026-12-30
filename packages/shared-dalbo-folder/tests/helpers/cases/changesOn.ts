@@ -10,7 +10,7 @@ export const changedAfter = (
   { record }: Pick<SharedFolderNeeds, "record">,
   before: Before,
 ): Before => {
-  const another = having(runOf(), upTo(13));
+  const another = having(runOf({}), upTo(13), {});
   const [its] = another.suites;
   const ended = [before?.suites[0]?.suite.id ?? [], before?.run.id ?? []].flat();
   record.atOnce(() => ({

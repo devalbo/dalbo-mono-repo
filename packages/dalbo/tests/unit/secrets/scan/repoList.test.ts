@@ -2,7 +2,7 @@ import { type ShownWords, shownWords } from "dalbo-brands";
 import { joined, wsAt } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
 import { repoScan } from "#src/secrets/scan/repo.ts";
-import { fakeScan, LIST, listOf, rowOf } from "./fakeScan.ts";
+import { fakeScan, fakeScanOf, LIST, listOf, rowOf } from "./fakeScan.ts";
 
 /** The secrets scan's list of accepted matches: what a row allows, and what's refused (slice-024, Designs 3 and 9). */
 
@@ -144,7 +144,7 @@ describe("repoScan, a row refused (Designs 3 and 9)", () => {
     // Arrange
     const row = await rowOf("gone.md", RELAY);
     const list = listOf(row);
-    const ports = fakeScan({ [LIST]: list }, [LIST, "gone.md"]);
+    const ports = fakeScanOf({ [LIST]: list }, [LIST, "gone.md"]);
 
     // Act
     const scan = await repoScan(ports, LIST);
@@ -236,7 +236,7 @@ describe("repoScan, a list it can't use (Design 3)", () => {
     ["isn't rows", { [LIST]: '[{"file":"a.md"}]' }, "isn't a list of accepted matches"],
   ])("exits 2 when it %s", async (_, list, why) => {
     // Act
-    const scan = await repoScan(fakeScan({ "a.md": "a", ...list }, ["a.md"]), LIST);
+    const scan = await repoScan(fakeScanOf({ "a.md": "a", ...list }, ["a.md"]), LIST);
 
     // Assert
     expect(scan.exit).toBe(2);

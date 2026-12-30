@@ -6,7 +6,7 @@ import { having, runOf, suiteOf, upTo } from "#shared-test/rows.ts";
 
 /** Who starts, and with how many (slice-031h2, Design 6): cl-rp1's cases 1 to 8. The limit is 13 where none is said. */
 
-const HERE = runOf();
+const HERE = runOf({});
 const THERE = runOf({ workspace: poolWorkspaceSchema.parse("bfg-mono-repo") });
 const limitsOf = (inAll: Workers) => ({ inAll, workspace: HERE.workspace });
 const LIMITS = limitsOf(13);
@@ -50,7 +50,7 @@ describe("workers, with nobody waiting", () => {
 
   it("are the numbers that are free, whichever they are", () => {
     // Arrange
-    const running = [having(HERE, [2, 4])];
+    const running = [having(HERE, [2, 4], {})];
 
     // Act
     const got = workersFor(asks({ most: 3, least: 1 }), { running, queue: [] }, LIMITS);
@@ -77,7 +77,7 @@ describe("workers, typed or by a limit that's come down", () => {
 
   it("are still to be had where the limit has come down under what's taken", () => {
     // Arrange
-    const running = [having(HERE, [10, 11])];
+    const running = [having(HERE, [10, 11], {})];
 
     // Act
     const got = workersFor(asks({ least: 1 }), { running, queue: [] }, limitsOf(4));
@@ -120,7 +120,7 @@ describe("workers, with others ahead", () => {
 
   it("aren't kept from it by one whose run can't be found", () => {
     // Arrange
-    const lost = suiteOf(runOf(), { least: 13 });
+    const lost = suiteOf(runOf({}), { least: 13 });
 
     // Act
     const got = workersFor(
@@ -198,7 +198,7 @@ describe("workers, with two projects", () => {
   it("don't wait behind another project's, held back by its own", () => {
     // Arrange
     const { suite, row } = waitingThere(own);
-    const running = [having(THERE, upTo(6)), row];
+    const running = [having(THERE, upTo(6), {}), row];
 
     // Act
     const got = workersFor(asks({ least: 7 }), { running, queue: [suite] }, LIMITS);
@@ -210,7 +210,7 @@ describe("workers, with two projects", () => {
   it("wait behind another project's that its own limit doesn't hold back", () => {
     // Arrange
     const { suite, row } = waitingThere(own);
-    const running = [having(THERE, upTo(4)), row];
+    const running = [having(THERE, upTo(4), {}), row];
 
     // Act
     const got = workersFor(asks({ least: 6 }), { running, queue: [suite] }, LIMITS);

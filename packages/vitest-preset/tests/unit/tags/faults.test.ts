@@ -62,7 +62,7 @@ describe("one tag, wrong by itself", () => {
 
 /** An Outline whose two `Examples` have an ID each, and its own tags. */
 const outline = (...own: Tags) => [
-  carrying("feature", 1, []),
+  carrying("feature", 1, [], []),
   carrying("scenario", 3, own, [1]),
   carrying("examples", 5, ["test-id:AB-02"], [1, 3]),
   carrying("examples", 9, ["test-id:AB-03"], [1, 3]),

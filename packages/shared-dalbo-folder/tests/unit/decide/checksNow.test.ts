@@ -5,9 +5,9 @@ import { having, runOf } from "#shared-test/rows.ts";
 
 /** Who's there and who has gone, by the record read twice with the locks between (slice-046f1, Design 2). */
 
-const RUN = runOf();
-const ONE = having(RUN, [1, 2]);
-const OTHER = having(RUN, [3]);
+const RUN = runOf({});
+const ONE = having(RUN, [1, 2], {});
+const OTHER = having(RUN, [3], {});
 const BOTH: RunAndSuites = { run: RUN, suites: [...ONE.suites, ...OTHER.suites] };
 const idsOf = ({ suites }: RunAndSuites): readonly LivingId[] =>
   suites.map(({ suite }) => suite.id);

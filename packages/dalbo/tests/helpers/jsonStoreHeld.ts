@@ -53,7 +53,7 @@ export const passed = (run: RealRun): RealRun => {
 export const initJson = (workspace: FilePath, store: typeof JSONL_FS | "trio"): Promise<RealRun> =>
   dalbo(workspace, ["init", "--store", store, "--root", rootOf(workspace)], AS);
 
-export const setUpJson = async (store: typeof JSONL_FS | "trio" = JSONL_FS): Promise<FilePath> => {
+export const setUpJson = async (store: typeof JSONL_FS | "trio"): Promise<FilePath> => {
   const workspace = await freshWorkspace();
   const made = await initJson(workspace, store);
   passed(made);

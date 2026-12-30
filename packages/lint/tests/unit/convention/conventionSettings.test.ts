@@ -23,7 +23,7 @@ const NOT_JUDGED = "config-by-convention ✗: not judged";
 describe("a repo that's said nothing", () => {
   it("is held to the base at its root, a repo of one package being that one, and says what wasn't judged", async () => {
     // Act
-    const answer = await conventionsOver({ ...BASE, ...ONE }).run();
+    const answer = await conventionsOver({ ...BASE, ...ONE }, runnerOf(TASKS, "here")).run();
 
     // Assert
     expect(answer).toStrictEqual({
@@ -40,7 +40,7 @@ describe("a repo that's said nothing", () => {
 
   it("stops with no base either, saying what to write", async () => {
     // Act
-    const { exit, lines } = await conventionsOver(ONE).run();
+    const { exit, lines } = await conventionsOver(ONE, runnerOf(TASKS, "here")).run();
 
     // Assert
     expect(exit).toBe(2);
@@ -63,7 +63,7 @@ describe("what a run didn't judge", () => {
     };
 
     // Act
-    const { lines } = await conventionsOver(files).run();
+    const { lines } = await conventionsOver(files, runnerOf(TASKS, "here")).run();
 
     // Assert
     expect(lines).toStrictEqual([
@@ -81,17 +81,22 @@ describe("what a run didn't judge", () => {
     const lone = [runs("apps/one", "other", "check ."), runs(".", "other", "check .")];
 
     // Act
-    const two = await conventionsOver(ALIKE, runnerOf([...TASKS, ...others])).run();
-    const one = await conventionsOver(ALIKE, runnerOf([...TASKS, ...lone])).run();
+    const two = await conventionsOver(ALIKE, runnerOf([...TASKS, ...others], "here")).run();
+    const one = await conventionsOver(ALIKE, runnerOf([...TASKS, ...lone], "here")).run();
 
     // Assert
     expect(two.lines[0]).toBe("  tasks not listed as shared, so not judged: other (2 packages)");
     expect([two.exit, one.exit, one.lines.length]).toStrictEqual([0, 0, 1]);
   });
+});
 
+describe("what a run didn't judge of the tests", () => {
   it("isn't the tests, where only the ending of their names is said", async () => {
     // Act
-    const { lines } = await conventionsOver({ ...ALIKE, ...settings({ tests: [] }) }).run();
+    const { lines } = await conventionsOver(
+      { ...ALIKE, ...settings({ tests: [] }) },
+      runnerOf(TASKS, "here"),
+    ).run();
 
     // Assert
     expect(lines).toHaveLength(1);
@@ -104,7 +109,10 @@ describe("a package left out with nobody's word for it", () => {
     const files = settings({ notJudged: [{ folder: "tools", why: "kept as they were" }] });
 
     // Act
-    const { exit, lines } = await conventionsOver({ ...ALIKE, ...files }).run();
+    const { exit, lines } = await conventionsOver(
+      { ...ALIKE, ...files },
+      runnerOf(TASKS, "here"),
+    ).run();
 
     // Assert
     expect(exit).toBe(2);
@@ -148,7 +156,7 @@ describe("settings that can't be used, or do nothing", () => {
     },
   ])("stops for $what", async ({ files, line }) => {
     // Act
-    const answer = await conventionsOver({ ...ALIKE, ...files }).run();
+    const answer = await conventionsOver({ ...ALIKE, ...files }, runnerOf(TASKS, "here")).run();
 
     // Assert
     expect(answer).toStrictEqual({ exit: 2, counts: [], lines: [line, NOT_JUDGED] });
@@ -158,14 +166,17 @@ describe("settings that can't be used, or do nothing", () => {
 /** How many are judged, of packages at `a/one`, `a/two` and `b/c/three`, or the first line where it stopped. */
 const judgedBy = async (yaml: Parameters<typeof shownWords>[0]) => {
   const tsconfig = { extends: "../../shared.json" };
-  const { lines } = await conventionsOver({
-    ...file("shared.json", {}),
-    ...settings({ include: null, sharedTasks: [], tests: [], testFilesEnd: null }),
-    "pnpm-workspace.yaml": shownWords(yaml),
-    ...packageAt("a/one", tsconfig),
-    ...packageAt("a/two", tsconfig),
-    ...packageAt("b/c/three", { extends: "../../../shared.json" }),
-  }).run();
+  const { lines } = await conventionsOver(
+    {
+      ...file("shared.json", {}),
+      ...settings({ include: null, sharedTasks: [], tests: [], testFilesEnd: null }),
+      "pnpm-workspace.yaml": shownWords(yaml),
+      ...packageAt("a/one", tsconfig),
+      ...packageAt("a/two", tsconfig),
+      ...packageAt("b/c/three", { extends: "../../../shared.json" }),
+    },
+    runnerOf(TASKS, "here"),
+  ).run();
   return lines.at(-1) === NOT_JUDGED
     ? lines[0]
     : lines.at(-1)?.replace(/.*: (?<many>\d+) pack.*/u, "$<many>");

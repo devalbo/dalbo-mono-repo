@@ -28,7 +28,7 @@ export const LISTS: RepoLists = {
 
 /** The log `kind`'s row here is in. */
 export const logFor = (kind: Kind): JsonPath => {
-  const placed = placedSchema.parse(factOf(kind));
+  const placed = placedSchema.parse(factOf(kind, {}));
   return FILES.at(logOf(placed));
 };
 
@@ -57,7 +57,7 @@ export const caseOf = (folder: LogFolder): FolderCase => {
 export const withEveryKind = async (): Promise<JsonStorage> => {
   const storage = jsonStorage();
   const others = await storage.open(OTHER, { lists: LISTS });
-  await others.write(KIND_NAMES.map((kind) => factOf(kind)));
+  await others.write(KIND_NAMES.map((kind) => factOf(kind, {})));
   return storage;
 };
 
@@ -76,6 +76,6 @@ export const halfARow = (storage: Files, { kind }: FolderCase): void => {
 };
 /** A good row of another folder's kind, in the log of `kind`'s. */
 export const strayRow = (storage: Files, { kind, stray }: FolderCase): void => {
-  const fact = factOf(stray);
+  const fact = factOf(stray, {});
   before(storage, logFor(kind), lineOf({ ...fact, id: idOf(fact, ME), author: ME }));
 };

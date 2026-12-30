@@ -5,14 +5,14 @@ import { having, runOf, suiteOf, upTo } from "#shared-test/rows.ts";
 
 /** The number a refusal gives beside what the suite needs (slice-031h2, Design 2; cl-rp1's case 18). */
 
-const HERE = runOf();
+const HERE = runOf({});
 const THERE = runOf({ workspace: poolWorkspaceSchema.parse("bfg-mono-repo") });
 const LIMITS = { inAll: 13, workspace: HERE.workspace };
 
 describe("the most a suite could ever have", () => {
   it.each([
     ["all there are, with nothing running", null, [], 13],
-    ["all there are, whoever has them now", null, [having(THERE, upTo(13))], 13],
+    ["all there are, whoever has them now", null, [having(THERE, upTo(13), {})], 13],
     [
       "less what another project's run left open has",
       null,

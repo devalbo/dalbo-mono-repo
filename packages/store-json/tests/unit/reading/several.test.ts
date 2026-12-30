@@ -14,7 +14,7 @@ import { jsonStorage } from "#tests/helpers/madeUp.ts";
 const [ME, OTHER] = [agentSchema.parse("cl-vk7"), agentSchema.parse("cl-rv1")];
 const KINDS: readonly FactType<DalboFacts>[] = ["sliceStateSet", "repoNamed", "agentAdded"];
 /** Rows of three logs, one a kind. */
-const WRITE = [stateSetFact(), factOf("repoNamed"), factOf("agentAdded")];
+const WRITE = [stateSetFact(), factOf("repoNamed", {}), factOf("agentAdded", {})];
 const STOPS = Array.from({ length: 16 }, (_, at) => at);
 
 /** A store of mine, opened, with another's row in it; and how often it's asked whether it's current. */

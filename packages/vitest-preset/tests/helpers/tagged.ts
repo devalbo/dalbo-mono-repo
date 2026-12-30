@@ -32,7 +32,7 @@ export const carrying = (
   on: Tagged["on"],
   line: LineAt,
   tags: readonly Tag[],
-  under: readonly LineAt[] = [],
+  under: readonly LineAt[],
 ): Omit<Tagged, "file"> => ({
   line: lineNumberSchema.parse(line),
   on,

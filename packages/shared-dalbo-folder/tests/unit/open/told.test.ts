@@ -6,7 +6,7 @@ import { suiteStarted } from "#src/open/suiteStarting.ts";
 import { another, asking, ME } from "#tests/helpers/asking.ts";
 import { CHECKED } from "#tests/helpers/cases/actingSchema.ts";
 import { progress } from "#tests/helpers/cases/processes.ts";
-import { machineInMemory, processOn } from "#tests/helpers/inMemory/machine.ts";
+import { machineInMemory, processOn, ALL_FOR_ONE } from "#tests/helpers/inMemory/machine.ts";
 import { aHome } from "#tests/helpers/underHome.ts";
 
 /** What slice-057d's review found that no test held of what a suite tells, by faults put in on purpose. */
@@ -14,7 +14,7 @@ import { aHome } from "#tests/helpers/underHome.ts";
 describe("a suite that waited", () => {
   it("asked after the change before it, and started when it had its workers", () => {
     // Arrange
-    const machine = machineInMemory(14);
+    const machine = machineInMemory(14, ALL_FOR_ONE);
     const other = another(machine, 13, {});
     machine.life.at(5, () => {
       machine.life.goes(other);
@@ -37,7 +37,7 @@ describe("a suite that waited", () => {
 describe("the file a worker is on", () => {
   it("is said since it began, as its suite tells of more, and since nothing where there's none", () => {
     // Arrange
-    const machine = machineInMemory(14);
+    const machine = machineInMemory(14, ALL_FOR_ONE);
     const shared = openSharedDalboFolder(processOn(machine, ME));
     shared.suiteStarting(asking({ most: 2, least: 1 }));
     const began = machine.life.now();

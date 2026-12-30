@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { foundIn } from "./asked.ts";
+import { foundIn, SRC } from "./asked.ts";
 
 /**
  * Forms each tool was tried on as the check was built (slice-040, Design 9): oxlint 1.98.0, oxfmt 0.83.0 and TypeScript
@@ -20,7 +20,7 @@ describe("a comment its tool obeys", () => {
     ["a whole file's, after three slashes, with why", "/// @ts-nocheck: why", 1],
   ])("is found: %s", (_name, comment, many) => {
     // Act, Assert
-    expect(foundIn(`${comment}\nexport const a = 1;\n`)).toHaveLength(many);
+    expect(foundIn(`${comment}\nexport const a = 1;\n`, SRC)).toHaveLength(many);
   });
 });
 
@@ -37,6 +37,6 @@ describe("a comment its tool takes no notice of", () => {
     ["a whole file's, in a longer word", "// @ts-nochecked"],
   ])("isn't found: %s", (_name, comment) => {
     // Act, Assert
-    expect(foundIn(`${comment}\nexport const a = 1;\n`)).toStrictEqual([]);
+    expect(foundIn(`${comment}\nexport const a = 1;\n`, SRC)).toStrictEqual([]);
   });
 });

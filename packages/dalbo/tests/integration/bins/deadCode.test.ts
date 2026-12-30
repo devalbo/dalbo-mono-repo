@@ -75,7 +75,7 @@ const made = (files: FilesMade) => {
   symlinkSync(join(REPO, "node_modules"), join(root, "node_modules"));
   return root;
 };
-const deadCode = (root: ReturnType<typeof made>) => dalboAt(DEAD_CODE, root, [root]);
+const deadCode = (root: ReturnType<typeof made>) => dalboAt(DEAD_CODE, root, [root], {});
 
 describe("pnpm dead-code", () => {
   // `inItsOwnFile` isn't there: it's in use, and only needn't be exported.

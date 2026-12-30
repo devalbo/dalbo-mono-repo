@@ -73,7 +73,7 @@ describe("the logs on disk (J2)", () => {
   it(
     "each line one fact, canonical, valid by its schema file, its id its own, in its slice's log or its day's",
     async () => {
-      const workspace = await setUpJson();
+      const workspace = await setUpJson(JSONL_FS);
       const ran = await dalbo(workspace, ["slice", "add", "--name", 'one, "quoted"\né'], ON_DAY);
       passed(ran);
       const set = ["slice", "set", "slice-001", "--state", "building"];
@@ -111,7 +111,7 @@ describe("every command's row in the logs (J6)", () => {
   it(
     "a read's and a refused write's commandRan in the log of their own day",
     async () => {
-      const workspace = await setUpJson();
+      const workspace = await setUpJson(JSONL_FS);
       const read = await dalbo(workspace, ["slices"], ON_DAY);
       passed(read);
       const refused = await dalbo(
@@ -191,7 +191,7 @@ describe("the pages, on every write (J5)", () => {
   it(
     "say the slice's name, state and owner; one that can't be written is said, named stale, then rewritten",
     async () => {
-      const workspace = await setUpJson();
+      const workspace = await setUpJson(JSONL_FS);
       const folder = filePathSchema.parse(join(rootOf(workspace), "slices", "slice-001"));
       const stale = join(logsOf(workspace), "pages-stale.jsonl");
       const ran = await dalbo(workspace, ["slice", "add", "--name", "a page of it"], AS);

@@ -7,7 +7,7 @@ import { askOf, BODY } from "./asksText.ts";
 
 /** Where cl-rp1's ask 1 is put. */
 const standing = (heading: FileText, body?: FileText) => {
-  const { open, later } = asksStandingOf([askOf(heading, body)], null);
+  const { open, later } = asksStandingOf([askOf(heading, body ?? BODY)], null);
   if (later.length > 0) return "later";
   return open.length > 0 ? "open" : "closed";
 };

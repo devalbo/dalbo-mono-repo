@@ -39,8 +39,8 @@ const markedAs = (at: World, mark: Word) => checkedOut(at, FOLDER, "--lock", "--
 const marked = (at: World) => markedAs(at, MARK);
 /** The plan's file as this start would commit it. */
 const planOf = async () => {
-  const whole = await world();
-  await byIn(whole);
+  const whole = await world({});
+  await byIn(whole, START, {});
   const text = whole.files.get(inFolder(PLAN_PATH));
   return new Map([[PLAN_PATH, fileTextSchema.parse(text)]]);
 };
@@ -147,12 +147,12 @@ const mainOnItsBranch = ({ git }: World) => {
 describe("a start by --in, with something of another's in its way", () => {
   it.each(ANOTHERS)("refuses %s, as %s, and changes nothing", async (_what, code, before) => {
     // Arrange
-    const at = await world();
+    const at = await world({});
     await before(at);
     const was = allOf(at);
 
     // Act
-    const result = await byIn(at);
+    const result = await byIn(at, START, {});
 
     // Assert
     expect(refusal(result)?.code).toBe(code);
@@ -161,8 +161,8 @@ describe("a start by --in, with something of another's in its way", () => {
 
   it("never takes the main checkout, on this start's own branch too", async () => {
     // Arrange
-    const clean = await world();
-    const own = await world();
+    const clean = await world({});
+    const own = await world({});
     mainOnItsBranch(own);
 
     // Act
@@ -181,9 +181,9 @@ describe("a start by --in, with something of another's in its way", () => {
 describe("a start by --in, not as an earlier try was", () => {
   it("names the folder its own branch is checked out in, given another the second time", async () => {
     // Arrange
-    const at = await world();
+    const at = await world({});
     at.git.failAt("git", "add");
-    await byIn(at);
+    await byIn(at, START, {});
 
     // Act
     const result = await byIn(at, START, { folder: path("/w/other") });
@@ -195,12 +195,12 @@ describe("a start by --in, not as an earlier try was", () => {
 
   it("refuses a plan mended between the two, its file written or committed", async () => {
     // Arrange
-    const written = await world();
-    const committed = await world();
+    const written = await world({});
+    const committed = await world({});
     written.git.failAt("git", "switch");
     committed.git.failAt("git", "worktree", "unlock");
     for (const at of [written, committed]) {
-      await byIn(at);
+      await byIn(at, START, {});
       at.files.set(
         path("/drafts/new.md"),
         `${String(at.files.get(path("/drafts/new.md")))}\nmended\n`,
@@ -208,8 +208,8 @@ describe("a start by --in, not as an earlier try was", () => {
     }
 
     // Act
-    const by = await byIn(written);
-    const second = await byIn(committed);
+    const by = await byIn(written, START, {});
+    const second = await byIn(committed, START, {});
     const results = [by, second];
 
     // Assert
@@ -227,7 +227,7 @@ describe("a start by --in, refused as one by hand is", () => {
     await startSlice(at.ctx, IN_REPO, WRITE, START);
 
     // Act
-    const result = await byIn(at, { ...START, planFrom: null, title: TITLE });
+    const result = await byIn(at, { ...START, planFrom: null, title: TITLE }, {});
 
     // Assert
     expect(refusal(result)?.code).toBe("SLICE_STARTED");
@@ -235,16 +235,16 @@ describe("a start by --in, refused as one by hand is", () => {
 
   it("is refused for a slice that isn't there, a plan that can't be read, and a branch that isn't", async () => {
     // Arrange
-    const at = await world();
+    const at = await world({});
     const onto = branchNameSchema.parse("gone");
     await defineSlice(at.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }));
     const part = id("slice-001a");
 
     // Act
-    const by = await byIn(at, { ...START, slice: id("slice-009") });
-    const none = await byIn(at, { ...START, planFrom: path("/drafts/none.md"), title: null });
-    const inPart = await byIn(at, { ...START, slice: part });
-    const ontoPart = await byIn(at, { ...START, slice: part, onto });
+    const by = await byIn(at, { ...START, slice: id("slice-009") }, {});
+    const none = await byIn(at, { ...START, planFrom: path("/drafts/none.md"), title: null }, {});
+    const inPart = await byIn(at, { ...START, slice: part }, {});
+    const ontoPart = await byIn(at, { ...START, slice: part, onto }, {});
     const results = [by, none, inPart, ontoPart];
 
     // Assert
@@ -260,18 +260,18 @@ describe("a start by --in, refused as one by hand is", () => {
 describe("a part's start by --in", () => {
   it("is refused for a part whose parent isn't started, and one with work on its branch", async () => {
     // Arrange
-    const early = await world();
-    const worked = await world();
+    const early = await world({});
+    const worked = await world({});
     const purpose = purposeSchema.parse("verification");
     for (const at of [early, worked]) {
       await defineSlice(at.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001"), purpose }));
     }
-    await byIn(worked);
+    await byIn(worked, START, {});
     worked.git.grow(branchNameSchema.parse(PART), more);
 
     // Act
-    const first = await purposeIn(early, PART);
-    const next = await purposeIn(worked, PART, path("/w/part"));
+    const first = await purposeIn(early, PART, FOLDER, WRITE);
+    const next = await purposeIn(worked, PART, path("/w/part"), WRITE);
     const results = [first, next];
 
     // Assert

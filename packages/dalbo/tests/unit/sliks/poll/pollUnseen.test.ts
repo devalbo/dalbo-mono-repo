@@ -45,7 +45,7 @@ const thirdIn = (fake: Fake) => {
 describe("poll, a message written while it shows (RX-06)", () => {
   it("is left unseen, for the next poll, the ones shown marked by id", async () => {
     // Arrange
-    const fake = await txWorld();
+    const fake = await txWorld("sqlite");
     await tx(fake, "one", "--to", "cl-vk7", "--author", "cl-rv1");
     await tx(fake, "two", "--to", "cl-vk7", "--author", "cl-rv1");
     const shown: SlikNumber[] = [];

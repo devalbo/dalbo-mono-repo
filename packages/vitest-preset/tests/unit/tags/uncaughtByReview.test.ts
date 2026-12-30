@@ -24,8 +24,8 @@ describe("a TypeScript file's tests, where a fault got by", () => {
 
     // Assert
     const tagged = [
-      carrying("describe", 1, []),
-      carrying("test", 1, []),
+      carrying("describe", 1, [], []),
+      carrying("test", 1, [], []),
       carrying("test", 1, [], [1]),
     ];
     expect(read).toStrictEqual({
@@ -42,7 +42,7 @@ describe("a TypeScript file's tests, where a fault got by", () => {
     // Act, Assert
     expect(taggedInTypeScript(FILE, text)).toStrictEqual({
       is: "read",
-      tagged: [{ file: FILE, ...carrying("test", 1, SAID) }],
+      tagged: [{ file: FILE, ...carrying("test", 1, SAID, []) }],
       notRead: [],
     });
   });

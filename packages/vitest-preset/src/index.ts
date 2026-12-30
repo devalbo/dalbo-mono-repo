@@ -5,6 +5,7 @@ import type { z } from "zod";
 import { ownRunFor, packageManifestSchema, packageRootSchema, unitFor } from "./preset.ts";
 import type { OwnKind, PackageManifest, PackageRoot } from "./preset.ts";
 import { everyPackageWithWorkers, withWorkers } from "#src/pool/withWorkers.ts";
+import { THIS_HOST } from "#src/pool/host.ts";
 
 /** The package's package.json, read by the preset's schema; a field it lacks is said by zod. */
 export const manifestIn = (root: PackageRoot): PackageManifest => {
@@ -21,7 +22,7 @@ export const packageConfig = (given: Given): ViteUserConfig => {
 
 /** The root's `vitest.config.ts`, a run of every package's unit tests: `export default everyPackageConfig(import.meta.dirname);`. */
 export const everyPackageConfig = (given: Given): ViteUserConfig =>
-  everyPackageWithWorkers(packageRootSchema.parse(given));
+  everyPackageWithWorkers(packageRootSchema.parse(given), THIS_HOST);
 
 const ownRun = (given: Given, kind: OwnKind): ViteUserConfig => {
   const root = packageRootSchema.parse(given);

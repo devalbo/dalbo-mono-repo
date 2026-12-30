@@ -130,7 +130,7 @@ describe("a folder's store, its old rows written again", () => {
       await using store = await kept.opened(BUILDER);
       const { ids } = await store.write([sliceAddedFact()]);
       const gone = [...ids];
-      const label = factOf("rowLabelled");
+      const label = factOf("rowLabelled", {});
       const author = agentSchema.parse("cl-vk7");
 
       // Act

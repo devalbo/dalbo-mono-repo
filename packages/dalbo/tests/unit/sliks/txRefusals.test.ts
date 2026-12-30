@@ -80,7 +80,7 @@ describe("each refusal alone, nothing written (TX-04)", () => {
 
   it("a text over 64,000 code points, given by a file, saying its length", async () => {
     // Arrange
-    const fake = await txWorld();
+    const fake = await txWorld("sqlite");
     fake.files.set("/long.md", "😀".repeat(64_001));
 
     // Act, Assert
@@ -134,7 +134,7 @@ describe("the writer's box imported (TX-07)", () => {
     expect(second.code).toBe(0);
 
     // Arrange
-    const bare = await txWorld();
+    const bare = await txWorld("sqlite");
     bare.files.set(`${BOX}/msg-1.md`, "old");
 
     // Act, Assert
@@ -173,7 +173,7 @@ describe("the first refusal of the order alone (TX-10)", () => {
 describe("usage errors, exit 2, nothing written (Design 1)", () => {
   it("--asks with --for-the-record, and a text with --file", async () => {
     // Arrange
-    const fake = await txWorld();
+    const fake = await txWorld("sqlite");
 
     // Act
     const both = await refusedWith(fake, "hi", "--to", "cl-rv1", "--asks", "--for-the-record");

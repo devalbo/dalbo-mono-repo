@@ -38,17 +38,18 @@ const givenIn = (suite: Suite, host: Host): ViteUserConfig => {
 
 const nameSchema = suiteStartingSchema.shape.package;
 
-/** `config` for the package at `root`'s tests of `kind`, with as many workers as it's given, and its progress told. */
-export const withWorkers = (
-  root: PackageRoot,
-  kind: TestReport,
-  config: ViteUserConfig,
-  host: Host = THIS_HOST,
-): ViteUserConfig =>
-  givenIn(
-    { repo: dirname(dirname(root)), name: nameSchema.parse(basename(root)), root, kind, config },
-    host,
-  );
+type WithWorkers = (root: PackageRoot, kind: TestReport, config: ViteUserConfig) => ViteUserConfig;
+/** `config` for the package at `root`'s tests of `kind`, with as many workers as `host` gives it, and its progress told. */
+export const withWorkersOf =
+  (host: Host): WithWorkers =>
+  (root, kind, config) =>
+    givenIn(
+      { repo: dirname(dirname(root)), name: nameSchema.parse(basename(root)), root, kind, config },
+      host,
+    );
+/** The same, of this computer. */
+export const withWorkers: WithWorkers = (root, kind, config) =>
+  withWorkersOf(THIS_HOST)(root, kind, config);
 
 const EVERY_PACKAGE = nameSchema.parse("every-package");
 /** Each package's own config, as a project by the package's name: they all call themselves `unit`, and Vitest takes a name once. */
@@ -64,10 +65,7 @@ const packagesIn = (repo: PackageRoot) =>
 const THEIR_FILES: ViteUserConfig = { test: { include: ["packages/*/tests/**/*.test.ts"] } };
 
 /** One run of every package's unit tests, from the repo's root: each is a project, and they share the one run's workers. */
-export const everyPackageWithWorkers = (
-  repo: PackageRoot,
-  host: Host = THIS_HOST,
-): ViteUserConfig => {
+export const everyPackageWithWorkers = (repo: PackageRoot, host: Host): ViteUserConfig => {
   const suite: Suite = { repo, name: EVERY_PACKAGE, root: repo, kind: "unit", config: THEIR_FILES };
   const { test, plugins } = givenIn(suite, host);
   return {

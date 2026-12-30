@@ -65,7 +65,7 @@ const OLD = [
     author: ALBO1,
     fields: { atTime: at(13, 4), slikId: idOf("A"), answersSlikId: idOf("B") },
   },
-  { type: "sliceAdded", id: idOf("E"), author: VK7, fields: rawRowOf("sliceAdded") },
+  { type: "sliceAdded", id: idOf("E"), author: VK7, fields: rawRowOf("sliceAdded", {}) },
   {
     type: "workDone",
     id: idOf("F"),
@@ -210,7 +210,8 @@ describe("what a rewrite asks a store for", () => {
 });
 
 /** The slice's log. */
-const LOG = FILES.at(logOf(placedSchema.parse({ ...rawRowOf("sliceAdded"), type: "sliceAdded" })));
+const ADDED = placedSchema.parse({ ...rawRowOf("sliceAdded", {}), type: "sliceAdded" });
+const LOG = FILES.at(logOf(ADDED));
 
 /**
  * How the rewrite refused a store with `text` after its slice's log's lines: why, whether at that line, and whether
@@ -239,7 +240,7 @@ const refusedWith = async (text: ReturnType<typeof lineOf>) => {
 describe("the JSON store's rewrite refuses a row it can't read, changing nothing (R8)", () => {
   it("refuses a row of no kind any dalbo had, naming its log and line", async () => {
     // Arrange
-    const odd = { type: "slikAsked", id: idOf("F"), author: VK7, ...rawRowOf("sliceAdded") };
+    const odd = { type: "slikAsked", id: idOf("F"), author: VK7, ...rawRowOf("sliceAdded", {}) };
 
     // Act
     const refused = await refusedWith(lineOf(odd));
@@ -252,7 +253,12 @@ describe("the JSON store's rewrite refuses a row it can't read, changing nothing
 
   it("refuses an old row not as its older kind had it, and a line that's no row", async () => {
     // Arrange
-    const answers = { type: "slikAnswers", id: idOf("F"), author: VK7, ...rawRowOf("sliceAdded") };
+    const answers = {
+      type: "slikAnswers",
+      id: idOf("F"),
+      author: VK7,
+      ...rawRowOf("sliceAdded", {}),
+    };
 
     // Act
     const old = await refusedWith(lineOf(answers));

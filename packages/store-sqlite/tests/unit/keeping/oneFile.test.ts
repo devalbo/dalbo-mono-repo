@@ -104,7 +104,7 @@ describe("SQLite's store, the same rewrite asked for twice, as after a stop", ()
       const rewriting = {
         runner: ME,
         gone: [...ids].map((id) => ({ type: factTypeNameSchema.parse("sliceAdded"), id })),
-        rows: [...ids].map((id) => ({ id, author: ANOTHER, fact: factOf("rowLabelled") })),
+        rows: [...ids].map((id) => ({ id, author: ANOTHER, fact: factOf("rowLabelled", {}) })),
       };
       await store.rewritten(rewriting);
       const once = await open.list("rowLabelled");

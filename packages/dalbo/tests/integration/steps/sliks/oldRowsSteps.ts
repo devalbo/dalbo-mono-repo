@@ -56,7 +56,7 @@ const OLD: readonly (readonly [Raw, Raw, Raw, NonNullable<Fields>])[] = [
     "G",
     "cl-albo1",
     {
-      ...rawRowOf("rowLabelled"),
+      ...rawRowOf("rowLabelled", {}),
       atTime: at(5),
       aboutKind: "slikWritten",
       aboutId: idOf("B"),

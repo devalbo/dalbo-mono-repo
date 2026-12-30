@@ -24,7 +24,7 @@ const withGit = (fake: Fake, answers: readonly ProcessOutput[]) => {
     ...fake.ctx.processes,
     run: (tool, args, cwd) => {
       asked.push(shownWords(`${tool} ${args.join(" ")} in ${cwd}`));
-      return Promise.resolve(left.shift() ?? out("", 0));
+      return Promise.resolve(left.shift() ?? out("", 0, ""));
     },
   };
   return { fake: { ...fake, ctx: { ...fake.ctx, processes } }, asked };
@@ -129,7 +129,7 @@ describe("a block stopped, or refused before it runs", () => {
 describe("a block's other lines: cd and git's", () => {
   it("changes the folder for the lines after a cd, and stops at one that isn't there, or is a file", async () => {
     // Arrange
-    const { fake, asked } = withGit(workspace(), [out("")]);
+    const { fake, asked } = withGit(workspace(), [out("", 0, "")]);
 
     // Act
     const there = await cli(fake, "cmd", "blk-4", "cd /repo/packages", "git status");
@@ -154,7 +154,7 @@ describe("a block's other lines: cd and git's", () => {
 
   it("runs a git line, passes on what it printed, and keeps a row of git's words", async () => {
     // Arrange
-    const { fake } = withGit(workspace(), [out("on main\n", 0, "a note\n"), out("", 1)]);
+    const { fake } = withGit(workspace(), [out("on main\n", 0, "a note\n"), out("", 1, "")]);
 
     // Act
     const ran = await cli(fake, "cmd", "blk-6", "git status", "git diff --quiet", "echo after");

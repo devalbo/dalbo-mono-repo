@@ -12,13 +12,13 @@ import {
   progress,
   suiteOf,
 } from "#tests/helpers/cases/processes.ts";
-import { machineInMemory } from "#tests/helpers/inMemory/machine.ts";
+import { machineInMemory, ALL_FOR_ONE } from "#tests/helpers/inMemory/machine.ts";
 
 /** cl-rp1's cases 40 to 42, 47, 48, 50, 51 and 56 of slice-031h2, those marked M: who's abandoned, and who isn't. */
 
 /** A computer with one suite on it, of `site`, that has all 13, by a process of its own. */
 const withOne = (more: Asked) => {
-  const machine = machineInMemory(14);
+  const machine = machineInMemory(14, ALL_FOR_ONE);
   const its = opened(machine, 1, {});
   its.suiteStarting(asks({ package: "site", ...more }));
   return { machine, its };
@@ -30,7 +30,7 @@ describe("40, 41 and 47: one that's still going", () => {
     ["by itself", () => null],
   ])("is waited for ten minutes, and nobody is ended: %s", (_what, runOn) => {
     // Arrange
-    const machine = machineInMemory(14);
+    const machine = machineInMemory(14, ALL_FOR_ONE);
     const run = runOn(opened(machine, 9, {}));
     const its = opened(machine, 1, {});
     its.suiteStarting(asks({ package: "site", run }));
@@ -42,7 +42,7 @@ describe("40, 41 and 47: one that's still going", () => {
     });
 
     // Act
-    const had = opened(machine, 2, {}).suiteStarting(asks());
+    const had = opened(machine, 2, {}).suiteStarting(asks({}));
 
     // Assert
     expect([had, machine.life.seconds()]).toStrictEqual([13, 600]);
@@ -61,7 +61,7 @@ describe("40, 41 and 47: one that's still going", () => {
     });
 
     // Act
-    const had = opened(machine, 2, {}).suiteStarting(asks());
+    const had = opened(machine, 2, {}).suiteStarting(asks({}));
 
     // Assert
     expect(had).toBe(13);
@@ -80,7 +80,7 @@ describe("42: one whose keepalive stands still", () => {
     });
 
     // Act
-    const had = opened(machine, 2, {}).suiteStarting(asks());
+    const had = opened(machine, 2, {}).suiteStarting(asks({}));
 
     // Assert
     expect(there).toStrictEqual([0]);
@@ -99,7 +99,7 @@ describe("42: one whose keepalive stands still", () => {
     });
 
     // Act
-    opened(machine, 2, {}).suiteStarting(asks());
+    opened(machine, 2, {}).suiteStarting(asks({}));
 
     // Assert
     expect(machine.life.seconds()).toBeGreaterThanOrEqual(237);
@@ -158,7 +158,7 @@ describe("48 and 50: nobody waiting, and tidying by hand", () => {
 describe("51: what a run's command is told as it ends", () => {
   it("is its suites that were ended as abandoned, and never one that ended by itself", () => {
     // Arrange
-    const machine = machineInMemory(14);
+    const machine = machineInMemory(14, ALL_FOR_ONE);
     const command = opened(machine, 9, {});
     const run = command.checkRunStarting(CHECK);
     opened(machine, 1, {}).suiteStarting(asks({ package: "failed", run, most: 5 }));
@@ -190,7 +190,7 @@ describe("56: one a person has open, idle, with another waiting", () => {
     });
 
     // Act
-    const had = opened(machine, 2, {}).suiteStarting(asks());
+    const had = opened(machine, 2, {}).suiteStarting(asks({}));
 
     // Assert
     expect(had).toBe(12);
@@ -199,7 +199,7 @@ describe("56: one a person has open, idle, with another waiting", () => {
 
   it("is ended where its loop has stopped between two rounds", () => {
     // Arrange
-    const machine = machineInMemory(1);
+    const machine = machineInMemory(1, ALL_FOR_ONE);
     const its = opened(machine, 1, {});
     its.suiteStarting(asks({ ...OPEN }));
     its.waitsForPerson();

@@ -15,7 +15,7 @@ const READ = Object.keys(FILES)
 
 const run = (url: Words, parent: Words) =>
   docLinksRun([], {
-    portsAt: repoOf(FILES),
+    portsAt: repoOf(FILES, "lists"),
     linksAt: () =>
       linksPrintedSchema.parse(
         JSON.stringify({

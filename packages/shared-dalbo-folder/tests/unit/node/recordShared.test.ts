@@ -53,6 +53,7 @@ describe("the record, with other dalbos", () => {
       shownWords(
         "alter table check_runs add column mood text; update check_runs set mood = 'calm'",
       ),
+      NOTHING,
     );
 
     // Act
@@ -70,7 +71,7 @@ describe("a record this dalbo can't use", () => {
     // Arrange
     const places = aHome();
     opened(places);
-    byHand(places, shownWords("update record_format set format = 2, oldestAllowed = 2"));
+    byHand(places, shownWords("update record_format set format = 2, oldestAllowed = 2"), NOTHING);
 
     // Act
     const opening = () => opened(places);
@@ -82,7 +83,7 @@ describe("a record this dalbo can't use", () => {
   it("names the file and the table of a row that's wrong", () => {
     // Arrange
     const places = homeWithOne();
-    byHand(places, shownWords("update suites set package = 'NOT A NAME'"));
+    byHand(places, shownWords("update suites set package = 'NOT A NAME'"), NOTHING);
     const { record } = opened(places);
 
     // Act

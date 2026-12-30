@@ -10,7 +10,7 @@ import { jsonStorage } from "#tests/helpers/madeUp.ts";
 const [ME, OTHER] = [agentSchema.parse("cl-vk7"), agentSchema.parse("cl-rv1")];
 const BEFORE = sliceAddedFact();
 /** Rows of three logs, so a write stopped partway can have some of them there. */
-const WRITE = [stateSetFact(), factOf("repoNamed"), factOf("agentAdded")];
+const WRITE = [stateSetFact(), factOf("repoNamed", {}), factOf("agentAdded", {})];
 
 const freshlyOpened = () => jsonStorage().open(ME);
 describe("the JSON store", () => {

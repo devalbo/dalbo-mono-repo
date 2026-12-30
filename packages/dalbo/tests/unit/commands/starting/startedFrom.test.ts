@@ -14,6 +14,7 @@ import {
   refusal,
   withPart,
   world,
+  START,
 } from "#tests/helpers/git/startGit/bothWays.ts";
 
 /** The commit a start's branch is from, as its last lines give it (slice-044's amendment): `main` moves on, and it doesn't. */
@@ -24,7 +25,7 @@ const REPO = path("/repo");
 describe("the commit a start's branch is from", () => {
   it("is main's as it is now, for a branch still to be made", async () => {
     // Arrange
-    const at = await world();
+    const at = await world({});
     const now = at.git.grow(MAIN, new Map());
 
     // Act
@@ -39,10 +40,10 @@ describe("the commit a start's branch is from", () => {
     ["with nothing on it yet", ["add"]],
   ])("is where it began, for a branch there already %s", async (_with, stop) => {
     // Arrange
-    const at = await world();
+    const at = await world({});
     const began = at.git.branches.get(MAIN);
     at.git.failAt("git", ...stop);
-    await byIn(at);
+    await byIn(at, START, {});
     const now = at.git.grow(MAIN, new Map());
 
     // Act
@@ -80,8 +81,8 @@ describe("a purpose subslice's start by --in", () => {
     at.git.failAt("git", "switch");
 
     // Act
-    const stopped = await purposeIn(at, PART, PART_IN);
-    const again = await purposeIn(at, PART, PART_IN);
+    const stopped = await purposeIn(at, PART, PART_IN, WRITE);
+    const again = await purposeIn(at, PART, PART_IN, WRITE);
 
     // Assert
     expect(stopped).toMatchObject({ data: { is: "stopped", at: "branch" } });
@@ -94,7 +95,7 @@ describe("a purpose subslice's start by --in", () => {
     at.git.branches.delete(BRANCH);
 
     // Act
-    const result = await purposeIn(at, PART, PART_IN);
+    const result = await purposeIn(at, PART, PART_IN, WRITE);
 
     // Assert
     expect(refusal(result)?.code).toBe("BRANCH_NOT_FOUND");

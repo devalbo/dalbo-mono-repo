@@ -249,7 +249,7 @@ export const pendingWorld = (
   const { settled, leftBy, factsFor } = storeOver(fake, store);
   const went: Went[] = [];
   return {
-    run: async (asked, begun = () => null) => {
+    run: async (asked, begun) => {
       const turns = byTurns(random, pidSchema.parse(5000 + went.length));
       for (const each of asked) {
         const at = runPlaceSchema.parse(went.length);
@@ -258,7 +258,7 @@ export const pendingWorld = (
         turns.add(
           async (turn) => {
             mine.began = true;
-            begun(mine);
+            begun?.(mine);
             void turn.stopped.then(() => {
               leftBy(turn);
             });

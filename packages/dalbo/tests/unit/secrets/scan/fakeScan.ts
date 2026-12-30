@@ -23,14 +23,14 @@ const readOf = (files: FakeFiles, path: FilePath): FileRead => {
   return text === null ? { is: "failed" } : { is: "read", text: fileTextSchema.parse(text) };
 };
 
-/** The ports over `files`, each of them listed, or `listed` in their place. */
-export const fakeScan = (
-  files: FakeFiles,
-  listed: readonly Path[] | null = Object.keys(files),
-): ScanPorts => ({
+/** The ports over `files`, those `listed` said to be there; null, where git fails. */
+export const fakeScanOf = (files: FakeFiles, listed: readonly Path[] | null): ScanPorts => ({
   listed: () => Promise.resolve(listed === null ? null : listed.map((path) => pathOf(path))),
   read: (path) => Promise.resolve(readOf(files, path)),
 });
+
+/** The same, each of them listed. */
+export const fakeScan = (files: FakeFiles): ScanPorts => fakeScanOf(files, Object.keys(files));
 
 type Matched = z.input<typeof plainTextSchema>;
 

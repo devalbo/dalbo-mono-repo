@@ -18,7 +18,7 @@ import {
 describe("slice start: the short name", () => {
   it("takes --short, or the plan's own, over its title's", async () => {
     // Arrange
-    const fake = starting();
+    const fake = starting({});
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
 
@@ -79,7 +79,7 @@ describe("slice start: the short name, refused", () => {
 describe("slice start: the slice and its plan", () => {
   it("refuses a slice not added, started already, or in a state past planned", async () => {
     // Arrange
-    const fake = starting();
+    const fake = starting({});
 
     // Act, Assert
     await expect(refused(fake, {})).resolves.toStrictEqual({

@@ -18,3 +18,6 @@ export type Json = z.core.util.JSONType;
 export interface Keeps<T> {
   readonly push: (one: T) => void;
 }
+
+/** For a test that doesn't look at what was asked. */
+export const keptNowhere = <T>(): Keeps<T> => ({ push: () => {} });

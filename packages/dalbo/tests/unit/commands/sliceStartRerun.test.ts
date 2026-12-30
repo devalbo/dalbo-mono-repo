@@ -100,7 +100,7 @@ describe("slice start whose plan couldn't be written, run again (V13)", () => {
 describe("slice start run again: the held start the run's own, or SLICE_STARTED (V14)", () => {
   it("refuses another author's start, saying whose", async () => {
     // Arrange
-    const fake = starting();
+    const fake = starting({});
     await startedOn(fake);
     fake.files.delete(PLAN_FILE);
 
@@ -116,7 +116,7 @@ describe("slice start run again: the held start the run's own, or SLICE_STARTED 
 
   it("refuses a start held with no author, saying so", async () => {
     // Arrange
-    const fake = starting();
+    const fake = starting({});
     await startedOn(fake);
     for (const rows of [fake.rows.sqlite, fake.rows.evolu]) {
       for (const [key, row] of rows) {
@@ -181,7 +181,7 @@ describe("slice start run again: each field the held start's, or SLICE_STARTED (
 describe("slice start run again over a held start with no plan, as dalbo doesn't write one", () => {
   it("says the held start had no plan, and that this run's plan isn't its none", async () => {
     // Arrange
-    const fake = starting();
+    const fake = starting({});
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
     const held = sliceStartedOnBranchFact({
       sliceBranchName: BRANCH,
@@ -203,7 +203,7 @@ describe("slice start run again over a held start with no plan, as dalbo doesn't
 describe("slice start run again: its own plan file and branch, there already (B6)", () => {
   it("keeps its plan file, the same text, and writes the fact missing", async () => {
     // Arrange
-    const fake = starting();
+    const fake = starting({});
     await startedOn(fake);
     plannedGone(fake);
 
@@ -220,7 +220,7 @@ describe("slice start run again: its own plan file and branch, there already (B6
 
   it("refuses another text at its plan's path, PLAN_EXISTS", async () => {
     // Arrange
-    const fake = starting();
+    const fake = starting({});
     await startedOn(fake);
     plannedGone(fake);
     fake.files.set(PLAN_FILE, "someone's own\n");
