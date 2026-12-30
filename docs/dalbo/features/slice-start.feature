@@ -653,6 +653,7 @@ Feature: dalbo slice start
           …
         """
       And it exits 2
+      And docs/dalbo/plans holds only TEMPLATE.md
       Given the store is made writable again
       Then the stores hold 0 sliceStartedOnBranch facts
       And the stores hold 0 sliceStateSet facts

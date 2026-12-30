@@ -11,7 +11,7 @@ import {
   sliceStateSchema,
   STORE_FILES,
 } from "dalbo-facts";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import {
   After,
@@ -216,6 +216,14 @@ Given(
     await mkdir(dirname(file), { recursive: true });
     const whole = await expanded(text, storeWords());
     await writeFile(file, `${whole}\n`);
+  }),
+);
+
+Then(
+  /^(?<folder>\S+) holds only (?<name>\S+)$/u,
+  reading(wordsOf([filePathSchema, filePathSchema]), async (world, folder, name) => {
+    const names = await readdir(world.path(folder));
+    expect(names).toStrictEqual([name]);
   }),
 );
 

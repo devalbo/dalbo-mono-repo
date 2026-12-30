@@ -1296,9 +1296,7 @@ on devalbo's approval of ts-morph.
     (`sqliteStore.ts`, `connectedTo`), which writes. Older than slice-003a1: the same at `a75a22d`.
     A refusal that says what's wrong and what to do, and a scenario that follows its advice and
     succeeds. Beside item 54, whose crash is a later one, at `BEGIN IMMEDIATE` with the `-shm` left
-    read-only; likely one fix. Until then, item 436's "the store is read-only" makes the SQLite
-    file read-only, not its folder, or START-31a's SQLite run fails for this and not for what it
-    checks (cl-rv1's ask).
+    read-only; likely one fix.
 78. **`dalbo facts restore`: a backup put back.** devalbo, 2026-12-13, asked whether a store's backup
     is put back by a command or by hand: "By hand, steps given", the command to the backlog.
     slice-003a2c's `dalbo facts migrate` backs a store up and prints the two lines that put it back;

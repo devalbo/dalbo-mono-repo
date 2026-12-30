@@ -78,12 +78,11 @@ export const mergedInto = (world: Scenario, branch: BranchName, into: BranchName
 };
 
 export const deleted = (world: Scenario, branch: BranchName): void => {
-  gitOf(world).change((state) => ({
-    ...state,
-    branches: Object.fromEntries(
-      Object.entries(state.branches).filter(([name]) => name !== branch),
-    ),
-  }));
+  gitOf(world).change((state) => {
+    const { [branch]: at, ...branches } = state.branches;
+    if (at === undefined) throw new Error(`no ${branch}`);
+    return { ...state, branches };
+  });
 };
 
 export const switchedToMain = (world: Scenario): Promise<void> =>
