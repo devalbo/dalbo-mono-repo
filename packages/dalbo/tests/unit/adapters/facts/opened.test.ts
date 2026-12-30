@@ -44,7 +44,7 @@ describe("factsOver", () => {
     const store = await facts.open(judged, { ...JSON_CHOICE, kind: "evolu" });
 
     // Act, Assert
-    await expect(store.list("sliceAdded")).resolves.toEqual([]);
+    await expect(store.list("sliceAdded")).resolves.toStrictEqual([]);
     await store[Symbol.asyncDispose]();
   });
 

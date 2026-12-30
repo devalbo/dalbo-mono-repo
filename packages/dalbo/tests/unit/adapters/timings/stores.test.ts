@@ -75,11 +75,11 @@ describe("dalbo's own timings, by store", () => {
     await facts.serveRelay(FOLDER, 4398, started);
 
     // Assert
-    expect(started.mock.calls).toEqual([[wsAt("localhost:4398/")]]);
+    expect(started.mock.calls).toStrictEqual([[wsAt("localhost:4398/")]]);
 
     // Act, Assert
     const every = await facts.everyRow(JUDGED, "evolu");
-    await expect(every.list("sliceAdded")).resolves.toEqual([]);
+    await expect(every.list("sliceAdded")).resolves.toStrictEqual([]);
 
     // Assert
     expect(timing.timings.report()).toBe(

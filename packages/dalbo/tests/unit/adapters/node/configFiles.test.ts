@@ -22,7 +22,7 @@ describe("Node's config files", () => {
     const { backup } = placed();
 
     // Act, Assert
-    await expect(nodeConfigFiles.found(backup)).resolves.toEqual({ is: "absent" });
+    await expect(nodeConfigFiles.found(backup)).resolves.toStrictEqual({ is: "absent" });
     await nodeConfigFiles.keep(backup, TEXT);
     await nodeConfigFiles.keep(backup, TEXT);
     const found = await nodeConfigFiles.found(backup);
@@ -42,7 +42,9 @@ describe("Node's config files", () => {
     await chmod(root, 0o500);
     await expect(nodeConfigFiles.keep(backup, TEXT)).rejects.toThrow("EACCES");
     await chmod(root, 0o700);
-    await expect(nodeConfigFiles.found(backup)).resolves.toEqual({ is: "absent" });
-    await expect(nodeFileOps.list(jsonPathSchema.parse(root))).resolves.toEqual([`${file}/inside`]);
+    await expect(nodeConfigFiles.found(backup)).resolves.toStrictEqual({ is: "absent" });
+    await expect(nodeFileOps.list(jsonPathSchema.parse(root))).resolves.toStrictEqual([
+      `${file}/inside`,
+    ]);
   });
 });

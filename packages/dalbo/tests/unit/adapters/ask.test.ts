@@ -39,7 +39,7 @@ const asked = async (answers: readonly Parameters<PassThrough["end"]>[0][]) => {
 describe("ask, over readline (choice 11)", () => {
   it("shows the question and the choices numbered, and takes a number", async () => {
     // Act, Assert
-    await expect(asked(["2"])).resolves.toEqual({
+    await expect(asked(["2"])).resolves.toStrictEqual({
       picked: "evolu",
       shown:
         "which store?\n  1. sqlite: one SQLite file\n  2. evolu: Evolu's databases\nwhich, 1 to 2? ",

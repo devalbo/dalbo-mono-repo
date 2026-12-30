@@ -54,13 +54,13 @@ describe("factsOver, a JSON store's torn line (slice-003a3, chosen 9)", () => {
     const store = await facts.open(judged, JSON_CHOICE);
 
     // Act, Assert
-    await expect(store.list("agentAdded")).resolves.toEqual([]);
-    await expect(store.list("agentAdded")).resolves.toEqual([]);
+    await expect(store.list("agentAdded")).resolves.toStrictEqual([]);
+    await expect(store.list("agentAdded")).resolves.toStrictEqual([]);
     const again = await facts.openJson(judged, JSON_CHOICE);
-    await expect(again.list("agentAdded")).resolves.toEqual([]);
+    await expect(again.list("agentAdded")).resolves.toStrictEqual([]);
 
     // Assert
-    expect(said.map((words) => formatMessage(words, { quotes: false }))).toEqual([
+    expect(said.map((words) => formatMessage(words, { quotes: false }))).toStrictEqual([
       "dalbo: store/agents/agents.log.jsonl: its last line was torn, a write stopped partway; dropped (13 bytes)",
     ]);
   });

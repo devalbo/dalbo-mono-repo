@@ -25,7 +25,7 @@ describe("nodeProcesses", () => {
     );
 
     // Assert
-    expect(output).toEqual({ code: 3, stdout: "out", stderr: "err" });
+    expect(output).toStrictEqual({ code: 3, stdout: "out", stderr: "err" });
   });
 
   it("gives a process its input on stdin", async () => {
@@ -36,7 +36,7 @@ describe("nodeProcesses", () => {
     const output = await nodeProcesses.run(NODE, echo, HERE, toolInputSchema.parse("fed in"));
 
     // Assert
-    expect(output).toEqual({ code: 0, stdout: "fed in", stderr: "" });
+    expect(output).toStrictEqual({ code: 0, stdout: "fed in", stderr: "" });
   });
 
   it("treats a process killed by a signal as exit 1", async () => {
