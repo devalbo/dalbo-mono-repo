@@ -36,7 +36,7 @@ export const fakeWholeRun = (
 ): Pick<FolderPorts, "storesToMigrate" | "migrateFile"> => {
   const file = new Set<MigrateLeft>(migrateLeft === undefined ? [] : [migrateLeft]);
   return {
-    storesToMigrate: ({ holds }) => toMigrate ?? holds.map((store) => emptyStore(store, layout)),
+    storesToMigrate: toMigrate ?? (({ holds }) => holds.map((store) => emptyStore(store, layout))),
     migrateFile: {
       left: () => {
         const [left = NOTHING_KEPT] = file;

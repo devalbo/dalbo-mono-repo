@@ -7,17 +7,17 @@ import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
 import { storesOf } from "#src/commands/store/refusals.ts";
 import type { BringUp } from "./standing.ts";
 import { tried } from "./broughtUpBy.ts";
-import type { Under } from "./under.ts";
+import type { Under, UnderAll } from "./under.ts";
 
 /** SQLite's file past its config, and no backup of the run that left it so: the old rows may be gone, and it's said rather than passed over (slice-062, Design 6). */
 
 /** The migrations the stopped run added: past the config's, and not still to add. */
-const addedPast = ({ ctx }: Under, { missing }: BringUp, config: Stopped["at"]) => {
+const addedPast = ({ ctx }: Pick<Under, "ctx">, { missing }: BringUp, config: Stopped["at"]) => {
   const names = ctx.facts.known.map(({ name }) => name);
   return names.slice(names.indexOf(config.name) + 1).filter((name) => !missing.includes(name));
 };
 
-const rowsLost = (under: Under, todo: BringUp, config: Stopped["at"]): CommandResult<never> => {
+const rowsLost = (under: UnderAll, todo: BringUp, config: Stopped["at"]): CommandResult<never> => {
   const { set, where } = under;
   const file = `${where.folder}/${STORE_FILES.sqlite}`;
   const added = addedPast(under, todo, config).join(", ");
@@ -31,7 +31,7 @@ const rowsLost = (under: Under, todo: BringUp, config: Stopped["at"]): CommandRe
 
 /** The backup a stopped run made, where the file is past its config: refused where it isn't there, since the old rows may be gone; null where the file has them, or the stopped run kept them (slice-062b, Design 6). */
 export const oldRowsIn = async (
-  under: Under,
+  under: UnderAll,
   todo: BringUp,
   { kept, ...by }: WhoseRun,
 ): Promise<CommandResult<Backup | null>> => {

@@ -61,4 +61,23 @@ const SQLITE_OLDER = seenWith(["sqlite"]);
 
 const EVOLU_OLDER = seenWith(["evolu"]);
 
-export { WHERE, BACKUP, behind, pairWith, seenWith, migrated, SQLITE_OLDER, EVOLU_OLDER };
+const TRIO = behind(configOf("trio", FAKE_REPO), [JSONL_FS]);
+/** The three stores, the JSON store alone behind. */
+const JSON_OLDER: StoreSeen = {
+  config: readConfig(JSON.stringify(TRIO)),
+  sqlite: "there",
+  evolu: "there",
+  [JSONL_FS]: "there",
+};
+
+export {
+  WHERE,
+  BACKUP,
+  behind,
+  pairWith,
+  seenWith,
+  migrated,
+  SQLITE_OLDER,
+  EVOLU_OLDER,
+  JSON_OLDER,
+};

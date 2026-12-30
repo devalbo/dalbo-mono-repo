@@ -27,7 +27,6 @@ import type { StoreConfig } from "#src/facts/layout/config.ts";
 import { readConfig } from "#src/facts/layout/configRead.ts";
 import type { Backup } from "#src/facts/layout/backup.ts";
 import type { RewriteLeft } from "#src/facts/migrating/rewriteKept.ts";
-import type { StoreToMigrate } from "#src/facts/layout/keeping.ts";
 import type { MigrateLeft } from "#src/facts/migrating/migrateKept.ts";
 import type { Kept } from "#src/facts/layout/setUp.ts";
 import { madeStoreOf } from "#src/facts/layout/version.ts";
@@ -73,7 +72,7 @@ export interface FakeLayoutOptions {
   /** What a run that stopped kept of its rewrite (slice-062b, Design 6): nothing, unless given. */
   readonly rewriteLeft?: RewriteLeft;
   /** The stores a run of `facts migrate` goes over: each that's there, with no rows in it, unless given (slice-062h). */
-  readonly toMigrate?: readonly StoreToMigrate[];
+  readonly toMigrate?: FolderPorts["storesToMigrate"];
   /** What a run of `facts migrate` that stopped kept: nothing, unless given (slice-062h, Design 3). */
   readonly migrateLeft?: MigrateLeft;
   /** The authors whose Evolu databases `bringUp` opens: devalbo, unless given. */

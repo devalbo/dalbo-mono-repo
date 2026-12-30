@@ -1,8 +1,9 @@
 import { lineBreak, message, value } from "@optique/core/message";
 import { defaultLabelsBlob } from "dalbo-facts";
-import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
+import { type CommandResult, failed, type Refused, succeeded } from "#src/commands/result.ts";
 import type { Place } from "#src/commands/storeAccess.ts";
 import type { Rewriter } from "#src/facts/migrating/rewrite.ts";
+import type { MigrateLeft } from "#src/facts/migrating/migrateKept.ts";
 import type { KeptRewrite } from "#src/facts/migrating/rewriteKept.ts";
 import { REWRITES } from "#src/facts/migrating/steps.ts";
 import type { MigrateSaid, OneStore, Under } from "./under.ts";
@@ -14,16 +15,22 @@ export const rewriterOf = async (place: Place, kept: KeptRewrite | null): Promis
   return { runner: place.me, migration: REWRITES, labelsBlob };
 };
 
-/** What a run that stopped kept of its rewrite, null where none did; refused by its path where it can't be gone by, since it may hold rows that are nowhere else. */
+type Unusable = Extract<MigrateLeft, { readonly is: "unusable" }>;
+
+/** A file of a stopped run's that can't be gone by, refused by its path: it may hold rows that are nowhere else. */
+export const unusable = ({ file, why }: Unusable): Refused => {
+  const found = message`what a stopped migrate left: ${value(file)} can't be used: ${why}`;
+  const advice = message`nothing was changed: it may hold rows that are nowhere else, so keep it, and finish with the dalbo that wrote it`;
+  return failed("MIGRATE_FAILED", message`${found}${lineBreak()}${advice}`);
+};
+
+/** What a run that stopped kept of its rewrite, null where none did. */
 export const keptIn = async (
-  { ctx, where }: Under,
+  { ctx, where }: Pick<Under, "ctx" | "where">,
   { type }: OneStore,
 ): Promise<CommandResult<KeptRewrite | null>> => {
   const left = await ctx.facts.rewriteFiles.left(where.folder, type);
-  if (left.is !== "unusable") return succeeded(left.is === "left" ? left.kept : null);
-  const found = message`what a stopped migrate left: ${value(left.file)} can't be used: ${left.why}`;
-  const advice = message`nothing was changed: it may hold rows that are nowhere else, so keep it, and finish with the dalbo that wrote it`;
-  return failed("MIGRATE_FAILED", message`${found}${lineBreak()}${advice}`);
+  return left.is === "unusable" ? unusable(left) : succeeded(left.is === "left" ? left.kept : null);
 };
 
 /** Nothing to do. What a stopped run kept is taken away: it stopped once its config was written, all of it done, and the next migration would do an old rewrite again. */

@@ -59,6 +59,9 @@ export interface Under {
   readonly hold: LockHold;
 }
 
+/** The same, of every store at once. */
+export type UnderAll = Omit<Under, "entry">;
+
 /** The config with `entry` alone at `version`: SQLite's, put to an old file's own before anything else (slice-062, Design 5). */
 export const atVersion = (
   config: StoreConfig,
