@@ -40,8 +40,6 @@ takes the first of these there is:
 
 **Between two things of one kind, the slice that's higher in the build coordinator's order goes first. A slice marked "first" goes before everything, whatever kind its work is** (devalbo, 2026-12-30T16:42:06.837Z, "yes", as the rule to start from). devalbo marks one, or the build coordinator for what the open candidate waits for, and says so in a message.
 
-**Switched off now, for every clanker: design reviews, till `candidate/main/2026-12-29-7` lands** (devalbo, 2026-12-30T16:18:37.042Z: "all of them until candidate lands"). Nobody is asked for one, and nobody picks one up. Code reviews go on, and so does a builder's or a reviewer's reading of the plan they're about to work from. cl-albo1 takes this off once it has landed.
-
 **Room is between pieces of work.** A review that's waiting stops nobody partway: only `dalbo interrupt` does, by devalbo ([Interrupting](messages.md#interrupting)).
 
 **With none of these, it tells the build coordinator, who picks,** and starts nothing of its own choosing. A poll is still the

@@ -1186,3 +1186,16 @@ Written together at 16:15, from the messages and git's own times, and not one by
 - **Asked:** devalbo, 2026-12-30T18:24:55.535Z: "yes", to "Shall I land candidate 7 on `main`, switch everyone to the new build, mark the 11 slices landed, and push `records` and `main` to GitHub?", the commands shown above it.
 - **The commands** are blocks 4 to 9 of [the landing page](slices/slice-062e/landing.md), run to the letter.
 - **Outcome:** `main` went from `fb5da3f1d1239750d10ac333ed9410150c78fbe6` to `11f02974367b1b78fa6b4c48bc932d966dd0dae5` at 18:24:59Z. The install and the build ended 0, and eleven slices are `landed-on-main`. The records' checkpoint and the two pushes come after this line is written, and are in `candidates.md`.
+
+## 110. 2026-12-30 (UTC), 18:34: the next candidate opened, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-30T18:34:31.302Z: "yes", to "Shall I open the next candidate, `candidate/main/2026-12-30-1-attempt-1`, from the new `main`?", the command shown before it.
+- **The command,** in the candidate's folder: `git switch -c candidate/main/2026-12-30-1-attempt-1 main`.
+- **Outcome: done,** at `11f02974367b1b78fa6b4c48bc932d966dd0dae5`. It's on this computer alone.
+
+## 111. 2026-12-30 (UTC), 18:40: the records and five branches of slices backed up, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-30T18:39:53.662Z: "yes", to "Shall I commit the records, then push `records` and those five slice branches to GitHub?", the commands shown above it.
+- **The commands:** `pnpm dalbo records checkpoint --subject "records: candidate 7 landed, and the next one opened" docs …`; `git push origin records:refs/heads/records`; and one push for each branch, by the commit that was scanned: slice-057f-stores-clean `d47fe04ea276de7f5573da494ca6805d81debf32`, slice-057i-codemods-dalbo-rest `703408e3b3f6b0ab097d10288102006dac7036e9`, slice-064b-moves-and-renames `1c3743a7ea002dcf08aeb2fcbe5b5f1d7a958dd3`, slice-064b.verification `d5ff78a67a02a066bcdc4cd0106c5b48843bac64`, slice-049c-parts-counted `0c3f5bdc56042c9ec72cc17d13bec6356a98ee8f`.
+- **Scanned first,** every line their commits add that `main` hasn't, and the records' changed files: no key and no token.
+- **Outcome:** written before they were run, so that it's in the checkpoint; what came of it is in cl-ops1's session.

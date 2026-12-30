@@ -131,7 +131,7 @@ The same for every command (slice-033):
   rows from the backup that run made.
 - **Held past the wait, `STORE_LOCKED`,** whichever lock it was, the store folder's or SQLite's: exit 2, run it again.
   A write refused so is in no store; a command that wrote and then lists can meet it after its write. On SQLite alone, only SQLite's own lock is taken; with a JSON store, or Evolu alone, the
-  folder's. SQLite with Evolu takes the folder's first and then SQLite's (slice-062f, from its landing; SQLite's alone till then), so any set of stores
+  folder's. SQLite with Evolu takes the folder's first and then SQLite's (slice-062f; SQLite's alone till 2026-12-30), so any set of stores
   waits for any other.
 - **One that's refused says who had it,** by a note the holder leaves beside the lock (slice-033d1): the clanker and its command,
   or how many dalbos there were and the longest. It's a note and never the lock, `<the lock's file>.holder.json`, taken away before
@@ -168,7 +168,7 @@ The same for every command (slice-033):
 A store that's wrong is **restarted, never patched**: moved aside, and refilled from another store
 (`dalbo facts copy`, slice-002a2), never fixed with facts written by hand.
 
-**A write that was stopped between two stores is finished by the next one, and you're told** (slice-062g, from its landing). If it
+**A write that was stopped between two stores is finished by the next one, and you're told** (slice-062g). If it
 was your own command that was stopped, look at what's there before you run it again. Each write leaves a note in `unfinished/`, in the
 store's folder, before any store has it, and takes it away once every store has. Whoever writes next finds one that's left, gives each
 store what it lacks, and says so. Where Evolu lacks another author's row, it waits for that author's next write. A write that no
@@ -179,7 +179,7 @@ is in git, so its history says who wrote the row, and when. Move the other store
 migrate`, or `facts copy` where none is older, makes it anew from the rest.
 
 **`dalbo facts migrate` brings up the whole store, however many stores it's kept in,** and leaves them the same as each other
-(slice-062h, from its landing). One that's stopped is only run again.
+(slice-062h). One that's stopped is only run again.
 
 **Each author's Evolu database has a platform of its own in the process,** so one that's spoilt ends no other
 (slice-033d2). **`facts copy` fills its stores one after another:** where one won't take what it lacks, it says which had

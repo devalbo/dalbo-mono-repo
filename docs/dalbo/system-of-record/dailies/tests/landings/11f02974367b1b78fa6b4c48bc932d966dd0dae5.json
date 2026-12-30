@@ -1,0 +1,2792 @@
+{
+  "format": 1,
+  "commit": "11f02974367b1b78fa6b4c48bc932d966dd0dae5",
+  "before": "fb5da3f1d1239750d10ac333ed9410150c78fbe6",
+  "counts": [
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "quick+",
+      "many": 36
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "check+",
+      "many": 954
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "blocked",
+      "many": 28
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "stress",
+      "runs": "daily+",
+      "many": 8
+    },
+    {
+      "place": "packages/brands",
+      "type": "unit",
+      "runs": "check+",
+      "many": 85
+    },
+    {
+      "place": "packages/codemods",
+      "type": "unit",
+      "runs": "check+",
+      "many": 262
+    },
+    {
+      "place": "packages/codemods",
+      "type": "integration",
+      "runs": "check+",
+      "many": 90
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "unit",
+      "runs": "check+",
+      "many": 3335
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "property",
+      "runs": "check+",
+      "many": 102
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "integration",
+      "runs": "check+",
+      "many": 351
+    },
+    {
+      "place": "packages/facts",
+      "type": "unit",
+      "runs": "check+",
+      "many": 274
+    },
+    {
+      "place": "packages/limits",
+      "type": "unit",
+      "runs": "check+",
+      "many": 770
+    },
+    {
+      "place": "packages/lint",
+      "type": "unit",
+      "runs": "check+",
+      "many": 1432
+    },
+    {
+      "place": "packages/lint",
+      "type": "integration",
+      "runs": "check+",
+      "many": 115
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "unit",
+      "runs": "check+",
+      "many": 410
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "integration",
+      "runs": "check+",
+      "many": 79
+    },
+    {
+      "place": "packages/store-combined",
+      "type": "unit",
+      "runs": "check+",
+      "many": 228
+    },
+    {
+      "place": "packages/store-evolu",
+      "type": "unit",
+      "runs": "check+",
+      "many": 195
+    },
+    {
+      "place": "packages/store-interface",
+      "type": "unit",
+      "runs": "check+",
+      "many": 149
+    },
+    {
+      "place": "packages/store-json",
+      "type": "unit",
+      "runs": "check+",
+      "many": 492
+    },
+    {
+      "place": "packages/store-sqlite",
+      "type": "unit",
+      "runs": "check+",
+      "many": 237
+    },
+    {
+      "place": "packages/store-tests",
+      "type": "unit",
+      "runs": "check+",
+      "many": 33
+    },
+    {
+      "place": "packages/store-tests",
+      "type": "integration",
+      "runs": "check+",
+      "many": 572
+    },
+    {
+      "place": "packages/version-control",
+      "type": "unit",
+      "runs": "check+",
+      "many": 33
+    },
+    {
+      "place": "packages/version-control-git",
+      "type": "unit",
+      "runs": "check+",
+      "many": 186
+    },
+    {
+      "place": "packages/version-control-git",
+      "type": "integration",
+      "runs": "check+",
+      "many": 106
+    },
+    {
+      "place": "packages/vitest-preset",
+      "type": "unit",
+      "runs": "check+",
+      "many": 1124
+    }
+  ],
+  "compared": {
+    "gone": [
+      {
+        "file": "docs/dalbo/features/facts-migrate.feature",
+        "tests": [
+          {
+            "name": "Feature: dalbo facts migrate Rule: Refused, nothing written Scenario: the trio, refused, naming a run for each of its three stores",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "all-together"
+          },
+          {
+            "name": "Feature: dalbo facts migrate Rule: Brought up, a store at a time Scenario: the trio's three runs, as the advice names them, each run in turn",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "all-together"
+          }
+        ]
+      },
+      {
+        "file": "docs/dalbo/features/store-held.feature",
+        "tests": [
+          {
+            "name": "Feature: Any number of dalbos, one store Rule: Held past the wait, refused, and nothing written Scenario: the folder's lock held, on SQLite and Evolu together: a write goes on",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "sqlite-and-evolu"
+          }
+        ]
+      },
+      {
+        "file": "docs/dalbo/features/usage.feature",
+        "tests": [
+          {
+            "name": "Feature: dalbo usage Rule: Each lock's waits and holds, kept with the run that had them (slice-033a) Scenario: a write on SQLite and Evolu together takes SQLite's lock alone",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "sqlite-and-evolu"
+          }
+        ]
+      },
+      {
+        "file": "packages/brands/tests/unit/checks/checkPrinted.test.ts",
+        "tests": [
+          {
+            "name": "a checker's --json says files not committed were read, where git has any",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a checker's --json, with no result to give nor where git can't say: rev-parse HEAD",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a checker's --json, with no result to give nor where git can't say: status --porcelain",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/brands/tests/unit/words.test.ts",
+        "tests": [
+          {
+            "name": "a sentence's slots, and a row never says what it couldn't read back",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/codemods/tests/unit/cli/command.test.ts",
+        "tests": [
+          {
+            "name": "what git's asked is of each file by itself, one ignored or not known to it too",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "what git status told of is each path, changed, not known or ignored, as it's spelled",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "what git status told of is nothing where it printed nothing",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/integration/pairs/lockTold.test.ts",
+        "tests": [
+          {
+            "name": "T-TOLD: each that waits for a lock tells it (slice-033a) readOldSqlite, had at once",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/integration/releaseHeld.test.ts",
+        "tests": [
+          {
+            "name": "V30: init writes the repo's name (names.md, repoNamed) a store brought up from version 1 has none, and init writes it",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/integration/storeNothingLost.test.ts",
+        "tests": [
+          {
+            "name": "V13: nothing lost (migration.md 5) sqlite: each store rebuilt exports as new.zip, row for row, and holds every old row's id",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "V13: nothing lost (migration.md 5) evolu: each store rebuilt exports as new.zip, row for row, and holds every old row's id",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "V13: nothing lost (migration.md 5) parity: each store rebuilt exports as new.zip, row for row, and holds every old row's id",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/integration/storeRebuildHeld.test.ts",
+        "tests": [
+          {
+            "name": "V12, V14: a version-1 store rebuilt (migration.md 1 to 5) sqlite: reviewed, then rebuilt a store at a time, each old store aside whole; every row read; then current",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "V12, V14: a version-1 store rebuilt (migration.md 1 to 5) evolu: reviewed, then rebuilt a store at a time, each old store aside whole; every row read; then current",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "V12, V14: a version-1 store rebuilt (migration.md 1 to 5) parity: reviewed, then rebuilt a store at a time, each old store aside whole; every row read; then current",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "V12, V14: a version-1 store rebuilt (migration.md 1 to 5) evolu: each author's secret new, readable by this user alone; the old ones aside",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "V12, V14: a version-1 store rebuilt (migration.md 1 to 5) parity: each author's secret new, readable by this user alone; the old ones aside",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/integration/storeRefusalsHeld.test.ts",
+        "tests": [
+          {
+            "name": "a refusal changes nothing but the lock file (V5, V7, V18, V42) STORE_NOT_SET_UP: a read, a write and facts migrate, each file the same after",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a refusal changes nothing but the lock file (V5, V7, V18, V42) STORE_OLDER: a read, a write and facts migrate, each file the same after",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a refusal changes nothing but the lock file (V5, V7, V18, V42) STORE_DIVERGED: a read, a write and facts migrate, each file the same after",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a refusal changes nothing but the lock file (V5, V7, V18, V42) STORE_MISSING: a read, a write and facts migrate, each file the same after",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a refusal changes nothing but the lock file (V5, V7, V18, V42) STORE_UNLISTED: a read, a write and facts migrate, each file the same after",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a refusal changes nothing but the lock file (V5, V7, V18, V42) STORE_UNREADABLE: a read, a write and facts migrate, each file the same after",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a refusal changes nothing but the lock file (V5, V7, V18, V42) STORE_CONFIG_INVALID: a read, a write and facts migrate, each file the same after",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/integration/storeReviewHeld.test.ts",
+        "tests": [
+          {
+            "name": "V28: only what was reviewed is rebuilt (migration.md 3) a hash that isn't the one reviewed: refused, nothing changed",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "V28: only what was reviewed is rebuilt (migration.md 3) a store written to since the first run: refused, nothing changed, and reviewed again",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "V28: no review yet, and a pair rebuilt from one (migration.md 3) --reviewed with no first run: refused, nothing changed",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "V28: no review yet, and a pair rebuilt from one (migration.md 3) a first run with DALBO_STORE set takes both; --reviewed with none is refused; a first run with one rebuilt, refused",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "V29: a pair whose two stores hold different rows refused at the first run, MIGRATE_STORES_DIFFER, nothing changed",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "V12: a store behind version 1's last migration, rebuilt as any version-1 store (cl-vk7's 1) SQLite at version 1's fourth: reviewed and rebuilt, every row read, the table it lacked as no rows",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/property/classifierAccounts.test.ts",
+        "tests": [
+          {
+            "name": "P4: the classifier accounts for every old row (slice-003a2a, migration.md 2) every old row named in what it became; nothing made twice or from nothing",
+            "type": "property",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/property/rebuildKeepsFacts.test.ts",
+        "tests": [
+          {
+            "name": "P3: a version-1 store rebuilt keeps every row (slice-003a2a, migration.md) every read gives the rows written, and each old store is aside, whole",
+            "type": "property",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/adapters/facts/readOld.test.ts",
+        "tests": [
+          {
+            "name": "factsOver, for facts migrate's rebuild (slice-003a2a) reads a version-1 store by its kind, each from its own file in the folder",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/adapters/facts/versionOneRead.test.ts",
+        "tests": [
+          {
+            "name": "version 1's Evolu, read and not changed (slice-062b, Design 7) is opened with the tables of version 1's kinds, and no other",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "version 1's Evolu, read and not changed (slice-062b, Design 7) gains no table as it's read, made by another process",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/adapters/git/code.test.ts",
+        "tests": [
+          {
+            "name": "Code in git: the repo names the repo by its first root commit, the oldest",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code in git: the repo throws when the repo has no root commit",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code in git: the repo reads the commit checked out",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code in git: the repo reads its folder, and throws with git's own words when git fails",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code in git: what the repo holds says whether the working tree has changes",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code in git: what the repo holds says whether a branch holds a file, by the whole tree, not the folder it runs in",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code in git: what the repo holds hashes text as git would commit it, given on stdin, writing nothing",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code in git: where work starts is a branch's head, asked by its full ref",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code in git: where work starts is null for a branch that isn't there, and git's words for any other failure",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code in git: what a slice's branch began with says when the branch, or the branch it started on, isn't there",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code in git: what a slice's branch began with says when the branch has nothing of its own yet",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code in git: what a slice's branch began with finds its first commit, that commit's parent, and the files it added",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code in git: a branch whose beginning can't be read throws for a first commit with no parent, or output it can't account for",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/adapters/git/startSteps.test.ts",
+        "tests": [
+          {
+            "name": "a start's steps, printed says it printed them, and leaves out the plan's file, which dalbo writes itself",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/adapters/gitLanded.test.ts",
+        "tests": [
+          {
+            "name": "Code.landed: whether dalbo is released (Design 4; V35) is released, its commit on main's first-parent line and nothing in its folders changed",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code.landed: whether dalbo is released (Design 4; V35) is in no checkout where git doesn't track its package.json, an installed package, asking no more",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code.landed: not released, or git failing (Design 4; V35) isn't, by its commit: off main's first-parent line, or no main",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code.landed: not released, or git failing (Design 4; V35) throws when git fails, never released",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code.landed, in each of dalbo's own folders (slice-031b, case 11) isn't, by changes in packages/brands: changed, staged or a new file",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code.landed, in each of dalbo's own folders (slice-031b, case 11) isn't, by changes in packages/dalbo: changed, staged or a new file",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code.landed, in each of dalbo's own folders (slice-031b, case 11) isn't, by changes in packages/facts: changed, staged or a new file",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code.landed, in each of dalbo's own folders (slice-031b, case 11) isn't, by changes in packages/shared-dalbo-folder: changed, staged or a new file",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code.landed, in each of dalbo's own folders (slice-031b, case 11) isn't, by changes in packages/store-evolu: changed, staged or a new file",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code.landed, in each of dalbo's own folders (slice-031b, case 11) isn't, by changes in packages/store-interface: changed, staged or a new file",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code.landed, in each of dalbo's own folders (slice-031b, case 11) isn't, by changes in packages/store-json: changed, staged or a new file",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code.landed, in each of dalbo's own folders (slice-031b, case 11) isn't, by changes in packages/store-sqlite: changed, staged or a new file",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code.landed, a folder with no package.json, or more than one changed (slice-031b, case 11) isn't where git tracks no package.json in packages/brands",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code.landed, a folder with no package.json, or more than one changed (slice-031b, case 11) isn't where git tracks no package.json in packages/dalbo",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code.landed, a folder with no package.json, or more than one changed (slice-031b, case 11) isn't where git tracks no package.json in packages/facts",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code.landed, a folder with no package.json, or more than one changed (slice-031b, case 11) isn't where git tracks no package.json in packages/shared-dalbo-folder",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code.landed, a folder with no package.json, or more than one changed (slice-031b, case 11) isn't where git tracks no package.json in packages/store-evolu",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code.landed, a folder with no package.json, or more than one changed (slice-031b, case 11) isn't where git tracks no package.json in packages/store-interface",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code.landed, a folder with no package.json, or more than one changed (slice-031b, case 11) isn't where git tracks no package.json in packages/store-json",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code.landed, a folder with no package.json, or more than one changed (slice-031b, case 11) isn't where git tracks no package.json in packages/store-sqlite",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code.landed, a folder with no package.json, or more than one changed (slice-031b, case 11) names the first folder, when more than one has changes",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/adapters/node/checkout.test.ts",
+        "tests": [
+          {
+            "name": "checkoutCommit reads a branch's loose ref, from a folder below the checkout's top",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "checkoutCommit follows a worktree's gitdir to the shared folder's packed refs",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "checkoutCommit reads a detached head as it is",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "checkoutCommit is null for a branch with no commit, a checkout with no HEAD, and no checkout",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/adapters/node/committedFiles.test.ts",
+        "tests": [
+          {
+            "name": "filesAt in git reads every file under the folder in one batch, by path in byte order",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "filesAt in git gives none for a folder the commit doesn't hold, with no batch asked",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "filesAt in git, where it can't be read is COMMIT_UNKNOWN for a commit git doesn't have",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "filesAt in git, where it can't be read throws with git's words when listing or reading fails",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a batch's answer, cut throws where a path has no blob",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "byte order orders by bytes, a shorter prefix first",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/adapters/node/kept/checksLook.test.ts",
+        "tests": [
+          {
+            "name": "the branch a folder is on is what git says",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the branch a folder is on is none, where it's no repo",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the branch a folder is on is none, where the folder isn't there",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the branch a folder is on is never asked of git in a test's own store",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/catalog/spelled.test.ts",
+        "tests": [
+          {
+            "name": "no word of the catalog's spelled in src/ (slice-016a, Done when 3) leaves git's own --reason alone where a start gives it to git, and nowhere else",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a word of dalbo's that's git's too leaves git's own --format alone where a look at the branches gives it to git, and nowhere else",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/check/beforehand/whereRun.test.ts",
+        "tests": [
+          {
+            "name": "a run's worktree is asked of git at its root, as it is now",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/copying/closingBadly.test.ts",
+        "tests": [
+          {
+            "name": "facts copy, Evolu failing only as it closes says every store has them, Evolu's closing last",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/copying/copyStops.test.ts",
+        "tests": [
+          {
+            "name": "what's no store's failure goes on as it was",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/copying/notStores.test.ts",
+        "tests": [
+          {
+            "name": "what a copy is refused with that's no store's fault says nothing of the stores, and is as it was",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/copying/stopped.test.ts",
+        "tests": [
+          {
+            "name": "facts copy, SQLite's COMMIT failing says once whose refusal it is, and what's under it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a lost SQLite file being filled, apart has nothing till it's in its place, where another store fails",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a lost SQLite file being filled, apart can't be told of a JSON store whose undo failed too",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/signed/faultWhere.test.ts",
+        "tests": [
+          {
+            "name": "where Evolu's fault was is whose, never which file, for a database",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "where Evolu's fault was is whose, never which file, for a making",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "where Evolu's fault was is whose, never which file, for a folder",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "where a write was refused is SQLite's, nobody's",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "where a write was refused is the writer's own",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "where a write was refused is Evolu's own word for it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "where a write was refused is the log that's none",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "where a write was refused is the log the computer named, by its place in the store",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "where a write was refused is a file elsewhere",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "where a write was refused is one with no file named",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "where a write was refused is never a path of the computer's",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/signed/storeRefusals.test.ts",
+        "tests": [
+          {
+            "name": "a write the trio refuses held by the JSON store and Evolu, says copying them to SQLite completes it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a write whose undo failed too (slice-003a3, chosen 1) says the JSON store may hold them, and to make the stores the same first",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a write whose undo failed too (slice-003a3, chosen 1) in the JSON store alone, says to look for them first, with nothing to copy between",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "stores and rows as a refusal names them says [\"sqlite\"] as sqlite",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "stores and rows as a refusal names them says [\"sqlite\",\"evolu\"] as sqlite and evolu",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "stores and rows as a refusal names them says [\"sqlite\",\"evolu\",\"jsonl-fs\"] as sqlite, evolu and jsonl-fs",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "stores and rows as a refusal names them names a row by its kind, its slice where it has one, and its id's start; never undefined (slice-003a2a, V22)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/signed/writingOf.test.ts",
+        "tests": [
+          {
+            "name": "what each store has of a write that failed is told, where what failed is Evolu, the JSON store's undone",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "what each store has of a write that failed is told, where what failed is Evolu, and the JSON store's undo too",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "what each store has of a write that failed is told, where what failed is SQLite's last step",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "what each store has of a write that failed is told, where what failed is the JSON store's undo alone",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "what each store has of a write that failed is told, where what failed is what no store said",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/store/json/migrate.test.ts",
+        "tests": [
+          {
+            "name": "facts migrate on the JSON store, its old rows rewritten (slice-012c, R8) says it current on a second run too, a review's hash given",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "facts migrate refuses the JSON store before it's read refuses it missing as any command does, and names a run for each store, its own too (slice-030)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/store/judged/judged.test.ts",
+        "tests": [
+          {
+            "name": "each store judged, and only those opened (V3, V44; Done when 9) is older one store a run, the pair's each named",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/store/migrateRebuild.test.ts",
+        "tests": [
+          {
+            "name": "the second run: one store rebuilt, the old one aside, the config's version last rebuilds the pair a store a run, then removes the rebuild's folder",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the second run on the pair, no store named refuses --reviewed on the pair, naming each store's second run",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the second run refused, nothing moved refuses with no review, MIGRATE_NOT_STARTED; and a hash not new.zip's, MIGRATE_NOT_REVIEWED",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the second run refused, nothing moved refuses a store written to since the review, MIGRATE_STORE_CHANGED, naming the other's backup once it's rebuilt",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the second run refused as the new store is built refuses a store written to while the new one was built, dropping the build",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the second run by an unreleased dalbo on the shared store refuses it DALBO_UNRELEASED, building nothing",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the second run: the store built from new.zip refused, nothing moved refuses a store that doesn't export as new.zip, dropping it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the second run: the store built from new.zip refused, nothing moved drops the build when a write to it fails, and says why",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the second run: a new.zip that can't be read refuses a new.zip that isn't a zip, or whose rows can't be read",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/store/migrateReview.test.ts",
+        "tests": [
+          {
+            "name": "the first run: every store read, the review made, no store changed reads the pair, writes the four files, and prints each store's second run",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the first run again, a store named reads every store whatever DALBO_STORE names, and says the review before is replaced",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the first run, a note it can't read counts a note nothing was read in",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the first run refused, nothing written refuses a pair whose stores hold different rows, MIGRATE_STORES_DIFFER",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the first run refused, nothing written refuses a row it can't make, naming it, MIGRATE_ROW_INVALID",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the first run refused by release, or once a store is rebuilt refuses an unreleased dalbo on the shared store, DALBO_UNRELEASED",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the first run refused by release, or once a store is rebuilt gives an older store's STORE_OLDER the first run alone",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the first run refused by release, or once a store is rebuilt refuses a first run once a store is rebuilt, MIGRATE_HALF_DONE",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/store/migrateStops.test.ts",
+        "tests": [
+          {
+            "name": "G11: a second run stopped partway, then finished stopped at aside: every command refused STORE_PARTWAY, then the next run finishes",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "G11: a second run stopped partway, then finished stopped at in: every command refused STORE_PARTWAY, then the next run finishes",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "G11: a second run stopped partway, then finished stopped at config: every command refused STORE_PARTWAY, then the next run finishes",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "G11: a finishing run refused refuses the finishing run a hash not the review's, as any second run",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/store/migrating/keptRewrite.test.ts",
+        "tests": [
+          {
+            "name": "facts migrate, a stopped run's rewrite kept only takes it away where the store is current: all of it was done",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/store/migrating/migrate.test.ts",
+        "tests": [
+          {
+            "name": "facts migrate, one store a run (Design 2; devalbo: one store at a time) refuses the pair, unset or named, naming the run for each store",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "facts migrate, one store a run (Design 2; devalbo: one store at a time) says a current store is already current, and changes nothing",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "facts migrate, one store a run (Design 2; devalbo: one store at a time) refuses a folder not set up, saying init, and one diverged or missing as any command is",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "facts migrate on the trio, one store a run (slice-030, Design 1: item 174) refuses the trio, naming a run for each of its three stores, the JSON store's too (slice-030, Design 1)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "facts migrate brings an older store up (Design 2, its 1 to 6) backs SQLite up, adds its migrations, then writes its version alone",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "facts migrate brings an older store up (Design 2, its 1 to 6) backs Evolu up, opens each author's database, and leaves SQLite's version as it was",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "facts migrate, another dalbo at the store (Design 2) finds the store brought up by another once the lock is had: already current",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "facts migrate, another dalbo at the store (Design 2) is refused, STORE_LOCKED, with the lock held past the wait",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "facts migrate says what it rewrote (slice-012c, R8) says each of an older dalbo's rows it rewrote, by its old id and new (slice-012c, R8)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/store/migrating/migrateFails.test.ts",
+        "tests": [
+          {
+            "name": "facts migrate's failures, each step named, with the backup (MIGRATE_FAILED) at the backup: nothing was changed",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/store/rebuildZips.test.ts",
+        "tests": [
+          {
+            "name": "two sets of a zip's files compared, a row at a time counts the rows each holds that the other doesn't, a quoted line end kept in its row",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "two sets of a zip's files compared, a row at a time leaves the manifest out, and takes a file with no rows, or none at all, as none",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a zip's files, and two zips' bytes gives a zip's files, and none for what isn't a zip",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a zip's files, and two zips' bytes holds two zips the same only byte for byte",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/store/repoName.test.ts",
+        "tests": [
+          {
+            "name": "the config's repo (V38) renamed, has the name it has now once a store is rebuilt",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commits/checkpoint/refused.test.ts",
+        "tests": [
+          {
+            "name": "a root in no git repo is thrown, naming the root, with git's words under it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commits/gitCheckpoints.test.ts",
+        "tests": [
+          {
+            "name": "the records' state has a merge under way by MERGE_HEAD's exit 0: true",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the records' state has a merge under way by MERGE_HEAD's exit 1: false",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the records' state throws git's own words for any other exit",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a staging git can't do is busy at the tree: what's staged taken out, tried once",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a staging git can't do is busy at the tree: what's staged taken out, tried once",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a staging git can't do throws git's words for an add that fails otherwise",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a commit of what was staged is busy at the tree",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a commit of what was staged is busy at the commit",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a commit of what was staged is refused in git's words, stdout's with none on stderr",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a commit of what was staged is refused in git's words, stdout's with none on stderr",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "what's staged, taken out is unstaged, or busy; any other exit thrown",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commits/triedMerges.test.ts",
+        "tests": [
+          {
+            "name": "two commits merged is asked with nothing to be read but the names, whole",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "two commits merged gives each file that conflicts, an accent, a space or a new line in its name as it is",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "two commits merged is a throw, never an answer, ending with a name it doesn't know, 1 too",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "two commits merged is a throw, never an answer, ending 1 with nothing said",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "two commits merged is a throw, never an answer, ending 1 with no file",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "two commits merged is a throw, never an answer, ending 0 with files",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "two commits merged is a throw, never an answer, ending 0 with no tree",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "two commits merged is a throw, never an answer, ending 1 with files and no tree",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "two commits merged is a throw, never an answer, ending any other way",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/layout/rebuild.test.ts",
+        "tests": [
+          {
+            "name": "a rebuild's files writes the four files new, reads its steps and zips back, and removes them",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a rebuild's folder for an old store, and its zips names the folder an old store goes to as a backup's, free from the time given",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a rebuild's folder for an old store, and its zips reads no zips when one is gone",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a rebuild's moves puts SQLite's old files aside with the config and both zips, then the new one in",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a rebuild's moves puts Evolu's old folder aside, then the new one in",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a rebuild's moves, stopped between them (G11) stopped between the moves, the old store out and the new not in, makes those left",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/migrating/classify.test.ts",
+        "tests": [
+          {
+            "name": "classify: a row that becomes one row keeps its id and author makes a slice a sliceAdded, and a start a sliceStartedOnBranch, their fields renamed",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "classify: an update of one, the state or the owner makes an update of a state a sliceStateSet, and of an owner a sliceOwnerSet",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "classify: an update of both makes one of each, the state's keeping the id, the owner's its own, the same time and note",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "classify: a note read into a label labels the row it's on, signed by whoever migrates, at the migration's time",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "classify: refused, nothing made refuses one with no author, by its id",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "classify: refused, nothing made refuses one of another repo, by its id",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "classify: refused, nothing made refuses one whose time hasn't three digits after the second, by its id",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "classify: refused, nothing made refuses an update that sets neither a state nor an owner",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "classify: refused, for what the new kinds won't take refuses an update of another repo, or one whose note is read, too long to keep",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "classify: refused, for what the new kinds won't take refuses a row whose new kind won't take a value, in the kind's words",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/migrating/notes.test.ts",
+        "tests": [
+          {
+            "name": "an old update's note, read as a label reads \"picked up by cl-vk7\" as picked-up",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "an old update's note, read as a label reads \"landed at 944bb20\" as landed",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "an old update's note, read as a label reads \"landed on slice-003a2\" as landed",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "an old update's note, read as a label reads \"folded into slice-003a2a\" as folded-into-another-slice",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "an old update's note, read as a label reads \"parked: until the release\" as parked",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "an old update's note, read as a label reads \"held: a dependency not yet on main\" as waiting-on-a-dependency",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "an old update's note, read as a label reads \"devalbo's own\" as null",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "an old update's note, read as a label reads \"Picked up, but capitalized\" as null",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/migrating/readOld.test.ts",
+        "tests": [
+          {
+            "name": "a version-1 SQLite store read for its rebuild reads SQLite's rows, each with its id and author, its files as they were",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a version-1 SQLite store read for its rebuild, held open or behind reads what's in SQLite's -wal too, a writer still holding it open",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a version-1 SQLite store read for its rebuild, held open or behind reads a table SQLite hasn't got, behind version 1's last migration, as no rows",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a version-1 Evolu store read for its rebuild reads Evolu's rows from every author's database, each once, its files as they were",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a version-1 Evolu store read for its rebuild reads a row both authors' databases hold once, as the first author's by name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/migrating/readOldLeft.test.ts",
+        "tests": [
+          {
+            "name": "what's left after a version-1 store is read is no copy",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/migrating/review.test.ts",
+        "tests": [
+          {
+            "name": "old.zip's files writes a CSV a kind of version 1's, in time then id order, ids and authors first",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "old.zip's files: two rows at one time orders them by id",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "steps.json reads back what it writes, and nothing that isn't its",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "steps.json takes a review's hash from the start of new.zip's SHA-256",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "review.md names each old row beside its new ones, the notes read and not, and how to go on",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "review.md, given rows its classification doesn't name says what it can't find plainly, rather than failing",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/migrating/versionOneFacts.test.ts",
+        "tests": [
+          {
+            "name": "the slice facts reads a slice and a change to one, field for field, as the archive's dalbo wrote them",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the slice facts refuses a field it doesn't know, and a state that isn't one",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a slice's start reads a slice's start, and refuses one whose branch or hash isn't one",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/migrating/versionOneIds.test.ts",
+        "tests": [
+          {
+            "name": "versionOneIdOf gives the ids the archive's dalbo gave, so version 1's facts are read as they were",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/parity/devParityHeld.test.ts",
+        "tests": [
+          {
+            "name": "DevParityStore on the real stores: the write held open (slice-003a1, V10) keeps none in SQLite when Evolu refuses under the hold",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DevParityStore on the real stores: SQLite's COMMIT failing (slice-003a1, V10) says Evolu holds what SQLite's failed COMMIT didn't keep, outside exclusive, its own COMMIT, and facts copy completes it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DevParityStore on the real stores: SQLite's COMMIT failing (slice-003a1, V10) says Evolu holds what SQLite's failed COMMIT didn't keep, through exclusive, as every command writes, and facts copy completes it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/parity/devParityStore.test.ts",
+        "tests": [
+          {
+            "name": "DevParityStore over stores in memory writes to SQLite and the author's own Evolu, and lists when they agree",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DevParityStore over stores in memory compares SQLite with every author's Evolu together, naming each gap each way",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DevParityStore over stores in memory: a write refused, and one exclusive says which store refused a write, in the refusal's own words",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DevParityStore over stores in memory: a write refused, and one exclusive runs an exclusive body under SQLite's lock, and closes every store",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DevParityStore on the real stores throws for a fact in SQLite alone, one in an Evolu database alone, and one under another author",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DevParityStore on the real stores: another author's database reads another author's database without writing it, and leaves the working folder",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "DevParityStore on the real stores: an author with no database leaves out an author with a secret and no database, making no file for them",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "an author's Evolu database, found by its name is none, for any author, in a folder no author has opened",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "an author's Evolu database, found by its name is the author's own, not one whose name only begins with theirs",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/parity/gaps.test.ts",
+        "tests": [
+          {
+            "name": "gapsIn compares authors store by store, Evolu agreeing with either of two it holds a fact under",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "gapsIn names the two stores that hold a fact under different authors, and whose each says it is",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/parity/lastSteps.test.ts",
+        "tests": [
+          {
+            "name": "SQLite failing once the others have stored, before its COMMIT says the others hold it, and they do: a write",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "SQLite failing once the others have stored, before its COMMIT says the others hold it, and they do: a write in exclusive",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/parity/looks.test.ts",
+        "tests": [
+          {
+            "name": "a gap found by a read is `StoreLocked`, not a gap, when the lock is held past the wait",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a gap found by a read is none when the stores agree, and no lock is taken",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/parity/shortReads.test.ts",
+        "tests": [
+          {
+            "name": "what's been added, in the combined store is refused where sqlite alone has a row",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "what's been added, in the combined store is refused where json alone has a row",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "what's been added, in the combined store asks Evolu where it's one of two",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the combined store's readings with Evolu alone can't be made: neither of the stores it's read by is there",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/parity/toldApart.test.ts",
+        "tests": [
+          {
+            "name": "the store types (slice-022b, B2) refuse json, the JSON store's old name",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/parity/trio.test.ts",
+        "tests": [
+          {
+            "name": "a write refused by one of the trio (slice-003a3, chosen 1) not kept by SQLite's COMMIT, is held by the JSON store and Evolu, said",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a keep refused by one of the trio (slice-003a3, chosen 1) not kept by SQLite's COMMIT, is held by the JSON store and Evolu, said",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a write in exclusive refused by one of the trio (slice-003a3, chosen 1) not kept by SQLite's COMMIT, is held by the JSON store and Evolu, said",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "an undo that fails too (slice-003a3, chosen 1) leaves the JSON store holding all of them or none after its next open, wherever the undo stops",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "an undo that fails too (slice-003a3, chosen 1) says so when it's the JSON store's own write, its disk gone",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "what the trio passes on as it is a lock held past the wait, nothing written",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "what the trio passes on as it is a log's line gone bad, and a word off the repo's list",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "what the trio passes on as it is anything else a body throws",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "parity over two, the JSON store one of them (Design 5) over [\"sqlite\",\"jsonl-fs\"] writes to both and no other, the same again skipped",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "parity over two, the JSON store one of them (Design 5) over [\"evolu\",\"jsonl-fs\"] writes to both and no other, the same again skipped",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "parity over two, the JSON store one of them (Design 5) over SQLite and the JSON store, a COMMIT that fails is held by the JSON store alone",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/rebuild/firstRun.test.ts",
+        "tests": [
+          {
+            "name": "slice-022a, Design 2: facts migrate's first run on the tree stopped at each writing call, leaves the stores, and runs whole again",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/rebuild/moves.test.ts",
+        "tests": [
+          {
+            "name": "slice-022a, Design 2: sqlite's moves stopped at each writing call each stop's outcome named; never old and new mixed, nothing lost; the next run finishes",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "slice-022a, Design 2: evolu's moves stopped at each writing call each stop's outcome named; never old and new mixed, nothing lost; the next run finishes",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/rebuild/secondRun.test.ts",
+        "tests": [
+          {
+            "name": "slice-022a, Design 2: sqlite's second run on the tree rebuilds it unstopped: the new in its place, the old aside, current after",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "slice-022a, Design 2: sqlite's second run on the tree stopped at each writing call, holds a store whole, and the next run finishes it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "slice-022a, Design 2: evolu's second run on the tree rebuilds it unstopped: the new in its place, the old aside, current after",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "slice-022a, Design 2: evolu's second run on the tree stopped at each writing call, holds a store whole, and the next run finishes it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/rebuild/timings.test.ts",
+        "tests": [
+          {
+            "name": "slice-022a, Design 1: measured in process (kept, never asserted on) times the rebuild's steps in memory and on disk, and SQLite in a file and in :memory:",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/sets/rowsCompared.test.ts",
+        "tests": [
+          {
+            "name": "a scenario that ends with its stores apart is let by with as many rows in that store alone as it said, and no more or fewer",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a scenario that ends with its stores apart is still held to every row in two or more",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/facts/v1.test.ts",
+        "tests": [
+          {
+            "name": "version 1, kept to read (slice-003a2a, implementation 11) has its three facts' tables as its five migrations made them, every column and CHECK",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "version 1, kept to read (slice-003a2a, implementation 11) keeps its facts in Evolu with the same fields, the id and the author",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/pages/render.test.ts",
+        "tests": [
+          {
+            "name": "pages render (slice-012c, R1) writes over a rendered page changed, and leaves one kept by hand, counting it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/secrets/scan/files.test.ts",
+        "tests": [
+          {
+            "name": "pathsIn, git's list split (Design 2) splits on NUL, a name outside ASCII or with a newline as it is",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "pathsIn, git's list split (Design 2) gives a path once, a file in conflict being listed for each side",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "pathsIn, git's list split (Design 2) leaves out the two archives, and nothing named like them",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "pathsIn, git's list split (Design 2) gives none for an empty list",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/secrets/scan/repoList.test.ts",
+        "tests": [
+          {
+            "name": "repoScan, a match accepted (Design 3) still holds when the rest of its line changes, and when it moves in its file",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "repoScan, a match accepted (Design 3) reads no list it isn't given",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "repoScan, what no row can allow (Designs 3 and 9) refuses a row for a test value's file, and stops there: packages/dalbo/tests/unit/a.test.ts",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "repoScan, what no row can allow (Designs 3 and 9) refuses a row for a test value's file, and stops there: docs/dalbo/features/a.feature",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/secrets/scan/row.test.ts",
+        "tests": [
+          {
+            "name": "rowsAt, a row for each different match (Design 5) takes a path with a colon in it, the line after the last",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "rowsAt, a row for each different match (Design 5) refuses a.md as a place",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "rowsAt, a row for each different match (Design 5) refuses a.md: as a place",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "rowsAt, a row for each different match (Design 5) refuses a.md:0 as a place",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "rowsAt, a row for each different match (Design 5) refuses a.md:x as a place",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "rowsAt, a row for each different match (Design 5) refuses :3 as a place",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/sliks/label.test.ts",
+        "tests": [
+          {
+            "name": "label (slice-012c, Design 1 and 7) writes an agent's one response, and refuses a second, ALREADY_SAID (R11)",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/workspace/configCli.test.ts",
+        "tests": [
+          {
+            "name": "dalbo config, asked for what isn't there is as shipped where no store's set up, and refused where the store's own config isn't right",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "dalbo config, asked for what isn't there is refused outside a repo",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a config that isn't right put back by hand from its copy, is as it was",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/workspace/factsConfig.test.ts",
+        "tests": [
+          {
+            "name": "factsOver, the workspace's config (slice-043) reads no setting from a file that isn't right, its copy there or not",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/limits/tests/unit/commitMessages/command.test.ts",
+        "tests": [
+          {
+            "name": "commit-messages, what it reads reads the commits HEAD has and main hasn't",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "commit-messages, what it reads on main, reads what origin/main hasn't",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "commit-messages, what it reads on main, reads none with no origin/main, or with all of it pushed",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "commit-messages, when git can't say never passes: a clone without its history",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "commit-messages, when git can't say never passes: git silent on that",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "commit-messages, when git can't say never passes: a folder that isn't a repo",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "commit-messages, when git can't say never passes: no commit yet",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "commit-messages, when git can't say never passes: no main",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "commit-messages, when git can't say never passes: git failing on origin/main",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "commit-messages, when git can't say never passes: git log failing",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "commit-messages, when git can't say never passes: git log silent",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "commit-messages, when git can't say refuses a second root",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/limits/tests/unit/fences.test.ts",
+        "tests": [
+          {
+            "name": "the lint's fences fail the rows they held, once taken out: version 1's schemas",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/limits/tests/unit/partRules/command.test.ts",
+        "tests": [
+          {
+            "name": "part-rules, where git or the lint can't be asked can't judge where the lint can't be believed",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/limits/tests/unit/partRules/table.test.ts",
+        "tests": [
+          {
+            "name": "this repo's table lets the stores' packages into adapters, and nowhere else",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/limits/tests/unit/reading/gitList.test.ts",
+        "tests": [
+          {
+            "name": "pathsIn splits on NUL, each name as it is, outside ASCII or holding a newline, each once",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "pathsIn gives none for an empty list",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "pathsIn so a folder's file with such a name is counted",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/integration/notBuilt/letBy.test.ts",
+        "tests": [
+          {
+            "name": "a tagged row that fails because its thing isn't built is counted by what it waits for, once in each project, and never with the blocked",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/codeSmells/daily/report.test.ts",
+        "tests": [
+          {
+            "name": "the part's exits is 2 where git can't say the head, or read its history",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the log it reads is main's own line, and a merge's files by its first parent: without both, a land isn't one landing",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/counts/held/asked.test.ts",
+        "tests": [
+          {
+            "name": "lists-held, as it's run is run at the root it's given, asked of its files and its git",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/counts/held/heldToWhat.test.ts",
+        "tests": [
+          {
+            "name": "the commit the lists are held to is asked with main first and what's being merged last, in a merge not committed yet",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "where the commit can't be said refuses git not saying whether it's whole, and never passes",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "where the commit can't be said refuses a merge git can't tell of, and never passes",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "where the commit can't be said takes an approval git couldn't look for as one the list has had",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/counts/held/namedAndGone.test.ts",
+        "tests": [
+          {
+            "name": "a list that can't be read, now or then refuses git not showing a list as it was",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a list that can't be read, now or then refuses git not listing the files there were",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/counts/held/secretsRows.test.ts",
+        "tests": [
+          {
+            "name": "a secrets list no longer than it was is as it was, its rows with a day alone let be",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/counts/keepCommand.test.ts",
+        "tests": [
+          {
+            "name": "counts:keep, where it can't begin exits 2 where git can't say the commit",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/imports/versions.test.ts",
+        "tests": [
+          {
+            "name": "where a file in conflict was in each version is where it is, moved by neither",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "where a file in conflict was in each version is where it was, but for the side that moved it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "where a file in conflict was in each version is each file's own, of several that moved",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-tests/tests/features/stores-together-on-disk.feature",
+        "tests": [
+          {
+            "name": "Feature: What stores kept together owe on the disk Scenario Outline: sqlite and evolu, killed: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, and where they differ, the next to read those facts is told which lacks it",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Feature: What stores kept together owe on the disk Scenario Outline: sqlite and json, killed: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, and where they differ, the next to read those facts is told which lacks it",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Feature: What stores kept together owe on the disk Scenario Outline: evolu and json, killed: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, and where they differ, the next to read those facts is told which lacks it",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Feature: What stores kept together owe on the disk Scenario Outline: all three, killed early: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, and where they differ, the next to read those facts is told which lacks it",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Feature: What stores kept together owe on the disk Scenario Outline: all three, killed late: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, and where they differ, the next to read those facts is told which lacks it",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Feature: What stores kept together owe on the disk Scenario Outline: sqlite and evolu, failed: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, and where they differ, the next to read those facts is told which lacks it",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Feature: What stores kept together owe on the disk Scenario Outline: sqlite and json, failed: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, and where they differ, the next to read those facts is told which lacks it",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Feature: What stores kept together owe on the disk Scenario Outline: all three, failed: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, and where they differ, the next to read those facts is told which lacks it",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-tests/tests/integration/shared-store/allThree.test.ts",
+        "tests": [
+          {
+            "name": "all three: the FactStore contract batches, all or none leaves what a body wrote before it threw differs, and throws what it threw",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-tests/tests/integration/shared-store/sqliteAndEvolu.test.ts",
+        "tests": [
+          {
+            "name": "sqlite and evolu: the FactStore contract batches, all or none leaves what a body wrote before it threw differs, and throws what it threw",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-tests/tests/integration/shared-store/sqliteAndJsonlFs.test.ts",
+        "tests": [
+          {
+            "name": "sqlite and jsonl-fs: the FactStore contract batches, all or none leaves what a body wrote before it threw differs, and throws what it threw",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/daily/testsKept/atLanding.test.ts",
+        "tests": [
+          {
+            "name": "git's log, read as landings is none where there's nothing since",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "git's log, read as landings has each in git's order, its subject whole, and the files it changed",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "git's log, read as landings refuses one that isn't a commit",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/daily/testsListed.test.ts",
+        "tests": [
+          {
+            "name": "the list of every test keeps the files in order, whichever came first",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/pool/withWorkers.test.ts",
+        "tests": [
+          {
+            "name": "a run about to run its tests asks once, however many configs it loads",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/quick/given.test.ts",
+        "tests": [
+          {
+            "name": "what git says changed is each file and its lines, those beside a hunk that only takes away",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "what git says changed is all of one that's new or can't be read by line, and none of one that's gone",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/quick/unguarded.test.ts",
+        "tests": [
+          {
+            "name": "where a file is has its lines, though there's a space in its name, which git ends with a tab",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/runs/checkProcess.test.ts",
+        "tests": [
+          {
+            "name": "check.ts starts nothing where what's typed is refused",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/runs/checkRun.test.ts",
+        "tests": [
+          {
+            "name": "what a check's run is of says so in its row where no branch is checked out",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "what a check's run is of says nothing of the commit where git gives none, as in a repo with no commit",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/writtenOff/writtenOff.test.ts",
+        "tests": [
+          {
+            "name": "a test skipped where it's written, with no tag that says why isn't found in a run with none, or with one that skips itself as it runs",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      }
+    ],
+    "moved": 150,
+    "added": 1503,
+    "weaker": [
+      {
+        "was": {
+          "file": "docs/dalbo/features/common.feature",
+          "test": {
+            "name": "Feature: Every dalbo command Rule: Refused while the store isn't this dalbo's Scenario: a store version 1 made, not set up",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        },
+        "now": {
+          "file": "docs/dalbo/features/common.feature",
+          "test": {
+            "name": "Feature: Every dalbo command Rule: Refused while the store isn't this dalbo's Scenario: a store version 1 made, not set up",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "not-json-alone"
+          }
+        }
+      },
+      {
+        "was": {
+          "file": "docs/dalbo/features/common.feature",
+          "test": {
+            "name": "Feature: Every dalbo command Rule: Refused while the store isn't this dalbo's Scenario: a store from a dalbo this one doesn't know",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        },
+        "now": {
+          "file": "docs/dalbo/features/common.feature",
+          "test": {
+            "name": "Feature: Every dalbo command Rule: Refused while the store isn't this dalbo's Scenario: a store from a dalbo this one doesn't know",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "not-json-alone"
+          }
+        }
+      },
+      {
+        "was": {
+          "file": "docs/dalbo/features/init.feature",
+          "test": {
+            "name": "Feature: dalbo init Scenario: a store version 1 made, set up",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        },
+        "now": {
+          "file": "docs/dalbo/features/init.feature",
+          "test": {
+            "name": "Feature: dalbo init Scenario: a store version 1 made, set up",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "not-json-alone"
+          }
+        }
+      }
+    ],
+    "fewer": [
+      {
+        "place": "packages/dalbo",
+        "type": "property",
+        "by": 1
+      }
+    ]
+  }
+}

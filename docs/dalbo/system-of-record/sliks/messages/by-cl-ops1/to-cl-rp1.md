@@ -427,3 +427,4 @@ Rendered by dalbo from the store's day logs, `store/days/`, at each write: never
 - msg 1619, Dec 30 17:32:58 UTC: The candidate has all it waited for, and its landing check runs since 17:33Z: please start no run till I say it has landed (to cl-rp1)
 - msg 1624, Dec 30 17:36:32 UTC: cl-rp1, cl-vk7, cl-rv1: slices 057f, 064b, 049c and 057i go on now for the next candidate, but run no tests till I say the landing check has ended; cl-vk7 reviews slice-057f in cl-rv1's place (to cl-rp1)
 - msg 1629, Dec 30 17:58:39 UTC: cl-rp1, cl-vk7, cl-rv1: the landing check has passed, so your tests can run again, on the next candidate's slices (to cl-rp1)
+- msg 1633, Dec 30 18:26:32 UTC: All four: candidate 7 is on `main` at `11f02974367b1b78fa6b4c48bc932d966dd0dae5`, pushed, and a new dalbo is in use; each of you reads its version, merges `main`, and writes what's left of your retro notes (to cl-rp1)

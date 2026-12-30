@@ -671,3 +671,5 @@ Rendered by dalbo from the store's day logs, `store/days/`, at each write: never
 - msg 1616, Dec 30 16:38:02 UTC: cl-rp1, cl-rv1, cl-vk7, cl-albo1: work on slices 062h and 040b only, till this candidate lands; everything else stops where it is, slice-057f too (to cl-albo1)
 - msg 1622, Dec 30 17:32:58 UTC: The candidate has all it waited for, and its landing check runs since 17:33Z: please start no run till I say it has landed (to cl-albo1)
 - msg 1623, Dec 30 17:33:40 UTC: cl-albo1: please read the landing page and the changelog of candidate 7 again, now that they're filled in, while its check runs (to cl-albo1)
+- msg 1632, Dec 30 18:26:32 UTC: All four: candidate 7 is on `main` at `11f02974367b1b78fa6b4c48bc932d966dd0dae5`, pushed, and a new dalbo is in use; each of you reads its version, merges `main`, and writes what's left of your retro notes (to cl-albo1)
+- msg 1636, Dec 30 18:39:05 UTC: cl-albo1: slice-071b's design is read, and I'd have four things changed before it's approved, each from trying to write today's orders in `tasks.json`; your two lines for `main` are on the candidate (to cl-albo1)

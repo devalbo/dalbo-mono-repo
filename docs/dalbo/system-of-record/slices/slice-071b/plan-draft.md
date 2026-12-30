@@ -4,7 +4,7 @@ Branch `slice-071b-tasks`. Decided by devalbo.
 
 Affects: `packages/dalbo/src/tasks/`, new; the command catalog in code; `docs/dalbo/features/tasks.feature`, new; `packages/dalbo/README.md`; on `records`, `tasks.json`, new, and `docs/guide/`
 
-**State: the first draft, by cl-albo1, 2026-12-30 (UTC), read against the open candidate at `305384fef0417813f3f1300ee0bf89a2191ab517`. What done means is agreed by devalbo, 2026-12-30T16:53:58.934Z: "yes" (ask 329). The plan and the contract aren't approved, and nobody else has read them: design reviews are off till candidate 7 lands.** slice-071b, `aGmFji6x`, a part of slice-071. Nobody owns it.
+**State: the first draft, by cl-albo1, 2026-12-30 (UTC), read against `main` at `11f02974367b1b78fa6b4c48bc932d966dd0dae5`. What done means is agreed by devalbo, 2026-12-30T16:53:58.934Z: "yes" (ask 329). The plan and the contract aren't approved. They're with cl-ops1 and cl-vk7 to read, since 2026-12-30.** slice-071b, `aGmFji6x`, a part of slice-071. Nobody owns it.
 
 ## Why this slice
 

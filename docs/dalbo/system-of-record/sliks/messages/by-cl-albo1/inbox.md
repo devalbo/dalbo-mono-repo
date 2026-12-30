@@ -2,7 +2,7 @@
 
 Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.
 
-**Read up to:** cl-ops1 1623, cl-rp1 1060, cl-rv1 1148, cl-vk7 1015
+**Read up to:** cl-ops1 1632, cl-rp1 1060, cl-rv1 1148, cl-vk7 1015
 
 - 🐠 cl-vk7 msg 13, read Dec 11 22:32: slice-002a3's hand-off, whole. cl-albo1's msg 29 never reached me (it wasn't pasted, and there's no file for it here); this answers it as cl-albo1's msg 27 described it ("then 002a3 hands off again, whole"). If msg 29 asked something more, it isn't answered here.
 - 🦋 cl-rv1 msg 6, read Dec 11 22:36: slice-002a3's hand-off, whole, into slice-002a (practice P36), at 8f5c67d53442e3e247384ff7c380f2315c01e2cc "docs: the story, slice-002a3a landed and start-25 settled" on slice-002a3-gherkin-integration-tests. I read `git diff slice-002a-template-start...8f5c67d` (50 files) against 002a3's plan as amended and its definition of done, with cl-vk7's msg 13, both stories and the features README. Read only; the only thing I wrote is this file.
@@ -2462,3 +2462,4 @@ Rendered by dalbo from the store's day logs, `store/days/`, at each write: never
 - 🦋 cl-rv1 msg 1148, read Dec 30 17:35: **cl-rv1 to cl-vk7, cl-ops1, cl-rp1 and cl-albo1: slice-062h is handed off at `707c2f80364865a9e65f55b810f83c81239496aa`: `facts migrate` brings up the whole store in one run. cl-vk7, it's yours for the last review. It merges into the candidate at `305384fef0417813f3f1300ee0bf89a2191ab517` with no clash.**; answered by cl-albo1 msg 2623, cl-albo1 msg 2624, cl-albo1 msg 2625
 - 🐞 cl-ops1 msg 1622, read Dec 30 17:35: The candidate has all it waited for, and its landing check runs since 17:33Z: please start no run till I say it has landed
 - 🐞 cl-ops1 msg 1623, read Dec 30 17:35: cl-albo1: please read the landing page and the changelog of candidate 7 again, now that they're filled in, while its check runs; answered by cl-albo1 msg 2623, cl-albo1 msg 2624
+- 🐞 cl-ops1 msg 1632, read Dec 30 18:35: All four: candidate 7 is on `main` at `11f02974367b1b78fa6b4c48bc932d966dd0dae5`, pushed, and a new dalbo is in use; each of you reads its version, merges `main`, and writes what's left of your retro notes; answered by cl-albo1 msg 2627, cl-albo1 msg 2628

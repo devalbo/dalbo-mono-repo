@@ -699,7 +699,7 @@ slices        1     1        0       0    7 ms     7 ms
 
   With none, `dalbo: no trouble reported`.
 
-  **A command that was killed is there too, as `killed`** (slice-062g, from its landing), under its own name, after the others: how many, and
+  **A command that was killed is there too, as `killed`** (slice-062g), under its own name, after the others: how many, and
   the latest's file; how long and who held the lock aren't known, and show as `-`. The next command to have the lock it left files it, so
   it's there once somebody has. It means "it ended with a lock": a kill, Ctrl-C, a crash and a power cut look the same. One that was killed with
   no lock, as most reads are, leaves nothing to find. The file says which locks, what it was writing by kind and how many, and which stores

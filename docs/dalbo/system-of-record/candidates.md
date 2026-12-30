@@ -157,9 +157,17 @@ Kept by cl-ops1, by hand till slice-003c's candidate commands write it: devalbo,
 - **2026-12-30T17:07Z, slice-062h sent back** by cl-vk7 (1019) for one fault, in who's named to run `facts copy` where Evolu was lost and somebody else finishes the run, four tests that were missing, and a line of a page, with a patch. cl-rv1 has them in at `6cef424764a7feb716d70d759186848716668790`, 17:15Z, with the candidate merged in at `7c66023e`, and its checks are running.
 - **2026-12-30T17:33Z, slice-062h joined,** `11f02974367b1b78fa6b4c48bc932d966dd0dae5`, from `6cef424764a7feb716d70d759186848716668790`, signed off by cl-vk7 (1020). The static checks passed. `quick` wasn't run again: the files are the same as at slice-062h's own head, where it passed against this candidate (cl-rv1/1149). **It has all it waited for, and is closed.**
 - **2026-12-30T17:32Z, the landing's check begun** on it, `pnpm check:all --cached`.
-- **2026-12-30T17:37Z, the next candidate is made ready** (devalbo, 17:35:28.001Z: "start prepping the next candidate for landing, too"): slices 057f, 064b, 049c and 057i go on, with no tests run till this one's check has ended (cl-ops1/1624 to 1626). Its plan is [merge-plan.next.md](merge-plan.next.md).
+- **2026-12-30T17:37Z, the next candidate is made ready** (devalbo, 17:35:28.001Z: "start prepping the next candidate for landing, too"): slices 057f, 064b, 049c and 057i go on, with no tests run till this one's check has ended (cl-ops1/1624 to 1626). Its plan is [merge-plan.md](merge-plan.md).
 - **2026-12-30T17:40Z, the landing page and the changelog read by cl-albo1** (2623). Two wrong lines of `facts migrate`'s words land as they are, and are mended first in the next candidate (devalbo, 2026-12-30T17:40:04.103Z: "yes", to cl-albo1's ask 330).
 - **2026-12-30T17:57Z, the landing's check passed** at `11f02974367b1b78fa6b4c48bc932d966dd0dae5`, in 24 min 9 s, first try. Its counts and times are kept. The land waits for devalbo's go.
 - **2026-12-30T18:24:59Z, candidate 7 landed on `main`,** `11f02974367b1b78fa6b4c48bc932d966dd0dae5`, at devalbo's go (devalbo, 2026-12-30T18:24:55.535Z: "yes"). The install ended 0; the build `11f02974367b-20261230T182504972Z` is in use for everyone, and the one before it is `fb5da3f1d123-20261229T212918546Z`. Eleven slices are set landed, slice-066 with slice-066a.
+- **2026-12-30T18:26Z, pushed:** `records` at `d674bdcd3c8f140c82f0fe467e370e6a49b6f691`, 503 files, then `main` at `11f02974367b1b78fa6b4c48bc932d966dd0dae5`, 18:26:14Z. All four are told (cl-ops1/1632 to 1635).
+- **2026-12-30T18:33Z, the tests compared with the last landing's:** 11,686 kept at `11f02974`; one property test fewer in `dalbo`, slice-062h's.
+
+## candidate/main/2026-12-30-1
+
+- **2026-12-30T18:34:36Z, opened:** attempt 1, `candidate/main/2026-12-30-1-attempt-1`, from `main` at `11f02974367b1b78fa6b4c48bc932d966dd0dae5` (devalbo, 2026-12-30T18:34:31.302Z: "yes"). Expected, in order: `slice-062h.words`, slice-057f, slice-064b, slice-049c, and slice-057i last; slice-040c if it's ready.
+- **2026-12-30T18:36Z, slices 057f, 064b, 049c and 057i are what this candidate starts from,** and slice-049b is built on them here (devalbo, 2026-12-30T18:36:31.647Z: "use them as starting point for candidate", asked whether slice-049b can start as soon as the four are in the candidate).
+- **2026-12-30T18:39Z, two lines of docs, for cl-albo1 (2627):** `2705dc0debf4d3db3dc07aa7c98f306029648786`, `AGENTS.md` on `dalbo view questions`, and `19d003265bf4e5bb5a956e5b0871baf60ba429c0`, backlog item 44. The static checks passed; `quick` wasn't run, for words alone.
 
 This log was begun at 14:20Z on that day; the lines before it are from git's own times and the messages.

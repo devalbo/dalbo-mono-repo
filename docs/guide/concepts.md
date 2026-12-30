@@ -819,7 +819,7 @@ in the run's report. **Designed:** [the data](data/runs.md), slice-003a2a.
 
 dalbo made into one folder that runs from anywhere, by `pnpm dalbo:build`. It says when it was built, from which commit, whether that had landed, and a hash of what's in it, which is the same for the same source. On a store others share, only a build of what landed may be used. **Built:** slice-045b.
 
-**In this repo, for whoever it's switched on for (`pnpm dalbo:use` says who), `pnpm dalbo` and the poll hook run the one that last landed, in the main checkout and in every worktree.** For anyone else they run the source of the folder they're typed in. `pnpm dalbo:dev` runs the folder's own source, on a store of its own (slice-045d, from its landing on).
+**In this repo, for whoever it's switched on for (`pnpm dalbo:use` says who), `pnpm dalbo` and the poll hook run the one that last landed, in the main checkout and in every worktree.** For anyone else they run the source of the folder they're typed in. `pnpm dalbo:dev` runs the folder's own source, on a store of its own (slice-045d).
 
 ### Check, check run, and their outcome
 

@@ -81,7 +81,7 @@ context, the set-up to paste, the command, and the outcome against the one expec
    `TAG_GROUPS` in `packages/vitest-preset/src/tags/tags.contract.ts` has them all). `pnpm check` refuses any other, by file and line. What each older tag and ID became is in [slice-031f's list](../dalbo/system-of-record/slices/slice-031f/renamed.md); older documents keep the old ones. On a scenario:
    - **`@slice:012d`,** the slice it's written for, and **`@test-id:START-25`,** its contract's id, unique and kept across rewrites. The feature has
      `@command:slice-start`, and its scenarios have it from there.
-   - **`@blocked-by:item-436`,** what has to come first: it's skipped till then. That one is what waits for git (slice-040b, from its landing; `slice-002e` till then); a command designed and not built,
+   - **`@blocked-by:item-436`,** what has to come first: it's skipped till then. That one is what waits for git (slice-040b; `slice-002e` till 2026-12-30); a command designed and not built,
      for the slice that builds it. **`@test-phase:by-hand`** is one done by hand, skipped too.
    - **What a trial is to show is a scenario as well** (devalbo, 2026-12-28: "it establishes the conditions, sets the trigger, and defines the expectations, all via words but in an organized fashion"): whether a trouble report tells its reader what went wrong, what a codemod did to the code. **Written with the plan,** and run by a test where it can be. Where a `Then` needs somebody's reading it's `@test-phase:by-hand`: a clanker runs it as it's written, and
      says what came of it in the slice's folder, `by-hand/<test-id>.md`: the commit, each step, what was seen, and whether each `Then` held.

@@ -89,7 +89,7 @@ devalbo, 2026-12-30T16:14:54.253Z: "it would be good to be able to adjust a clan
 - **Whoever asks for that kind is told at once** who's open to it, and isn't left waiting. If nobody is, that's said too, and to devalbo.
 - **It says till when,** as a landing or a slice, or till it's switched on again. One that's forgotten shows, in `view clankers` and in slice-071a's view, with since when.
 - **What's missing:** slice-067's rows, read this day, move one thing or take it out of a queue. None is about a kind of work. **So this is settled before slice-067 is built,** or it's a migration more.
-- **The first real case,** 2026-12-30T16:18:37.042Z: design reviews, for every clanker, "all of them until candidate lands". It's one switch for everybody and not one a clanker, and ends by itself at a landing. Kept by hand in [what to pick up next](../../../../guide/processes/roles.md#what-to-pick-up-next).
+- **The first real case,** 2026-12-30T16:18:37.042Z: design reviews, for every clanker, "all of them until candidate lands". It's one switch for everybody and not one a clanker, and ends by itself at a landing. Kept by hand in the guide, and taken off by hand once the landing was told of, 2026-12-30T18:35Z, ten minutes after it was so: what ends by itself wouldn't have waited for a poll.
 - **Till then, by hand:** devalbo tells the build coordinator and the design coordinator, who name somebody else.
 
 ## Slices in an order too, combined with the kinds of work

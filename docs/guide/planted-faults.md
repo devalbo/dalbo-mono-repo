@@ -1,6 +1,6 @@
 # Planted faults: finding what no test would catch
 
-How we check that our unit tests would notice if the code broke. **StrykerJS** does the small ones: it changes the code in one small way, runs the unit tests, and lists each change that no test failed for. **From slice-069a's landing, for all new work** (devalbo, 2026-12-30T15:21:08.297Z: "we should use it after landing this candidate for all new work"). **Till then nobody runs it,** by the same words. Practice P44 points here; this page is its one home.
+How we check that our unit tests would notice if the code broke. **StrykerJS** does the small ones: it changes the code in one small way, runs the unit tests, and lists each change that no test failed for. **For all new work, since slice-069a landed, 2026-12-30** (devalbo, 2026-12-30T15:21:08.297Z: "we should use it after landing this candidate for all new work"). Practice P44 points here; this page is its one home.
 
 It's a list to read, never a check: no command fails by it, and there's no score to reach.
 

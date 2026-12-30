@@ -139,7 +139,7 @@ slice promises that faults are caught (devalbo, 2026-12-23, slice-031a's retro, 
 tests that expect failure cases as part of normal test-writing"). So the tests of what goes wrong, each refusal and fault, are written with the
 others; that's not a test marked as expected to fail, which is refused. **Its time is kept,** as above, in the retro note.
 
-**The small ones by StrykerJS, on the files you changed** (slice-069a, from its landing): how to run it, how to sort what it lists, and what's still planted by hand, in [planted faults](../planted-faults.md). It runs unit tests alone, and never changes your files.
+**The small ones by StrykerJS, on the files you changed** (slice-069a): how to run it, how to sort what it lists, and what's still planted by hand, in [planted faults](../planted-faults.md). It runs unit tests alone, and never changes your files.
 
 **A clean-up plants faults too, in what it cleans, before it's handed over** (devalbo, 2026-12-28, "yes", slice-057c's retro, cl-rp1's ask 51), and not
 only the review after it. By the same yes, so that none can be left in:
@@ -196,7 +196,7 @@ slice-012's retro proposal 2: "Take it (Recommended)"): enough code to run each 
 from the build, and never handed over. In slice-012f's last part it was done, and every check passed on the real build
 the first time.
 
-**Try what you're writing with `pnpm dalbo:dev`** (slice-045d, from its landing on): your worktree's source, on a store of its own. `pnpm dalbo` there is your own source on the shared store, unless the built one is switched on for you: don't try with it. `dalbo:dev` writes to real git all the same: try `slice start` in a scratch clone.
+**Try what you're writing with `pnpm dalbo:dev`** (slice-045d): your worktree's source, on a store of its own. `pnpm dalbo` there is your own source on the shared store, unless the built one is switched on for you: don't try with it. `dalbo:dev` writes to real git all the same: try `slice start` in a scratch clone.
 
 **A prototype, a trial by hand or a rehearsal says what it doesn't try** (devalbo, 2026-12-23, slice-033's retro, cl-rp1's ask 23, 5: "Take it (Recommended)"), in the message or page that gives its result: what was left out, and what real use has that it hadn't. slice-033's prototype only read, so a new author's first write failed 24 times of 24 on the build; its rehearsal had no land in it, so `slices` came back different at the sitting.
 
