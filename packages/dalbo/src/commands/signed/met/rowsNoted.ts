@@ -34,22 +34,23 @@ export const notedIn = ({ rows }: Pick<Note, "rows">): RowsNoted => ({
 
 const ANY_FACT = factOfSchema(FACTS);
 
-/** Each of `noted` that the store gives, as the fact it was written as. */
+/**
+ * Each of `noted` that the store gives, as the fact it was written as. They're asked for by their ids alone, so that it can be done under the
+ * lock: a `list` that met a gap elsewhere would wait there for its own command's turn to end.
+ */
 export const readBack = async (
-  { list }: Pick<CommandStore, "list">,
+  { everyRowOf }: Pick<CommandStore, "everyRowOf">,
   noted: readonly Noted[],
 ): Promise<ReadonlyMap<FactId, FactOf<DalboFacts>>> => {
-  const ids = new Set(noted.map(({ id }) => id));
   const kinds = FACT_TYPES.filter((kind) => noted.some(({ type }) => type === kind));
   const read = await Promise.all(
     kinds.map(async (type) => {
-      const rows = await list(type);
-      return rows
-        .filter(({ id }) => ids.has(id))
-        .map(({ id, author: _author, ...fields }) => ({
-          id,
-          fact: ANY_FACT.parse({ type, ...fields }),
-        }));
+      const ids = new Set(noted.filter((row) => row.type === type).map(({ id }) => id));
+      const rows = await everyRowOf(type, ids);
+      return rows.map(({ id, author: _author, ...fields }) => ({
+        id,
+        fact: ANY_FACT.parse({ type, ...fields }),
+      }));
     }),
   );
   return new Map<FactId, FactOf<DalboFacts>>(read.flat().map(({ id, fact }) => [id, fact]));

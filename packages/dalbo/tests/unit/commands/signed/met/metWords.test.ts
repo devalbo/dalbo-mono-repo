@@ -118,7 +118,7 @@ describe("the line of a write that was stopped, and isn't in every store yet", (
   });
 });
 
-const listRefused = () => Promise.reject(new Error("the stores differ"));
+const cannotBeRead = () => Promise.reject(new Error("not a database"));
 
 /** What's printed of one that waits for cl-b, by `me` running `command`. */
 const printedBy = async (command: ReturnType<typeof String.raw>, me: Agent) => {
@@ -131,7 +131,7 @@ const printedBy = async (command: ReturnType<typeof String.raw>, me: Agent) => {
     placed: nothing,
     joining: () => Promise.reject(new Error("nothing is written here")),
   };
-  await metSaid({ ...fake.ctx, recording }, { list: listRefused }, { all: [WAITING], me });
+  await metSaid({ ...fake.ctx, recording }, { everyRowOf: cannotBeRead }, { all: [WAITING], me });
   return fake.printedError;
 };
 
@@ -154,7 +154,7 @@ describe("one that waits for its author", () => {
     const fake = fakeContext();
 
     // Act
-    await metSaid(fake.ctx, { list: listRefused }, { all: [WAITING], me: ME });
+    await metSaid(fake.ctx, { everyRowOf: cannotBeRead }, { all: [WAITING], me: ME });
 
     // Assert
     expect(fake.printedError).toStrictEqual([]);

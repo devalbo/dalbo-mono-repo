@@ -1,4 +1,5 @@
 import {
+  type AskedById,
   type DalboFacts,
   type FactStore,
   type HeldStore,
@@ -59,7 +60,10 @@ const ALL_WELL: Steps = {
 export interface Together {
   /** What it's made of. */
   readonly parts: ParityParts<DalboFacts>;
-  readonly parity: FactStore<DalboFacts> & Readings<DalboFacts> & SaysOfItself;
+  readonly parity: FactStore<DalboFacts> &
+    Readings<DalboFacts> &
+    AskedById<DalboFacts> &
+    SaysOfItself;
   /** Each asked alone, with nothing in its way. */
   readonly alone: Readonly<Record<HeldStore, FactStore<DalboFacts>>>;
   /** Those that hold a row, whatever it is. */

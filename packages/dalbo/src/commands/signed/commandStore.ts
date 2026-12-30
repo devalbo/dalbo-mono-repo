@@ -1,4 +1,5 @@
 import {
+  type AskedById,
   type DalboFacts,
   type FactStore,
   type HoldAndWrite,
@@ -14,6 +15,7 @@ import { timeOf } from "#src/recording/row.ts";
  * has no hold and no write of its own, so nothing slow comes back under the lock unseen.
  */
 export type CommandStore = Omit<FactStore<DalboFacts>, keyof HoldAndWrite<DalboFacts>> &
+  AskedById<DalboFacts> &
   ShortHolds<DalboFacts>;
 
 /** An opened store, given its two calls; a row's time is the clock's, once the lock is had. */
