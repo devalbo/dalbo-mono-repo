@@ -46,7 +46,7 @@ const byPlace = (source: SourceFile, file: RepoPath, { moved }: Among): readonly
         .filter((at) => !isInComment(source, at))
     : [];
 
-/** One file's, by where it is now. An import's own words aren't among them: those are rewritten. */
+/** One file's, by where it is now, a line once for each kind. An import's own words aren't among them: those are rewritten. */
 export const inMovedCode = (
   [file, source]: readonly [RepoPath, SourceFile],
   among: Among,
@@ -58,10 +58,11 @@ export const inMovedCode = (
     line: codeLineSchema.parse(source.getLineAndColumnAtPos(at).line),
     in: kind,
   });
-  return [
+  const all = [
     ...[...written(source, file, among), ...mocked(source, file, among)]
       .filter((at) => !isImport(at))
       .map((at) => told(isInComment(source, at) ? "comment" : "string", at)),
     ...byPlace(source, file, among).map((at) => told("by-place", at)),
   ];
+  return [...new Map(all.map((each) => [`${each.line} ${each.in}`, each])).values()];
 };
