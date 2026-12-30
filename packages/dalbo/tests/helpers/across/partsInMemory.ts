@@ -67,18 +67,21 @@ const heldWrite = async (written: Promise<Written>): ReturnType<PagesStore["writ
 });
 const never = (): Promise<never> => Promise.reject(new Error("no check here asks for it"));
 
-const jsonOver = (store: MemoryStore<DalboFacts>, lock: Gate["run"]): PagesStore => ({
-  ...saidAs(JSONL_FS, store),
-  exclusive: lock,
-  writeHeld: (facts) => heldWrite(store.write(facts)),
-  keepHeld: (rows) => heldWrite(store.keep(rows)),
-  // Asked inside `exclusive` alone, which has the lock that's counted: this one is only for the hold it gives.
-  locking: lockedInMemory().locking,
-  everyPage: never,
-  staging: never,
-  pagesLeft: never,
-  fileIs: () => "neither",
-});
+const jsonOver = (store: MemoryStore<DalboFacts>, lock: Gate["run"]): PagesStore => {
+  const held = lockedInMemory();
+  return {
+    ...saidAs(JSONL_FS, store),
+    exclusive: (body) => lock(() => held.exclusive(body)),
+    writeHeld: (facts) => heldWrite(store.write(facts)),
+    keepHeld: (rows) => heldWrite(store.keep(rows)),
+    // Its hold is the running `exclusive`'s, which has the lock that's counted.
+    locking: held.locking,
+    everyPage: never,
+    staging: never,
+    pagesLeft: never,
+    fileIs: () => "neither",
+  };
+};
 
 /**
  * The lock as an opened store gives it: taken once at a time, as SQLite's `BEGIN` is, so parity asks

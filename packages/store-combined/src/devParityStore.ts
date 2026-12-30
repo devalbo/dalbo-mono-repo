@@ -8,8 +8,9 @@ import {
   type Readings,
   type StoredOf,
 } from "dalbo-facts";
-import { gapsIn, type ListedIn } from "#src/gaps.ts";
+import { everyRowIn, gapsIn, type ListedIn } from "#src/gaps.ts";
 import { type Looked, looksOver } from "#src/looks.ts";
+import { explainedBy } from "#src/stopped/explained.ts";
 import { shortReadsOver } from "#src/shortReads.ts";
 import { saysTogether } from "#src/says.ts";
 import { ANYBODY, nameOf, type ParityParts } from "#src/parts.ts";
@@ -58,7 +59,11 @@ const lookAt =
       each.map(({ from, ...of }) => from.list(type).then((rows) => ({ ...of, rows }))),
     );
     const gaps = gapsIn(factTypeNameSchema.parse(type), lists);
-    return { rows: lists.flatMap(({ rows }, at) => (at === 0 ? rows : [])), gaps };
+    return {
+      rows: lists.flatMap(({ rows }, at) => (at === 0 ? rows : [])),
+      gaps,
+      every: everyRowIn(lists.map(({ rows }) => rows)),
+    };
   };
 
 /** For a lock taken only to know that it could be. */
@@ -101,7 +106,8 @@ export const devParityStore = <S extends FactSchemas<S>>(
   const told: Told<S> = { isNotTheStores: isNobodys, noting };
   const { write, keep, exclusive, looking } = writesOf(parts, told, current);
   const says = saysInOrder(parts, order);
-  const looks = looksOver<S>(lookAt(eachOf(parts)), { exclusive, looking }, says.writesTo.stores);
+  const refusing = { compared: says.writesTo.stores, explained: explainedBy(noting) };
+  const looks = looksOver<S>(lookAt(eachOf(parts)), { exclusive, looking }, refusing);
   return {
     batches: "completable",
     ...says,
@@ -109,7 +115,7 @@ export const devParityStore = <S extends FactSchemas<S>>(
     keep,
     list: looks.list,
     exclusive: looks.exclusive,
-    ...shortReadsOver(parts, looks.looking, says.writesTo.stores),
+    ...shortReadsOver(parts, looks.looking, refusing),
     writeUnderWayEnds: () => outer.writeUnderWayEnds(),
     [Symbol.asyncDispose]: async () => {
       // Each closed, though another's close fails.

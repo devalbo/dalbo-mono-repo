@@ -18,7 +18,7 @@ import { combining, type Steps, type Together, togetherBy, TRIO } from "#tests/h
 
 /** A write that was stopped once some of the stores had it, its note left there (slice-062g). */
 
-const STOPPED = sliceAddedFact({ sliceName: "stopped" });
+export const STOPPED = sliceAddedFact({ sliceName: "stopped" });
 export const NEXT = sliceAddedFact({ sliceName: "next" });
 export const THIRD = sliceAddedFact({ sliceName: "third" });
 

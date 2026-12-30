@@ -62,7 +62,7 @@ describe("a write's note, as a command makes it", () => {
     const folder = freshFolder();
     const before = Date.now();
     const unknown = await factsGiven().version();
-    const real = nodeContext({ TEST_DALBO_STORE_DIR: folder });
+    const real = nodeContext({ HOME: folder, TEST_DALBO_STORE_DIR: folder });
 
     // Act
     const { at, process: pid, dalbo } = await real.facts.writeNotesIn(folder).begun();

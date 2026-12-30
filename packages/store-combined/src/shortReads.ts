@@ -15,14 +15,15 @@ import {
   type Since,
   type StoredOf,
 } from "dalbo-facts";
-import type { ParityGap, StoreParityError } from "dalbo-store-interface";
-import { gapsIn } from "#src/gaps.ts";
-import { refuseGaps } from "#src/looks.ts";
+import type { ParityGap } from "dalbo-store-interface";
+import { everyRowIn, gapsIn } from "#src/gaps.ts";
+import { refuseGaps, type Refusing } from "#src/looks.ts";
+import type { Explained } from "#src/stopped/explained.ts";
 import { ANYBODY, nameOf, type ParityParts } from "#src/parts.ts";
 
 /**
  * How the combined store reads for a command's two calls (slice-033c, Design 11): by its first store, the others compared with that. A gap is
- * looked at again by its ids alone, in every store: with no lock, then, for what's still one, under it. No store and no command knows of it.
+ * looked at again by its ids alone, in every store: with no lock, then, for what's still one, under it. One that a stopped write's note explains is given its rows (slice-062g). No store and no command knows of it.
  */
 
 /** One of its stores, asked under the lock what's been added. */
@@ -37,20 +38,34 @@ type One<S extends FactSchemas<S>> = Asked<S> & AskedById<S>;
 /** The store the reads are, by its name in the gaps. */
 interface FirstStore<S extends FactSchemas<S>> extends One<S>, Readings<S> {}
 
+/** Its stores as its reads take them. */
+interface StoresOf<S extends FactSchemas<S>> {
+  readonly first: FirstStore<S>;
+  readonly others: readonly One<S>[];
+  readonly underTheLock: readonly One<S>[];
+}
+
+/** The last store as its reads take it, where there is one. */
+const lastIn = <S extends FactSchemas<S>>(last: ParityParts<S>["last"]): readonly One<S>[] =>
+  last === null
+    ? []
+    : [
+        {
+          name: nameOf(last.store),
+          copiedBy: last.copiedBy,
+          list: last.store.list,
+          everyRowOf: last.store.everyRowOf,
+          addedSince: addedSinceIn(last.store),
+        },
+      ];
+
 /** Its stores in parity's order, the one held open first: the first, which its reads are, and the others. */
-const storesOf = <S extends FactSchemas<S>>({ heldOpen, takenBack, last }: ParityParts<S>) => {
-  const lastOne: readonly One<S>[] =
-    last === null
-      ? []
-      : [
-          {
-            name: nameOf(last.store),
-            copiedBy: last.copiedBy,
-            list: last.store.list,
-            everyRowOf: last.store.everyRowOf,
-            addedSince: addedSinceIn(last.store),
-          },
-        ];
+const storesOf = <S extends FactSchemas<S>>({
+  heldOpen,
+  takenBack,
+  last,
+}: ParityParts<S>): StoresOf<S> => {
+  const lastOne = lastIn(last);
   const both: readonly FirstStore<S>[] = [
     ...(heldOpen === null ? [] : [{ ...heldOpen, name: nameOf(heldOpen), copiedBy: ANYBODY }]),
     ...(takenBack === null ? [] : [{ ...takenBack, name: nameOf(takenBack), copiedBy: ANYBODY }]),
@@ -80,65 +95,82 @@ const compared = async <S extends FactSchemas<S>, T extends FactType<S>>(
     ),
   );
   const gaps: readonly ParityGap[] = gapsIn(factTypeNameSchema.parse(kind), lists);
-  const [first = []] = lists.map(({ rows }) => rows);
-  return { first, gaps, ids: new Set(lists.flatMap(({ rows }) => rows.map(({ id }) => id))) };
+  return { gaps, every: everyRowIn(lists.map(({ rows }) => rows)) };
 };
 
-const idsOf = (gaps: readonly ParityGap[]): ReadonlySet<FactId> =>
-  new Set(gaps.map(({ id }) => id));
+const idsOf = (rows: readonly Pick<ParityGap, "id">[]): ReadonlySet<FactId> =>
+  new Set(rows.map(({ id }) => id));
 
-/** What a kind's gaps came to: the ids no store has any more, a write undone; or gaps that are so, thrown. */
-type GoneOf<S extends FactSchemas<S>> = (
-  kind: FactType<S>,
-  asked: ReadonlySet<FactId>,
-) => Promise<ReadonlySet<FactId>>;
+/** What a kind's gaps have come to, looked at by their ids: those still there, and the ids no store has any more, a write undone. */
+interface CameTo<S extends FactSchemas<S>> {
+  readonly kind: FactType<S>;
+  readonly gaps: readonly ParityGap[];
+  readonly gone: ReadonlySet<FactId>;
+}
 
-const goneIn = (ids: ReadonlySet<FactId>, there: ReadonlySet<FactId>): readonly FactId[] =>
-  [...ids].filter((id) => !there.has(id));
-
-const goneOver =
-  <S extends FactSchemas<S>>(
-    stores: readonly One<S>[],
-    exclusive: FactStore<S>["exclusive"],
-    every: StoreParityError["compared"],
-  ): GoneOf<S> =>
-  async (kind, asked) => {
-    if (asked.size === 0) return new Set();
-    const again = (ids: ReadonlySet<FactId>) =>
-      compared(kind, stores, (store) => store.everyRowOf(kind, ids));
-    const second = await again(asked);
-    const left = idsOf(second.gaps);
-    if (left.size === 0) return new Set(goneIn(asked, second.ids));
-    const third = await exclusive(() => again(left));
-    await refuseGaps(third.gaps, every);
-    const agreed = new Set([...asked].filter((id) => !left.has(id)));
-    return new Set([...goneIn(agreed, second.ids), ...goneIn(left, third.ids)]);
+/** A kind's gaps, looked at again by their ids alone, in every store. */
+const lookedAgain =
+  <S extends FactSchemas<S>>(stores: readonly One<S>[]) =>
+  async ({ kind, gaps: before, gone }: CameTo<S>): Promise<CameTo<S>> => {
+    if (before.length === 0) return { kind, gaps: [], gone };
+    const asked = idsOf(before);
+    const { gaps, every } = await compared(kind, stores, (store) => store.everyRowOf(kind, asked));
+    const there = idsOf(every);
+    return { kind, gaps, gone: new Set([...gone, ...[...asked].filter((id) => !there.has(id))]) };
   };
 
-/** Its kinds read together: the first store's, what no other has any more taken out. */
+/**
+ * Its kinds as `read` has them, without what's gone, and with every row of the stopped writes that `notes` are of: of each kind asked for,
+ * whether or not its own gap was met, so that no slice is given without its state (`one-moment`).
+ */
+const givenBy =
+  <S extends FactSchemas<S>, T extends FactType<S>>(
+    stores: readonly One<S>[],
+    kinds: readonly T[],
+    read: RowsRead<S, T>,
+  ) =>
+  (cameTo: readonly CameTo<S>[], notes: Explained["notes"]): Promise<RowsRead<S, T>> => {
+    const gone = new Set(cameTo.flatMap((one) => [...one.gone]));
+    return rowsReadFrom<S, T>(kinds, async (kind) => {
+      const rows = read.list(kind).filter(({ id }) => !gone.has(id));
+      const type = factTypeNameSchema.parse(kind);
+      const noted = idsOf(notes.flatMap((note) => note.rows.filter((row) => row.type === type)));
+      if (noted.size === 0) return rows;
+      const { every } = await compared(kind, stores, (store) => store.everyRowOf(kind, noted));
+      return everyRowIn([rows, every]);
+    });
+  };
+
+/**
+ * Its kinds read together: the first store's, the others compared with them. What differs is looked at again with no lock, and what's still a
+ * gap once more under it, every kind under the one hold.
+ */
 const togetherOver =
   <S extends FactSchemas<S>>(
-    first: FirstStore<S>,
-    others: readonly One<S>[],
-    gone: GoneOf<S>,
+    { first, others }: Pick<StoresOf<S>, "first" | "others">,
+    looking: FactStore<S>["exclusive"],
+    { compared: every, explained }: Refusing,
   ): ReadTogether<S> =>
   async <T extends FactType<S>>(kinds: readonly T[]): Promise<RowsRead<S, T>> => {
+    const stores = [first, ...others];
     const read = await first.readTogether(kinds);
-    return rowsReadFrom<S, T>(kinds, async (kind) => {
-      const rows = read.list(kind);
-      const lists = await Promise.all(
-        others.map((store) =>
-          store
-            .list(kind)
-            .then((listed) => ({ store: store.name, copiedBy: store.copiedBy, rows: listed })),
-        ),
-      );
-      const gaps = gapsIn(factTypeNameSchema.parse(kind), [
-        { store: first.name, copiedBy: first.copiedBy, rows },
-        ...lists,
-      ]);
-      const undone = await gone(kind, idsOf(gaps));
-      return undone.size === 0 ? rows : rows.filter(({ id }) => !undone.has(id));
+    const again = lookedAgain(stores);
+    const given = givenBy(stores, kinds, read);
+    const second = await Promise.all(
+      kinds.map(async (kind) => {
+        const { gaps } = await compared(kind, stores, (store) =>
+          store === first ? Promise.resolve(read.list(kind)) : store.list(kind),
+        );
+        return again({ kind, gaps, gone: new Set() });
+      }),
+    );
+    const { unexplained, notes } = await explained.withNoLock(second.flatMap(({ gaps }) => gaps));
+    if (unexplained.length === 0) return given(second, notes);
+    return looking(async () => {
+      const third = await Promise.all(second.map((one) => again(one)));
+      const left = await explained.underTheLock(third.flatMap(({ gaps }) => gaps));
+      await refuseGaps(left.unexplained, every);
+      return given(third, left.notes);
     });
   };
 
@@ -146,32 +178,33 @@ const togetherOver =
 const addedOver =
   <S extends FactSchemas<S>>(
     stores: readonly One<S>[],
-    every: StoreParityError["compared"],
+    { compared: said, explained }: Refusing,
   ): AddedSince<S> =>
   async <T extends FactType<S>>(kind: T, known: ReadonlySet<FactId>): Promise<Since<S, T>> => {
-    const said = await Promise.all(
+    const each = await Promise.all(
       stores.map((store) => store.addedSince(kind, known).then((since) => ({ store, since }))),
     );
-    const whole = said.some(({ since }) => since.is === "whole");
-    const { first, gaps } = await compared(kind, stores, (store) => {
-      const since = said.find((one) => one.store === store)?.since;
+    const whole = each.some(({ since }) => since.is === "whole");
+    const { gaps, every } = await compared(kind, stores, (store) => {
+      const since = each.find((one) => one.store === store)?.since;
       return since === undefined || (whole && since.is === "added")
         ? store.list(kind)
         : Promise.resolve(since.rows);
     });
-    await refuseGaps(gaps, every);
-    return { is: whole ? "whole" : "added", rows: first };
+    const { unexplained } = await explained.underTheLock(gaps);
+    await refuseGaps(unexplained, said);
+    return { is: whole ? "whole" : "added", rows: every };
   };
 
-/** The combined store's readings, over its stores'; `exclusive`, its own, and `every` store of it, as a difference is said. */
+/** The combined store's readings, over its stores'; `looking`, what's looked at under its lock. */
 export const shortReadsOver = <S extends FactSchemas<S>>(
   parts: ParityParts<S>,
-  exclusive: FactStore<S>["exclusive"],
-  every: StoreParityError["compared"],
+  looking: FactStore<S>["exclusive"],
+  refusing: Refusing,
 ): Omit<Readings<S>, "writeUnderWayEnds"> => {
   const { first, others, underTheLock } = storesOf(parts);
   return {
-    readTogether: togetherOver(first, others, goneOver([first, ...others], exclusive, every)),
-    addedSince: addedOver(underTheLock, every),
+    readTogether: togetherOver({ first, others }, looking, refusing),
+    addedSince: addedOver(underTheLock, refusing),
   };
 };

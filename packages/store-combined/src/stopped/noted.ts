@@ -9,6 +9,7 @@ import {
   StoreWriteError,
 } from "dalbo-facts";
 import type {
+  EndedNotes,
   GoingNote,
   Met,
   NoteName,
@@ -24,7 +25,7 @@ import type {
 
 /** Where the notes are kept, and what a new one says of the command that writes. */
 export interface Noting<S extends FactSchemas<S>> {
-  readonly notes: NotesUnderTheLock;
+  readonly notes: NotesUnderTheLock & EndedNotes;
   /** Whose the rows of a write are. */
   readonly by: Agent;
   readonly begun: () => Promise<Omit<GoingNote, "is" | "by" | "rows" | "into">>;

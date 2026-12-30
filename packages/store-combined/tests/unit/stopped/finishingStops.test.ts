@@ -115,18 +115,3 @@ describe("a note that finishes nothing", () => {
     expect(notes.met).toStrictEqual([]);
   });
 });
-
-describe("a read, with a stopped write there", () => {
-  it("finishes nothing", async () => {
-    // Arrange
-    const { parity, notes, holders } = await stoppedBy(ME, [JSONL_FS], ALL);
-
-    // Act, Assert
-    await expect(parity.list("sliceAdded")).rejects.toMatchObject({ name: "StoreParityError" });
-    await expect(parity.readTogether(["sliceAdded"])).rejects.toMatchObject({
-      name: "StoreParityError",
-    });
-    await expect(holders()).resolves.toStrictEqual([JSONL_FS]);
-    expect(notes.found()).toHaveLength(1);
-  });
-});

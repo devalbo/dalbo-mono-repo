@@ -10,6 +10,7 @@ import {
   timestampSchema,
 } from "dalbo-facts";
 import {
+  type EndedNote,
   type GoingNote,
   type Met,
   type Note,
@@ -86,6 +87,13 @@ export const notesInMemory = (steps: Partial<NoteSteps>): NotesInMemory => {
       },
       notes: {
         all: () => Promise.resolve([...there.values()]),
+        ended: () =>
+          Promise.resolve(
+            [...there.values()].flatMap((one): readonly NoteFound<EndedNote>[] => {
+              if (one.is === "unreadable") return [one];
+              return one.note.is === "ended" ? [{ is: "note", note: one.note }] : [];
+            }),
+          ),
         lookedAt: async (note) => {
           await lookingAt();
           leave({ is: "note", note });

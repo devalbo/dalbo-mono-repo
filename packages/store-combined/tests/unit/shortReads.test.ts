@@ -9,6 +9,7 @@ import {
   type RowsInMemory,
 } from "dalbo-store-interface/shared-test";
 import { StoreParityError } from "dalbo-store-interface";
+import { explainedBy } from "#src/stopped/explained.ts";
 import { shortReadsOver } from "#src/shortReads.ts";
 import { combining, lastOf, ME, togetherBy, trio } from "#tests/helpers/together.ts";
 
@@ -270,11 +271,10 @@ describe("the combined store's readings with its last store alone", () => {
 
     // Act
     const made = () =>
-      shortReadsOver(
-        { heldOpen: null, takenBack: null, last: lastOf(evolu) },
-        sqlite.exclusive,
-        [],
-      );
+      shortReadsOver({ heldOpen: null, takenBack: null, last: lastOf(evolu) }, sqlite.exclusive, {
+        compared: [],
+        explained: explainedBy(null),
+      });
 
     // Assert
     expect(made).toThrow("can't happen: the combined store with its last store alone");
