@@ -2,7 +2,7 @@ import type { Inferred } from "dalbo-brands";
 import { type SourceFile, SyntaxKind } from "ts-morph";
 import type { CodeName } from "#src/codemod.contract.ts";
 import type { mentionSchema } from "#src/moving.contract.ts";
-import type { Edit } from "#src/sweeps/edits.ts";
+import type { Edit, Piece } from "#src/sweeps/edits.ts";
 
 /** Where the code says an old name, and isn't changed: a person looks at each (slice-064b, Design 2). */
 
@@ -66,7 +66,7 @@ const foundAs = (kind: Found["in"], said: Said): readonly Found[] =>
 
 /** What's being changed in the file, and whether keys are told of too: they are where what's renamed is an optional member, as an object that's given on by another name loses it. */
 interface Changing {
-  readonly edits: readonly Pick<Edit, "from" | "to">[];
+  readonly edits: readonly Piece[];
   readonly keysToo: boolean;
 }
 

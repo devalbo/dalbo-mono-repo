@@ -1,12 +1,13 @@
 import type { Inferred } from "dalbo-brands";
 import type { Need } from "#src/move/imports/decided.ts";
+import type { PackageChanged } from "./changed.ts";
 import { type ModuleName, type PackageAt, versionSchema } from "./packageAt.ts";
 
 /** What each package comes to depend on (slice-064b, Design 5). */
 
 export interface Depends {
   readonly name: ModuleName;
-  readonly in: "dependencies" | "devDependencies";
+  readonly in: PackageChanged["dependsOn"][number]["in"];
   readonly ours: boolean;
   readonly version: Inferred<typeof versionSchema>;
 }

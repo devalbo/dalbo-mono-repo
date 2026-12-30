@@ -19,6 +19,8 @@ export interface Need {
   /** Where the version's taken from. */
   readonly from: PackageAt | undefined;
 }
+/** Which package it is that's needed. */
+type Wanted = Pick<Need, "on" | "ours">;
 /** Names that an entry has to give, of a file that's moved. */
 export interface Give {
   readonly by: PackageAt;
@@ -75,17 +77,14 @@ const isCode = (at: RepoPath, home: PackageAt | undefined): boolean =>
 
 const isNamed = (home: PackageAt, name: ModuleName) => home.manifest.name === name;
 
-const needOf = (
-  { now, was, inCode }: Ends,
-  { on, ours }: Pick<Need, "on" | "ours">,
-): readonly Need[] =>
+const needOf = ({ now, was, inCode }: Ends, { on, ours }: Wanted): readonly Need[] =>
   now === undefined || isNamed(now, on) ? [] : [{ by: now, on, ours, inCode, from: was }];
 
 /** An import of a package by its name: the words stay, and a file that's gone to another package takes what it needs with it. */
-const byName = (ends: Ends, need: Pick<Need, "on" | "ours">): Decided =>
+const byName = (ends: Ends, need: Wanted): Decided =>
   decided(ends, { needs: ends.was === ends.now ? [] : needOf(ends, need) });
 
-const oursAs = ({ folder, manifest: { name } }: PackageAt): Pick<Need, "on" | "ours"> => ({
+const oursAs = ({ folder, manifest: { name } }: PackageAt): Wanted => ({
   on: moduleNameSchema.parse(name ?? folder),
   ours: true,
 });

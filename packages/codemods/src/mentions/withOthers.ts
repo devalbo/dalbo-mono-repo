@@ -1,11 +1,11 @@
 import type { RepoPath } from "dalbo-limits";
-import type { MovingAround, MovingReport } from "#src/moving.contract.ts";
+import { mentionSchema, type MovingAround, type MovingReport } from "#src/moving.contract.ts";
 import { inText, type LookedFor } from "./inText.ts";
 
 /** What the code says and isn't changed, with what every other file does (slice-064b, Design 2). */
 
 type Mentions = MovingReport["mentions"];
-const ORDER: readonly Mentions[number]["in"][] = ["string", "key", "by-place", "comment", "text"];
+const ORDER = mentionSchema.shape.in.options;
 
 /** What compiles all the same is first. */
 const inOrder = (mentions: Mentions): Mentions =>
