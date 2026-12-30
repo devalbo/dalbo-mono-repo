@@ -34,7 +34,7 @@ const noon = (days: Parameters<typeof Array.prototype.at>[0]): Report["at"] => {
 /** A folder for the reports, not made yet, as a repo's first trouble finds it. */
 interface ReportsFolder {
   readonly folder: FilePath;
-  readonly reports: TroubleReports;
+  readonly reports: ReturnType<typeof nodeReports>;
 }
 const reportsFolder = (): ReportsFolder => {
   const folder = filePathSchema.parse(join(scratchFolder().folder, "trouble"));

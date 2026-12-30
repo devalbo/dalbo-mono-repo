@@ -102,6 +102,13 @@ describe("the line of a write that was stopped, and isn't in every store yet", (
     ]);
   });
 
+  it("says every store it was for, where its note doesn't say which lack it", () => {
+    // Act, Assert
+    expect(said({ is: "waits-for-its-author", note: GOING }, ME, ROWS)).toStrictEqual([
+      "dalbo: cl-b's slice add, stopped at 16:21, isn't in sqlite and evolu and jsonl-fs yet: cl-b's next write finishes it, or: pnpm dalbo facts copy --author cl-b",
+    ]);
+  });
+
   it("says that the next write finishes it, where a read met it", () => {
     // Act, Assert
     expect(said({ is: "next-write-finishes", note: GOING }, ME, ROWS)).toStrictEqual([

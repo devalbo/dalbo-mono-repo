@@ -2,10 +2,8 @@ import { JUST_BUILT } from "#src/commands/store/judged.ts";
 import { After, Given, Then } from "quickpickle";
 import { expect } from "vitest";
 import { factsOver } from "#src/adapters/facts.ts";
-import { NO_RELAY, UNNAMED, UNTOLD } from "dalbo-facts/shared-test";
+import { NO_RELAY } from "dalbo-facts/shared-test";
 import {
-  realClock,
-  TEN_SECONDS,
   type DalboFacts,
   type Agent,
   agentSchema,
@@ -14,14 +12,12 @@ import {
   type SliceId,
   storeFolderSchema,
 } from "dalbo-facts";
-import { nodeProcesses } from "#src/adapters/node.ts";
 import { parityOver } from "#src/adapters/opening/parity.ts";
 import { judgedStoreOf } from "#src/facts/layout/version.ts";
 import type { Scenario } from "#tests/helpers/featureWorld.ts";
 import { setStoreId } from "#tests/helpers/sets/setStore.ts";
 import { storeOf } from "#tests/helpers/realDalbo.ts";
-import { SAID_NOTHING } from "#shared-test/opening.ts";
-import { NO_VERSION } from "#src/recording/conditions.ts";
+import { factsGiven, SAID_NOTHING } from "#shared-test/opening.ts";
 
 /**
  * A store held open in the test's own process while the binary writes to it (slice-033's contract,
@@ -49,19 +45,7 @@ const slicesIn = async (store: DisposableStore<DalboFacts>): Promise<readonly Sl
 Given(
   /^(\S+) has the store open, and has listed its slices$/u,
   async (world: Scenario, agent: Agent) => {
-    const facts = parityOver(
-      factsOver({
-        stopper: process,
-        said: SAID_NOTHING,
-        lockWait: TEN_SECONDS,
-        running: nodeProcesses.running,
-        syncWaitMs: null,
-        clock: realClock,
-        lockTimes: UNTOLD,
-        naming: UNNAMED,
-        version: () => Promise.resolve(NO_VERSION),
-      }),
-    );
+    const facts = parityOver(factsOver(factsGiven()));
     const folder = storeFolderSchema.parse(storeOf(world.folder));
     const { config } = await facts.look(folder);
     if (config.is !== "read") throw new Error(`the store's config is ${config.is}`);

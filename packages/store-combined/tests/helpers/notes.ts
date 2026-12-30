@@ -6,6 +6,7 @@ import {
   FACT_TYPES,
   factOfSchema,
   FACTS,
+  type HeldStore,
   pidSchema,
   timestampSchema,
 } from "dalbo-facts";
@@ -21,11 +22,18 @@ import {
 import type { Noting } from "dalbo-store-combined";
 import { ME } from "#tests/helpers/together.ts";
 
+/** A stopped write as its log is told of it. */
+interface Settled extends Pick<GoingNote, "process" | "at"> {
+  readonly had: readonly HeldStore[];
+}
+
 /** Notes kept in memory, and each as it was begun. */
 export interface NotesInMemory {
   readonly noting: Noting<DalboFacts>;
   /** What was met of stopped writes, in turn. */
   readonly met: readonly Met[];
+  /** Each stopped write that was dealt with, and which stores had any of it. */
+  readonly settled: readonly Settled[];
   /** One left there, by a command that was stopped, or by nobody that can be read. */
   readonly leave: (found: NoteFound<Note>) => void;
   /** Those there now. */
@@ -63,10 +71,16 @@ export const begunAs = (
 
 const nameOf = (one: NoteFound<Note>): NoteName => (one.is === "note" ? one.note.name : one.name);
 
+const endedOf = (one: NoteFound<Note>): readonly NoteFound<EndedNote>[] => {
+  if (one.is === "unreadable") return [one];
+  return one.note.is === "ended" ? [{ is: "note", note: one.note }] : [];
+};
+
 export const notesInMemory = (steps: Partial<NoteSteps>): NotesInMemory => {
   const { beginning, takingAway, lookingAt }: NoteSteps = { ...ALL_WELL, ...steps };
   const begun: GoingNote[] = [];
   const met: Met[] = [];
+  const settled: Settled[] = [];
   const there = new Map<NoteName, NoteFound<Note>>();
   const leave = (one: NoteFound<Note>): void => {
     there.set(nameOf(one), one);
@@ -74,6 +88,7 @@ export const notesInMemory = (steps: Partial<NoteSteps>): NotesInMemory => {
   return {
     begun,
     met,
+    settled,
     leave,
     found: () => [...there.values()],
     noting: {
@@ -85,15 +100,13 @@ export const notesInMemory = (steps: Partial<NoteSteps>): NotesInMemory => {
       met: (one) => {
         met.push(one);
       },
+      settled: ({ process, at }, had) => {
+        settled.push({ process, at, had });
+        return Promise.resolve();
+      },
       notes: {
         all: () => Promise.resolve([...there.values()]),
-        ended: () =>
-          Promise.resolve(
-            [...there.values()].flatMap((one): readonly NoteFound<EndedNote>[] => {
-              if (one.is === "unreadable") return [one];
-              return one.note.is === "ended" ? [{ is: "note", note: one.note }] : [];
-            }),
-          ),
+        ended: () => Promise.resolve([...there.values()].flatMap((one) => endedOf(one))),
         lookedAt: async (note) => {
           await lookingAt();
           leave({ is: "note", note });

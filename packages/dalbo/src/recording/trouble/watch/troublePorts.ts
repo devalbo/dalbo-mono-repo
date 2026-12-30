@@ -1,5 +1,6 @@
-import type { DurationMs } from "dalbo-facts";
+import type { DurationMs, FilePath } from "dalbo-facts";
 import type { ShownWords } from "dalbo-brands";
+import type { ReportsThere } from "#src/recording/trouble/killed/killed.contract.ts";
 import type { LocksDone } from "#src/recording/trouble/held.ts";
 import type {
   Computer,
@@ -65,7 +66,7 @@ export type StoreFault = (
 export interface ContextTrouble {
   readonly trouble?: TroublePorts;
   /** The reports in a folder, for `usage --trouble`, there whether or not anything's watched. */
-  readonly troubleReports?: ReportsIn;
+  readonly troubleReports?: (folder: FilePath) => ReportsThere;
   /** Told a store's fault as it's refused, and the row it was over where that's known; left out where nothing's watched. */
   readonly storeFault?: StoreFault;
 }

@@ -26,10 +26,13 @@ import { type Side, sidesOf } from "#src/stopped/sides.ts";
  * noted is asked for by its id in every store, and whichever lack it are given it.
  */
 
-/** What the stores have of a note's rows: how they differ, and whether any has one. */
+/**
+ * What the stores have of a note's rows: how they differ, and which have every one. A store takes a write whole or not at all, so where
+ * none has it all the write reached none: a row that's somewhere was there before, as a run of the command's that was still waiting.
+ */
 interface Had {
   readonly gaps: readonly ParityGap[];
-  readonly isAnywhere: boolean;
+  readonly had: readonly HeldStore[];
 }
 
 /** A gap that one store can be given the row of. */
@@ -39,6 +42,11 @@ interface Lacked extends ParityGap {
 /** The gap, where a store lacks the row; none where two hold it as two authors'. */
 const lackedIn = ({ missingFrom, ...gap }: ParityGap): readonly Lacked[] =>
   missingFrom === "neither" ? [] : [{ ...gap, missingFrom }];
+
+const hasEvery = (rows: readonly Pick<ParityGap, "id">[], ids: ReadonlySet<FactId>): boolean => {
+  const there = new Set<FactId>(rows.map(({ id }) => id));
+  return [...ids].every((id) => there.has(id));
+};
 
 const nothing = (): void => {
   // what it's a note of is as it is: the next to have the lock finds it the same
@@ -81,17 +89,23 @@ class Finishing<S extends FactSchemas<S>> {
   async #finishStopped(note: Note, hold: LockHold): Promise<Met | null> {
     // A kind that's not known here is a later dalbo's, and its to finish.
     if (!note.rows.every(({ type }) => this.#kinds.has(type))) return null;
-    const { gaps, isAnywhere } = await this.#hadOf(note);
-    if (!isAnywhere) {
-      await this.#takeAway(note.name);
-      return null;
-    }
+    const { gaps, had } = await this.#hadOf(note);
+    if (had.length === 0) return this.#reachedNone(note);
     // Two stores that hold it as two authors' is no stopped write: it's refused as any such gap is.
     const lacked = gaps.flatMap((gap) => lackedIn(gap));
     if (lacked.length < gaps.length) return null;
     const lacking = await this.#fill(lacked, hold);
+    // One that waits for its author was told of as it was first looked at.
+    if (note.is === "going") await this.#noting.settled(note, had);
     if (lacking.length > 0) return this.#waits(note, lacking);
     return this.#isIn(note, gaps.length > 0);
+  }
+
+  /** All is as it was before the write, so there's nothing to finish or tell. */
+  async #reachedNone(note: Note): Promise<null> {
+    await this.#noting.settled(note, []);
+    await this.#takeAway(note.name);
+    return null;
   }
 
   #isMine({ by }: Note): boolean {
@@ -118,7 +132,9 @@ class Finishing<S extends FactSchemas<S>> {
     );
     return {
       gaps: each.flatMap(({ gaps }) => gaps),
-      isAnywhere: each.some(({ isAnywhere }) => isAnywhere),
+      had: this.#sides
+        .map(({ store }) => store)
+        .filter((store) => each.every(({ had }) => had.includes(store))),
     };
   }
 
@@ -128,7 +144,10 @@ class Finishing<S extends FactSchemas<S>> {
         everyRowOf(kind, ids).then((rows) => ({ store, copiedBy, rows })),
       ),
     );
-    return { gaps: gapsIn(type, lists), isAnywhere: lists.some(({ rows }) => rows.length > 0) };
+    return {
+      gaps: gapsIn(type, lists),
+      had: lists.filter(({ rows }) => hasEvery(rows, ids)).map(({ store }) => store),
+    };
   }
 
   /** Each store given what it lacks, in turn, and what's left for a row's own author. */

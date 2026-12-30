@@ -19,11 +19,13 @@ const ANY_FACT = factOfSchema(FACTS);
 
 /** How each write through them is noted, of dalbo's own kinds (slice-062g). */
 const notingOf = (
-  notes: WriteNotes,
+  { notes, begun, settledBy }: WriteNotes,
   { author: by, met }: Pick<TogetherChosen, "author" | "met">,
 ): Noting<DalboFacts> => ({
-  ...notes,
+  notes,
+  begun,
   by,
+  settled: settledBy(by),
   kinds: FACT_TYPES,
   factIn: ({ type, fact: { id: _id, author: _author, ...fields } }) =>
     ANY_FACT.parse({ type, ...fields }),

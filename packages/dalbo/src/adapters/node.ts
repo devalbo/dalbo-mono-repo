@@ -13,7 +13,18 @@ import { folderFilesAt } from "#src/adapters/node/committedFiles.ts";
 import { colorWanted, paintFor, sayFor, widthWanted } from "./paint.ts";
 import { timedOn } from "#src/adapters/timings/timedOn.ts";
 import { nodeVersionSchema } from "#src/commands/nodeVersion.ts";
-import { storeFolderSchema, filePathSchema, realClock } from "dalbo-facts";
+import {
+  type DurationMs,
+  filePathSchema,
+  type HolderNaming,
+  realClock,
+  type StoreFolder,
+  storeFolderSchema,
+} from "dalbo-facts";
+import { nodeFileOps } from "#src/adapters/node/fileOps.ts";
+import { nodeKilledIn } from "#src/adapters/node/kept/killedLog.ts";
+import { unfinishedNotes } from "#src/adapters/node/kept/unfinishedNotes.ts";
+import { keepsNoLog, lookedFirst } from "#src/recording/trouble/killed/lookedFirst.ts";
 import {
   type Context,
   type ContextVersions,
@@ -144,6 +155,25 @@ const versionsBy = ({
   };
 };
 
+const writesNotedIn = (folder: StoreFolder) => unfinishedNotes(folder, nodeFileOps);
+
+/** The log of killed commands, and which dalbo this is; with a test's store none is kept but where it gives a limit, as with any report. */
+const killedBy = (
+  naming: HolderNaming,
+  { itself, env }: Pick<Context, "itself" | "env">,
+  limitMs: DurationMs | null,
+): Pick<FactsTimed, "version" | "killedIn"> => {
+  const version = () => dalboVersionOf({ itself, env });
+  const { running } = nodeProcesses;
+  const isKept = env.testStoreDir === null || limitMs !== null;
+  return {
+    version,
+    killedIn: isKept
+      ? nodeKilledIn({ naming, version, running, notesIn: writesNotedIn })
+      : keepsNoLog,
+  };
+};
+
 /** How long a store waits for a lock, and Evolu for its relay: dalbo's own, but where a test says. */
 const waitsBy = (
   { testStoreDir }: Pick<Environment, "testStoreDir">,
@@ -168,11 +198,13 @@ export const nodeContext = (vars: Readonly<NodeJS.ProcessEnv>): Context => {
   // Each taken always: the run's own times, DALBO_TIMINGS' lines, printed when it's set (slice-033a), and what a report's made from (slice-033d).
   const { times, take } = gatheredLockTimes();
   const { naming, asCommand } = thisCommand(processes, env);
-  const watched = timing.watched(naming, {
-    inTest: env.testStoreDir !== null,
-    limitMs: troubleLimitOf(setIn(vars, "TEST_DALBO_TROUBLE_MS")),
-  });
+  const limitMs = troubleLimitOf(setIn(vars, "TEST_DALBO_TROUBLE_MS"));
   const versions = versionsBy({ processes, env, paint });
+  const killed = killedBy(naming, { itself: versions.itself, env }, limitMs);
+  const watched = timing.watched(lookedFirst(naming, killed.killedIn), {
+    inTest: env.testStoreDir !== null,
+    limitMs,
+  });
   const facts = factsOver({
     stopper: process,
     said: (words) => {
@@ -183,7 +215,7 @@ export const nodeContext = (vars: Readonly<NodeJS.ProcessEnv>): Context => {
     lockTimes: bothLockTimes(times, bothLockTimes(timing.lockTimes, watched.times)),
     naming: watched.naming,
     running: processes.running,
-    version: () => dalboVersionOf({ itself: versions.itself, env }),
+    ...killed,
   });
   return {
     lockTimes: { take },

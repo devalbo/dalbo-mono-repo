@@ -34,6 +34,11 @@ export interface Noting<S extends FactSchemas<S>> {
   readonly kinds: readonly FactType<S>[];
   /** Told of each stopped write that's met. */
   readonly met: (met: Met) => void;
+  /** Told once of each stopped write that was dealt with under the lock, and which stores had it as it was found: none, where it never reached one. */
+  readonly settled: (
+    write: Pick<GoingNote, "process" | "at">,
+    had: readonly HeldStore[],
+  ) => Promise<void>;
 }
 
 /** A write to be noted, asked once the folder's lock is had. */
