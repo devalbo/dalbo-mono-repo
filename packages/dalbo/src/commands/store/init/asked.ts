@@ -45,7 +45,8 @@ const storeAsked = async (
     value: store,
     words: STORE_WORDS[store],
   }));
-  return succeeded(await ctx.ask.choose(shownWords("which store should this repo keep?"), choices));
+  const choose = await ctx.ask.choose(shownWords("which store should this repo keep?"), choices);
+  return succeeded(choose);
 };
 
 /**
@@ -59,7 +60,8 @@ const rootOf = async (
 ): Promise<CommandResult<JsonRoot>> => {
   const whole = typed.startsWith("~/") ? `${ctx.env.home}${typed.slice(1)}` : typed;
   const path = whole.startsWith("/") ? whole : `${from}/${whole}`;
-  const root = jsonRootSchema.safeParse(await ctx.files.realPath(filePathSchema.parse(path)));
+  const realPath = await ctx.files.realPath(filePathSchema.parse(path));
+  const root = jsonRootSchema.safeParse(realPath);
   return root.success
     ? succeeded(root.data)
     : failed(

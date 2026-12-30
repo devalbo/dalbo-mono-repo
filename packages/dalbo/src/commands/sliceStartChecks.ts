@@ -166,10 +166,12 @@ const planThere = async (
     return true;
   }
   const at = filePathSchema.parse(join(root, given.plan));
-  if (!(await ctx.files.exists(at))) {
+  const exists = await ctx.files.exists(at);
+  if (!exists) {
     return null;
   }
-  return (await ctx.depths.hashOf(root, await ctx.files.readText(at))) === given.planBlob;
+  const hash = await ctx.depths.hashOf(root, await ctx.files.readText(at));
+  return hash === given.planBlob;
 };
 
 /** A branch there already that isn't the start's own. */
@@ -193,8 +195,10 @@ export const firstStart = async (
   branch: BranchName,
   planPath: PlanPath,
 ): Promise<CommandResult<null>> => {
-  if ((await ctx.history.headOf(root, branch)) !== null) return branchTaken(branch);
-  return (await ctx.files.exists(filePathSchema.parse(join(root, planPath))))
+  const head = await ctx.history.headOf(root, branch);
+  if (head !== null) return branchTaken(branch);
+  const exists = await ctx.files.exists(filePathSchema.parse(join(root, planPath)));
+  return exists
     ? failed(
         "PLAN_EXISTS",
         message`${value(planPath)} is in the working copy already, where slice start writes the plan${lineBreak()}move it aside, or give ${optionNamed("short")} for another branch and plan`,

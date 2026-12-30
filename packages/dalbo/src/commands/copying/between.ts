@@ -68,9 +68,10 @@ type Open = (kind: HeldStore, author: Agent) => Promise<FactStore<DalboFacts>>;
 /** SQLite's side, or the JSON store's: opened to be read, and again only if there's something to keep. */
 const sideOf = async (open: Open, store: "sqlite" | typeof JSONL_FS, me: Agent): Promise<Side> => {
   await using toRead = await open(store, me);
+  const held = await heldIn(toRead);
   return {
     store,
-    rows: await heldIn(toRead),
+    rows: held,
     keep: async (rows, kept) => {
       await using toKeep = await open(store, me);
       await toKeep.keep(rows);
@@ -80,14 +81,17 @@ const sideOf = async (open: Open, store: "sqlite" | typeof JSONL_FS, me: Agent):
 };
 
 /** Evolu's side, over its store, which stays open to the copy's end. */
-const evoluSideOf = async (store: FactStore<DalboFacts>): Promise<Side> => ({
-  store: "evolu",
-  rows: await heldIn(store),
-  keep: async (rows, kept) => {
-    await store.keep(rows);
-    kept();
-  },
-});
+const evoluSideOf = async (store: FactStore<DalboFacts>): Promise<Side> => {
+  const held = await heldIn(store);
+  return {
+    store: "evolu",
+    rows: held,
+    keep: async (rows, kept) => {
+      await store.keep(rows);
+      kept();
+    },
+  };
+};
 
 /** What a side lacks, of all the facts there are: those it takes, and those left. */
 const lackedBy = ({ store, rows }: Side, all: readonly Held[], me: Agent) => {

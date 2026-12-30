@@ -80,7 +80,8 @@ const jsonMade = async (
   const root = jsonRootOf(config);
   if (root === null) return succeeded(null);
   try {
-    return succeeded(await ctx.facts.makeJson(madeStoreOf(folder, config)));
+    const json = await ctx.facts.makeJson(madeStoreOf(folder, config));
+    return succeeded(json);
   } catch (error) {
     return failed(
       "VALUE_INVALID",

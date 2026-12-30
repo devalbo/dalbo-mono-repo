@@ -153,7 +153,8 @@ const preparePurpose = async (
   if (!ontoCommit.success) {
     return ontoCommit;
   }
-  const made = (await ctx.history.headOf(root, branch)) !== null;
+  const head = await ctx.history.headOf(root, branch);
+  const made = head !== null;
   return succeeded({
     branch,
     onto: onto.data,

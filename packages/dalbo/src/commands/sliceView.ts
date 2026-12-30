@@ -116,12 +116,15 @@ export const sliceFactsIn = (
 });
 
 /** This repo's slice rows, listed. */
-export const sliceFactsOf = async (list: Lister, repoId: RepoId): Promise<SliceFacts> => ({
-  sliceAdded: ofRepo(await list("sliceAdded"), repoId),
-  sliceStateSet: ofRepo(await list("sliceStateSet"), repoId),
-  sliceOwnerSet: ofRepo(await list("sliceOwnerSet"), repoId),
-  sliceStartedOnBranch: ofRepo(await list("sliceStartedOnBranch"), repoId),
-});
+export const sliceFactsOf = async (list: Lister, repoId: RepoId): Promise<SliceFacts> => {
+  const rows = await list("sliceAdded");
+  return {
+    sliceAdded: ofRepo(rows, repoId),
+    sliceStateSet: ofRepo(await list("sliceStateSet"), repoId),
+    sliceOwnerSet: ofRepo(await list("sliceOwnerSet"), repoId),
+    sliceStartedOnBranch: ofRepo(await list("sliceStartedOnBranch"), repoId),
+  };
+};
 
 /**
  * A state as the moves know it: one of version 1's six, which every repo's list holds until its

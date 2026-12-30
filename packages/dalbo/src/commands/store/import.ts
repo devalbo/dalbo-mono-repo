@@ -75,7 +75,8 @@ const heldIn = (seen: StoreSeen): ShownWords | null => {
  * only (Design 3; slice-012c, item 166).
  */
 const notEmpty = async (ctx: Context, place: Into): Promise<CommandResult<null>> => {
-  const held = heldIn(await ctx.facts.look(place.folder));
+  const look = await ctx.facts.look(place.folder);
+  const held = heldIn(look);
   if (held !== null) {
     return failed(
       "IMPORT_NOT_EMPTY",

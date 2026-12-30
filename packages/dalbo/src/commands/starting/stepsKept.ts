@@ -63,7 +63,8 @@ export const stepsKept = (ctx: Context, slice: SliceId, usage: Usage): StepsKept
         ),
         machineName: (await conditionsOf(ctx, usage)).machineName,
       });
-      const runId = runIdSchema.parse(await factId(started, me));
+      const id = await factId(started, me);
+      const runId = runIdSchema.parse(id);
       const last = lines.at(-1);
       const stopped: Stopped | null =
         done.is === "stopped" && last !== undefined

@@ -31,11 +31,14 @@ const newestOf = async (
       : [],
   );
   const found = await Promise.all(
-    types.map(
-      async (store) =>
-        (await ctx.facts.backups(where.folder, { repo: where.repoName, id: where.repo, store }))
-          .whole,
-    ),
+    types.map(async (store) => {
+      const backups = await ctx.facts.backups(where.folder, {
+        repo: where.repoName,
+        id: where.repo,
+        store,
+      });
+      return backups.whole;
+    }),
   );
   return (
     found

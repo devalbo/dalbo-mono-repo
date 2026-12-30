@@ -7,7 +7,10 @@ import { type FilePath, type FileText, filePathSchema, type Repo, repoSchema } f
 export const findRoot = async (ctx: Context, from: FilePath): Promise<FilePath | null> => {
   let folder = from;
   for (;;) {
-    if (await ctx.files.exists(filePathSchema.parse(join(folder, "pnpm-workspace.yaml")))) {
+    const exists = await ctx.files.exists(
+      filePathSchema.parse(join(folder, "pnpm-workspace.yaml")),
+    );
+    if (exists) {
       return folder;
     }
     const up = filePathSchema.parse(dirname(folder));
@@ -37,8 +40,10 @@ const jsonOf = (text: FileText): unknown => {
  */
 export const repoOf = async (ctx: Context, root: FilePath): Promise<Repo> => {
   const path = filePathSchema.parse(join(root, "package.json"));
-  if (await ctx.files.exists(path)) {
-    const manifest = namedManifestSchema.safeParse(jsonOf(await ctx.files.readText(path)));
+  const exists = await ctx.files.exists(path);
+  if (exists) {
+    const text = await ctx.files.readText(path);
+    const manifest = namedManifestSchema.safeParse(jsonOf(text));
     if (manifest.success) {
       return manifest.data.name;
     }

@@ -146,7 +146,8 @@ const planDone = async (
         );
   }
   const file = filePathSchema.parse(join(folder, plan.path));
-  if (!(await ctx.files.exists(file))) return succeeded([]);
+  const exists = await ctx.files.exists(file);
+  if (!exists) return succeeded([]);
   const blob = await ctx.depths.hashOf(root, await ctx.files.readText(file));
   return blob === plan.blob ? succeeded(["write-plan"]) : planTaken(plan.path, slice);
 };
@@ -165,7 +166,8 @@ export const foundBefore = async (
 ): Promise<CommandResult<Found>> => {
   const { root, folder, branch, onto } = looking;
   const { startLooks } = ctx;
-  const own = branchOwn(looking, await startLooks.branchHas(root, branch, onto));
+  const branchHas = await startLooks.branchHas(root, branch, onto);
+  const own = branchOwn(looking, branchHas);
   if (!own.success) return own;
   const trees = await startLooks.worktrees(root);
   const elsewhere = trees.find((each) => each.branch === branch && each.folder !== folder);

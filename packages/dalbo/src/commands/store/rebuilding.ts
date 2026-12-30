@@ -184,7 +184,8 @@ export const rebuild = async (
 ): Promise<CommandResult<Rebuilt>> => {
   const { where } = given;
   const rebuilding = ctx.facts.rebuilding(where.folder);
-  const [steps, zips] = [await rebuilding.steps(), await rebuilding.zips()];
+  const steps = await rebuilding.steps();
+  const zips = await rebuilding.zips();
   if (steps === null || zips === null) return notStarted(where.folder, where.asMe);
   const reviewed = await reviewHashOf(zips.newZip);
   if (hash !== givenHashSchema.parse(reviewed))

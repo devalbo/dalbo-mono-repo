@@ -140,8 +140,9 @@ export const review = async (
   const hash = await reviewHashOf(newZip);
   const rebuilding = ctx.facts.rebuilding(where.folder);
   const before = await rebuilding.steps();
+  const oldZip = await oldZipOf(old.data, repo, versions.old);
   await rebuilding.write({
-    oldZip: await oldZipOf(old.data, repo, versions.old),
+    oldZip,
     newZip,
     review: fileTextSchema.parse(
       reviewText(old.data, classified, {

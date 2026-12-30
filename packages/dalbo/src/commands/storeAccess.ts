@@ -91,15 +91,18 @@ export const storeFolderOf = async (ctx: Context, root: FilePath): Promise<Store
     return ctx.env.testStoreDir;
   }
   const base = ctx.env.storeDir ?? sharedBaseOf(ctx.env.home);
-  return storeFolderSchema.parse(join(base, await repoIdOf(ctx, root)));
+  const repoId = await repoIdOf(ctx, root);
+  return storeFolderSchema.parse(join(base, repoId));
 };
 
 /** Where a store of `kind` for the repo at `root` is: its folder, the repo id, its kind. */
-export const storeWhereOf = async (ctx: Context, root: FilePath): Promise<StoreWhere> =>
-  storeWhereSchema.parse({
-    folder: await storeFolderOf(ctx, root),
+export const storeWhereOf = async (ctx: Context, root: FilePath): Promise<StoreWhere> => {
+  const folder = await storeFolderOf(ctx, root);
+  return storeWhereSchema.parse({
+    folder,
     repoId: ctx.env.testStoreDir === null ? await repoIdOf(ctx, root) : null,
   });
+};
 
 /**
  * The repo id a row is written with where git isn't asked, under `TEST_DALBO_STORE_DIR`
@@ -195,7 +198,10 @@ export const withStore = <T>(
   withOpened(
     ctx,
     { from, args },
-    async (judged, choice) => succeeded(await ctx.facts.open(judged, choice)),
+    async (judged, choice) => {
+      const opened = await ctx.facts.open(judged, choice);
+      return succeeded(opened);
+    },
     (store, writer) => body(commandStoreOf(ctx, store), writer),
   );
 

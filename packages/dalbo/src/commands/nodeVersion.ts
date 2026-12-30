@@ -46,7 +46,8 @@ export const nodeFits = async (ctx: Context, from: FilePath): Promise<CommandRes
   if (nvmrc === null || !(await ctx.files.exists(nvmrc))) {
     return succeeded(null);
   }
-  const asked = versionAsked(await ctx.files.readText(nvmrc));
+  const text = await ctx.files.readText(nvmrc);
+  const asked = versionAsked(text);
   return asked === null || ordinal(ctx.env.node) >= ordinal(asked)
     ? succeeded(null)
     : failed(

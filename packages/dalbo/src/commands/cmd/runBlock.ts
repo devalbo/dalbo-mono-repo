@@ -101,7 +101,8 @@ const gitLine = async (ctx: Context, words: readonly CliWord[], folder: FilePath
  * asked when the block comes to it, since an earlier line may make it (`git worktree add`).
  */
 const folderThere = async (ctx: Context, folder: FilePath): Promise<boolean> => {
-  if (await ctx.files.isFolder(folder)) return true;
+  const isFolder = await ctx.files.isFolder(folder);
+  if (isFolder) return true;
   const file = await ctx.files.exists(folder);
   ctx.printError(
     shownWords(file ? `dalbo: ${folder} isn't a folder` : `dalbo: no folder ${folder}`),
@@ -122,8 +123,9 @@ const stepRun = async (ctx: Context, step: Step, folder: FilePath, run: InRun) =
   }
   if (step.kind === "git") return { ...(await gitLine(ctx, step.words, folder, run)), folder };
   const { recording: _own, ...bare } = ctx;
+  const code = await run.running.runLine({ ...bare, inRun: run.runId }, step.words, folder);
   return {
-    code: await run.running.runLine({ ...bare, inRun: run.runId }, step.words, folder),
+    code,
     folder,
     rows: none,
   };
@@ -176,7 +178,8 @@ export const runBlock = async (
     targets: targetsOf(block),
     machineName: conditions.machineName,
   });
-  const runId = runIdSchema.parse(await factId(started, me));
+  const id = await factId(started, me);
+  const runId = runIdSchema.parse(id);
   const run: InRun = { runId, repoId, conditions, running };
   const { rows, stopped, thrown } = await linesRun(ctx, cwd, block.lines, run);
   const ended = endedRow(runId, startedAt, stopped, thrown, ctx.now());

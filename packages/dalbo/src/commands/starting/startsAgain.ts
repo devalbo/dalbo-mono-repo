@@ -39,7 +39,8 @@ export const printStartsAgain = async (
         ctx.print(told(ctx.say, gone, { lead: "dalbo: ", base: "", within: "trouble" }));
         continue;
       }
-      if (!(await ctx.files.exists(filePathSchema.parse(join(root, plan.path))))) {
+      const exists = await ctx.files.exists(filePathSchema.parse(join(root, plan.path)));
+      if (!exists) {
         const missing = message`${value(view.slice)}'s plan isn't at ${value(plan.path)} in the working copy${lineBreak()}git add needs it there`;
         ctx.print(told(ctx.say, missing, { lead: "dalbo: ", base: "", within: "trouble" }));
       }

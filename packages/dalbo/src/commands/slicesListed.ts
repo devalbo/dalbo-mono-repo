@@ -36,9 +36,8 @@ const branchSeenOf = async (
     return { kind: "not-made" };
   }
   if (found.kind === "empty") {
-    return (await ctx.history.has(root, start.onto, filePathSchema.parse(plan.path)))
-      ? { kind: "merged" }
-      : { kind: "no-commit" };
+    const has = await ctx.history.has(root, start.onto, filePathSchema.parse(plan.path));
+    return has ? { kind: "merged" } : { kind: "no-commit" };
   }
   if (found.kind === "onto-missing") {
     return found;
@@ -67,9 +66,10 @@ export const listSlices = async (
   args: ReadArgs,
   filter: SliceFilter,
 ): Promise<CommandResult<readonly SliceView[]>> => {
-  const read = await withStore(ctx, from, args, async (store, { repoId, root }) =>
-    succeeded({ facts: await sliceFactsOf(store.list, repoId), root }),
-  );
+  const read = await withStore(ctx, from, args, async (store, { repoId, root }) => {
+    const facts = await sliceFactsOf(store.list, repoId);
+    return succeeded({ facts, root });
+  });
   if (!read.success) {
     return read;
   }
@@ -78,5 +78,6 @@ export const listSlices = async (
       (filter.state === null || view.state === filter.state) &&
       (filter.owner === null || view.owner === filter.owner),
   );
-  return succeeded(await Promise.all(shown.map((view) => withBranch(ctx, read.data.root, view))));
+  const all = await Promise.all(shown.map((view) => withBranch(ctx, read.data.root, view)));
+  return succeeded(all);
 };
