@@ -3,10 +3,10 @@ import { slicesLacking } from "dalbo/shared-test";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { factsOf, written } from "#tests/helpers/owed/running/doing.ts";
-import { hasItsWrite } from "#tests/helpers/owed/files.ts";
+import { hasItsWrite, takeNotesAway } from "#tests/helpers/owed/files.ts";
 import { listedIn, type Told } from "#tests/helpers/owed/scene.ts";
 import type { OnDisk } from "#tests/helpers/owed/storage.ts";
-import { heldCalled, holdsOf, type StepWord } from "#tests/helpers/owed/words.ts";
+import { heldCalled, holdsOf, quoted, type StepWord } from "#tests/helpers/owed/words.ts";
 import { namesIn } from "#tests/helpers/readThenWrite/numbered.ts";
 
 /** Stores kept together that differ, since a write of theirs was stopped between two of them (slice-062d, Design 8). */
@@ -62,7 +62,29 @@ When("I read the slices", async ({ scene }: Told) => {
   const mine = await scene.mine();
   const read = await listedIn(mine, "sliceAdded").catch((error: Error) => error);
   scene.refused.set(read instanceof Error ? read : null);
+  const slices = read instanceof Error ? [] : read.map(({ sliceName }) => sliceName);
+  scene.readings.set([{ slices, states: [] }]);
 });
+Given("its note of what it was writing is gone", ({ scene }: Told) => {
+  takeNotesAway(scene.disk.get().top);
+});
+Then(/^I'm given (?<slices>the slices .+)$/u, ({ scene }: Told, slices: StepWord) => {
+  expect(scene.refused.get()).toBeNull();
+  const names = scene.readings.get().flatMap((reading) => reading.slices);
+  expect(names.toSorted()).toStrictEqual(quoted(slices).toSorted());
+});
+When(
+  /^(?<writer>I|its own writer) next writes the slice "four"$/u,
+  async ({ scene }: Told, writer: StepWord) => {
+    if (writer === "I") {
+      const mine = await scene.mine();
+      await written(mine, factsOf(["four"], "nothing"));
+      return;
+    }
+    const another = await scene.storage.get().another();
+    await another.does({ does: "write", of: ["four"] });
+  },
+);
 Then(
   /^I'm told that (?<lacks>[a-z ]+) lacks both, and that (?<has>[a-z ]+) has them$/u,
   ({ scene }: Told, lacks: StepWord, has: StepWord) => {

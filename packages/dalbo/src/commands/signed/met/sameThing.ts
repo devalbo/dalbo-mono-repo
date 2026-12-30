@@ -32,7 +32,7 @@ const lineOf = (fact: Fact, butFor: ReadonlySet<PropertyKey>): ShownWords =>
     [
       `purpose=${purposeIn(fact) ?? "none"}`,
       ...Object.entries(fact)
-        .filter(([field]) => !butFor.has(field))
+        .filter(([field]) => !butFor.has(field) && !butFor.has(`${fact.type}.${field}`))
         .map(([field, value]) => `${field}=${JSON.stringify(value)}`)
         .toSorted(),
     ].join(" "),

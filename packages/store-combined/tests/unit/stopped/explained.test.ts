@@ -39,13 +39,16 @@ describe("a gap that no note explains", () => {
     await expect(parity.readTogether(["sliceAdded"])).rejects.toMatchObject(refused);
   });
 
-  it("is refused where the note can't be read", async () => {
+  it("is refused where the note can't be read, and the note named, by a list and by a reading", async () => {
     // Arrange
     const { parity, notes } = await strandedWith([]);
-    notes.leave({ is: "unreadable", name: noteNameSchema.parse("20261229t161900-3f9ab2c1") });
+    const name = noteNameSchema.parse("20261229t161900-3f9ab2c1");
+    notes.leave({ is: "unreadable", name });
+    const refused = { name: "StoreParityError", unreadable: [name] };
 
     // Act, Assert
-    await expect(parity.list("sliceAdded")).rejects.toMatchObject({ name: "StoreParityError" });
+    await expect(parity.list("sliceAdded")).rejects.toMatchObject(refused);
+    await expect(parity.readTogether(["sliceAdded"])).rejects.toMatchObject(refused);
   });
 
   it("is refused where two stores hold the row as two authors'", async () => {

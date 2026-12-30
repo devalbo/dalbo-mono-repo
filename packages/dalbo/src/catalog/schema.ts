@@ -53,8 +53,11 @@ export const argumentWordSchema = defaultBranded(
   z.string().regex(/^[A-Z][A-Z0-9_]*$/u, "an argument's word is in capitals"),
 ).schema();
 
-/** A field that's new each time a row is made, by its name in the schema: `atTime`. */
-const newFieldSchema = defaultBranded("NewField", z.string().regex(/^[a-z][A-Za-z]*$/u)).schema();
+/** A field that's new each time a row is made, by its name in the schema, `atTime`; with its row's kind, `rowLabelled.aboutId`, where another kind's is what was asked for. */
+const newFieldSchema = defaultBranded(
+  "NewField",
+  z.string().regex(/^(?:[a-z][A-Za-z]*\.)?[a-z][A-Za-z]*$/u),
+).schema();
 
 /** What a value is, in words; its zod schema stays in the code (slice-016's Design 3): `a slice's id`. */
 export const valueKindSchema = defaultBranded(

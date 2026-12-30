@@ -1,6 +1,7 @@
 import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { lockedBySomebody, timedBy, memoryLock, steppedClock } from "dalbo-facts/shared-test";
 import {
+  type CommandName,
   JSONL_FS,
   STORE_FILES,
   type StoreFolder,
@@ -50,6 +51,8 @@ import {
 export interface FakeLayoutOptions {
   /** What's in the store folder: set up as the pair at version 1 unless given. */
   readonly seen?: FolderSeen;
+  /** The command that a write's note names; `slices` unless given (slice-062g). */
+  readonly noted?: CommandName;
   /** A JSON store already under the root given, as a clone of the repo has. */
   readonly jsonThere?: true;
   /** The root can't be written. */
@@ -228,7 +231,7 @@ export const fakeLayout = (
       },
       lockedIn: (folder, held) =>
         lockedOver({ folder, held, lock, timing: timedBy(steppedClock()), lockWait: TEN_SECONDS }),
-      writeNotesIn: fakeNotes(),
+      writeNotesIn: fakeNotes(options.noted),
       make: fakeMake(layout),
       fillSqlite: fakeFill(layout),
       makeJson: fakeMakeJson(options, layout),

@@ -1,6 +1,6 @@
 import type { FactSchemas, FactType, StoredOf, FactStore } from "dalbo-facts";
 import { type ParityGap, StoreParityError } from "dalbo-store-interface";
-import type { ExplainedBy } from "#src/stopped/explained.ts";
+import type { Explained, ExplainedBy } from "#src/stopped/explained.ts";
 
 /**
  * Parity's two looks (slice-033, Design 5; bug 2). A read takes no lock, so it can list one store
@@ -31,10 +31,12 @@ export interface Looks<S extends FactSchemas<S>>
 
 /** Whatever gaps there are, refused: one place for every look that finds them. */
 export const refuseGaps = (
-  gaps: readonly ParityGap[],
+  { unexplained: gaps, unreadable }: Pick<Explained, "unexplained" | "unreadable">,
   compared: StoreParityError["compared"],
 ): Promise<void> =>
-  gaps.length > 0 ? Promise.reject(new StoreParityError(gaps, compared)) : Promise.resolve();
+  gaps.length > 0
+    ? Promise.reject(new StoreParityError(gaps, compared, unreadable))
+    : Promise.resolve();
 
 /** What a read refuses by: which stores it says were compared, and which gaps a note explains. */
 export interface Refusing {
@@ -77,7 +79,7 @@ export const looksOver = <S extends FactSchemas<S>>(
         looking(async () => {
           const { every, gaps } = await look(type);
           const left = await explained.underTheLock(gaps);
-          await refuseGaps(left.unexplained, compared);
+          await refuseGaps(left, compared);
           return every;
         }),
       );

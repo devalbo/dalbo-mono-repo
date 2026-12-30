@@ -1,10 +1,12 @@
 import { basename, join } from "node:path";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { fileTextSchema, type StoreFolder } from "dalbo-facts";
 import {
   type EndedNote,
   type EndedNotes,
   type Note,
   type NoteFound,
+  type NoteName,
   noteNameSchema,
   noteSchema,
   type NotesUnderTheLock,
@@ -18,6 +20,10 @@ import { type FileOps, type JsonPath, jsonPathSchema } from "dalbo-store-json";
 
 const UNFINISHED = "unfinished";
 const ENDING = ".json";
+
+/** A note's file, from the store's folder. */
+export const noteFileOf = (name: NoteName): ShownWords =>
+  shownWords(`${UNFINISHED}/${name}${ENDING}`);
 
 /** A note as its file has it; none where the file has gone since it was listed, since whoever finished it took it away. */
 const readAt = async (ops: FileOps, path: JsonPath): Promise<readonly NoteFound<Note>[]> => {
@@ -51,7 +57,7 @@ export const unfinishedNotes = (
     return found.flat();
   };
   const fileOf = (name: Note["name"]): JsonPath =>
-    jsonPathSchema.parse(join(folder, UNFINISHED, `${name}${ENDING}`));
+    jsonPathSchema.parse(join(folder, noteFileOf(name)));
   const kept = async (note: Note): Promise<void> => {
     const file = fileOf(note.name);
     await ops.writeWhole(file, fileTextSchema.parse(JSON.stringify(note)));

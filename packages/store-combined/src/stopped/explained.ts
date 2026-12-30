@@ -1,5 +1,13 @@
 import type { FactSchemas } from "dalbo-facts";
-import type { EndedNote, GoingNote, Met, Note, NoteFound, ParityGap } from "dalbo-store-interface";
+import type {
+  EndedNote,
+  GoingNote,
+  Met,
+  Note,
+  NoteFound,
+  NoteName,
+  ParityGap,
+} from "dalbo-store-interface";
 import type { Noting } from "#src/stopped/noted.ts";
 
 /**
@@ -11,6 +19,8 @@ import type { Noting } from "#src/stopped/noted.ts";
 export interface Explained {
   readonly unexplained: readonly ParityGap[];
   readonly notes: readonly (GoingNote | EndedNote)[];
+  /** Each that couldn't be read, so that a gap which may be its own is refused with it named. */
+  readonly unreadable: readonly NoteName[];
 }
 type Explains = (gaps: readonly ParityGap[]) => Promise<Explained>;
 
@@ -44,10 +54,15 @@ const explainedIn = (
   );
   const notes = unfinished.filter((note) => gaps.some((gap) => isOf(note, gap)));
   for (const note of notes) met(metAs(note));
-  return { unexplained: gaps.filter((gap) => !notes.some((note) => isOf(note, gap))), notes };
+  return {
+    unexplained: gaps.filter((gap) => !notes.some((note) => isOf(note, gap))),
+    notes,
+    unreadable: found.flatMap((one) => (one.is === "unreadable" ? [one.name] : [])),
+  };
 };
 
-const nothingSaid: Explains = (gaps) => Promise.resolve({ unexplained: gaps, notes: [] });
+const nothingSaid: Explains = (gaps) =>
+  Promise.resolve({ unexplained: gaps, notes: [], unreadable: [] });
 
 /** With no gap, no note is looked for. */
 export const explainedBy = <S extends FactSchemas<S>>(noting: Noting<S> | null): ExplainedBy => {
@@ -56,7 +71,7 @@ export const explainedBy = <S extends FactSchemas<S>>(noting: Noting<S> | null):
   const by =
     (looked: () => Promise<readonly NoteFound<Note>[]>): Explains =>
     async (gaps) => {
-      if (gaps.length === 0) return { unexplained: [], notes: [] };
+      if (gaps.length === 0) return { unexplained: [], notes: [], unreadable: [] };
       const found = await looked();
       return explainedIn(gaps, found, met);
     };

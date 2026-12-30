@@ -54,7 +54,7 @@ export const SLIKS_COMMANDS = [
     ],
     reads: ["the repo's stores", "the file given"],
     writes: ["the repo's stores", "the message's page"],
-    makesANewOne: ["atTime", "slikNumber", "slikId", "aboutId"],
+    makesANewOne: ["atTime", "slikNumber", "slikId", "rowLabelled.aboutId"],
     longest: USUAL,
     concept: "Fact, and document",
     contract: "sliks-tx.feature",

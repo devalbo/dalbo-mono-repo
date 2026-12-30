@@ -20,7 +20,7 @@ describe("stores that differ", () => {
     const compared = [storeNamed("sqlite"), storeNamed("evolu")];
 
     // Act
-    const error = new StoreParityError([gap], compared);
+    const error = new StoreParityError([gap], compared, []);
 
     // Assert
     expect(error).toMatchObject({ name: "StoreParityError", gaps: [gap], compared });

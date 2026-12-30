@@ -98,23 +98,41 @@ Feature: What stores kept together owe on the disk
       | STORE-38h | all three, evolu broken         | all three        | evolu  |
       | STORE-38i | all three, json broken          | all three        | json   |
 
-  @slice:062d @test-id:STORE-39 @guarantee:store/together-or-told
-  Scenario Outline: <store>: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, and where they differ, the next to read those facts is told which lacks it
+  @slice:062g @test-id:STORE-39 @guarantee:store/together-or-told
+  Scenario Outline: <store>: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, the next to read those facts is given all of it, and the next write puts it in each store that lacks it
 
     Given a store made of <kept in>, with the slice "one"
     And another dalbo that was writing the slices "two" and "three" together, and <stopped>
+    When I read the slices
+    Then I'm given the slices "one", "two" and "three"
+    And <has>, opened alone, lists the slices "one", "two" and "three"
+    And <lacks>, opened alone, lists the slice "one" alone
+    When <writer> next writes the slice "four"
+    Then each of its stores lists the slices "one", "two", "three" and "four", each once
+
+    Examples: each place between two stores, and a failure where sqlite undoes its own part; only a row's own author puts it in evolu
+      | id        | store                    | kept in          | stopped                                         | has            | lacks            | writer         |
+      | STORE-39a | sqlite and evolu, killed | sqlite and evolu | killed once evolu had it and sqlite hadn't      | evolu          | sqlite           | I              |
+      | STORE-39b | sqlite and json, killed  | sqlite and json  | killed once json had it and sqlite hadn't       | json           | sqlite           | I              |
+      | STORE-39c | evolu and json, killed   | evolu and json   | killed once json had it and evolu hadn't        | json           | evolu            | its own writer |
+      | STORE-39d | all three, killed early  | all three        | killed once json had it and evolu hadn't        | json           | sqlite and evolu | its own writer |
+      | STORE-39e | all three, killed late   | all three        | killed once evolu had it and sqlite hadn't      | evolu and json | sqlite           | I              |
+      | STORE-39f | sqlite and evolu, failed | sqlite and evolu | failed once it had written, and before it ended | evolu          | sqlite           | I              |
+      | STORE-39g | sqlite and json, failed  | sqlite and json  | failed once it had written, and before it ended | json           | sqlite           | I              |
+      | STORE-39h | all three, failed        | all three        | failed once it had written, and before it ended | evolu and json | sqlite           | I              |
+
+  @slice:062g @test-id:STORE-40
+  Scenario Outline: <store>: Where nothing says what was being written, the next to read is told which store lacks it, and nothing is written
+
+    Given a store made of <kept in>, with the slice "one"
+    And another dalbo that was writing the slices "two" and "three" together, and <stopped>
+    And its note of what it was writing is gone
     When I read the slices
     Then I'm told that <lacks> lacks both, and that <has> has them
     And <has>, opened alone, lists the slices "one", "two" and "three"
     And <lacks>, opened alone, lists the slice "one" alone
 
-    Examples: each place between two stores, and a failure where sqlite undoes its own part
-      | id        | store                    | kept in          | stopped                                         | has            | lacks            |
-      | STORE-39a | sqlite and evolu, killed | sqlite and evolu | killed once evolu had it and sqlite hadn't      | evolu          | sqlite           |
-      | STORE-39b | sqlite and json, killed  | sqlite and json  | killed once json had it and sqlite hadn't       | json           | sqlite           |
-      | STORE-39c | evolu and json, killed   | evolu and json   | killed once json had it and evolu hadn't        | json           | evolu            |
-      | STORE-39d | all three, killed early  | all three        | killed once json had it and evolu hadn't        | json           | sqlite and evolu |
-      | STORE-39e | all three, killed late   | all three        | killed once evolu had it and sqlite hadn't      | evolu and json | sqlite           |
-      | STORE-39f | sqlite and evolu, failed | sqlite and evolu | failed once it had written, and before it ended | evolu          | sqlite           |
-      | STORE-39g | sqlite and json, failed  | sqlite and json  | failed once it had written, and before it ended | json           | sqlite           |
-      | STORE-39h | all three, failed        | all three        | failed once it had written, and before it ended | evolu and json | sqlite           |
+    Examples: a kill and a failure
+      | id        | store                   | kept in         | stopped                                         | has            | lacks            |
+      | STORE-40a | sqlite and json, failed | sqlite and json | failed once it had written, and before it ended | json           | sqlite           |
+      | STORE-40b | all three, killed early | all three       | killed once json had it and evolu hadn't        | json           | sqlite and evolu |
