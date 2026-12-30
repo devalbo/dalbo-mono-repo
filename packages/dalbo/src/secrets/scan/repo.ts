@@ -38,10 +38,13 @@ const filesRead = async (
   paths: readonly FilePath[],
 ): Promise<FilesRead | FilePath> => {
   const files = await Promise.all(
-    paths.map(async (path): Promise<{ path: FilePath; file: FileRead }> => ({
-      path,
-      file: await ports.read(path),
-    })),
+    paths.map(async (path): Promise<{ path: FilePath; file: FileRead }> => {
+      const text = await ports.read(path);
+      return {
+        path,
+        file: text,
+      };
+    }),
   );
   const failed = files.find(
     ({ path, file }) => file.is === "failed" || (file.is === "gone" && misnamed(path)),
