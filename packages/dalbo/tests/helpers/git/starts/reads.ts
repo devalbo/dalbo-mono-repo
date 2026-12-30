@@ -34,7 +34,7 @@ export interface Asked {
   readonly input: ToolInput | null;
 }
 
-export const lines = (all: readonly ShownWords[]): Answer => ({
+const lines = (all: readonly ShownWords[]): Answer => ({
   code: 0,
   out: fileTextSchema.parse(all.map((line) => `${line}\n`).join("")),
 });
@@ -66,12 +66,7 @@ export const commitNamed = (
   return commit.success && state.commits[commit.data] !== undefined ? commit.data : null;
 };
 
-/** A question's words: the flags, and what they're asked of. */
-interface FlagsAndNames {
-  readonly flags: ReadonlySet<ReturnType<typeof String.raw>>;
-  readonly names: Asked["words"];
-}
-export const flagsAndNames = (words: Asked["words"]): FlagsAndNames => ({
+const flagsAndNames = (words: Asked["words"]) => ({
   flags: new Set(words.filter((word) => word.startsWith("-")).map(String)),
   names: words.filter((word) => !word.startsWith("-")),
 });
@@ -109,6 +104,21 @@ const revList = (asked: Asked): Answer => {
     .flatMap((commit): readonly Commit[] => (commit === null ? [] : everyOf(asked.state, commit)));
   const own = line.filter((commit) => !left.includes(commit));
   return lines((flags.has("--reverse") ? own.toReversed() : own).map((id) => shownWords(id)));
+};
+
+/** The newest commit that two have: of those both have, the one no other of them has. */
+const mergeBase = (asked: Asked): Answer => {
+  const { flags, names } = flagsAndNames(asked.words);
+  const [one, other] = names.map((name) => commitNamed(asked, name));
+  if (one === undefined || other === undefined || one === null || other === null)
+    return said(128, shownWords("fatal: Not a valid commit name"));
+  const { state } = asked;
+  const ofOther = everyOf(state, other);
+  if (flags.has("--is-ancestor")) return { code: ofOther.includes(one) ? 0 : 1 };
+  const both = everyOf(state, one).filter((each) => ofOther.includes(each));
+  const older = new Set(both.flatMap((each) => everyOf(state, each).slice(1)));
+  const newest = both.filter((each) => !older.has(each)).slice(0, 1);
+  return lines(newest.map((id) => shownWords(id)));
 };
 
 const diffTree = (asked: Asked): Answer => {
@@ -198,6 +208,7 @@ const lsFiles = ({ folder, words }: Asked): Answer => {
 export const READS = new Map([
   ["rev-parse", revParse],
   ["rev-list", revList],
+  ["merge-base", mergeBase],
   ["diff-tree", diffTree],
   ["ls-tree", lsTree],
   ["ls-files", lsFiles],

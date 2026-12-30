@@ -93,7 +93,8 @@ None is taken.
 | SLICES-14                | its step is three: another machine that has the slices, the start here, and the start there. It's in a Rule of its own, since the other machine has to be there before the first start        |
 
 - **Slices 062e to 062h changed none of these words,** which Design 6 expected of START-30 to 32.
-- **The stand-in had more to learn than two things.** After a merge, `merge-base` and `rev-list` count what came by the second parent, as real git does; they went by first parents alone.
+- **The stand-in learned one of Design 4's two things, and not `for-each-ref`:** `slices` never asks it. Only `branchesAt` does, and no command uses that yet (slice-059a will). It was taught, and taken out again: a planted fault had it refused, and SLICES-04 passed. cl-vk7 had said that it was needed (1000), by reading `branchesAt.ts` and not who uses it.
+- **A commit with two parents** needed more than the commit: after a merge, `merge-base` and `rev-list` count what came by the second parent, as real git does, and they went by first parents alone.
 - **The steps that make a slice's branch type the very lines its start printed,** in a shell, where Design 4 has them change what the stand-in keeps. So those lines are tried as a person uses them, and the stand-in learned no word for it. A branch made from another, merged or deleted changes what it keeps.
 - **`Refused, nothing written` has the repo in git for all its scenarios,** its Background's, though only five need it.
 - **SLICES-14's other machine is given the config and the maintainer's two secrets, and makes a database of its own.** It gets the slices by the relay, starts with the relay not reached, then syncs.

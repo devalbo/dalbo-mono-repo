@@ -11,7 +11,6 @@ import { shownWords } from "dalbo-brands";
 import { setTimeout as sleep } from "node:timers/promises";
 import { filePathSchema, fileTextSchema } from "dalbo-facts";
 import { toolArgSchema, toolInputSchema } from "#src/adapters/ports.ts";
-import { branchRead } from "./branchReads.ts";
 import { type Answer, READS, said } from "./reads.ts";
 import {
   type Folder,
@@ -80,8 +79,7 @@ const answered = (state: State): Answer => {
   if (program === "pnpm") return installed(state);
   const folder = folderOf(state);
   if (folder === undefined) return said(128, shownWords("fatal: not a git repository"));
-  const name = verb ?? "";
-  const does = READS.get(name) ?? branchRead(shownWords(name)) ?? WRITES.get(name);
+  const does = READS.get(verb ?? "") ?? WRITES.get(verb ?? "");
   const input = verb === "hash-object" ? toolInputSchema.parse(readFileSync(0, "utf8")) : null;
   return does === undefined
     ? said(97, shownWords(`the stand-in git isn't asked this: git ${given.join(" ")}`))
