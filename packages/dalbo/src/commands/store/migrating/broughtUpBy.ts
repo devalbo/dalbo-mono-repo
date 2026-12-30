@@ -18,7 +18,7 @@ const STEP_OF: Readonly<Record<OneStore["type"], Step>> = {
 };
 
 /** Whose part of a store it was that couldn't be read or made, where each author has their own; null for everybody's. */
-const whoseOf = ({ store, failed }: StoreUnreadableError): Step | null =>
+export const whoseOf = ({ store, failed }: StoreUnreadableError): Step | null =>
   failed.is === "folder" || failed.author === null
     ? null
     : shownWords(`${store}, for ${failed.author}`);

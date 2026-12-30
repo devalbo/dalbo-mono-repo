@@ -45,7 +45,7 @@ interface Copied {
 }
 
 /** The store moved on, or the workspace's own refusal. */
-const isNotTheStores = (thrown: Error): boolean =>
+export const isNotTheStores = (thrown: Error): boolean =>
   thrown instanceof StoreMovedOn || thrown instanceof ConfigInvalid;
 
 /** Under the lock, the folder looked at again, as another copy may have filled it. */

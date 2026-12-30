@@ -22,7 +22,8 @@ interface InPlace extends Pick<Stands, "bringUp"> {
   readonly entry: OneStore;
 }
 
-const inPlaceOf = (all: readonly Stands[]): readonly InPlace[] =>
+/** Those of them that are backed up, and that an older dalbo kept a file of. */
+export const inPlaceOf = (all: readonly Stands[]): readonly InPlace[] =>
   all.flatMap(({ entry, bringUp }) =>
     entry.type === "sqlite" || entry.type === "evolu" ? [{ entry, bringUp }] : [],
   );

@@ -1,5 +1,5 @@
 import { shownWords } from "dalbo-brands";
-import { agentSchema, type FactId, filePathSchema } from "dalbo-facts";
+import { agentSchema, type FactId, filePathSchema, type HeldStore } from "dalbo-facts";
 import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import type { FolderPorts } from "#src/adapters/folderPorts.ts";
 import { StoreUnreadableError, type Unreadable } from "dalbo-store-interface";
@@ -13,6 +13,17 @@ const EVOLU_FAILED: Unreadable = {
   folder: filePathSchema.parse("/store/dalbo-db-evolu"),
   failed: { is: "database", author: agentSchema.parse("cl-albo1"), files: [] },
   errcode: null,
+};
+
+/** What `store` fails with as it's brought up, where the test says that it does. */
+export const failureOf = (
+  { migrateFails }: Pick<FakeLayoutOptions, "migrateFails">,
+  store: HeldStore,
+): Error | null => {
+  if (migrateFails !== store) return null;
+  return store === "evolu"
+    ? new StoreUnreadableError(EVOLU_FAILED, shownWords("database is locked"))
+    : new Error("no such table: slice");
 };
 
 /** What a run that stopped kept of its rewrite, and that it's taken away. */
@@ -46,13 +57,8 @@ export const fakeMigrate = (
     stoppedBackup: () => Promise.resolve(options.stoppedBackup ?? null),
     rewriteFiles: fakeRewriteFiles(options, layout),
     bringUp: (_folder, store, { by, kept, rowsFrom }) => {
-      if (options.migrateFails === store) {
-        return Promise.reject(
-          store === "evolu"
-            ? new StoreUnreadableError(EVOLU_FAILED, shownWords("database is locked"))
-            : new Error("no such table: slice"),
-        );
-      }
+      const failed = failureOf(options, store);
+      if (failed !== null) return Promise.reject(failed);
       const stopped = kept === null ? "" : `, what ${by.runner}'s stopped run kept with it`;
       const from = rowsFrom === null ? stopped : `, its old rows from ${rowsFrom}`;
       layout.migrated.push(shownWords(`brought up ${store}${from}`));
