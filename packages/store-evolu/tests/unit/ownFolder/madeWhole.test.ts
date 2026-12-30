@@ -6,7 +6,7 @@ import {
   filePathSchema,
   realClock,
 } from "dalbo-facts";
-import { chmod, mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
+import { chmod, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { freshFolder } from "#tests/helpers/evoluFolder.ts";
 import { describe, expect, it } from "vitest";
@@ -142,6 +142,25 @@ describe("an author's database, made again or not at all", () => {
       await expect(making()).resolves.toStrictEqual([]);
     },
   );
+});
+
+describe("an author's secrets, left by a start killed before its database was there", () => {
+  it("are kept, and the database is made", { tags: ["test-id:U-EVOLU-MADE-09"] }, async () => {
+    // Arrange
+    const { folder, made, making } = given();
+    await made(CL);
+    const secret = await readFile(join(folder, "group.secret"), "utf8");
+    const file = await evoluFileOf(folder, CL);
+    await rm(file ?? expect.fail("no database made"));
+
+    // Act
+    await made(CL);
+
+    // Assert
+    await expect(evoluFileOf(folder, CL)).resolves.not.toBeNull();
+    await expect(readFile(join(folder, "group.secret"), "utf8")).resolves.toBe(secret);
+    await expect(making()).resolves.toStrictEqual([]);
+  });
 });
 
 describe("what's made, given its name", () => {
