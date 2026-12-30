@@ -1048,13 +1048,13 @@
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 34
+      "most": 15
     },
     {
       "rule": "flow/await-stands-alone",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 13
+      "most": 1
     },
     {
       "rule": "flow/calls-nest-three-deep",
@@ -1084,13 +1084,13 @@
       "rule": "flow/no-await-in-condition",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 21
+      "most": 19
     },
     {
       "rule": "flow/no-await-in-condition",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 6
+      "most": 5
     },
     {
       "rule": "flow/no-await-in-condition",
@@ -1576,13 +1576,7 @@
       "rule": "unicorn/no-await-expression-member",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 3
-    },
-    {
-      "rule": "unicorn/no-await-expression-member",
-      "package": "packages/dalbo",
-      "part": "tests",
-      "most": 3
+      "most": 1
     },
     {
       "rule": "unicorn/no-nested-ternary",
