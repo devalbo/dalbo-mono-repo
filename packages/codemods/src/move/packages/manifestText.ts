@@ -60,12 +60,19 @@ const exportsWith = (by: PackageAt, missing: readonly Entry[]): Exports => ({
   ...Object.fromEntries(missing.map(({ name, file }) => [name, pathIn(by, file)])),
 });
 
-/** What moved within it, by the path it's named by in `exports`. */
-const followed = (by: PackageAt, text: Text, moved: Moved): Text =>
-  by.exported.reduce((so, file) => {
-    const to = moved.get(file) ?? file;
-    return so.replaceAll(JSON.stringify(pathIn(by, file)), JSON.stringify(pathIn(by, to)));
-  }, text);
+/** A string as JSON writes it, quotes and all. */
+const STRING = /"(?:[^"\\]|\\.)*"/gu;
+
+/** What moved within it, by the path it's named by in `exports`: each looked up once by where it was, as one may go to where another's been. */
+const followed = (by: PackageAt, text: Text, moved: Moved): Text => {
+  const goes = new Map(
+    by.exported.map((file) => [
+      JSON.stringify(pathIn(by, file)),
+      JSON.stringify(pathIn(by, moved.get(file) ?? file)),
+    ]),
+  );
+  return text.replaceAll(STRING, (said) => goes.get(said) ?? said);
+};
 
 /** All of one, whatever it has, in the order it's written. */
 const wholeSchema = z.looseObject({});
