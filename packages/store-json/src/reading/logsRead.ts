@@ -36,22 +36,20 @@ interface ReadThrough {
   readonly said: TornSaid;
 }
 
-/** What's kept of the logs under none of `folders`. */
-const besides = (
+/** Those of `logs` that are under `folders`. */
+const under = (
   files: JsonFiles,
   folders: readonly JsonPath[],
-  kept: ReadonlyMap<LogPath, LogKept>,
-): ReadonlyMap<LogPath, LogKept> =>
-  new Map(
-    [...kept].filter(([log]) => !folders.some((folder) => files.at(log).startsWith(`${folder}/`))),
-  );
+  logs: readonly LogPath[],
+): readonly LogPath[] =>
+  logs.filter((log) => folders.some((folder) => files.at(log).startsWith(`${folder}/`)));
 
 export const logsReadOver = <S extends FactSchemas<S>>(
   { ops, files, said }: ReadThrough,
   schemas: S,
 ): LogsRead => {
   const checkedIn = checkerOf(files, schemas);
-  let kept: ReadonlyMap<LogPath, LogKept> = new Map();
+  const kept = new Map<LogPath, LogKept>();
   const readNow = (log: LogPath, text: FileText): LogKept => {
     const last = kept.get(log);
     if (last?.text === text) return last;
@@ -62,7 +60,8 @@ export const logsReadOver = <S extends FactSchemas<S>>(
   const readUnder = async (folders: readonly JsonPath[]): Promise<StoreRead> => {
     const texts = await textsUnder(ops, files, folders);
     const read = new Map([...texts].map(([log, text]) => [log, readNow(log, text)]));
-    kept = new Map([...besides(files, folders, kept), ...read]);
+    for (const log of under(files, folders, [...kept.keys()])) kept.delete(log);
+    for (const [log, now] of read) kept.set(log, now);
     const logs = new Map([...read].map(([log, { lines }]) => [log, lines]));
     tornSaid(files, logs, said);
     return { logs, rows: rowsOnce([...read.values()].flatMap(({ rows }) => rows)) };

@@ -11,7 +11,7 @@ import {
 } from "dalbo-facts";
 import type { PagesCameTo } from "dalbo-store-interface";
 import type { LeftFile } from "#src/pages/leftToPage.ts";
-import { type HoldingPages, PagesAfterStore } from "#src/pages/pagesAfter.ts";
+import { type HoldingPages, PagesAfterStoreError } from "#src/pages/pagesAfter.ts";
 import type { RenderPorts } from "#src/pages/pagesWritten.ts";
 
 /** The JSON store's two locks, and what's done once the store's has been let go (slice-033c, Design 13a). */
@@ -55,7 +55,7 @@ export const bothLocks = ({ held, ...given }: LocksGiven): BothLocks => {
     inHand,
     holdingPages: (body) =>
       inHand()
-        ? Promise.reject(new PagesAfterStore())
+        ? Promise.reject(new PagesAfterStoreError())
         : holdLock(pagesLock, timing, folder, () => body({ of: STORE_FILES.pagesLock }), lockWait),
   };
 };

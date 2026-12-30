@@ -174,10 +174,6 @@
       "most": 14
     },
     {
-      "file": "packages/store-json/src/journal.ts",
-      "most": 3
-    },
-    {
       "file": "packages/store-sqlite/shared-test/sqliteFaults.ts",
       "most": 1
     },

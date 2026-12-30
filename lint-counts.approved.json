@@ -751,12 +751,6 @@
       "most": 2
     },
     {
-      "rule": "closed-sets/no-plain-schema-leaf",
-      "package": "packages/store-json",
-      "part": "src",
-      "most": 2
-    },
-    {
       "rule": "closed-sets/no-untyped-literal-collection",
       "package": "packages/dalbo",
       "part": "src",
@@ -784,7 +778,7 @@
       "rule": "comments/nullable-said-in-docblock",
       "package": "packages/store-json",
       "part": "src",
-      "most": 3
+      "most": 2
     },
     {
       "rule": "comments/time-as-plain-number",
@@ -848,12 +842,6 @@
     },
     {
       "rule": "eslint/max-lines",
-      "package": "packages/store-json",
-      "part": "src",
-      "most": 1
-    },
-    {
-      "rule": "eslint/max-lines",
       "package": "packages/store-sqlite",
       "part": "src",
       "most": 1
@@ -875,12 +863,6 @@
       "package": "packages/store-evolu",
       "part": "src",
       "most": 3
-    },
-    {
-      "rule": "eslint/max-lines-per-function",
-      "package": "packages/store-json",
-      "part": "src",
-      "most": 2
     },
     {
       "rule": "eslint/max-lines-per-function",
@@ -928,7 +910,7 @@
       "rule": "eslint/max-params",
       "package": "packages/store-json",
       "part": "src",
-      "most": 7
+      "most": 2
     },
     {
       "rule": "eslint/max-params",
@@ -947,12 +929,6 @@
       "package": "packages/dalbo",
       "part": "src",
       "most": 13
-    },
-    {
-      "rule": "eslint/max-statements",
-      "package": "packages/store-json",
-      "part": "src",
-      "most": 1
     },
     {
       "rule": "eslint/new-cap",
@@ -977,12 +953,6 @@
       "package": "packages/dalbo",
       "part": "tests",
       "most": 3
-    },
-    {
-      "rule": "eslint/no-continue",
-      "package": "packages/store-json",
-      "part": "src",
-      "most": 1
     },
     {
       "rule": "eslint/no-nested-ternary",
@@ -1031,12 +1001,6 @@
       "package": "packages/dalbo",
       "part": "tests",
       "most": 3
-    },
-    {
-      "rule": "eslint/prefer-destructuring",
-      "package": "packages/store-json",
-      "part": "src",
-      "most": 1
     },
     {
       "rule": "eslint/prefer-named-capture-group",
@@ -1103,12 +1067,6 @@
       "package": "packages/dalbo",
       "part": "tests",
       "most": 13
-    },
-    {
-      "rule": "flow/no-await-in-condition",
-      "package": "packages/store-json",
-      "part": "src",
-      "most": 3
     },
     {
       "rule": "immutable/inferred-readonly",
@@ -1179,12 +1137,6 @@
     {
       "rule": "import/max-dependencies",
       "package": "packages/store-json",
-      "part": "src",
-      "most": 1
-    },
-    {
-      "rule": "import/max-dependencies",
-      "package": "packages/store-json",
       "part": "tests",
       "most": 1
     },
@@ -1231,12 +1183,6 @@
       "most": 1
     },
     {
-      "rule": "named-shapes/no-unnamed-return-shape",
-      "package": "packages/store-json",
-      "part": "src",
-      "most": 2
-    },
-    {
       "rule": "naming/no-capitalised-function",
       "package": "packages/dalbo",
       "part": "src",
@@ -1247,12 +1193,6 @@
       "package": "packages/dalbo",
       "part": "tests",
       "most": 3
-    },
-    {
-      "rule": "naming/no-capitalised-function",
-      "package": "packages/store-json",
-      "part": "src",
-      "most": 1
     },
     {
       "rule": "naming/no-capitalised-function",
@@ -1497,12 +1437,6 @@
     {
       "rule": "typescript/explicit-module-boundary-types",
       "package": "packages/store-json",
-      "part": "src",
-      "most": 1
-    },
-    {
-      "rule": "typescript/explicit-module-boundary-types",
-      "package": "packages/store-json",
       "part": "tests",
       "most": 4
     },
@@ -1535,12 +1469,6 @@
       "package": "packages/dalbo",
       "part": "tests",
       "most": 3
-    },
-    {
-      "rule": "unicorn/catch-error-name",
-      "package": "packages/store-json",
-      "part": "src",
-      "most": 1
     },
     {
       "rule": "unicorn/catch-error-name",
@@ -1577,12 +1505,6 @@
       "package": "packages/facts",
       "part": "src",
       "most": 6
-    },
-    {
-      "rule": "unicorn/custom-error-definition",
-      "package": "packages/store-json",
-      "part": "src",
-      "most": 1
     },
     {
       "rule": "unicorn/custom-error-definition",
@@ -1711,12 +1633,6 @@
       "most": 1
     },
     {
-      "rule": "unicorn/prefer-ternary",
-      "package": "packages/store-json",
-      "part": "src",
-      "most": 1
-    },
-    {
       "rule": "unicorn/require-array-join-separator",
       "package": "packages/dalbo",
       "part": "tests",
@@ -1774,7 +1690,7 @@
       "rule": "unwritable/no-throw",
       "package": "packages/store-json",
       "part": "src",
-      "most": 6
+      "most": 5
     },
     {
       "rule": "unwritable/no-throw",

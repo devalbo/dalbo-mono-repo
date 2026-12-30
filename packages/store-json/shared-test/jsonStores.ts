@@ -14,9 +14,9 @@ import {
 } from "dalbo-facts";
 import type { FileOps } from "#src/fileOps.ts";
 import { jsonFileIs } from "#src/keeping/fileIs.ts";
-import type { LeftWords } from "#src/pages/pagesAfter.ts";
 import type { PagesHold, RenderPorts } from "#src/pages/pagesWritten.ts";
-import { type JsonPlace, type JsonStore, openJsonStore } from "#src/jsonStore.ts";
+import { type JsonStore, openJsonStore } from "#src/jsonStore.ts";
+import type { JsonPlace, JsonPorts } from "#src/keeping/storeGiven.ts";
 import { type MemoryFileOps, memoryFileOps } from "./memoryFileOps.ts";
 import {
   timedBy,
@@ -71,12 +71,13 @@ export interface JsonStorage {
 export interface PagesGiven {
   readonly pages: PagesOfRows;
   /** What's said where a write's pages couldn't be written. */
-  readonly leftWords: LeftWords;
+  readonly leftWords: JsonPorts["leftWords"];
   readonly flags: (ops: FileOps, at: JsonPlace, say: (words: Message) => void) => PageFlags;
 }
 
 /** Made-up words for pages left, for a store whose own aren't what's tested. */
-export const madeUpLeft: LeftWords = (why) => message`made up: its pages are left (${why})`;
+export const madeUpLeft: JsonPorts["leftWords"] = (why) =>
+  message`made up: its pages are left (${why})`;
 
 /** The pages' lock as whoever writes pages is given it, for a test that writes them itself. */
 export const HOLDING_PAGES: PagesHold = { of: STORE_FILES.pagesLock };

@@ -12,21 +12,19 @@ import type { JsonFiles } from "#src/jsonFiles.ts";
 
 const staleLineSchema = z.object({ page: pagePathSchema });
 
-/** A line as JSON, or nothing where it isn't. */
-const jsonOf = (line: FileText): unknown => {
+/** The page a line names; none where it isn't JSON, or names none. */
+const namedBy = (line: FileText): readonly PagePath[] => {
   try {
-    return JSON.parse(line);
+    const read = staleLineSchema.safeParse(JSON.parse(line));
+    return read.success ? [read.data.page] : [];
   } catch {
-    return null;
+    return [];
   }
 };
 
 /** The pages `pages-stale.jsonl` names, a line each; a line it can't read, a torn one, left out. */
 export const staleIn = (text: FileText | null): readonly PagePath[] =>
-  (text ?? "").split("\n").flatMap((line) => {
-    const read = staleLineSchema.safeParse(jsonOf(fileTextSchema.parse(line)));
-    return read.success ? [read.data.page] : [];
-  });
+  (text ?? "").split("\n").flatMap((line) => namedBy(fileTextSchema.parse(line)));
 
 /** The stale list as `pages` names, synced; removed when there are none. */
 export const named = async (

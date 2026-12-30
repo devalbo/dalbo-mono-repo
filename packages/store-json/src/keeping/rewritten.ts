@@ -64,5 +64,5 @@ export const rewrittenIn = async <S extends FactSchemas<S>>(
   const journal = rewriteJournalOf(texts);
   await ops.writeWhole(files.journal, journal);
   await ops.sync(files.journal);
-  await replayJournal(ops, files, journal, new Map());
+  await replayJournal(ops, files, { journal, logs: new Map() });
 };

@@ -198,36 +198,6 @@
     },
     {
       "package": "packages/store-json",
-      "part": "src",
-      "smell": "hand-narrowing",
-      "most": 1
-    },
-    {
-      "package": "packages/store-json",
-      "part": "src",
-      "smell": "let",
-      "most": 7
-    },
-    {
-      "package": "packages/store-json",
-      "part": "src",
-      "smell": "loose-shape",
-      "most": 5
-    },
-    {
-      "package": "packages/store-json",
-      "part": "src",
-      "smell": "unknown",
-      "most": 10
-    },
-    {
-      "package": "packages/store-json",
-      "part": "src",
-      "smell": "untyped-argument",
-      "most": 1
-    },
-    {
-      "package": "packages/store-json",
       "part": "tests",
       "smell": "let",
       "most": 4

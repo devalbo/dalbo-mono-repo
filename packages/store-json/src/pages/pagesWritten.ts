@@ -23,8 +23,8 @@ import { staleIn, staleSettled } from "./staleNames.ts";
 export type PageSaid = (words: Message, page?: PagePath) => void;
 
 /** A page that couldn't be written, said; written at the next write. */
-export const pageWords = (page: PagePath, thrown: unknown): Message =>
-  message`dalbo: ${page} wasn't written: ${whyOf(thrown)}; the facts are kept, and it's named in store/pages-stale.jsonl to be written at the next write`;
+export const pageWords = (page: PagePath, why: ReturnType<typeof whyOf>): Message =>
+  message`dalbo: ${page} wasn't written: ${why}; the facts are kept, and it's named in store/pages-stale.jsonl to be written at the next write`;
 
 /** Where a page is: under the root, beside `store/`. */
 export const pageAt = (files: JsonFiles, page: PagePath): JsonPath =>
@@ -70,7 +70,7 @@ export const written = async (
     await ops.sync(pageAt(files, page));
     return true;
   } catch (error) {
-    said(pageWords(page, error), page);
+    said(pageWords(page, whyOf(error)), page);
     return false;
   }
 };
@@ -120,10 +120,16 @@ const textOr = (
   try {
     return read.textOf(page);
   } catch (error) {
-    said(pageWords(page, error), page);
+    said(pageWords(page, whyOf(error)), page);
     return false;
   }
 };
+
+/** Whether a page is right now: nothing to write, or its text written; false for one that couldn't be worked out. */
+const settledBy = (
+  text: ReturnType<typeof textOr>,
+  writing: (text: PageMade["text"]) => Promise<boolean>,
+): boolean | Promise<boolean> => (typeof text === "string" ? writing(text) : text === null);
 
 /**
  * The pages named, rendered from every row; each one not made or not written said, and named stale for whoever is next.
@@ -139,8 +145,9 @@ export const rewritePages = async (
   const read = ports.pages.of(rows);
   for (const page of pages) {
     const text = textOr(read, page, ports.said);
-    const done = await (text === null ||
-      (text !== false && written({ ...ports, holding }, files, { page, text })));
+    const done = await settledBy(text, (words) =>
+      written({ ...ports, holding }, files, { page, text: words }),
+    );
     if (!done) refused.push(page);
   }
   const settled = pages.filter((page) => !refused.includes(page));

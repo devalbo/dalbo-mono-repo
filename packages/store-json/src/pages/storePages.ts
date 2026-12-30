@@ -42,14 +42,15 @@ const pagesFrom = (
     clock: ports.timing.clock,
     sharing: SHARED_LOCK,
   };
-  let last: RenderDone["made"] = null;
+  // What the last render made, for a staging after it.
+  const last = new Map<"made", RenderDone["made"]>();
   return {
     everyPage: async (check) => {
       const { found, made } = await renderShared(shared, files, check);
-      last = made;
+      last.set("made", made);
       return found;
     },
-    staging: (body) => stagingOver(shared, files, { last, body }),
+    staging: (body) => stagingOver(shared, files, { last: last.get("made") ?? null, body }),
   };
 };
 
