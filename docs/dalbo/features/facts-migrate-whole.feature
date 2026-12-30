@@ -190,6 +190,16 @@ Feature: dalbo facts migrate, every store in one run
       And the old rows are brought up, each once
       And no row has an old id, or refers to one
 
+    @slice:062h @test-id:MIGRATE-46 @store-setup:all-together
+    Scenario: an answer that SQLite alone had, killed once its table was gone
+      Given every store is an older dalbo's, with its five old rows, but the answer E is in SQLite alone
+      And cl-b's facts migrate was killed once SQLite was only brought up
+      When cl-c runs "pnpm dalbo facts migrate"
+      Then it exits 0
+      And the old rows are brought up, each once
+      And no row has an old id, or refers to one
+      And no run's file is left
+
   Rule: A gap there was before is filled, and said
 
     @slice:062h @test-id:MIGRATE-50 @store-setup:all-together
