@@ -21,6 +21,6 @@ describe("no stub left in src/", () => {
     expect(files.length).toBeGreaterThan(0);
     expect(
       files.filter((file) => readFileSync(join(src, file), "utf8").includes("notBuilt")),
-    ).toEqual([]);
+    ).toStrictEqual([]);
   });
 });

@@ -24,7 +24,7 @@ describe("a read's row, pending until its author's next write", () => {
     const { code } = await cli(fake, "slices");
 
     // Assert
-    expect([code, ranIn(fake, "sqlite")]).toEqual([0, []]);
+    expect([code, ranIn(fake, "sqlite")]).toStrictEqual([0, []]);
     expect(pendingIn(fake)).toMatchObject([
       {
         fact: { commandName: "slices", commandOutcome: "done", commandTyped: "dalbo slices" },
@@ -38,11 +38,11 @@ describe("a read's row, pending until its author's next write", () => {
 
     // Assert
     const both = ["slice add done", "slices done"];
-    expect([ranIn(fake, "sqlite").toSorted(), ranIn(fake, "evolu").toSorted()]).toEqual([
+    expect([ranIn(fake, "sqlite").toSorted(), ranIn(fake, "evolu").toSorted()]).toStrictEqual([
       both,
       both,
     ]);
-    expect(pendingIn(fake)).toEqual([]);
+    expect(pendingIn(fake)).toStrictEqual([]);
   });
 
   it("leaves another author's rows for theirs, and keeps a refused write's row with its code", async () => {
@@ -58,7 +58,7 @@ describe("a read's row, pending until its author's next write", () => {
     await cli(fake, "slice", "add", "--name", "one");
 
     // Assert
-    expect(ranIn(fake, "sqlite").toSorted()).toEqual(["slice add done", "slice set refused"]);
+    expect(ranIn(fake, "sqlite").toSorted()).toStrictEqual(["slice add done", "slice set refused"]);
     expect(pendingIn(fake)).toMatchObject([{ fact: { commandName: "slices" } }]);
     expect(setIn(fake)).toMatchObject({ refusalCode: "SLICE_NOT_FOUND" });
   });
@@ -74,7 +74,7 @@ describe("rows a store is still missing, and what's carried", () => {
     await cli(fake, "slice", "add", "--name", "two");
 
     // Assert
-    expect(ranIn(fake, "sqlite")).toEqual(["slice add done", "slice add done"]);
+    expect(ranIn(fake, "sqlite")).toStrictEqual(["slice add done", "slice add done"]);
     expect(pendingIn(fake)).toMatchObject([
       { fact: { commandName: "slice add" }, missing: [{ shown: "evolu" }] },
       { fact: { commandName: "slice add" }, missing: [{ shown: "evolu" }] },
@@ -92,7 +92,7 @@ describe("rows a store is still missing, and what's carried", () => {
     await cli(fake, "slice", "set", "slice-001", "--state", "building");
 
     // Assert
-    expect(ranIn(fake, "sqlite").toSorted()).toEqual(["slice add done", "slice set done"]);
+    expect(ranIn(fake, "sqlite").toSorted()).toStrictEqual(["slice add done", "slice set done"]);
     expect(pendingIn(fake)).toMatchObject([{ fact: { commandName: "slice set" } }]);
   });
 });

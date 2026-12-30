@@ -64,7 +64,7 @@ describe("the lines", () => {
 
     // Act, Assert
     // a run listed twice, in the store and waiting, counts once
-    expect(locksUsageOf([...runs, ...runs], measures.flat(), ALL)).toEqual([
+    expect(locksUsageOf([...runs, ...runs], measures.flat(), ALL)).toStrictEqual([
       {
         command: "init",
         lock: "folder",
@@ -105,7 +105,7 @@ describe("which runs and measures count", () => {
         refused,
         longestHold,
       ]),
-    ).toEqual([
+    ).toStrictEqual([
       ["folder", 0, 5],
       ["sqlite", 1, null],
     ]);
@@ -119,22 +119,22 @@ describe("which runs and measures count", () => {
     const asked = { ...ALL, agent: agentSchema.parse("cl-rv1") };
 
     // Act, Assert
-    expect(locksUsageOf([], measures, ALL)).toEqual([]);
-    expect(locksUsageOf([run], measures, asked)).toEqual([]);
+    expect(locksUsageOf([], measures, ALL)).toStrictEqual([]);
+    expect(locksUsageOf([run], measures, asked)).toStrictEqual([]);
     expect(
       locksUsageOf(
         [run],
         measures.map((row) => ({ ...row, aboutId: about })),
         ALL,
       ),
-    ).toEqual([]);
+    ).toStrictEqual([]);
     expect(
       locksUsageOf(
         [run],
         measures.map((row) => ({ ...row, measuredBy: "by-hand" })),
         ALL,
       ),
-    ).toEqual([]);
+    ).toStrictEqual([]);
   });
 });
 
@@ -185,7 +185,7 @@ describe("dalbo usage --locks, through the CLI", () => {
     fake.printed.length = 0;
 
     // Act, Assert
-    expect((await cli(fake, ...asked)).printed).toEqual(before);
+    expect((await cli(fake, ...asked)).printed).toStrictEqual(before);
   });
 
   it("says none has, where none has", async () => {
@@ -196,7 +196,7 @@ describe("dalbo usage --locks, through the CLI", () => {
 
     // Act, Assert
     const told = await cli(fake, "usage", "--locks");
-    expect(told.printed).toEqual([NONE]);
+    expect(told.printed).toStrictEqual([NONE]);
   });
 
   it("isn't asked with --block: a usage error", async () => {

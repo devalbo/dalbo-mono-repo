@@ -31,7 +31,7 @@ describe("a run waiting, taken by a write that's refused", () => {
     // Assert
     const ran = ranIn(fake);
     expect(ran).toHaveLength(3);
-    expect(ran).toEqual(
+    expect(ran).toStrictEqual(
       expect.arrayContaining([
         ["slice add", null, "done"],
         ["slice add", null, "refused"],

@@ -27,7 +27,7 @@ describe("the pending file, gone since it was looked for", () => {
     // Act, Assert
     const told = await cli(fake, "slice", "add", "--name", "one");
     expect(told.code).toBe(0);
-    expect(ranIn(fake)).toEqual(["slice add"]);
+    expect(ranIn(fake)).toStrictEqual(["slice add"]);
   });
 
   it("is thrown when it can't be taken for any other reason", async () => {

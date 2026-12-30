@@ -57,8 +57,8 @@ describe("a run called by hand: its writes, and a throw", () => {
     );
 
     // Assert
-    expect(carried.map((joining) => joining?.facts.length)).toEqual([1, 0]);
-    expect(pendingIn(fake)).toEqual([]);
+    expect(carried.map((joining) => joining?.facts.length)).toStrictEqual([1, 0]);
+    expect(pendingIn(fake)).toStrictEqual([]);
   });
 
   it("keeps a throw as failed, and passes it on", async () => {

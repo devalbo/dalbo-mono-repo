@@ -29,7 +29,7 @@ describe("the table, a line a command", () => {
     ];
 
     // Act, Assert
-    expect(usageOf(rows, ALL)).toEqual([
+    expect(usageOf(rows, ALL)).toStrictEqual([
       { command: "git", runs: 1, done: 1, refused: 0, failed: 0, median: 3, longest: 3 },
       { command: "init", runs: 1, done: 1, refused: 0, failed: 0, median: 7, longest: 7 },
       { command: "slices", runs: 4, done: 2, refused: 1, failed: 1, median: 4, longest: 30 },
@@ -72,13 +72,13 @@ describe("what the table keeps to, and what it counts once", () => {
       usageOf(rows, { ...ALL, ...asked }).map(({ command, runs }) => [command, runs]);
 
     // Act, Assert
-    expect(names({ command: commandNameSchema.parse("init") })).toEqual([["init", 1]]);
-    expect(names({ agent: cl })).toEqual([["init", 1]]);
-    expect(names({ since: sinceSchema.parse("2026-12-10") })).toEqual([
+    expect(names({ command: commandNameSchema.parse("init") })).toStrictEqual([["init", 1]]);
+    expect(names({ agent: cl })).toStrictEqual([["init", 1]]);
+    expect(names({ since: sinceSchema.parse("2026-12-10") })).toStrictEqual([
       ["init", 1],
       ["slices", 1],
     ]);
-    expect(names({ since: sinceSchema.parse("2026-12-14T10:00:00Z") })).toEqual([
+    expect(names({ since: sinceSchema.parse("2026-12-14T10:00:00Z") })).toStrictEqual([
       ["init", 1],
       ["slices", 1],
     ]);
@@ -94,7 +94,7 @@ describe("what the table keeps to, and what it counts once", () => {
     const rows = await withPending([both], [waiting, another, another]);
 
     // Assert
-    expect(rows.map(({ commandName }) => commandName)).toEqual(["slices", "init"]);
+    expect(rows.map(({ commandName }) => commandName)).toStrictEqual(["slices", "init"]);
   });
 });
 
@@ -115,7 +115,7 @@ describe("dalbo usage, through the CLI", () => {
     // Act, Assert
     const told = await cli(fake, "usage");
     expect(told.code).toBe(0);
-    expect(fake.printed).toEqual(["dalbo: no commands run"]);
+    expect(fake.printed).toStrictEqual(["dalbo: no commands run"]);
   });
 
   it("reads the store and the pending file: a read counts as soon as it's run", async () => {

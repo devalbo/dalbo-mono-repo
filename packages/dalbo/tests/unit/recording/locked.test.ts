@@ -30,7 +30,7 @@ describe("a lock held past its wait", () => {
     const ran = await cli(throwing(at, LOCKED), "slices");
 
     // Assert
-    expect([ran.code, ran.printed.join("\n")]).toEqual([2, SAID]);
+    expect([ran.code, ran.printed.join("\n")]).toStrictEqual([2, SAID]);
   });
 
   it("is refused with no author too, whose run keeps no row", async () => {
@@ -85,7 +85,7 @@ describe("a lock held past its wait, met once the store is open", () => {
     );
 
     // Assert
-    expect([ran.code, ran.printed.join("\n")]).toEqual([2, SAID]);
+    expect([ran.code, ran.printed.join("\n")]).toStrictEqual([2, SAID]);
   });
 });
 
@@ -125,7 +125,7 @@ describe("a SQLite file that can't be written (slice-031a, item 54)", () => {
     );
 
     // Assert
-    expect([ran.code, ran.printed.join("\n")]).toEqual([
+    expect([ran.code, ran.printed.join("\n")]).toStrictEqual([
       2,
       "dalbo: STORE_WRITE_FAILED: /stores/a/dalbo-db.sqlite can't be written, and SQLite needs to write there, even to read the store\n  make it writable, then run this again",
     ]);

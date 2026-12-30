@@ -34,7 +34,7 @@ const ranOf = async (fake: Fake, name: z.input<typeof commandNameSchema> | null)
 describe("a command past the most its row keeps (A4)", () => {
   it("reads the most from the brand", () => {
     // Act, Assert
-    expect([MOST, mostOf(targetsFreeTextSchema)]).toEqual([8000, 8000]);
+    expect([MOST, mostOf(targetsFreeTextSchema)]).toStrictEqual([8000, 8000]);
     expect(() => mostOf(cliWordSchema)).toThrow("a brand with no most has none to read");
   });
 
@@ -45,7 +45,7 @@ describe("a command past the most its row keeps (A4)", () => {
 
     // Act, Assert
     const told = await cli(fake, "slices", "--author", "devalbo", long);
-    expect(told).toEqual({
+    expect(told).toStrictEqual({
       code: 2,
       printed: [
         `dalbo: COMMAND_TOO_LONG: the command is ${(long.length + 32).toLocaleString("en")} characters, and the most is 8,000\n  nothing was run: give a shorter one, or put what's long in a file, and say where`,
@@ -125,8 +125,8 @@ describe("a block's lines past the most (A4)", () => {
 
     // Assert
     expect(ran.code).toBe(2);
-    await expect(rowsOf(fake, "sliceAdded")).resolves.toEqual([]);
-    await expect(rowsOf(fake, "runStarted")).resolves.toEqual([]);
+    await expect(rowsOf(fake, "sliceAdded")).resolves.toStrictEqual([]);
+    await expect(rowsOf(fake, "runStarted")).resolves.toStrictEqual([]);
   });
 
   it("keeps lines a scrub took past it as one <withheld>, never cut", async () => {

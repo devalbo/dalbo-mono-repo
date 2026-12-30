@@ -30,8 +30,8 @@ describe("a run's rows over the trio (slice-003a3, part 5)", () => {
     const json = await trio.json.open(agentSchema.parse("cl-vk7"));
     await expect(json.list("commandRan")).resolves.toHaveLength(2);
     const twice = ["slice add done", "slice add done"];
-    expect([ranIn(trio, "sqlite"), ranIn(trio, "evolu")]).toEqual([twice, twice]);
-    expect([added.code, pendingIn(trio)]).toEqual([0, []]);
+    expect([ranIn(trio, "sqlite"), ranIn(trio, "evolu")]).toStrictEqual([twice, twice]);
+    expect([added.code, pendingIn(trio)]).toStrictEqual([0, []]);
     expect(trio.printed.join("\n")).toContain(" to sqlite, evolu and json");
   });
 });

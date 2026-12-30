@@ -56,7 +56,7 @@ describe("why a command was run, and who asked", () => {
     // Act, Assert
     const told = await cli(fake, "slices", ...why);
     expect(told.code).toBe(0);
-    expect(fake.printed).toEqual(plain.printed);
+    expect(fake.printed).toStrictEqual(plain.printed);
     expect(factsIn(fake)).toMatchObject([
       { invokedBecause: "to see what's open", promptedBySlikId: SLIK, askedByAgent: "devalbo" },
     ]);
@@ -85,7 +85,7 @@ describe("--keep-output: what it printed, as a file of its own", () => {
     const { code } = await cli(fake, "slice", "add", "--name", "one", "--keep-output");
 
     // Assert
-    expect([code, ranIn(fake)]).toEqual([0, []]);
+    expect([code, ranIn(fake)]).toStrictEqual([0, []]);
     const [row] = factsIn(fake);
     const location = docLocationSchema.parse(row?.outputLocation);
     expect(location).toMatch(/^outputs\/0123456789ab\/[0-9a-f-]{36}\.txt$/u);
@@ -99,7 +99,7 @@ describe("--keep-output: what it printed, as a file of its own", () => {
     await cli(fake, "slice", "add", "--name", "two");
 
     // Assert
-    expect(ranIn(fake).toSorted()).toEqual(["slice add", "slice add"]);
+    expect(ranIn(fake).toSorted()).toStrictEqual(["slice add", "slice add"]);
   });
 });
 
