@@ -1,5 +1,7 @@
 import type { Agent, FactId, HeldStore, OldRow, Timestamp } from "dalbo-facts";
 import type { MigrationName } from "dalbo-store-interface";
+import type { InFolder } from "#src/adapters/folderPorts.ts";
+import { inFolderOf } from "#src/commands/store/refusing/keptWhere.ts";
 import type { UnderAll } from "#src/commands/store/migrating/under.ts";
 import { inPlaceOf } from "#src/commands/store/migrating/whole/allStand.ts";
 import type { RunDone } from "#src/commands/store/migrating/whole/wholeRun.ts";
@@ -13,6 +15,8 @@ import { type LeftRow, leftIn } from "./leftIn.ts";
 export interface UpFromBackup {
   readonly is: "brought-up";
   readonly backup: BackupPath;
+  /** What a backup of it has in it, by the store's own answer. */
+  readonly holds: InFolder["backup"]["holds"];
   readonly added: readonly MigrationName[];
   /** Whose part of it was opened or made, where each author has their own; null where it's everybody's. */
   readonly authors: readonly Agent[] | null;
@@ -84,9 +88,11 @@ const upFrom = async (
   if (backup === undefined || one === undefined) return null;
   const of = { repo: place.repo, id: where.repo, store: one.entry.type };
   const backups = await ctx.facts.backups(where.folder, of);
+  const { backup: its } = await inFolderOf(ctx, where.folder, store);
   return {
     is: "brought-up",
     backup,
+    holds: its.holds,
     added: one.added,
     authors: copiedBy === "its-author" ? [...new Set(brought?.get(store))] : null,
     backups,

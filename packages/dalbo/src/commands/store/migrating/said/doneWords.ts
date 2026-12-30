@@ -13,13 +13,13 @@ const addedWords = (added: UpFromBackup["added"]): ShownWords =>
   shownWords(added.length === 0 ? "its migrations all there already" : `added ${added.join(", ")}`);
 
 /** Backed up, and brought up: for everybody, or for each whose part of it there is. */
-const upWords = (store: HeldStore, { backup, added, authors }: UpFromBackup): Said => {
-  const holds = authors === null ? "the store" : "the store's secrets";
+const upWords = (store: HeldStore, { backup, holds, added, authors }: UpFromBackup): Said => {
+  const what = holds === "its-secrets" ? "the store's secrets" : "the store";
   const whose = authors?.length === 0 ? "no author yet" : authors?.join(", ");
   return [
     [
       shownWords(`backed up ${store} to ${backup}`),
-      shownWords(`it holds ${holds}, as the store does: yours to delete once you've checked it`),
+      shownWords(`it holds ${what}, as the store does: yours to delete once you've checked it`),
     ],
     [shownWords(`${store}: current, ${authors === null ? addedWords(added) : `for ${whose}`}`)],
   ];
