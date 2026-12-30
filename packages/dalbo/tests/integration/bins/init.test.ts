@@ -46,7 +46,9 @@ describe("dalbo init, the real binary (slice-003a2c, Design 1)", () => {
     },
     SPAWNS_MS,
   );
+});
 
+describe("dalbo init with no store named, the real binary (slice-003a2c, Design 1)", () => {
   it(
     "is refused, naming --store, with no terminal to ask in, and writes nothing (S17)",
     async () => {

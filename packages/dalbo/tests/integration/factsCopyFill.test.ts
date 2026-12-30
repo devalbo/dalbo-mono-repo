@@ -60,7 +60,7 @@ describe("facts copy fills a lost store, on real files (choice 9)", () => {
   );
 });
 
-describe("facts copy on real files: a file set aside, Evolu lost, one store (choice 9)", () => {
+describe("facts copy on real files: a file set aside (choice 9)", () => {
   it(
     "fills an unreadable SQLite file once it's set aside, its -wal and -shm too, by each mv its refusal prints",
     async () => {
@@ -78,7 +78,9 @@ describe("facts copy on real files: a file set aside, Evolu lost, one store (cho
     },
     SPAWNS_MS,
   );
+});
 
+describe("facts copy on real files: Evolu lost, one store (choice 9)", () => {
   it(
     "makes a lost Evolu folder again, the author's own facts copied back under new secrets",
     async () => {

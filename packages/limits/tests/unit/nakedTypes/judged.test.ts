@@ -133,6 +133,15 @@ describe("a list that isn't as it should be", () => {
           [A, 3],
         ]),
     ],
+    ["at none, which would hide nothing and stay", () => listOf([[A, 0]])],
+  ])("is refused whole, naming the file: %s", (_name, list) => {
+    // Act, Assert
+    expect(list).toThrow(A);
+  });
+});
+
+describe("a list whose files for good aren't as they should be", () => {
+  it.each([
     [
       "for good twice",
       () =>
@@ -146,7 +155,6 @@ describe("a list that isn't as it should be", () => {
     ],
     ["for good, with no count", () => listOf([[B, 1]], [[A, WHY]])],
     ["for good, with no why", () => listOf([[A, 2]], [[A, ""]])],
-    ["at none, which would hide nothing and stay", () => listOf([[A, 0]])],
   ])("is refused whole, naming the file: %s", (_name, list) => {
     // Act, Assert
     expect(list).toThrow(A);

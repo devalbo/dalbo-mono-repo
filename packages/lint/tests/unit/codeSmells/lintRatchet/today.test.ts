@@ -166,7 +166,9 @@ describe("lintListRaised", () => {
     expect(raised.measured).toStrictEqual(looser);
     expect(raised.rows).toStrictEqual(listOf([[PARAMS, 1]]).rows);
   });
+});
 
+describe("lintListRaised, with no list yet", () => {
   it("makes a list approved by it, with none on a row", () => {
     // Act
     const made = lintListRaised({ sites: [find(PARAMS, 1)], measured: MEASURED }, null, APPROVAL);

@@ -68,7 +68,7 @@ export const ALIKE: Files = {
 export const runs = (
   folder: Written,
   task: "types" | "slow" | "other",
-  line = "check .",
+  line: Written = "check .",
 ): PackageTask => packageTaskSchema.parse({ folder, task, runs: line });
 
 export const TASKS = [

@@ -13,7 +13,7 @@ const READ = Object.keys(FILES)
   .filter((file) => file.endsWith(".md"))
   .map((file) => ({ url: encodeURI(file), status: 200, state: "OK" }));
 
-const run = (url: Words, parent = "README.md") =>
+const run = (url: Words, parent: Words = "README.md") =>
   docLinksRun([], {
     portsAt: repoOf(FILES),
     linksAt: () =>

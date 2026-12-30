@@ -88,7 +88,9 @@ describe("a quick run, by what changed", () => {
     expect(lines).toContain("quick: dalbo, which no other's unit tests use");
     expect(lines).toContain("not run: unit tests of dalbo-limits, which uses dalbo-facts");
   });
+});
 
+describe("a quick run, by what it usually takes", () => {
   it("says what usually it takes, by one run or by several the same", () => {
     // Act, Assert
     expect(said({}, [15]).lines).toContain("usually 15 s (last run)");

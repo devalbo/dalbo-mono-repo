@@ -10,8 +10,11 @@ const RELAY = wsAt("localhost:4000/");
 const OTHER = wsAt("localhost:5000/");
 const KEY = joined("-----BEGIN ", "PRIVATE KEY-----");
 
-const asked = (files: FakeFiles, place: z.input<typeof placeSchema>, list = "[]") =>
-  rowsAt(fakeScan({ [LIST]: list, ...files }), placeSchema.parse(place), LIST);
+const asked = (
+  files: FakeFiles,
+  place: z.input<typeof placeSchema>,
+  list: FakeFiles[typeof LIST] = "[]",
+) => rowsAt(fakeScan({ [LIST]: list, ...files }), placeSchema.parse(place), LIST);
 
 const rowLine = async (...[file, text]: Parameters<typeof rowOf>) => {
   const hash = await hashOf(text);

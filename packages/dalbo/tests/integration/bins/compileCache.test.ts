@@ -1,12 +1,10 @@
 import {
   chmod,
-  cp,
   mkdir,
   readdir,
   readFile,
   realpath,
   stat,
-  symlink,
   utimes,
   writeFile,
 } from "node:fs/promises";
@@ -14,13 +12,8 @@ import { join } from "node:path";
 import { type FilePath, filePathSchema } from "dalbo-facts";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
-import {
-  dalboAt,
-  freshFolder,
-  freshWorkspace,
-  type RealRun,
-  setUpWorkspace,
-} from "#tests/helpers/realDalbo.ts";
+import { dalboAt, freshWorkspace, type RealRun, setUpWorkspace } from "#tests/helpers/realDalbo.ts";
+import { type Copy, copyOfDalbo } from "./copyOfDalbo.ts";
 
 /**
  * Node's compile cache, turned on by dalbo's own bins (slice-031c, CACHE-1 to 6 and 8). Each test has a copy of the package
@@ -28,30 +21,6 @@ import {
  * it: a link itself, and its cache would be the worktree's, damaged under every other test (cl-rp1/254#6).
  * Each spawns dalbo several times, more than one of them with no cache: a program's limit.
  */
-
-const PACKAGE = join(import.meta.dirname, "..", "..", "..");
-
-/** What a test does with its copy. */
-interface Copy {
-  readonly bin: FilePath;
-  readonly cache: FilePath;
-  readonly src: FilePath;
-}
-
-const copyOfDalbo = async (): Promise<Copy> => {
-  const at = await freshFolder();
-  for (const part of ["bin", "src", "schemas", "defaults", "package.json"])
-    await cp(join(PACKAGE, part), join(at, part), { recursive: true });
-  await mkdir(join(at, "node_modules"));
-  for (const name of await readdir(join(PACKAGE, "node_modules")))
-    if (!name.startsWith("."))
-      await symlink(join(PACKAGE, "node_modules", name), join(at, "node_modules", name));
-  return {
-    bin: filePathSchema.parse(join(at, "bin", "dalbo.ts")),
-    cache: filePathSchema.parse(join(at, "node_modules", ".cache", "dalbo")),
-    src: filePathSchema.parse(join(at, "src")),
-  };
-};
 
 const OFF = { NODE_DISABLE_COMPILE_CACHE: "1" };
 

@@ -122,6 +122,12 @@ interface SoFar extends Pick<Found, "from"> {
   readonly committed: boolean;
 }
 
+const soFarOf = (tree: Worktree | null, own: OwnBranch | null, { ontoCommit }: Looking): SoFar => ({
+  from: own?.from ?? tree?.head ?? ontoCommit,
+  tree,
+  committed: own?.committed === true,
+});
+
 /** The plan's steps done: all three by its commit, or its file alone; refused where the file there is another's, a folder not made yet looked at in the commit it's to be made from. */
 const planDone = async (
   ctx: Context,
@@ -157,7 +163,7 @@ export const foundBefore = async (
   ctx: Context,
   looking: Looking,
 ): Promise<CommandResult<Found>> => {
-  const { root, folder, branch, onto, ontoCommit } = looking;
+  const { root, folder, branch, onto } = looking;
   const { startLooks } = ctx;
   const own = branchOwn(looking, await startLooks.branchHas(root, branch, onto));
   if (!own.success) return own;
@@ -171,13 +177,12 @@ export const foundBefore = async (
   }
   const tree = await folderOwn(ctx, looking, trees, own.data);
   if (!tree.success) return tree;
-  const from = own.data?.from ?? tree.data?.head ?? ontoCommit;
-  const soFar = { from, tree: tree.data, committed: own.data?.committed === true };
+  const soFar = soFarOf(tree.data, own.data, looking);
   const plan = await planDone(ctx, looking, soFar);
   if (!plan.success) return plan;
   return succeeded({
     already: [...(tree.data === null ? [] : folderDone(looking, tree.data)), ...plan.data],
-    from,
+    from: soFar.from,
     made: own.data !== null,
   });
 };
