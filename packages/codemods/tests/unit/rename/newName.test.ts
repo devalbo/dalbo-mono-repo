@@ -73,9 +73,31 @@ describe("a name at a file's top", () => {
     };
 
     // Act
-    const { after } = await renamedOn(files, TOP);
+    const { answer, after } = await renamedOn(files, TOP);
 
     // Assert
+    expect(answer).toHaveProperty("schemaKeys", []);
     expect(after[USE]).toContain("{ opened: openedFor }");
+  });
+});
+
+describe("what a rename names for somebody to read", () => {
+  it("is a line once for each kind, however often the old name's there", async () => {
+    // Arrange
+    const files = {
+      [FILE]: OPENED,
+      [USE]:
+        '/** Is opened, and opened again. */\nexport const all = ["opened", "opened"]; // opened\n',
+    };
+
+    // Act
+    const { answer } = await renamedOn(files, TOP);
+
+    // Assert
+    expect(answer).toHaveProperty("mentions", [
+      { file: USE, line: 2, in: "string" },
+      { file: USE, line: 1, in: "comment" },
+      { file: USE, line: 2, in: "comment" },
+    ]);
   });
 });

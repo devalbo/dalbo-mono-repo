@@ -43,8 +43,10 @@ describe("what a move says", () => {
     // Assert
     expect(report.mentions).toStrictEqual([{ file: USE, line: 3, in: "string" }]);
   });
+});
 
-  it("names a line once, where it's an old path both as it's said and by where it comes to", async () => {
+describe("a line that says an old path more than once", () => {
+  it("is named once, where it's an old path both as it's said and by where it comes to", async () => {
     // Arrange
     const files: Files = {
       [FROM]: ONE,
@@ -56,5 +58,21 @@ describe("what a move says", () => {
 
     // Assert
     expect(report.mentions).toStrictEqual([{ file: USE, line: 2, in: "string" }]);
+  });
+
+  it("is named for each kind, where it's in a string there and in a comment", async () => {
+    // Arrange
+    const files: Files = {
+      [FROM]: ONE,
+      [USE]: 'export const at = "src/one.ts"; // src/one.ts, and src/one.ts\n',
+    };
+
+    // Act
+    const { report } = await movedWith(files, MOVES, C);
+
+    // Assert
+    expect(report.mentions).toHaveLength(2);
+    expect(report.mentions).toContainEqual({ file: USE, line: 1, in: "string" });
+    expect(report.mentions).toContainEqual({ file: USE, line: 1, in: "comment" });
   });
 });
