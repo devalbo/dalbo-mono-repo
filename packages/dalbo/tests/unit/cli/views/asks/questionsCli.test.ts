@@ -97,10 +97,12 @@ describe("dalbo view questions, with nothing to read", () => {
 
   it("is refused with no JSON store, and outside a repo", async () => {
     // Arrange
-    const [none, outside] = [await txWorld("sqlite"), workspace({ files: {} })];
+    const none = await txWorld("sqlite");
+    const outside = workspace({ files: {} });
 
     // Act
-    const ran = [await cli(none, "view", "questions"), await cli(outside, "view", "questions")];
+    const told = await cli(none, "view", "questions");
+    const ran = [told, await cli(outside, "view", "questions")];
 
     // Assert
     expect(ran.map(({ code }) => code)).toEqual([2, 2]);

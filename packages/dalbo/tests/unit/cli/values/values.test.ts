@@ -42,9 +42,8 @@ describe("a value dalbo can't read", () => {
 
   it("says what a value is, for an option or an argument that isn't a list", async () => {
     // Act, Assert
-    expect(
-      (await cli(workspace(), "slice", "add", "--name", "x", "--author", "Not An Agent")).printed,
-    ).toEqual([
+    const told = await cli(workspace(), "slice", "add", "--name", "x", "--author", "Not An Agent");
+    expect(told.printed).toEqual([
       "dalbo: VALUE_INVALID: --author: Not An Agent can't be read as AGENT\n  an agent is lowercase letters, digits and dashes",
     ]);
     expect((await cli(workspace(), "relay", "--port", "0")).printed).toEqual([
@@ -84,7 +83,8 @@ describe("relay's port read as digits, with no leading zero (slice-012b, Design 
     "refuses %j in dalbo's words",
     async (port) => {
       // Act, Assert
-      expect((await cli(workspace(), "relay", "--port", port)).printed).toEqual([
+      const told = await cli(workspace(), "relay", "--port", port);
+      expect(told.printed).toEqual([
         `dalbo: VALUE_INVALID: --port: ${port} can't be read as PORT\n  a port is a whole number from 1 to 65535`,
       ]);
     },
@@ -97,8 +97,10 @@ describe("relay's port read as digits, with no leading zero (slice-012b, Design 
 });
 
 /** What `slices` says of a relay's address it refuses. */
-const refused = async (address: Word) =>
-  (await cli(workspace(), "slices", "--author", "devalbo", "--relay", address)).printed;
+const refused = async (address: Word) => {
+  const told = await cli(workspace(), "slices", "--author", "devalbo", "--relay", address);
+  return told.printed;
+};
 
 /** A refusal of a relay's address, and why. */
 const said = (address: Word, why: Word) =>
@@ -107,7 +109,8 @@ const said = (address: Word, why: Word) =>
 describe("a relay's address as Evolu takes it (slice-012b, Design 10)", () => {
   it("refuses one the URL standard writes otherwise, naming how it's written", async () => {
     // Act, Assert
-    expect(await refused(wsAt("localhost:4499"))).toEqual([
+    const refusal = await refused(wsAt("localhost:4499"));
+    expect(refusal).toEqual([
       joined(
         "dalbo: VALUE_INVALID: --relay: w",
         "s://localhost:4499 can't be read as URL\n  give it as the URL standard writes it: w",
@@ -134,7 +137,8 @@ describe("a relay's address as Evolu takes it (slice-012b, Design 10)", () => {
       wsAt("localhost:4499/#x"),
       wsAt("localhost:0/"),
     ]) {
-      expect(await refused(address)).toEqual([said(address, parts)]);
+      const refusal = await refused(address);
+      expect(refusal).toEqual([said(address, parts)]);
     }
     expect(await refused("http://localhost:4499/")).toEqual([
       said("http://localhost:4499/", "a relay's address is a ws:// or wss:// URL"),

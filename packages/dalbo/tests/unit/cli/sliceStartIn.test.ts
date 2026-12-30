@@ -47,7 +47,8 @@ describe("what a start by --in says", () => {
     const main = at.git.branches.get(MAIN);
 
     // Act
-    const { code, printed } = said(at, await byIn(at));
+    const by = await byIn(at);
+    const { code, printed } = said(at, by);
 
     // Assert
     expect(code).toBe(0);
@@ -65,7 +66,8 @@ describe("what a start by --in says", () => {
     const at = await withPart();
 
     // Act
-    const { printed } = said(at, await purposeIn(at, PART, path(`${FOLDER}-part`)), PART, {
+    const purpose = await purposeIn(at, PART, path(`${FOLDER}-part`));
+    const { printed } = said(at, purpose, PART, {
       purpose: "verification",
     });
 
@@ -81,7 +83,8 @@ describe("what a start by --in says of the install", () => {
     const at = await world();
 
     // Act
-    const { code, printed } = said(at, await byIn(at, START, { install: null }), id("slice-001"), {
+    const by = await byIn(at, START, { install: null });
+    const { code, printed } = said(at, by, id("slice-001"), {
       install: null,
     });
 
@@ -101,7 +104,8 @@ describe("what a start by --in says, stopped", () => {
     at.git.failAt("git", "add");
 
     // Act
-    const stopped = said(at, await byIn(at));
+    const by = await byIn(at);
+    const stopped = said(at, by);
     at.git.grow(MAIN, new Map());
     const again = said(at, await byIn(at));
 

@@ -50,7 +50,8 @@ describe("dalbo facts copy", () => {
     fake.rows.sqlite.set(idOf(mine, DEVALBO), { fact: mine, author: DEVALBO });
 
     // Act, Assert
-    expect(await cli(fake, ...COPY)).toEqual({
+    const told = await cli(fake, ...COPY);
+    expect(told).toEqual({
       code: 0,
       printed: [
         `dalbo: copied sliceAdded slice-001 ${short(theirs, OTHER)} to sqlite`,
@@ -74,7 +75,8 @@ describe("dalbo facts copy: what it leaves, and whose databases it reads", () =>
     fake.rows.sqlite.set(idOf(nobodys, null), { fact: nobodys, author: null });
 
     // Act, Assert
-    expect(await cli(fake, ...COPY)).toEqual({
+    const told = await cli(fake, ...COPY);
+    expect(told).toEqual({
       code: 0,
       printed: [
         `dalbo: sliceAdded slice-009 ${short(nobodys, null)} isn't in evolu, and has no author, so no Evolu database takes it\n  start the stores again, as a store gone wrong is`,
@@ -91,7 +93,8 @@ describe("dalbo facts copy: what it leaves, and whose databases it reads", () =>
     fake.rows.evolu.set(idOf(nobodys, null), { fact: nobodys, author: null });
 
     // Act, Assert
-    expect((await cli(fake, ...COPY)).printed).toEqual([
+    const told = await cli(fake, ...COPY);
+    expect(told.printed).toEqual([
       `dalbo: sliceAdded slice-001 ${short(nobodys, null)} isn't in sqlite, and has no author, so SQLite won't take it as anyone's\n  start the stores again, as a store gone wrong is`,
     ]);
     expect(fake.opened.map(({ choice }) => `${choice.kind} ${choice.author}`)).toEqual([
@@ -106,6 +109,7 @@ describe("dalbo facts copy: what it leaves, and whose databases it reads", () =>
     const fake = fakeContext({ files: workspaceFiles() });
 
     // Act, Assert
-    expect((await cli(fake, ...COPY)).printed[0]).toMatch(/^dalbo: AUTHOR_REQUIRED: /u);
+    const told = await cli(fake, ...COPY);
+    expect(told.printed[0]).toMatch(/^dalbo: AUTHOR_REQUIRED: /u);
   });
 });

@@ -33,7 +33,8 @@ describe("dalbo's command line: slice assign --owner", () => {
     await cli(fake, ...owner, "--author", "devalbo");
 
     // Assert
-    expect((await cli(fake, "slices")).printed[0]).toContain("  -  clanker-d-albo-1  ");
+    const told = await cli(fake, "slices");
+    expect(told.printed[0]).toContain("  -  clanker-d-albo-1  ");
 
     // Arrange
     const bare = ["slice", "assign", "slice-001", "clanker-d-albo-1", "--author", "devalbo"];
@@ -184,6 +185,7 @@ describe("dalbo's command line: slice add --owner (slice-012c, item 160)", () =>
     ]);
 
     // Act, Assert
-    expect((await cli(fake, "slices")).printed[0]).toContain("  -  clanker-d-albo-1  ");
+    const told = await cli(fake, "slices");
+    expect(told.printed[0]).toContain("  -  clanker-d-albo-1  ");
   });
 });

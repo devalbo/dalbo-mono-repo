@@ -16,7 +16,8 @@ const world = async (options: Parameters<typeof workspace>[0]) => {
   return fake;
 };
 const gridTop = async (options: Parameters<typeof workspace>[0]) => {
-  const { printed } = await cli(await world(options), "view", "roadmap", "--show-grid");
+  const at = await world(options);
+  const { printed } = await cli(at, "view", "roadmap", "--show-grid");
   return printed.join("\n").split("\n")[0]?.length;
 };
 
@@ -33,7 +34,8 @@ describe("dalbo view", () => {
 
   it("reads this repo's slices", async () => {
     // Act
-    const { code, printed } = await cli(await world({}), "view", "roadmap");
+    const at = await world({});
+    const { code, printed } = await cli(at, "view", "roadmap");
 
     // Assert
     expect(code).toBe(0);
@@ -74,7 +76,8 @@ describe("what doesn't go together", () => {
     ],
   ])("%j is a usage error", async (words, said) => {
     // Act
-    const { code, printed } = await cli(await world({}), "view", "roadmap", ...words);
+    const at = await world({});
+    const { code, printed } = await cli(at, "view", "roadmap", ...words);
 
     // Assert
     expect(code).toBe(2);

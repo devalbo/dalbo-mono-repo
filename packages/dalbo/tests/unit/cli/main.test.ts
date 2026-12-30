@@ -88,10 +88,19 @@ describe("dalbo's command line: validation's commands, refused", () => {
     for (const args of [ADD, ASSIGN, setTo("building")]) await cli(fake, ...args);
 
     // Act, Assert
-    expect(
-      (await cli(fake, "slice", "set", "slice-999", "--state", "building", "--author", "devalbo"))
-        .printed,
-    ).toEqual(["dalbo: SLICE_NOT_FOUND: no slice slice-999\n  add it before setting it"]);
+    const told = await cli(
+      fake,
+      "slice",
+      "set",
+      "slice-999",
+      "--state",
+      "building",
+      "--author",
+      "devalbo",
+    );
+    expect(told.printed).toEqual([
+      "dalbo: SLICE_NOT_FOUND: no slice slice-999\n  add it before setting it",
+    ]);
     await expect(cli(fake, ...setTo("landed-on-parent"))).resolves.toEqual({
       code: 2,
       printed: [
@@ -149,7 +158,8 @@ describe("dalbo's command line: what slices shows", () => {
     );
 
     // Act, Assert
-    expect((await cli(fake, "slices", "--owner", "devalbo")).printed).toEqual([
+    const told = await cli(fake, "slices", "--owner", "devalbo");
+    expect(told.printed).toEqual([
       "  slice-001a  -  devalbo  a part  part of slice-001  note: halfway",
     ]);
     expect((await cli(fake, "slices", "--state", "building")).printed).toEqual([
@@ -167,7 +177,8 @@ describe("dalbo's command line: the same said twice", () => {
     await cli(fake, ...ASSIGN);
 
     // Act, Assert
-    expect((await cli(fake, ...ASSIGN)).printed[0]).toMatch(/ \(already there\)$/u);
+    const told = await cli(fake, ...ASSIGN);
+    expect(told.printed[0]).toMatch(/ \(already there\)$/u);
   });
 });
 
@@ -232,7 +243,8 @@ describe("dalbo's command line: refusals", () => {
     expect(badAuthor.printed[0]).toMatch(/^dalbo: .*Not An Agent.*an agent is lowercase letters/su);
 
     // Act, Assert
-    expect((await cli(fake, "slices", "--state", "done")).code).toBe(2);
+    const told = await cli(fake, "slices", "--state", "done");
+    expect(told.code).toBe(2);
   });
 });
 
@@ -242,7 +254,8 @@ describe("dalbo's command line: relay", () => {
     const fake = workspace();
 
     // Act, Assert
-    expect(await cli(fake, "relay")).toEqual({
+    const told = await cli(fake, "relay");
+    expect(told).toEqual({
       code: 0,
       printed: [`dalbo: relay at ${wsAt("localhost:4398/")}, until stopped`],
     });

@@ -90,7 +90,8 @@ describe("dalbo's command line: slices, after a start", () => {
     const { fake } = await startedOne();
 
     // Act, Assert
-    expect((await cli(fake, "slices")).printed).toEqual([
+    const told = await cli(fake, "slices");
+    expect(told.printed).toEqual([
       "slice-001  planned  -  promote the minimum from the archive  plan docs/dalbo/plans/slice-001-start-it.md\n  started, but branch slice-001-start-it isn't made\n    run the git commands below",
     ]);
     expect(fake.startsAsked.map((each) => each.branch)).toEqual([

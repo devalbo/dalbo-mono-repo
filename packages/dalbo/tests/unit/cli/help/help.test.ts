@@ -19,7 +19,8 @@ const rowsOf = <K extends FactType<DalboFacts>>(fake: Fake, type: K) =>
 /** The `commandRan` rows of `help`, once a write has drained the pending file. */
 const helpRuns = async (fake: Fake) => {
   await cli(fake, "slice", "add", "--name", "drain", "--author", "devalbo");
-  return (await rowsOf(fake, "commandRan")).filter(({ commandName }) => commandName === "help");
+  const rows = await rowsOf(fake, "commandRan");
+  return rows.filter(({ commandName }) => commandName === "help");
 };
 
 type OptionUse = (typeof CATALOG)["commands"][number]["options"][number];

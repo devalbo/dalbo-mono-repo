@@ -37,8 +37,14 @@ const logging = (evolu: "opens" | "fails") => {
   });
   const over = parityOver({
     ...facts,
-    openJson: async (judged, as) => logged("json", await facts.openJson(judged, as)),
-    openSqlite: async (judged, as) => logged("sqlite", await facts.openSqlite(judged, as)),
+    openJson: async (judged, as) => {
+      const json = await facts.openJson(judged, as);
+      return logged("json", json);
+    },
+    openSqlite: async (judged, as) => {
+      const sqlite = await facts.openSqlite(judged, as);
+      return logged("sqlite", sqlite);
+    },
     openEvolu: async (judged, as) => {
       if (evolu === "fails") throw new Error("evolu's open");
       return logged("evolu", await facts.openEvolu(judged, as));
