@@ -10,7 +10,7 @@ import { type ShownWords, shownWords } from "dalbo-brands";
 import type { Paint, Say, Style } from "#src/adapters/ports.ts";
 import type { CommandError } from "#src/commands/result.ts";
 import type { Signed } from "#src/commands/signing.ts";
-import { storesSaid } from "#src/facts/storesSaid.ts";
+import { storesSaid } from "dalbo-store-interface";
 import { depthOf, type SliceId } from "dalbo-facts";
 import type { SliceView } from "#src/commands/sliceView.ts";
 import { told } from "./told.ts";

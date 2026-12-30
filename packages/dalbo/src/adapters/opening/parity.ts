@@ -1,6 +1,27 @@
-import { devParityStore } from "#src/facts/devParityStore.ts";
+import {
+  type Combining,
+  devParityStore,
+  type LastStore,
+  type ParityParts,
+} from "dalbo-store-combined";
 import type { Facts } from "#src/adapters/ports.ts";
-import { JSONL_FS } from "dalbo-facts";
+import { type DalboFacts, JSONL_FS } from "dalbo-facts";
+import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
+
+/** The workspace's own refusal, which the JSON store meets as it reads what its pages are to have (slice-043). */
+const isNotTheStores = (thrown: Error): boolean => thrown instanceof ConfigInvalid;
+
+/** The stores opened. */
+interface Opened extends Omit<ParityParts<DalboFacts>, "last"> {
+  readonly evolu: LastStore<DalboFacts>["store"] | null;
+}
+
+/** They as one, said in the order `told`. Evolu keeps each author's facts in a database of their own, so only they can copy one into it. */
+const togetherOf = ({ evolu, ...first }: Opened, told: Omit<Combining, "isNotTheStores">) =>
+  devParityStore(
+    { ...first, last: evolu && { store: evolu, copiedBy: "its-author" } },
+    { ...told, isNotTheStores },
+  );
 
 /**
  * `facts` with `parity` opened over them (slice-002a2, Design 1), as `DevParityStore` over the
@@ -24,7 +45,7 @@ export const parityOver = (facts: Facts): Facts => ({
     const sqlite = holds.includes("sqlite")
       ? opened.use(await facts.openSqlite(judged, choice.author))
       : null;
-    // Asked under the folder's lock, before a journal is replayed: the config, then the list of the file that's open (Design 4).
+    // Asked under the folder's lock, before a journal is replayed, and before each write: the config, then the list of the file that's open (Design 4).
     const stillCurrent = async (): Promise<void> => {
       await choice.stillCurrent();
       await sqlite?.stillItsList();
@@ -40,6 +61,7 @@ export const parityOver = (facts: Facts): Facts => ({
       : null;
     // All open: they're the parity store's to close now.
     opened.move();
-    return devParityStore({ sqlite, evolu, json }, holds);
+    const told = { order: holds, locked: facts.lockedIn(judged.folder, choice.held), stillCurrent };
+    return togetherOf({ heldOpen: sqlite, takenBack: json, evolu }, told);
   },
 });

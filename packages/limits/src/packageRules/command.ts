@@ -15,14 +15,14 @@ export const USAGE = shownWords(
   "usage: node packages/limits/bin/packageRules.ts [<root>] [--json]",
 );
 
-export const packageRulesRun = (
+export const packageRulesRun = async (
   argv: Argv,
   portsAt: PortsAt,
   rules: readonly PackageRule[],
-): CheckReport => {
+): Promise<CheckReport> => {
   if (argv.length > 1) return unable([USAGE]);
   const { readText, listPaths } = portsAt(folderPathSchema.parse(argv[0] ?? "."));
-  const paths = listPaths();
+  const paths = await listPaths();
   if (paths === null) return unable([shownWords("✗ git couldn't list the root's files")]);
   const { read, unusable } = manifestsIn(packagesIn(paths), readText, manifestSchema);
   const root = readJson(readText, repoPathSchema.parse("package.json"), manifestSchema);

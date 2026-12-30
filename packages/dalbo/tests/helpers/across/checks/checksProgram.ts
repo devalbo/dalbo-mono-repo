@@ -40,7 +40,7 @@ process.exit(checks.includes(fails) ? 1 : 0);
 export const PARTED = "98f885d4b0c1d2e3f405162738495a6b7c8d9e0f";
 /** A git whose branch parted from its base at `PARTED`, with nothing changed since. */
 const GIT = `#!${process.execPath}
-if (process.argv[2] === "merge-base") process.stdout.write("${PARTED}\\n");
+if (process.argv.includes("merge-base")) process.stdout.write("${PARTED}\\n");
 `;
 
 const givenSchema = z.record(stepVariableSchema, stepWordSchema);

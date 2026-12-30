@@ -1,5 +1,6 @@
 import {
   gitBranches,
+  gitChangedSince,
   gitCheckpoints,
   gitHistory,
   gitTriedMerges,
@@ -8,7 +9,7 @@ import {
   runnerOver,
   startLooks,
 } from "dalbo-version-control-git";
-import type { DoSteps } from "dalbo-version-control";
+import type { DoSteps, ReadsVersions } from "dalbo-version-control";
 import type { Context, ContextVersions, Processes } from "#src/adapters/ports.ts";
 import { startsPrograms } from "./startsPrograms.ts";
 
@@ -20,11 +21,14 @@ import { startsPrograms } from "./startsPrograms.ts";
 /** All that's asked of it but a slice's branch, which somebody has to take the steps of. */
 export const gitAsked = (
   processes: Pick<Processes, "run">,
-): Omit<ContextVersions, "branches"> & Pick<Context, "checkpoints" | "merges"> => {
+): Omit<ContextVersions, "branches"> &
+  Pick<Context, "checkpoints" | "merges"> &
+  Pick<ReadsVersions, "changedSince"> => {
   const runner = runnerOver(startsPrograms(processes));
   return {
     workingFolder: gitWorkingFolder(runner),
     history: gitHistory(runner),
+    changedSince: gitChangedSince(runner),
     depths: { hashOf: hashOf(runner) },
     startLooks: startLooks(runner),
     checkpoints: gitCheckpoints(runner),

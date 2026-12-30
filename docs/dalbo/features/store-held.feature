@@ -171,17 +171,23 @@ Feature: Any number of dalbos, one store
         slice-001  -  -  first
         """
 
-    # The pair's lock is SQLite's, and Evolu takes none of its own there (the contract's C1).
+    # It went on until slice-062f, past a dalbo with Evolu alone open: every set of stores takes the folder's lock first now.
     @slice:033 @test-id:HELD-07c @store-setup:sqlite-and-evolu
-    Scenario: the folder's lock held, on SQLite and Evolu together: a write goes on
+    Scenario: the folder's lock held, on SQLite and Evolu together: a write is refused, and a read isn't
       Given dalbo waits 200 ms for a lock
       And another dalbo holds the store's folder
       When I run "pnpm dalbo slice add --name second --author devalbo"
-      Then it exits 0
+      Then it prints:
+        """
+        dalbo: STORE_LOCKED: another dalbo has been using the store at … for more than 0.2 s
+          who had it: a dalbo that left no note
+          run this again once it's done
+        """
+      And it exits 2
+      And nothing was written
       And slices lists:
         """
         slice-001  -  -  first
-        slice-002  -  -  second
         """
 
     @slice:033 @test-id:HELD-08 @store-setup:sqlite-only

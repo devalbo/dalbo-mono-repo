@@ -26,17 +26,22 @@ Everything that wants to know what's committed asks in dalbo's words, and one pa
 ## Done when
 
 - [x] **One package has the interface,** in dalbo's own words, and names no system. _Shown by:_ `packages/version-control/src/`, where `starts-git` finds only the refusal of a path with `.git` in it (`checkpoints.contract.ts`), listed for good.
-- [ ] **One package has git, and it's the only code that starts it,** but for a line a person typed in a block.
-- [ ] **Anything else that starts git, or imports git's package, fails `pnpm check`,** but the one place that puts the two together.
-- [ ] **The checks' packages use the same interface.**
 - [x] **Nothing dalbo does changes:** the same git commands are run for each thing asked. _Shown by:_ dalbo's unit tests over the scripted git, but for what Design 9 lists and the differences below; and a repo's twelve letters, the same as `main`'s in the six places Validation names.
 - [x] **Each thing the interface promises has a scenario that holds git to it,** in a real repo (devalbo, 2026-12-29T15:32:55.930Z). _Shown by:_ the 34 scenarios of `packages/version-control/shared-test`'s guarantees, VCS-01 to 34, in `packages/version-control-git/tests/features/`, each seen to fail with a fault planted in git's package; and `test-tags`, which fails for a guarantee with no scenario.
+
+### slice-066a's
+
+Three of slice-066's, which need step 5, so they're this subslice's to tick; slice-066 isn't done till they are (cl-vk7/952, cl-albo1/2492, cl-ops1/1486). devalbo, 2026-12-29T22:33:11.915Z: "if you need to create subslices because of discovered work, do so, just link it back to the source slice and reference/decision docs and messages".
+
+- [x] **One package has git, and it's the only code that starts it,** but for a line a person typed in a block. _Shown by:_ `starts-git`, whose list came down from 26 files to 12, each there for good with why.
+- [x] **Anything else that starts git, or imports git's package, fails `pnpm check`,** but the one place that puts the two together. _Shown by:_ git started by `brands`, git's package taken by `codemods`' own program, and given on by its `versions.ts`, each planted, and each refused.
+- [x] **The checks' packages use the same interface.** _Shown by:_ `bin/versions.ts`, in each of `limits`, `lint`, `vitest-preset` and `codemods`, the one file of the package that names git's; and `brands`, handed what it needs.
 
 ## Design and contracts
 
 ### The subslices
 
-Two, each signed by itself. **slice-066,** the two packages, dalbo on them, and the check, with the checks' files on its list. **A second, to be added:** the checks' packages on them, and the list empty. Each has a builder, and a reviewer who isn't the builder.
+Two, each signed by itself. **slice-066,** steps 1 to 4: the two packages, dalbo on them, the check, with the checks' files on its list, and the suite. **slice-066a,** step 5: the checks' packages on them, and the list empty but for what's there for good (devalbo, 2026-12-29T22:33:11.915Z: "if you need to create subslices because of discovered work, do so, just link it back to the source slice and reference/decision docs and messages"). Its page is `slices/slice-066a/idea.md` on `records`. slice-066 lands first, by itself, and stays open till slice-066a has landed (cl-ops1/1484). **slice-049b waits for both.**
 
 ### The design
 
@@ -229,11 +234,14 @@ The `limits` and `lint` checks, `pnpm quick` and `dalbo slices`, before and afte
 | 3    | `741d68e8`, `5b7155ac`, `fcfc5c72`                           | cl-vk7, by its tests                                    |                                                                                                               |
 | 1-3  | `26294f2d`                                                   | cl-rp1's review, 971                                    | three to mend: `steps` by a person's settings, a git that isn't there, and four ways past `starts-git` unsaid |
 | 4    | `020772e4`, `d4c10adf`, `2a9341e2`, `6d08292d`, and this one | cl-vk7, by 38 tests on real repos and 37 planted faults | two scenarios that let their faults by, both mended: VCS-09 and VCS-20                                        |
+| 5    | `850581b7` to `1c4d1cbd`                                     | cl-vk7, by the packages' tests and 28 planted faults    | two let by: one mended, one said                                                                              |
 
 - **Decided by the system, tried by hand:** `=== "git"`, a lookup by it and a `switch` are each refused by the compiler (TS2367, TS2538, TS2678), and showing it compiles. The other ways are `starts-git`'s own tests, `packages/limits/tests/unit/startsGit/ways.ts`.
 - **`whichRepo`, beside `main`'s dalbo at `6aed73c1`:** the same twelve letters in this repo, a worktree of it, `records`, a whole clone, one cut short at 5 commits, and one joined to an older root by `git replace --graft`.
 - **The suite's planted faults, 37, one at a time in a throwaway copy of `6d08292d`:** one for each scenario, and three for the TypeScript tests. 35 were caught. VCS-09's repo had no file still as its first commit had it, the one case where git writes its list for a look; and VCS-20's took the merge's words out by an ordinary commit, which git finds without looking in the merge. With both mended, the right code passes and both faults are caught.
-- **Not done in this part:** each `--json` before and after, and the timings, go with step 5, where the checkers move. No run was made for its times alone.
+- **Step 5's planted faults, 28, one at a time, all but one in throwaway copies of `ba9fc6e4` and `3f5a01e6`:** 26 were caught. One gave a check no files where they couldn't be listed, and `folder-sizes` passed; there's a test by the real program now, and it's caught (`1c4d1cbd`). One is let by still: a row of `starts-git`'s list with no why in `forGood`. A new row is a raise, so it needs devalbo's approval whether it has a why or not.
+- **Every checker's `--json`, step 5's beside the code before it:** the same but for what was meant to change: `starts-git`'s rows, `lint-counts` lower, and how many files there are. It's how a pair of names spelled twice was found. `counts:keep` kept all 23 at `3f5a01e6`; dalbo's `testsKept.ts` says word for word what it did.
+- **In steps 1 to 4:** each `--json` before and after, and the timings, go with step 5, where the checkers move. No run was made for its times alone.
 
 ## What went differently from the plan, and why
 
@@ -254,7 +262,20 @@ The `limits` and `lint` checks, `pnpm quick` and `dalbo slices`, before and afte
 - **`./node` has `startsPrograms`,** as the contract says it should, in the package's `bin/`, where the lint lets a program be started. The suite starts git by it, and step 5's checks will.
 - **A guarantee's scenario may have `<system>: ` before its words,** beside `<store>: `: `test-tags` had the stores' alone.
 - **Two real repos are TypeScript tests,** asked for by cl-rp1 (979): a branch that begins at a root, and a checkpoint of a submodule that moved. Each is of git's own, and no promise of any system's.
+- **Every row of every approved list is approved now, raised or not** (devalbo, 2026-12-29T20:24:32.585Z: "yes"), which the plan hadn't. The secrets scan's 46 old rows, with a day alone, have noon of it (devalbo, 2026-12-29T22:38:48.088Z: "yes"). So slice-047d's test that let such a row be is turned round.
+- **Design 10 moves no words to `brands`:** it named four, and version control takes nine from `facts`, so four would have mended nothing (cl-albo1/2476).
 - **`static-checks.sh`, on `records`, doesn't run `starts-git` or `part-rules`,** so both were run by name.
+
+**In slice-066a:**
+
+- **`printReport` asks through one function, `readAtOf`, in `packages/version-control`,** and a run of `dalbo check` asks by it too, where it had the same question written out. `closed-sets-spelled-once` found the second spelling.
+- **Listing the files a check reads is asked and waited for,** so every checker's command is `async` now.
+- **23 programs print a result, and not 21,** as Design 6 counted them.
+- **`quick --base`, and its tests-kept, take a branch's name alone.** A commit's hash or `origin/main` worked before: the interface has `partedFrom` a branch.
+- **The daily of the smells tells four of slice-066's own commits otherwise than it did:** `db8c58ec`, `985cef91`, `2a9341e2` and `6d08292d`. `workingFolder.ts` now decides which files are counted, so a commit that changes it may have moved a count by that.
+- **`gitList.ts`, `git.ts` in `tests:kept`, imports' `versions.ts` and codemods' `committed.ts` are gone, with their tests:** each read what git prints, which git's package does, and its tests and the suite try.
+- **No test ran a codemod with `--write`,** the one time it asks what's committed. One does now, over a stand-in; and by hand, in a throwaway clone, it refuses a file that's new, ignored or added and not committed, and changes one that's committed.
+- **The small repo that lint's tests make has a `.gitignore`.** Without one `oxlint --print-config` went round every link between our packages, and the new ones made it past the tests' limit with others at work: 76 s of the system's time for one test, and 1 s with it.
 
 ## Closeout
 
@@ -276,4 +297,6 @@ The `limits` and `lint` checks, `pnpm quick` and `dalbo slices`, before and afte
 - **2026-12-29T16:52:37.603Z:** approved by devalbo. In cl-ops1's build queue.
 - **2026-12-29T16:54:47.858Z:** jujutsu's and fossil's rows go in now, by devalbo's word, tagged `not-built:` (ask 272).
 - **2026-12-29:** steps 1 to 3 signed off by cl-rp1, at `8a270abd`; step 4, the suite, built.
-- **Next:** step 4's review; then step 5, as its second part, which cl-albo1 is asked to have added (cl-vk7/942).
+- **2026-12-29:** step 4 signed off by cl-rp1 (992), and steps 1 to 4 joined to the open candidate as they were signed off.
+- **2026-12-29, slice-066a:** step 5, each package's checks moved in a commit of its own: `limits`, `lint`, `vitest-preset`, `brands`, `codemods`, then dalbo's own `testsKept.ts`.
+- **Next:** slice-066a's planted faults, its hand-off, and cl-rv1's review.

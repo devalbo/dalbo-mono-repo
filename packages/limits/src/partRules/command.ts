@@ -45,10 +45,18 @@ const rootOf = (argv: Argv): FolderPath | null => {
   return more.length > 0 || given.startsWith("-") ? null : folderPathSchema.parse(given);
 };
 
-export const partRulesRun = (argv: Argv, ports: PartPorts, tables: PartTables): CheckReport => {
+export const partRulesRun = async (
+  argv: Argv,
+  ports: PartPorts,
+  tables: PartTables,
+): Promise<CheckReport> => {
   const root = rootOf(argv);
   if (root === null) return unable([USAGE]);
-  const read = lookedAt(ports.portsAt(root), (files) => ports.lintAt(root, files), tables.parts);
+  const read = await lookedAt(
+    ports.portsAt(root),
+    (files) => ports.lintAt(root, files),
+    tables.parts,
+  );
   if (read.is === "not-read") return read.report;
   return bothOf(
     partRulesReport(read.looked, tables.parts),

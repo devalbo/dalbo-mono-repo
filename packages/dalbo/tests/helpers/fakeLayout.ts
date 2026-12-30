@@ -6,6 +6,7 @@ import {
   type StoreFolder,
   storeFolderSchema,
   holdLock,
+  lockedOver,
   type LockHold,
   type LockPort,
   type FactId,
@@ -224,6 +225,8 @@ export const fakeLayout = (
         options.underLock?.(layout);
         return holdLock(lock, timedBy(steppedClock()), folder, body, TEN_SECONDS);
       },
+      lockedIn: (folder, held) =>
+        lockedOver({ folder, held, lock, timing: timedBy(steppedClock()), lockWait: TEN_SECONDS }),
       make: fakeMake(layout),
       fillSqlite: fakeFill(layout),
       makeJson: fakeMakeJson(options, layout),

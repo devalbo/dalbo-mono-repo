@@ -4,14 +4,13 @@ import { type ShownWords, shownWords } from "dalbo-brands";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
 import { type ToolArg, toolArgSchema } from "#src/adapters/ports.ts";
-import { type KeptRepo, keptRepo, recordsIn, testsKept } from "./keptRepo.ts";
+import { type KeptRepo, keptRepo, landingLogged, recordsIn, testsKept } from "./keptRepo.ts";
 
 /** `pnpm tests:kept <folder>`, run for real on a small repo that isn't this one (slice-047f, Design 5). */
 
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 const [FIRST, SECOND, THIRD] = ["a".repeat(40), "b".repeat(40), "c".repeat(40)];
-const MARK = "\u001E";
 const ONE = "packages/one/tests/unit/one.test.ts";
 const TWO = "packages/two/tests/unit/two.test.ts";
 const CONFIG = `export default { test: { include: ["tests/**/*.test.ts"] } };`;
@@ -36,7 +35,7 @@ const repoOf = (): KeptRepo => {
 const wordsFor = ({ records, root }: KeptRepo): readonly ToolArg[] =>
   [records, root].map((word) => toolArgSchema.parse(word));
 /** A repo whose first landing has its record, the second then landed with a test gone. */
-const afterFirst = async (log = `${MARK}${SECOND} slice-002 takes one out\n\n${ONE}\n`) => {
+const afterFirst = async (log = landingLogged(SECOND, "slice-002 takes one out", ONE)) => {
   const repo = repoOf();
   expect(await testsKept(repo, ...wordsFor(repo))).toMatchObject({ exit: "0", refused: "" });
   const before = recordsIn(repo);
@@ -58,7 +57,7 @@ describe("pnpm tests:kept, the first time", () => {
     expect(said).toMatch(/3 tests at aaaaaaaa.*none were kept/u);
     expect(said).not.toContain("gone from");
     expect([...recordsIn(repo).keys()]).toEqual([`landings/${FIRST}.json`, "tests.json"]);
-    expect(repo.asked()).toBe("status --porcelain --untracked-files=all -- .\nrev-parse HEAD\n");
+    expect(repo.asked()).toMatch(/^[^\n]* status [^\n]*\nrev-parse HEAD\n$/u);
     for (const name of ["one", "two"])
       expect(existsSync(join(repo.root, "packages", name, "ran.txt"))).toBe(false);
   });
@@ -91,8 +90,8 @@ describe("pnpm tests:kept, at the next landing", () => {
 
     // Assert
     const asked = repo.asked().trimEnd().split("\n").at(-1);
-    expect(asked).toContain(`${FIRST}..${SECOND}`);
-    for (const word of ["--first-parent", "--diff-merges=first-parent", "core.quotepath=off"])
+    expect(asked).toContain(`${FIRST}..HEAD`);
+    for (const word of ["--first-parent", "--diff-merges=first-parent"])
       expect(asked).toContain(word);
   });
 });
@@ -116,8 +115,8 @@ describe("pnpm tests:kept, where a landing has its record, or hasn't", () => {
 
   it("names a landing that went by with no record of its own", async () => {
     // Arrange
-    const passed = `${MARK}${THIRD} slice-002 went by\n\n${ONE}\n`;
-    const { repo } = await afterFirst(`${MARK}${SECOND} slice-003 lands\n\n${TWO}\n${passed}`);
+    const passed = landingLogged(THIRD, "slice-002 went by", ONE);
+    const { repo } = await afterFirst(`${landingLogged(SECOND, "slice-003 lands", TWO)}${passed}`);
 
     // Act
     const { said } = await testsKept(repo, ...wordsFor(repo));
@@ -151,9 +150,9 @@ const REFUSALS: readonly Refusal[] = [
   },
   {
     how: shownWords("a file isn't committed"),
-    says: /not committed.*\n\?\? packages\/one\/tests\/unit\/new\.test\.ts/u,
+    says: /not committed.*\npackages\/one\/tests\/unit\/new\.test\.ts/u,
     breaks: ({ write }: KeptRepo) => {
-      write("../git/status.txt", "?? packages/one/tests/unit/new.test.ts\n");
+      write("../git/status.txt", "?? packages/one/tests/unit/new.test.ts\0");
     },
   },
   {
@@ -177,7 +176,7 @@ describe("pnpm tests:kept, with its records in the repo", () => {
     // Assert
     expect(exit).toBe("0");
     expect(repo.asked()).toContain(
-      "-- . :(exclude)docs/tests/tests.json :(exclude)docs/tests/landings\n",
+      ":(top,literal,exclude)docs/tests/tests.json :(top,literal,exclude)docs/tests/landings\n",
     );
   });
 });

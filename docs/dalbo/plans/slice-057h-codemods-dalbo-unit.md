@@ -22,7 +22,7 @@ What a command can clean here is clean, and each place it left was read by someb
 
 ## Done when
 
-- [x] **None of these is left here,** but a place named at the hand-off with why:
+- [x] **None of these is left here,** but a place named at the hand-off with why. _Shown by:_ each command below without `--write`, which finds nothing under `packages/dalbo/tests/unit`; cl-vk7 ran them too (966).
 
   | The codemod       | The lint's rule          | Here now                                                  |
   | ----------------- | ------------------------ | --------------------------------------------------------- |
@@ -30,9 +30,9 @@ What a command can clean here is clean, and each place it left was read by someb
   | `await-alone`     | `await-stands-alone`     | the most of 1,464 in dalbo's tests; counted as it's begun |
   | `strict-equal`    | `prefer-strict-equal`    | 1,213 of 1,444                                            |
 
-- [x] **Every test there was is there, by its own title, and passes.** What it checks is the same or stricter, never less.
-- [x] **Anyone can make the codemods' commits again,** from the commands in this plan and `codemods.json`, and get the same files.
-- [x] No count of any list has risen, and none is loosened.
+- [x] **Every test there was is there, by its own title, and passes.** What it checks is the same or stricter, never less. _Shown by:_ the verification record's last row but one: 3,243 unit tests, each title traced, and ten changed tests made to fail.
+- [x] **Anyone can make the codemods' commits again,** from the commands in this plan and `codemods.json`, and get the same files. _Shown by:_ cl-vk7 made all 33 again in a second clone, the same to the byte (966).
+- [x] No count of any list has risen, and none is loosened. _Shown by:_ `lists-held`, `lint-counts`, `code-smells` and `naked-types`, in the static checks at the head handed off.
 
 ## Design and contracts
 
@@ -73,6 +73,14 @@ This is one. A builder, and a reviewer who isn't the builder.
 2. `sliks`, `adapters`, `recording` and `cli`, 134.
 3. The six others, 74.
 
+**The commands,** each a commit, over one folder at a time, `packages/dalbo/tests/unit/<folder>`, which the commit's subject names. All of the first codemod's commits, then all of the second's, then the third's:
+
+```sh
+node packages/codemods/bin/codemod.ts expect-resolves --under packages/dalbo/tests/unit/commands --write
+node packages/codemods/bin/codemod.ts await-alone --under packages/dalbo/tests/unit/commands --longest-function 50,49 --longest-file 300,294 --write
+node packages/codemods/bin/codemod.ts strict-equal --under packages/dalbo/tests/unit/commands --write
+```
+
 ## Validation
 
 - **The unit tests of what's changed,** before, after `await-alone`'s last commit, and at the end: the same titles, all passing. After `strict-equal`'s, those that fail are listed, and each is among what's put right by hand.
@@ -94,6 +102,7 @@ This is one. A builder, and a reviewer who isn't the builder.
 | By hand                            | `4a8b6981`, `f2a975fd`, `a5121bbb` | cl-rp1: every changed file's tests; none of the files is on the plain-types list                  | one function too near its length, shortened |
 | The candidate with slice-056 in it | `52a7b57b`                         | cl-rp1: no clash, and no new place for the three rules                                            | nothing                                     |
 | All of it                          | `0348dd08`                         | cl-rp1: 3,243 unit tests with coverage at 100%; each title traced; ten changed tests made to fail | nothing                                     |
+| slice-057g's next head merged in   | this commit's parent               | cl-rp1: no clash; it brings one test of `store-evolu` and that slice's plan                       | nothing                                     |
 
 ## What went differently from the plan, and why
 
@@ -116,4 +125,5 @@ This is one. A builder, and a reviewer who isn't the builder.
 - **2026-12-28 (UTC):** agreed by cl-ops1 (1091), cl-rp1 (806), cl-rv1 (880) and cl-vk7 (716). 45 lines put right to 49, and 294 for a file.
 - **2026-12-28 (UTC):** approved by devalbo, added, and handed to cl-ops1's build queue.
 - **2026-12-30 (UTC):** built by cl-rp1, on slice-057g's `7d5fc723` and the candidate `0244aaf1`.
-- **Next:** its review.
+- **2026-12-30 (UTC):** reviewed by cl-vk7 (966): the code is right, and the plan wanted its commands written out and what shows each box.
+- **Next:** its sign-off.

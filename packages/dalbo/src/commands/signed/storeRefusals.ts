@@ -1,6 +1,6 @@
 import { lineBreak, message } from "@optique/core/message";
 import { type ShownWords, shownWords } from "dalbo-brands";
-import type { ParityGap, StoreParityError } from "#src/facts/parity/gaps.ts";
+import type { ParityGap, StoreParityError } from "dalbo-store-interface";
 import { type RowAt, rowAt, rowRefusedIn, whyOf } from "dalbo-facts";
 import type { CommandError, Refused } from "#src/commands/result.ts";
 import type { SignedAs } from "#src/commands/storeAccess.ts";

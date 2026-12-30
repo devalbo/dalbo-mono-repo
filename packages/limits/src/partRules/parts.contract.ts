@@ -75,7 +75,12 @@ export interface LookedAt {
 /** What was looked at, judged. */
 export type PartRulesReport = (looked: LookedAt, table: PartTable) => CheckReport;
 
-const STORES = ["dalbo-store-evolu", "dalbo-store-json", "dalbo-store-sqlite"];
+const STORES = [
+  "dalbo-store-combined",
+  "dalbo-store-evolu",
+  "dalbo-store-json",
+  "dalbo-store-sqlite",
+];
 /** What's asked of a store is `dalbo-store-interface`'s since slice-062a, so every part may use it (cl-vk7/813); and what's asked of version control, `dalbo-version-control`'s (slice-066). */
 const COMMON = ["dalbo-brands", "dalbo-facts", "dalbo-store-interface", "dalbo-version-control"];
 const GIT = "dalbo-version-control-git";
@@ -99,6 +104,11 @@ export const PART_TABLE: PartTable = partTableSchema.parse({
     { folder: "packages/dalbo/src/secrets", uses: COMMON },
     { folder: "packages/dalbo/src/sliks", uses: COMMON },
     { folder: "packages/dalbo/src/workspace", uses: COMMON },
+    // Given its stores: it knows none of their packages (slice-062f).
+    {
+      folder: "packages/store-combined/src",
+      uses: ["dalbo-brands", "dalbo-facts", "dalbo-store-interface"],
+    },
   ],
   mayWorkOut: [
     {

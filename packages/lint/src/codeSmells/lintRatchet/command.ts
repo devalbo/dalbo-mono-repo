@@ -54,13 +54,13 @@ const couldntLook = (why: ShownWords): readonly ShownWords[] =>
     shownWords(line),
   );
 
-const countedAt = <List extends LintList | null>(
+const countedAt = async <List extends LintList | null>(
   ports: LintPorts,
   root: FolderPath,
   listIn: (readText: Ports["readText"]) => JsonRead<List>,
-): Counted<List> | NotRead => {
+): Promise<Counted<List> | NotRead> => {
   const { readText, listPaths } = ports.portsAt(root);
-  const paths = listPaths();
+  const paths = await listPaths();
   if (paths === null) return notRead(shownWords("✗ git couldn't list the root's files"));
   const list = listIn(readText);
   if (list.kind === "unusable") return notRead(shownWords(`✗ ${list.why}`));
@@ -74,10 +74,10 @@ const countedAt = <List extends LintList | null>(
 const listThere = (readText: Ports["readText"]): JsonRead<LintList> =>
   readJson(readText, LINT_LIST_FILE, lintListSchema);
 
-export const lintRatchetRun = (argv: Argv, ports: LintPorts): CheckReport => {
+export const lintRatchetRun = async (argv: Argv, ports: LintPorts): Promise<CheckReport> => {
   const root = rootAsked(argv);
   if (root === null) return unable([LINT_USAGE]);
-  const counted = countedAt(ports, root, listThere);
+  const counted = await countedAt(ports, root, listThere);
   if (counted.is === "not-read") return counted.report;
   const { sites, now, later } = counted.found;
   return alsoLater(lintJudged(sites, now, counted.list), later);
@@ -108,8 +108,8 @@ const nextOf = (
 };
 
 /** The list written at today's counts, or why it's as it was. */
-export const lintToday: ListBrought<LintPorts> = ({ root, approval, write }, ports) => {
-  const counted = countedAt<LintList | null>(ports, root, (readText) =>
+export const lintToday: ListBrought<LintPorts> = async ({ root, approval, write }, ports) => {
+  const counted = await countedAt<LintList | null>(ports, root, (readText) =>
     readText(LINT_LIST_FILE) === null ? { kind: "read", value: null } : listThere(readText),
   );
   if (counted.is === "not-read") return counted.report;

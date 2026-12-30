@@ -14,7 +14,7 @@ import { type CheckReport, repoPathSchema } from "#src/report.ts";
 export const storeWordSchema = z.enum(["sqlite", "evolu", "jsonl-fs", "parity", "trio"]);
 
 /** `it-stays`, for one that names no store, or that says one as a person would. */
-export const tillSchema = z.enum(["slice-062f", "it-stays"]);
+export const tillSchema = z.enum(["slice-062h", "it-stays"]);
 
 /** What's let by: one file, or all in a folder, by its whole path. A row that lets by nothing, its file or folder gone or with no finding in it, is refused by its `at`. */
 export const letBySchema = z.strictObject({
@@ -64,37 +64,37 @@ const A_LOCKS_NAME = "sqlite is a lock's name here, and not a store's";
 export const STORE_NAMED_TABLE: StoreNamedTable = storeNamedTableSchema.parse([
   {
     at: "packages/dalbo/src/adapters",
-    till: "slice-062f",
+    till: "slice-062h",
     why: "it opens the stores",
   },
   {
     at: "packages/dalbo/src/facts",
-    till: "slice-062f",
-    why: "it holds the stores together, which slice-062f makes a package",
+    till: "slice-062h",
+    why: "it makes, judges, copies and brings up a store's folder, store by store",
   },
   {
     at: "packages/dalbo/src/commands/store",
-    till: "slice-062f",
+    till: "slice-062h",
     why: "it makes stores and brings them up, and every command opens its store by it",
   },
   {
     at: "packages/dalbo/src/commands/copying",
-    till: "slice-062f",
+    till: "slice-062h",
     why: "it copies one store to another",
   },
   {
     at: "packages/dalbo/src/cli/initCli.ts",
-    till: "slice-062f",
+    till: "slice-062h",
     why: "it says what making a store did",
   },
   {
     at: "packages/dalbo/src/cli/factsCli.ts",
-    till: "slice-062f",
+    till: "slice-062h",
     why: "it says what copying the stores did",
   },
   {
     at: "packages/dalbo/src/cli/migrateCli.ts",
-    till: "slice-062f",
+    till: "slice-062h",
     why: "it says what bringing the stores up did",
   },
   { at: "packages/dalbo/src/recording/usage/lockTimes.ts", till: "it-stays", why: A_LOCKS_NAME },

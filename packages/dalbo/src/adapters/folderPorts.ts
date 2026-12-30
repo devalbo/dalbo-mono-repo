@@ -4,6 +4,7 @@ import type {
   Agent,
   Clock,
   LockHold,
+  Locked,
   RelayAddress,
   DalboFacts,
   FactStore,
@@ -59,6 +60,8 @@ export interface FolderPorts {
    * writes under it, which never take the lock again (slice-003a3, chosen 2).
    */
   readonly holdingLock: HoldingLock;
+  /** The folder's lock, for stores put together that have none of their own to take it: under `held` where it's given (slice-062f, Design 2). */
+  readonly lockedIn: (folder: StoreFolder, held: LockHold | null) => Locked;
   /** Makes a store whole in `folder`, then closes it: `dalbo init`'s alone (choice 3). */
   readonly make: (folder: StoreFolder, store: DatabaseStore, author: Agent) => Promise<void>;
   /** A lost SQLite file filled apart, then put in its place: `facts copy`'s (choice 9). */

@@ -6,7 +6,7 @@ import { type FolderPath, type RepoPath, repoPathSchema } from "#src/report.ts";
 /**
  * What the checks read through, so their judging is pure and the unit tests reach it (slice-017,
  * Design 3: "the core takes the paths listed, and `bin/` lists them through a runner"). `bin/`
- * gives Node's: the file system, and git's list of files.
+ * gives Node's: the file system, and version control's list of files.
  */
 
 /** What a file has in it. */
@@ -16,8 +16,8 @@ export type FileText = Inferred<typeof fileTextSchema>;
 /** A file's text, by its path from the root; null when it isn't there. */
 export type ReadText = (path: RepoPath) => FileText | null;
 
-/** The files under the root git tracks or would, each on disk, from the root; null when git can't. */
-export type ListPaths = () => readonly RepoPath[] | null;
+/** The files under the root version control keeps or would, each on disk, from the root; null when it can't say. */
+export type ListPaths = () => Promise<readonly RepoPath[] | null>;
 
 /** What a check reads through, at a root. */
 export interface Ports {

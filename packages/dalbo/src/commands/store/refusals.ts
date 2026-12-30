@@ -8,7 +8,6 @@ import { REBUILDS } from "#src/facts/migrating/steps.ts";
 import type { Clock, Repo, RepoId, StoreFolder } from "dalbo-facts";
 import { JSON_STORE_FILES, JSONL_FS, STORE_FILES } from "dalbo-facts";
 import { type ShownWords, shownWords } from "dalbo-brands";
-import { bodyError, closeErrorOf } from "#src/facts/parity/bodyError.ts";
 import {
   type CommandResult,
   failed,
@@ -18,7 +17,12 @@ import {
 } from "#src/commands/result.ts";
 import type { NoStore } from "#src/commands/signed/setAside.ts";
 import { evoluRefusal } from "#src/commands/signed/evoluRefusal.ts";
-import { fileWhere, type LineUnreadableError, storeNamed } from "dalbo-store-interface";
+import {
+  fileWhere,
+  type LineUnreadableError,
+  storeNamed,
+  thrownApart,
+} from "dalbo-store-interface";
 import type { JudgedWhere } from "./judged.ts";
 import type { unreleasedOn } from "#src/commands/store/migrating/released.ts";
 import { lineProblem } from "#src/recording/trouble/problems.ts";
@@ -94,9 +98,10 @@ export const refusedBy = (
   thrown: unknown,
   told: (error: unknown) => CommandResult<never> | null,
 ): Refused => {
-  const refusal = told(bodyError(thrown));
+  const { body, closes } = thrownApart(thrown);
+  const refusal = told(body);
   if (refusal === null || refusal.success) throw thrown;
-  return closedAfter(refusal, closeErrorOf(thrown));
+  return closedAfter(refusal, closes);
 };
 
 /** A relay silent past the wait, an Evolu database that can't be read, or no config to read a setting from, refused; null for anything else. */

@@ -16,8 +16,8 @@ export const mergeByLine: MergeFile = (ours, base, theirs) => {
     if (mine === before) return { clean: true, text: other ?? "" };
     return { clean: false, text: `<<<<<<< ours\n${mine}\n=======\n${other ?? ""}\n>>>>>>> theirs` };
   });
-  return {
+  return Promise.resolve({
     is: lines.every(({ clean }) => clean) ? "settled" : "still-in-conflict",
     text: fileTextSchema.parse(lines.map(({ text }) => text).join("\n")),
-  };
+  });
 };

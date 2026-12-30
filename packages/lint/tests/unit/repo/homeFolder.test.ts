@@ -30,9 +30,9 @@ const REFUSED = [
 ];
 
 describe("one-way-to-home", () => {
-  it.each(REFUSED)("refuses %s", (_what, text, fault) => {
+  it.each(REFUSED)("refuses %s", async (_what, text, fault) => {
     // Act
-    const report = homeFolderRun([], repoOf({ [ELSEWHERE]: text }));
+    const report = await homeFolderRun([], repoOf({ [ELSEWHERE]: text }));
 
     // Assert
     expect(report).toStrictEqual({
@@ -51,16 +51,16 @@ describe("one-way-to-home", () => {
 
   it.each(["packages/room/tests/a.test.ts", "packages/room/vitest.config.mts", "oxlint.config.ts"])(
     "reads %s too",
-    (path) => {
+    async (path) => {
       // Act
-      const { exit } = homeFolderRun([], repoOf({ [path]: `"${FOLDER}/x"` }));
+      const { exit } = await homeFolderRun([], repoOf({ [path]: `"${FOLDER}/x"` }));
 
       // Assert
       expect(exit).toBe(1);
     },
   );
 
-  it("lets the one package there by, and names that only look like the folder", () => {
+  it("lets the one package there by, and names that only look like the folder", async () => {
     // Arrange
     const repo = repoOf({
       "packages/shared-dalbo-folder/src/places.ts": `"${FOLDER}/x"`,
@@ -70,7 +70,7 @@ describe("one-way-to-home", () => {
     });
 
     // Act
-    const report = homeFolderRun([], repo);
+    const report = await homeFolderRun([], repo);
 
     // Assert
     expect(report).toStrictEqual({ exit: 0, counts: [], lines: ["one-way-to-home ✓: 1 files"] });
@@ -78,12 +78,12 @@ describe("one-way-to-home", () => {
 });
 
 describe("what one-way-to-home says", () => {
-  it("names every one in a file, in order", () => {
+  it("names every one in a file, in order", async () => {
     // Arrange
     const text = `const a = "${FOLDER}";\nconst b = os.homedir();\nconst c = "${FOLDER}";`;
 
     // Act
-    const { counts, lines } = homeFolderRun([], repoOf({ [ELSEWHERE]: text }));
+    const { counts, lines } = await homeFolderRun([], repoOf({ [ELSEWHERE]: text }));
 
     // Assert
     expect(lines.slice(0, 3)).toStrictEqual(
@@ -119,17 +119,17 @@ describe("a run that can't judge", () => {
       { [ELSEWHERE]: "const = ;" },
       `✗ ${ELSEWHERE}: it couldn't be read as TypeScript`,
     ],
-  ])("fails with %s", (_what, argv, files, line) => {
+  ])("fails with %s", async (_what, argv, files, line) => {
     // Act
-    const { exit, lines } = homeFolderRun(argv, repoOf(files));
+    const { exit, lines } = await homeFolderRun(argv, repoOf(files));
 
     // Assert
     expect([exit, lines[0]]).toStrictEqual([2, line]);
   });
 
-  it("fails where git can't list", () => {
+  it("fails where git can't list", async () => {
     // Act
-    const report = homeFolderRun([], repoOf({}, "can't"));
+    const report = await homeFolderRun([], repoOf({}, "can't"));
 
     // Assert
     expect(report).toStrictEqual({

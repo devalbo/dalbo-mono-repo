@@ -10,12 +10,12 @@ const HELPER = "export const named = (name) => defaultBranded(name, z.string());
 const HERE = "packages/facts/src/paths.ts";
 
 describe("brand-names", () => {
-  it("passes where each name is in one file, saying how many names there are", () => {
+  it("passes where each name is in one file, saying how many names there are", async () => {
     // Arrange
     const repo = repoOf({ [HERE]: TEXT + TEXT, "packages/limits/src/folders.ts": FOLDER });
 
     // Act
-    const { exit, lines } = brandNamesRun([], repo);
+    const { exit, lines } = await brandNamesRun([], repo);
 
     // Assert
     expect(exit).toBe(0);
@@ -32,12 +32,12 @@ describe("brand-names", () => {
     "packages/limits/src/paths.tsx",
     "packages/limits/src/paths.mts",
     "packages/facts/src/again.ts",
-  ])("refuses a name defined in %s too, naming both places", (there) => {
+  ])("refuses a name defined in %s too, naming both places", async (there) => {
     // Arrange
     const repo = repoOf({ [HERE]: TEXT, [there]: `\n${TEXT}` });
 
     // Act
-    const { exit, lines } = brandNamesRun([], repo);
+    const { exit, lines } = await brandNamesRun([], repo);
 
     // Assert
     const [first, second] = [`${HERE}:1`, `${there}:2`].toSorted();
@@ -47,19 +47,19 @@ describe("brand-names", () => {
 });
 
 describe("brand-names, of names that aren't written out and of many at once", () => {
-  it("refuses a name given as a variable, though no name is in two files", () => {
+  it("refuses a name given as a variable, though no name is in two files", async () => {
     // Arrange
     const repo = repoOf({ [HERE]: `${TEXT}${HELPER}` });
 
     // Act
-    const { exit, lines } = brandNamesRun([], repo);
+    const { exit, lines } = await brandNamesRun([], repo);
 
     // Assert
     expect(exit).toBe(1);
     expect(lines).toContain(`✗ ${HERE}:2 gives a brand's name as a variable: write it out there`);
   });
 
-  it("says every one there is in one run", () => {
+  it("says every one there is in one run", async () => {
     // Arrange
     const repo = repoOf({
       [HERE]: TEXT + FOLDER,
@@ -67,7 +67,7 @@ describe("brand-names, of names that aren't written out and of many at once", ()
     });
 
     // Act
-    const { counts, lines } = brandNamesRun([], repo);
+    const { counts, lines } = await brandNamesRun([], repo);
 
     // Assert
     const refused = lines.filter((line) => /^✗ (?:FileText|PackageFolder|packages\/)/u.test(line));
@@ -86,12 +86,12 @@ describe("brand-names, of files that aren't a package's own code", () => {
     "packages/lint/fixtures/brand-names/packages/ids/src/paths.ts",
     "packages/facts/README.md",
     "sites/one/src/paths.ts",
-  ])("passes over %s", (there) => {
+  ])("passes over %s", async (there) => {
     // Arrange
     const repo = repoOf({ [HERE]: TEXT, [there]: TEXT + HELPER });
 
     // Act
-    const { exit } = brandNamesRun([], repo);
+    const { exit } = await brandNamesRun([], repo);
 
     // Assert
     expect(exit).toBe(0);
@@ -112,18 +112,18 @@ describe("brand-names, refusing to judge", () => {
       repo: repoOf({ [HERE]: TEXT, "packages/limits/src/paths.ts": null }),
       says: "packages/limits/src/paths.ts",
     },
-  ])("says so where $where", ({ repo, says }) => {
+  ])("says so where $where", async ({ repo, says }) => {
     // Act
-    const { exit, lines } = brandNamesRun([], repo);
+    const { exit, lines } = await brandNamesRun([], repo);
 
     // Assert
     expect(exit).toBe(2);
     expect(lines.join("\n")).toContain(says);
   });
 
-  it("gives its usage for more than one root", () => {
+  it("gives its usage for more than one root", async () => {
     // Act
-    const report = brandNamesRun([".", "more"], repoOf({}));
+    const report = await brandNamesRun([".", "more"], repoOf({}));
 
     // Assert
     expect(report).toStrictEqual({ exit: 2, counts: [], lines: [BRAND_NAMES_USAGE] });

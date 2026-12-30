@@ -61,13 +61,13 @@ interface Counted<List extends CodeSmellsList | null> {
   readonly later: readonly SmellSite[];
   readonly list: List;
 }
-const countedAt = <List extends CodeSmellsList | null>(
+const countedAt = async <List extends CodeSmellsList | null>(
   ports: SmellsPorts,
   root: FolderPath,
   listIn: (readText: Ports["readText"]) => JsonRead<List>,
-): Counted<List> | NotRead => {
+): Promise<Counted<List> | NotRead> => {
   const { readText, listPaths } = ports.portsAt(root);
-  const paths = listPaths();
+  const paths = await listPaths();
   if (paths === null) return notRead(shownWords("✗ git couldn't list the root's files"));
   const list = listIn(readText);
   if (list.kind === "unusable") return notRead(shownWords(`✗ ${list.why}`));
@@ -83,18 +83,21 @@ const countedAt = <List extends CodeSmellsList | null>(
 const listThere = (readText: Ports["readText"]) =>
   readJson(readText, LIST_FILE, codeSmellsListSchema);
 
-export const codeSmellsRun = (argv: Argv, ports: SmellsPorts): CheckReport => {
+export const codeSmellsRun = async (argv: Argv, ports: SmellsPorts): Promise<CheckReport> => {
   const root = rootAsked(argv);
   if (root === null) return unable([USAGE]);
-  const counted = countedAt(ports, root, listThere);
+  const counted = await countedAt(ports, root, listThere);
   return counted.is === "counted"
     ? alsoLater(smellsJudged(counted.held, counted.list), counted.later)
     : counted.report;
 };
 
 /** The list written at today's counts, or why it's as it was: a row that would rise with no approval, or one listed twice. */
-export const codeSmellsToday: ListBrought<SmellsPorts> = ({ root, approval, write }, ports) => {
-  const counted = countedAt<CodeSmellsList | null>(ports, root, (readText) =>
+export const codeSmellsToday: ListBrought<SmellsPorts> = async (
+  { root, approval, write },
+  ports,
+) => {
+  const counted = await countedAt<CodeSmellsList | null>(ports, root, (readText) =>
     readText(LIST_FILE) === null ? { kind: "read", value: null } : listThere(readText),
   );
   if (counted.is === "not-read") return counted.report;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Json, Words } from "#tests/helpers/written.ts";
-import { approvedAt, type Files, heldOver } from "./heldScene.ts";
+import { approvedAt, type Files, heldOver, OVER_ALL } from "./heldScene.ts";
 
 /** What lets things by beside a list's rows, and the lists with a form of their own (slice-047d, Design 1 and 3). */
 
@@ -10,6 +10,7 @@ const NAKED = "naked-types.approved.json";
 const measured = (more: Files, by: Json | null): Json => ({
   measured: { leftOut: [], ...more },
   measuredApprovedBy: by,
+  approvedBy: OVER_ALL,
   rows: [],
 });
 /** The lint's list, a rule's finds put off by these options. */
@@ -74,6 +75,7 @@ describe("what's beside the rows", () => {
 });
 
 const forGood = (approvedBy: Json | null): Json => ({
+  approvedBy: OVER_ALL,
   rows: [{ file: "a.ts", most: 1 }],
   forGood: [{ file: "a.ts", why: "it makes the brands", approvedBy }],
 });

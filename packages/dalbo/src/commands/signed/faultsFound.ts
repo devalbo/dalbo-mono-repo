@@ -1,9 +1,8 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import type { HeldStore } from "dalbo-facts";
 import { z } from "zod";
-import type { ParityGap, StoreParityError } from "#src/facts/parity/gaps.ts";
 import { type FaultFound, storesAtFault } from "#src/recording/trouble/problems.ts";
-import { storeProblemSchema } from "dalbo-store-interface";
+import { storeProblemSchema, type ParityGap, type StoreParityError } from "dalbo-store-interface";
 
 /** What a refusal's fault is about: the rows the stores differ on, in words, and for its report (slice-033d, Design 3). */
 

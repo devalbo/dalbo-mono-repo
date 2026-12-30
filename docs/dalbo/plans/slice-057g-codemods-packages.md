@@ -79,6 +79,8 @@ This is one. A builder, and a reviewer who isn't the builder.
 
 ```sh
 node packages/codemods/bin/codemod.ts expect-resolves --under packages/facts --write
+node packages/codemods/bin/codemod.ts await-alone --under packages/facts --longest-function 50,49 --longest-file 300,294 --write
+node packages/codemods/bin/codemod.ts strict-equal --under packages/facts --write
 node_modules/.bin/oxfmt -c .oxfmtrc.json <each file it changed, by its whole path>
 ```
 
@@ -127,4 +129,5 @@ node_modules/.bin/oxfmt -c .oxfmtrc.json <each file it changed, by its whole pat
 - **2026-12-28 (UTC):** agreed by cl-ops1 (1091), cl-rp1 (806), cl-rv1 (880) and cl-vk7 (716). 45 lines put right to 49, and 294 for a file.
 - **2026-12-28 (UTC):** approved by devalbo, added, and handed to cl-ops1's build queue.
 - **2026-12-29 (UTC):** built by cl-rp1, on the candidate `506f7b2f`.
-- **Next:** cl-vk7's review.
+- **2026-12-30 (UTC):** sent back by cl-vk7 (955): a test for an author's secrets left with no database, which nothing held, and `await-alone`'s two lengths in the commands. Both are in.
+- **Next:** cl-vk7's word on the head with those two.

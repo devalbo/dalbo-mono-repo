@@ -1,5 +1,5 @@
 import { type CheckCount, countsOf, type ShownWords, shownWords } from "dalbo-brands";
-import type { Approved, Held, NotApproved, Raised } from "./listsHeld.contract.ts";
+import type { Approved, Held, NotApproved, Raised, Unapproved } from "./listsHeld.contract.ts";
 import { APPROVERS, BY_HAND } from "./reading.ts";
 
 /** What lists-held says of each raised row, and what it counts (slice-047d). */
@@ -57,9 +57,44 @@ export const toDo = (not: Held["not"]): readonly ShownWords[] => [
 export const refusedLine = (raised: Held["not"][number]): ShownWords =>
   shownWords(`✗ ${rose(raised)}: ${WHY[raised.why]}${moved(raised)}`);
 
+/** Those of `unapproved` that weren't refused as raised already: one row is said once. */
+export const besideRaised = (
+  unapproved: readonly Unapproved[],
+  not: Held["not"],
+): readonly Unapproved[] =>
+  unapproved.filter(
+    ({ list, row }) => !not.some((one) => one.list === list && one.row.name === row.name),
+  );
+const WHY_UNAPPROVED: Readonly<Record<Unapproved["why"], ShownWords>> = {
+  "no-approval": shownWords("nobody has approved it, by itself or with the whole list"),
+  "no-time": WHY["no-time"],
+  "not-an-approver": WHY["not-an-approver"],
+};
+export const unapprovedLine = ({ list, row, why }: Unapproved): ShownWords =>
+  shownWords(`✗ ${list}: ${short(row.name)}: ${WHY_UNAPPROVED[why]}`);
+export const TO_APPROVE = shownWords(
+  "  a row that nobody has approved comes out, or is approved: on the row, or over the whole list in its `approvedBy`, by somebody who may",
+);
+export const countsUnapproved = (unapproved: readonly Unapproved[]): readonly CheckCount[] =>
+  countsOf(
+    unapproved.map(({ list }) => ({ of: "approved-by-nobody", in: list })),
+    false,
+  );
+
 /** One a list, how many of its rows went up with no approval of their own. The check's own count: no list has a row for it. */
 export const countsRaised = (not: Held["not"]): readonly CheckCount[] =>
   countsOf(
     not.map(({ list }) => ({ of: "raised-with-no-approval", in: list })),
     false,
+  );
+
+/** How many of each kind are wrong, those there are. */
+export const wrongSaid = (not: Held["not"], unapproved: readonly Unapproved[]): ShownWords =>
+  shownWords(
+    [
+      ...(not.length === 0 ? [] : [`${String(not.length)} raised with no approval of its own`]),
+      ...(unapproved.length === 0
+        ? []
+        : [`${String(unapproved.length)} approved by nobody who may`]),
+    ].join(" and "),
   );

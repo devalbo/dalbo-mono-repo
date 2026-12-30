@@ -12,7 +12,7 @@ import { describe, expect, it } from "vitest";
 import { saidTogether } from "#shared-test/saidAs.ts";
 import { parityRefusal, refusalOf } from "#src/commands/signed/storeRefusals.ts";
 import { asMeOf } from "#src/commands/storeChoice.ts";
-import { type ParityGap, StoreParityError } from "#src/facts/parity/gaps.ts";
+import { type ParityGap, StoreParityError } from "dalbo-store-interface";
 
 /** A store's fault carries the row it was over, for its report, and never says it (slice-033d, Design 3). */
 

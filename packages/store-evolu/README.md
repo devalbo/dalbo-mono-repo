@@ -14,5 +14,3 @@ dalbo's facts kept in [Evolu](https://www.evolu.dev), each author's in a databas
 Only here is Evolu imported, but for one function in the facts' `shared-test`, and only here are its own times read: the
 lint refuses both in any other `src/`. It imports `dalbo-facts`, `dalbo-brands` and `dalbo-store-interface`, never another store or `dalbo`
 (`package-rules`, in `pnpm check`).
-
-`dalbo-store-evolu/shared-test` is for tests alone: what this package's tests and `dalbo`'s both set up from.

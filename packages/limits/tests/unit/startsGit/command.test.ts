@@ -68,30 +68,30 @@ const never: LintAt = () => {
 };
 
 describe("starts-git, over a repo", () => {
-  it("looks at each package's own TypeScript, its configs and the root's, and dalbo's programs among its tests", () => {
+  it("looks at each package's own TypeScript, its configs and the root's, and dalbo's programs among its tests", async () => {
     // Arrange
     const asked: (readonly RepoPath[])[] = [];
 
     // Act
-    const report = startsGitRun([], fakePortsAt(fakePorts(REPO)), lintFinding([], "", asked));
+    const report = await startsGitRun([], fakePortsAt(fakePorts(REPO)), lintFinding([], "", asked));
 
     // Assert
     expect(asked).toStrictEqual([HELD]);
     expect(report.exit).toBe(0);
   });
 
-  it("fails one that leads to git and isn't listed", () => {
+  it("fails one that leads to git and isn't listed", async () => {
     // Act
-    const { exit, lines } = run(["packages/a/bin/a.ts"], "name");
+    const { exit, lines } = await run(["packages/a/bin/a.ts"], "name");
 
     // Assert
     expect(exit).toBe(1);
     expect(lines[0]).toMatch(/^✗ packages\/a\/bin\/a\.ts:1:5: git by its name/u);
   });
 
-  it("can't be believed where the lint says anything else", () => {
+  it("can't be believed where the lint says anything else", async () => {
     // Act
-    const { exit } = run(["packages/a/bin/a.ts"], "nothing we know");
+    const { exit } = await run(["packages/a/bin/a.ts"], "nothing we know");
 
     // Assert
     expect(exit).toBe(2);
@@ -102,25 +102,25 @@ describe("starts-git, refused before it asks the lint", () => {
   it.each([
     ["no list", { "a.ts": "" }, `✗ ${LIST}: not there`],
     ["a list that isn't JSON", { [LIST]: "{" }, `✗ ${LIST}: not JSON`],
-  ])("says %s", (_what, files, line) => {
+  ])("says %s", async (_what, files, line) => {
     // Act
-    const report = startsGitRun([], fakePortsAt(fakePorts(files)), never);
+    const report = await startsGitRun([], fakePortsAt(fakePorts(files)), never);
 
     // Assert
     expect(report).toStrictEqual({ exit: 2, counts: [], lines: [line] });
   });
 
-  it("says its usage when given more than a root", () => {
+  it("says its usage when given more than a root", async () => {
     // Act
-    const report = startsGitRun(["a", "b"], fakePortsAt(fakePorts(REPO)), never);
+    const report = await startsGitRun(["a", "b"], fakePortsAt(fakePorts(REPO)), never);
 
     // Assert
     expect(report).toStrictEqual({ exit: 2, counts: [], lines: [USAGE] });
   });
 
-  it("says when the files can't be listed", () => {
+  it("says when the files can't be listed", async () => {
     // Act
-    const report = startsGitRun(["/a"], fakePortsAt(fakePorts(REPO, "git can't")), never);
+    const report = await startsGitRun(["/a"], fakePortsAt(fakePorts(REPO, "git can't")), never);
 
     // Assert
     expect(report.lines).toStrictEqual(["✗ the root's files couldn't be listed"]);
