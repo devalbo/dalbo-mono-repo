@@ -5,7 +5,7 @@ import type { Entry } from "#src/move/imports/entry.ts";
 import type { Moved } from "#src/move/plan/moved.ts";
 import type { Text } from "#src/sweeps/code.ts";
 import type { Depends } from "./dependsOn.ts";
-import type { Manifest, PackageAt } from "./packageAt.ts";
+import { exportsByName, type Manifest, type PackageAt } from "./packageAt.ts";
 
 /** A package's `package.json` once everything's moved (slice-064b, Designs 5 and 7). */
 
@@ -52,18 +52,17 @@ const listsWith = (
 const missingIn = (by: PackageAt, entries: readonly Entry[]): readonly Entry[] =>
   entries.filter(({ name }) => !by.entries.has(name));
 
-/** An entry's name, and its path. */
-type Named = readonly [Text, Text];
+type Exports = ReturnType<typeof exportsByName>;
 
-/** `exports` with the entries it hasn't, where there are any. */
-const exportsWith = (by: PackageAt, missing: readonly Entry[]): readonly Named[] => [
-  ...[...by.entries].map(([name, file]): Named => [name, pathIn(by, file)]),
-  ...missing.map(({ name, file }): Named => [name, pathIn(by, file)]),
-];
+/** `exports` as it's written, each condition of it too, with the entries it hasn't after. */
+const exportsWith = (by: PackageAt, missing: readonly Entry[]): Exports => ({
+  ...exportsByName(by.manifest.exports),
+  ...Object.fromEntries(missing.map(({ name, file }) => [name, pathIn(by, file)])),
+});
 
 /** What moved within it, by the path it's named by in `exports`. */
 const followed = (by: PackageAt, text: Text, moved: Moved): Text =>
-  [...by.entries.values()].reduce((so, file) => {
+  by.exported.reduce((so, file) => {
     const to = moved.get(file) ?? file;
     return so.replaceAll(JSON.stringify(pathIn(by, file)), JSON.stringify(pathIn(by, to)));
   }, text);
@@ -79,7 +78,7 @@ export const manifestText = (by: PackageAt, { depends, entries, moved }: Changes
     ? `${JSON.stringify(
         {
           ...wholeSchema.parse(JSON.parse(by.text)),
-          ...(missing.length > 0 ? { exports: Object.fromEntries(exportsWith(by, missing)) } : {}),
+          ...(missing.length > 0 ? { exports: exportsWith(by, missing) } : {}),
           ...listsWith(by.manifest, depends),
         },
         null,

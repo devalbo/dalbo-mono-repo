@@ -41,14 +41,22 @@ export const givenNow = (
   return wanted.some((each) => declared.includes(each)) ? "this" : "another";
 };
 
-const nameIn = (source: SourceFile | undefined, name: CodeName): Text =>
-  source !== undefined && isType(source, name) ? `type ${name}` : name;
+/** The names one line gives, those that are types said to be: all of them at once where that's every one, as the file isn't loaded then. */
+const namesIn = (given: readonly Given[], sources: Sources): Text => {
+  const each = given.map(({ name, was }) => {
+    const source = sources.get(was);
+    return { name, isTypes: source !== undefined && isType(source, name) };
+  });
+  return each.every(({ isTypes }) => isTypes)
+    ? `type { ${each.map(({ name }) => name).join(", ")} }`
+    : `{ ${each.map(({ name, isTypes }) => (isTypes ? `type ${name}` : name)).join(", ")} }`;
+};
 
 /** The lines an entry is given, a file each. */
 export const linesFor = (given: readonly Given[], sources: Sources): readonly Text[] =>
   [...Map.groupBy(given, ({ file }) => file)].flatMap(([file, each]) => {
-    const names = each.map(({ name, was }) => nameIn(sources.get(was), name)).join(", ");
+    const names = namesIn(each, sources);
     return each
       .slice(0, 1)
-      .map(({ entry, by }) => `export { ${names} } from "${wordsFor(entry.file, file, by)}";\n`);
+      .map(({ entry, by }) => `export ${names} from "${wordsFor(entry.file, file, by)}";\n`);
   });

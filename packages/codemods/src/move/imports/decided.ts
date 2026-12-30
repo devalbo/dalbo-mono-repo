@@ -153,12 +153,18 @@ const isFollowed = (ends: Ends, entry: Goal, to: Goal): boolean => {
   return entry.home === was || (to.home === now && !(entry.home === now && keepsName(ends, entry)));
 };
 
-/** An import, by an entry's name, of names one file has. One of a third package is had through that one's entry. */
+/** Whether a test asks its package's index for it: any of its package's source, wherever the test was before (cl-rv1/1151). */
+const isIndexs = (ends: Ends, { file, home }: Goal): boolean =>
+  home !== undefined &&
+  ends.at.startsWith(`${home.folder}/tests/`) &&
+  file.startsWith(`${home.folder}/src/`);
+
+/** An import, by an entry's name, of names one file has. One of a third package is had through that one's entry, and one in a test through its own package's. */
 const ofFile = (ends: Ends, goal: Goal): Decided => {
   const { home } = goal;
-  return home === undefined || home === ends.now || home === ends.was
-    ? byPath(ends, goal)
-    : throughEntry(ends, goal, home);
+  if (home === undefined) return byPath(ends, goal);
+  const isNear = home === ends.now || home === ends.was;
+  return isNear && !isIndexs(ends, goal) ? byPath(ends, goal) : throughEntry(ends, goal, home);
 };
 
 const goalAt = (was: RepoPath, { moved, homeOf }: Among): Goal => {
