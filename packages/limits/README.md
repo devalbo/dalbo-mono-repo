@@ -54,6 +54,28 @@ A `/// <reference …>` is seen, though it's a comment. **`node:module` is refus
 of it loads by a name nobody can follow; one more is let by in `LOADS_NOTHING`, in `partRulesPlugin.ts`. A store's package under another name is `package-rules`' to refuse, or
 `config-by-convention`'s where it's a `#` name.
 
+**store-named** (slice-062e) is `part-rules`' other rule, run with it and said in the same report: no code in `packages/dalbo/src` or
+`packages/dalbo/bin` asks which store it has. It finds a store's name as a value or a type, or as a key; `JSONL_FS`; the ports that open a store; and
+the names that ask where the JSON store's root is, each where it's only imported too. A name in a longer text is let be. `STORE_NAMED_TABLE`
+(`src/partRules/storeNamed.contract.ts`) has each file or folder that may, with why and till when, and a row that lets nothing by fails.
+**What it doesn't see:** code that asks how many stores there are, as `stores.length === 1`, and a name put together from parts. Reviews hold those.
+
+**starts-git** (`node packages/limits/bin/startsGit.ts`, slice-066) lets only `packages/version-control-git` start git or know it by name:
+everything else asks what's committed through `dalbo-version-control`. In each package's `src/`, `bin/` and `shared-test/`, its configs, the
+root's, and dalbo's `tests/tags/` and `tests/stress/`, it refuses git's name as a text, or a path that ends in it; `git` as a key; a name of
+git's own files; a shell, or what could be one; and git's package, by its name or its files, however it's reached. The files in
+`PUTS_TOGETHER` (`src/startsGit/startsGit.contract.ts`), one a package, take git's package, and never give it on. `starts-git.approved.json` lists the files
+that have some for good, with why, each at a count that only goes down: since slice-066a there are no others. **What it doesn't see:**
+
+- a name put together from pieces, or a line cut into words, as `"git log -1".split(" ")`;
+- a shell by a name it hasn't got, or by none, as `spawn(process.env.SHELL, ["-c", line])`: it has `sh`, `bash`, `zsh`, `dash`, `ksh`, `fish` and `pwsh`;
+- a line given whole to another program that cuts it up, as `spawn("env", ["-S", "git log -1"])`;
+- `process.getBuiltinModule("node:child_process").execSync(line)`;
+- git's package given on under a new name by one of the files in `PUTS_TOGETHER`, as `export const history = gitHistory`, or `export default gitHistory`;
+- a test that starts real git, which only `packages/version-control-git`'s suite may: the others under `tests/` have git's name for a
+  stand-in, so that's held by review;
+- what isn't TypeScript, and TypeScript under `docs/`.
+
 **naked-types** (`node packages/limits/bin/nakedTypes.ts`, slice-038b) refuses a `string` or `number` written as a type, in
 each package's TypeScript and the root's, by file, line and column: it's given a brand (`packages/brands`). `number` as a list's index alone, `X[number]`, is let by.
 `naked-types.approved.json` lists each file that had some when the check came in, at its count, which only goes down; a file
@@ -103,4 +125,4 @@ never passing, where git can't say: no `main`, or a clone without its whole hist
 the commits again, which changes their hashes, so that's the maintainer's.
 
 The judging is pure, in `src/`, and the unit tests reach it with their own files and paths; `bin/` alone reads the disk
-and runs git: `git ls-files -z` (`bin/nodePorts.ts`), its list split in `src/reading/gitList.ts`, so a name outside ASCII is counted (slice-024). The package has no `node:*` in `src/`, as dalbo's core hasn't.
+and asks version control which files there are (`bin/nodePorts.ts`), a name outside ASCII too (slices 024 and 066a). Which system answers is `bin/versions.ts`'s to say. The package has no `node:*` in `src/`, as dalbo's core hasn't.

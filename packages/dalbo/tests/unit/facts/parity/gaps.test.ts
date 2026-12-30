@@ -41,13 +41,13 @@ const said = (given: readonly ListedIn<Row>[]) =>
 describe("gapsIn", () => {
   it("is none when the three hold the same, or nothing", () => {
     // Act, Assert
-    expect(said(lists([row("a")], [row("a")], [row("a")]))).toEqual([]);
-    expect(said(lists([], [], []))).toEqual([]);
+    expect(said(lists([row("a")], [row("a")], [row("a")]))).toStrictEqual([]);
+    expect(said(lists([], [], []))).toStrictEqual([]);
   });
 
   it("names each store a fact is missing from, whichever holds it", () => {
     // Act, Assert
-    expect(said(lists([row("a"), row("b")], [row("a"), row("c")], [row("a")]))).toEqual([
+    expect(said(lists([row("a"), row("b")], [row("a"), row("c")], [row("a")]))).toStrictEqual([
       "b evolu",
       "b jsonl-fs",
       "c sqlite",
@@ -60,8 +60,8 @@ describe("gapsIn", () => {
     const both = [rowBy("a", A), rowBy("a", B)];
 
     // Act, Assert
-    expect(said(lists([rowBy("a", B)], both, [rowBy("a", A)]))).toEqual(["a neither"]);
-    expect(said(lists([rowBy("a", B)], both, [rowBy("a", B)]))).toEqual([]);
+    expect(said(lists([rowBy("a", B)], both, [rowBy("a", A)]))).toStrictEqual(["a neither"]);
+    expect(said(lists([rowBy("a", B)], both, [rowBy("a", B)]))).toStrictEqual([]);
   });
 
   it("names the two stores that hold a fact under different authors, and whose each says it is", () => {
@@ -69,7 +69,7 @@ describe("gapsIn", () => {
     const [gap, ...rest] = gapsIn(TYPE, lists([row("a")], [row("a")], [rowBy("a", null)]));
 
     // Assert
-    expect(rest).toEqual([]);
+    expect(rest).toStrictEqual([]);
     expect(gap).toMatchObject({
       missingFrom: "neither",
       heldAs: [

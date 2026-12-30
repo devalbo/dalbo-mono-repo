@@ -33,7 +33,7 @@ export const runAndKept = async (
   const ports: RunPorts = {
     starts,
     waits,
-    code: ctx.code,
+    workingFolder: ctx.workingFolder,
     now: () => nowOf(ctx),
     process: ctx.processes.pid,
   };

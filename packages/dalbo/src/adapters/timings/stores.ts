@@ -1,6 +1,7 @@
 import { type DalboFacts, type FactStore, JSONL_FS, type Readings } from "dalbo-facts";
 import type { PagesStore } from "#src/facts/layout/keeping.ts";
 import type { SqliteStore } from "dalbo-store-sqlite";
+import { pagesOpenedBy } from "#src/adapters/opening/pagesOpened.ts";
 import type { Facts } from "#src/adapters/ports.ts";
 import type { Steps } from "./steps.ts";
 import type { LabelGiven } from "./totals.ts";
@@ -87,23 +88,25 @@ const readOver = (
 /** Every store dalbo opens, its open and all it does timed: SQLite's held write as its write is, Evolu's write within it. */
 export const factsTimed = (facts: Facts, steps: Steps): Facts => {
   const { time } = steps;
+  const openJson: Facts["openJson"] = async (judged, as) => {
+    const inner = await time(`${JSONL_FS} open`, () => facts.openJson(judged, as));
+    return { ...inner, ...readOver(JSONL_FS, inner, steps), ...heldByJson(inner, steps) };
+  };
   return {
     ...facts,
     openSqlite: async (judged, author) => {
       const inner = await time("sqlite open", () => facts.openSqlite(judged, author));
       return { ...inner, ...readOver("sqlite", inner, steps), ...heldBySqlite(inner, steps) };
     },
-    openJson: async (judged, as) => {
-      const inner = await time(`${JSONL_FS} open`, () => facts.openJson(judged, as));
-      return { ...inner, ...readOver(JSONL_FS, inner, steps), ...heldByJson(inner, steps) };
-    },
+    openJson,
+    openPages: pagesOpenedBy(openJson),
     openEvolu: async (judged, as) => {
       const inner = await time("evolu open", () => facts.openEvolu(judged, as));
       return { ...inner, ...storeOf("evolu", inner, steps) };
     },
     open: async (judged, choice) => {
       const inner = await time(`${choice.kind} open`, () => facts.open(judged, choice));
-      return readOver(choice.kind, inner, steps);
+      return { ...inner, ...readOver(choice.kind, inner, steps) };
     },
   };
 };

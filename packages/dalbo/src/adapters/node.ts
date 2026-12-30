@@ -4,12 +4,11 @@ import { askOver } from "./ask.ts";
 import { lockWaitOf, syncWaitOf, testNowOf, troubleLimitOf } from "#src/adapters/node/testOnly.ts";
 import { checksOutside } from "#src/adapters/node/kept/checksOutside.ts";
 import { checksLook } from "#src/adapters/node/kept/checksLook.ts";
-import { checkoutCommit } from "#src/adapters/node/checkout.ts";
 import { nodeFiles } from "#src/adapters/node/files.ts";
 import { nodeProcesses } from "#src/adapters/node/processes.ts";
 import { factsOver } from "./facts.ts";
-import { parityOver } from "./parity.ts";
-import { gitCodeByHand } from "#src/adapters/git/git.ts";
+import { parityOver } from "#src/adapters/opening/parity.ts";
+import { gitAsked, gitBranchesBy } from "#src/adapters/git/git.ts";
 import { folderFilesAt } from "#src/adapters/node/committedFiles.ts";
 import { colorWanted, paintFor, sayFor, widthWanted } from "./paint.ts";
 import { timedOn } from "#src/adapters/timings/timedOn.ts";
@@ -17,13 +16,15 @@ import { nodeVersionSchema } from "#src/commands/nodeVersion.ts";
 import { storeFolderSchema, filePathSchema, realClock } from "dalbo-facts";
 import {
   type Context,
+  type ContextVersions,
   type Environment,
   type EnvValue,
   envValueSchema,
   type Processes,
 } from "./ports.ts";
-import { gitCheckpoints } from "#src/commits/checkpoint.ts";
-import { gitTriedMerges } from "#src/commits/triedMerges.ts";
+import { printSteps } from "#src/commands/starting/printSteps.ts";
+import { landedBy } from "#src/workspace/shipped/landed.ts";
+import { commitByFiles } from "dalbo-version-control-git/node";
 import { thisCommand } from "#src/adapters/node/thisCommand.ts";
 import { bothLockTimes, gatheredLockTimes } from "#src/recording/usage/lockTimes.ts";
 
@@ -91,20 +92,18 @@ const printError: Context["printError"] = (words) => {
   process.stderr.write(`${words}\n`);
 };
 
-/** The processes, git for a checkpoint, which runs by them, this computer's checks, and what `dalbo check` starts, by the shell it was typed in. */
+/** The processes, this computer's checks, and what `dalbo check` starts, by the shell it was typed in. */
 const ranBy = (
   processes: Processes,
   env: Context["env"],
   vars: Readonly<NodeJS.ProcessEnv>,
-): Pick<Context, "processes" | "checkpoints" | "merges" | "checks" | "checksNow"> => ({
-  checksNow: checksLook(processes, env),
+): Pick<Context, "processes" | "checks" | "checksNow"> => ({
+  checksNow: checksLook(gitAsked(processes).workingFolder, env),
   checks: checksOutside(process, {
     typedIn: setIn(vars, "INIT_CWD"),
     runFor: setIn(vars, "DALBO_CHECK_FOR"),
   }),
   processes,
-  checkpoints: gitCheckpoints(processes),
-  merges: gitTriedMerges(processes),
 });
 
 /** stderr is its own terminal, or not one: stdout sent to a file leaves it a terminal. */
@@ -115,23 +114,33 @@ const sayOnStderr = (noColor: ReturnType<typeof setIn>): Context["sayError"] =>
   );
 
 /** Which dalbo this is. Under TEST_DALBO_STORE_DIR the source says no commit, so a row is the same whatever checkout a test runs in. */
-const runningIn = ({ testStoreDir }: Context["env"]): Context["code"]["running"] =>
+const runningIn = ({ testStoreDir }: Context["env"]): Context["itself"]["running"] =>
   runningOver(BUILT, nodeFiles.readText, (folder) =>
-    testStoreDir === null ? checkoutCommit(folder) : Promise.resolve(null),
+    testStoreDir === null ? commitByFiles(folder) : Promise.resolve(null),
   );
 
-/** Where the code is kept. Under TEST_DALBO_STORE_DIR git is never asked: a commit's files are a folder beside the store (answer 8). */
-const codeBy = ({
+/** Version control, and which dalbo this is by it. Under TEST_DALBO_STORE_DIR git is never asked: a commit's files are a folder beside the store (answer 8). */
+const versionsBy = ({
   processes,
   env,
   paint,
-}: Pick<Context, "processes" | "env" | "paint">): Context["code"] => ({
-  ...gitCodeByHand(processes, print, paint),
-  running: runningIn(env),
-  ...(env.testStoreDir === null
-    ? {}
-    : { filesAt: folderFilesAt(nodeFiles, filePathSchema.parse(`${env.testStoreDir}.code`)) }),
-});
+}: Pick<Context, "processes" | "env" | "paint">): ContextVersions &
+  Pick<Context, "checkpoints" | "merges" | "itself"> => {
+  const asked = gitAsked(processes);
+  const { history } = asked;
+  return {
+    ...asked,
+    history:
+      env.testStoreDir === null
+        ? history
+        : {
+            ...history,
+            filesAt: folderFilesAt(nodeFiles, filePathSchema.parse(`${env.testStoreDir}.code`)),
+          },
+    branches: gitBranchesBy(processes, printSteps(print, paint)),
+    itself: { running: runningIn(env), landed: landedBy(asked, nodeFiles) },
+  };
+};
 
 /**
  * dalbo on Node. `DALBO_TIMINGS` set (to anything) times each store and git command (Design 1);
@@ -170,7 +179,7 @@ export const nodeContext = (vars: Readonly<NodeJS.ProcessEnv>): Context => {
     asCommand,
     ...ranBy(processes, env, vars),
     files: nodeFiles,
-    code: codeBy({ processes, env, paint }),
+    ...versionsBy({ processes, env, paint }),
     facts: parityOver(timing.facts(facts)),
     now: () => (env.testNow === null ? Date.now() : Date.parse(env.testNow)),
     env,

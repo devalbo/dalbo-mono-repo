@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { gitCodeByHand } from "#src/adapters/git/git.ts";
+import { gitAsked } from "#src/adapters/git/git.ts";
 import { nodeContext } from "#src/adapters/node.ts";
 import {
   type ProcessOutput,
@@ -23,12 +23,12 @@ import {
   type FileText,
   fileTextSchema,
 } from "dalbo-facts";
-import { CommitUnknown } from "#src/adapters/node/committedFiles.ts";
-import { codeOver } from "#tests/helpers/fakeCode.ts";
+import { versionsOver } from "#tests/helpers/fakeCode.ts";
 import { noProcesses } from "#tests/helpers/git/scriptedGit.ts";
+import { CommitUnknownError } from "dalbo-version-control";
 
 /**
- * slice-012f's S1 (its contract, answers 8 and 14): `Code.filesAt`, one set of cases held by each way it's served:
+ * slice-012f's S1 (its contract, answers 8 and 14): `History.filesAt`, one set of cases held by each way it's served:
  * git, through the injected process runner, so no git runs; and the `.code` folder `nodeContext` serves under
  * `TEST_DALBO_STORE_DIR`. Every file under the folder at the commit, by its repo path in byte order, nothing checked
  * out; a folder with none, empty; a commit not known, `COMMIT_UNKNOWN`. And the fake, `fakeCode`'s `committed`
@@ -56,7 +56,7 @@ const byteOrdered = (paths: readonly FilePath[]): readonly FilePath[] =>
 type FilesAt = (
   commit: Commit,
   folder: FilePath,
-) => ReturnType<ReturnType<typeof codeOver>["filesAt"]>;
+) => ReturnType<ReturnType<typeof versionsOver>["history"]["filesAt"]>;
 
 /** An object's name for a path: made up, the same each time, as git's would be. */
 const blobOf = (path: FilePath): Blob =>
@@ -74,6 +74,13 @@ const FAILED: ProcessOutput = {
   stderr: toolOutputSchema.parse("fatal: bad object\n"),
 };
 
+/** Its end for a commit it hasn't, asked for with `--quiet`. */
+const NOT_THERE: ProcessOutput = {
+  code: exitCodeSchema.parse(1),
+  stdout: toolOutputSchema.parse(""),
+  stderr: toolOutputSchema.parse(""),
+};
+
 const knows = (args: readonly ToolArg[]): boolean => args.some((arg) => arg.startsWith(KNOWN));
 
 /** `ls-tree` of the folder its last word names: `-z`, `--name-only` or not, in byte order. */
@@ -87,10 +94,10 @@ const listed = (args: readonly ToolArg[]): ProcessOutput => {
   return ok(paths.map((path) => `${line(path)}${end}`).join(""));
 };
 
-/** `cat-file --batch` over its stdin, `<commit>:<path>` or an object's name a line, as git answers each. */
+/** `cat-file --batch` over its stdin, `<commit>:<path>` or an object's name, each ended by a line end or, with `-z`, a NUL, as git answers each. */
 const batch = (input: ToolInput | null): ProcessOutput => {
   const asked = String(input ?? "")
-    .split("\n")
+    .split(/[\0\n]/u)
     .filter((line) => line !== "");
   const answer = asked.map((name) => {
     const path = name.startsWith(`${KNOWN}:`)
@@ -105,7 +112,7 @@ const batch = (input: ToolInput | null): ProcessOutput => {
 
 const answered = (args: readonly ToolArg[], input: ToolInput | null): ProcessOutput => {
   const words = args.map(String);
-  if (words.includes("rev-parse")) return knows(args) ? ok(`${KNOWN}\n`) : FAILED;
+  if (words.includes("rev-parse")) return knows(args) ? ok(`${KNOWN}\n`) : NOT_THERE;
   if (words.includes("cat-file") && words.some((word) => word.startsWith("--batch"))) {
     return batch(input);
   }
@@ -131,11 +138,11 @@ const codeFolderContext = async (): Promise<FilesAt> => {
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, text);
   }
-  const { code } = nodeContext({
+  const { history } = nodeContext({
     HOME: tempFolder("dalbo-seams-home-"),
     TEST_DALBO_STORE_DIR: store,
   });
-  return (commit, folder) => code.filesAt(filePathSchema.parse("/r"), commit, folder);
+  return (commit, folder) => history.filesAt(filePathSchema.parse("/r"), commit, folder);
 };
 
 type Way =
@@ -146,13 +153,9 @@ const WAYS: readonly (readonly [Way, () => Promise<FilesAt>])[] = [
   [
     "git, through the process runner",
     () => {
-      const code = gitCodeByHand(
-        gitStandIn(),
-        () => {},
-        (_style, words) => words,
-      );
+      const { history } = gitAsked(gitStandIn());
       return Promise.resolve((commit, folder) =>
-        code.filesAt(filePathSchema.parse("/r"), commit, folder),
+        history.filesAt(filePathSchema.parse("/r"), commit, folder),
       );
     },
   ],
@@ -160,9 +163,9 @@ const WAYS: readonly (readonly [Way, () => Promise<FilesAt>])[] = [
   [
     "the fake, fakeCode's committed",
     () => {
-      const code = codeOver({ committed: { [KNOWN]: Object.fromEntries(TREE) } }, []);
+      const { history } = versionsOver({ committed: { [KNOWN]: Object.fromEntries(TREE) } }, []);
       return Promise.resolve((commit, folder) =>
-        code.filesAt(filePathSchema.parse("/r"), commit, folder),
+        history.filesAt(filePathSchema.parse("/r"), commit, folder),
       );
     },
   ],
@@ -185,6 +188,6 @@ describe.each(WAYS)("Code.filesAt, by %s", { tags: ["joins:code+its-fake"] }, (_
 
   it("refuses a commit it doesn't know: COMMIT_UNKNOWN", async () => {
     // Act, Assert
-    await expect((await make())(UNKNOWN, BOXES)).rejects.toBeInstanceOf(CommitUnknown);
+    await expect((await make())(UNKNOWN, BOXES)).rejects.toBeInstanceOf(CommitUnknownError);
   });
 });

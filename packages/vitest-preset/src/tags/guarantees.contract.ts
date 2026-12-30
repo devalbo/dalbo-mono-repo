@@ -51,7 +51,7 @@ export const neededBySchema = defaultBranded(
 ).schema();
 
 export const guaranteeSchema = z.strictObject({
-  /** The whole of it, for somebody who has never seen the short name. **Its scenario's title is `<store>: ` and these very words,** so a failure says them. */
+  /** The whole of it, for somebody who has never seen the short name. **Its scenario's title is `<store>: `, or `<system>: `, and these very words,** so a failure says them. */
   inFull: shownWordsSchema.refine((words) => words !== "", "the words in full"),
   /** What someone could take it to say, and it doesn't. Null where there's nothing. */
   leftOut: shownWordsSchema.nullable(),
@@ -66,7 +66,7 @@ export type Guarantees = ReadonlyMap<GuaranteeName, Guarantee>;
 export const guaranteeFaultSchema = z.enum([
   /** A tag naming one that's in no list. */
   "GUARANTEE_NOT_KNOWN",
-  /** A scenario that tries one, and whose title, after `<store>: `, isn't its words. */
+  /** A scenario that tries one, and whose title, after `<store>: ` or `<system>: `, isn't its words. */
   "GUARANTEE_NOT_IN_FULL",
   /** A scenario with two, its Rule's and its Feature's counted: its title can be only one's words. A TypeScript test may have several. */
   "GUARANTEE_NOT_ALONE",

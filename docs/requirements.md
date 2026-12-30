@@ -1147,7 +1147,7 @@ on devalbo's approval of ts-morph.
     (an amendment to formats.md, approved 2026-12-12). It takes the place of a command to check a
     hand-written plan against the template (cl-albo1's suggestion, dropped for this). After
     slice-003a3's JSON store and renderings; beside item 40. Until then, cl-albo1 runs
-    `readPlan` (`packages/dalbo/src/commands/planFile.ts`) on every draft before it's given to
+    `readPlan` (`packages/dalbo/src/commands/planning/planFile.ts`) on every draft before it's given to
     devalbo.
 
 69. **The sniff test and the review process as skills.** devalbo, 2026-12-12, of the sniff test, the

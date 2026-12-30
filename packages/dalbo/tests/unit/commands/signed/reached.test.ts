@@ -1,6 +1,7 @@
 import { message } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import { factTypeNameSchema } from "dalbo-facts";
+import { storeNamed } from "dalbo-store-interface";
 import { describe, expect, it } from "vitest";
 import { faulted } from "#src/commands/result.ts";
 import { reachedFrom, sayingWhatWasWritten } from "#src/commands/signed/reached.ts";
@@ -20,7 +21,7 @@ describe("a store refused as it closed, what was written there already", () => {
   it("says it was kept", () => {
     // Arrange
     const reached = reachedFrom<null>();
-    reached.add({ is: "given", types: TYPES, into: ["evolu"] });
+    reached.add({ is: "given", types: TYPES, into: [storeNamed("evolu")] });
     reached.add({ is: "wrote" });
 
     // Act
@@ -44,7 +45,7 @@ describe("a store refused as it closed, what was written there already", () => {
     const kept = writingOf(TYPES, ["evolu"], () => "kept");
     const refused = withWriting(UNREADABLE.error, kept);
     const reached = reachedFrom<null>();
-    reached.add({ is: "given", types: TYPES, into: ["evolu"] });
+    reached.add({ is: "given", types: TYPES, into: [storeNamed("evolu")] });
 
     // Act, Assert
     expect(sayingWhatWasWritten(refused, reached)).toBe(refused);

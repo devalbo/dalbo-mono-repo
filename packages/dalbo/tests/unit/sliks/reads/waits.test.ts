@@ -21,7 +21,8 @@ describe("a read, and a write under way", () => {
   it.each(READS)("waits $waits for it to end: $words.0 $words.1", async ({ waits, words }) => {
     // Arrange
     const times = { once: 1, never: 0 };
-    const { fake, asked } = lockHadTimes(await txWorld(), 1);
+    const world = await txWorld();
+    const { fake, asked } = lockHadTimes(world, 1);
 
     // Act
     const { code } = await cli(fake, ...words);

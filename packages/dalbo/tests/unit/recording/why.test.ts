@@ -54,8 +54,9 @@ describe("why a command was run, and who asked", () => {
     const why = ["--because", "to see what's open", "--prompted-by", SLIK, "--asked-by", "devalbo"];
 
     // Act, Assert
-    expect((await cli(fake, "slices", ...why)).code).toBe(0);
-    expect(fake.printed).toEqual(plain.printed);
+    const told = await cli(fake, "slices", ...why);
+    expect(told.code).toBe(0);
+    expect(fake.printed).toStrictEqual(plain.printed);
     expect(factsIn(fake)).toMatchObject([
       { invokedBecause: "to see what's open", promptedBySlikId: SLIK, askedByAgent: "devalbo" },
     ]);
@@ -69,7 +70,8 @@ describe("why a command was run, and who asked", () => {
     const fake = workspace();
 
     // Act, Assert
-    expect((await cli(fake, "slices", "--prompted-by", "msg-93")).code).toBe(2);
+    const told = await cli(fake, "slices", "--prompted-by", "msg-93");
+    expect(told.code).toBe(2);
     expect(factsIn(fake)).toMatchObject([{ commandName: "slices", promptedBySlikId: null }]);
   });
 });
@@ -83,7 +85,7 @@ describe("--keep-output: what it printed, as a file of its own", () => {
     const { code } = await cli(fake, "slice", "add", "--name", "one", "--keep-output");
 
     // Assert
-    expect([code, ranIn(fake)]).toEqual([0, []]);
+    expect([code, ranIn(fake)]).toStrictEqual([0, []]);
     const [row] = factsIn(fake);
     const location = docLocationSchema.parse(row?.outputLocation);
     expect(location).toMatch(/^outputs\/0123456789ab\/[0-9a-f-]{36}\.txt$/u);
@@ -97,7 +99,7 @@ describe("--keep-output: what it printed, as a file of its own", () => {
     await cli(fake, "slice", "add", "--name", "two");
 
     // Assert
-    expect(ranIn(fake).toSorted()).toEqual(["slice add", "slice add"]);
+    expect(ranIn(fake).toSorted()).toStrictEqual(["slice add", "slice add"]);
   });
 });
 
@@ -126,6 +128,8 @@ describe("--keep-output: where the file is", () => {
 
   it("gives git's blob of the bytes, by Web Crypto", async () => {
     // Act, Assert
-    expect(await gitBlobOf(new Uint8Array())).toBe("e69de29bb2d1d6434b8b29ae775ad8c2e48c5391");
+    await expect(gitBlobOf(new Uint8Array())).resolves.toBe(
+      "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    );
   });
 });

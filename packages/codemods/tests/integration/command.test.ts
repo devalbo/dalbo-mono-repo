@@ -2,7 +2,7 @@ import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
 import { TOP } from "#tests/helpers/cases.ts";
 import { type Files, ONE, workspaceOf } from "#tests/helpers/onFiles.ts";
-import { firstLineOf, typed, wordsOf } from "#tests/helpers/typed.ts";
+import { firstLineOf, ignoring, typed, wordsOf } from "#tests/helpers/typed.ts";
 
 /** slice-064a, Designs 3 and 5: the program as whoever types it sees it, what it says and what it ends with. */
 
@@ -51,6 +51,28 @@ describe("pnpm codemod, typed without --write", () => {
       expect(line).toMatch(/^pnpm codemod strict-equal /u);
       expect(again).toStrictEqual(ran);
       expect(otherwise).toStrictEqual(ran);
+    },
+    PROGRAM_LIMIT_MS,
+  );
+});
+
+describe("pnpm codemod, typed with --write", () => {
+  it(
+    "saves nothing where a file it would change is ignored, which it asks of by its name",
+    async () => {
+      // Arrange
+      const workspace = await workspaceOf(FILES);
+      const stoodIn = await ignoring(workspace, ONE);
+
+      // Act
+      const { exit, err } = await typed(workspace, [...TYPED, "--write"], stoodIn);
+
+      // Assert
+      expect(exit).toBe("2");
+      expect(err).toContain(`\n  ${ONE}\n`);
+      const asked = await stoodIn.asked();
+      expect(asked).toStrictEqual(expect.arrayContaining(["--ignored", `:(top,literal)${ONE}`]));
+      await expect(workspace.asItIs()).resolves.toStrictEqual(new Map(Object.entries(FILES)));
     },
     PROGRAM_LIMIT_MS,
   );

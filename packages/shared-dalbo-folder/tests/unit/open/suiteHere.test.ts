@@ -141,10 +141,10 @@ describe("how far a suite has got", () => {
     shared.progressed({ done: 1, of: 3, files: files(B, C) });
 
     // Assert
-    expect(first).toEqual([A, B, null]);
-    expect(doingOn(machine)).toEqual(first);
+    expect(first).toStrictEqual([A, B, null]);
+    expect(doingOn(machine)).toStrictEqual(first);
     machine.seconds.pass(1);
-    expect(doingOn(machine)).toEqual([C, B, null]);
+    expect(doingOn(machine)).toStrictEqual([C, B, null]);
   });
 
   it("is told at once after a quiet second, with when each file began", () => {

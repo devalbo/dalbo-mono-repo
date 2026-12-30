@@ -43,7 +43,7 @@ describe("slice start --in, typed", () => {
 
     // Assert
     expect(code).toBe(0);
-    expect(inMain()).toEqual(before);
+    expect(inMain()).toStrictEqual(before);
   });
 
   it("takes a folder from where it's typed", async () => {

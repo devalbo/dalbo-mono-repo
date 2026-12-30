@@ -50,7 +50,7 @@ describe("the dailies' rules", () => {
     const missing = [...BFG_ON].filter((rule) => !known.has(rule));
 
     // Assert
-    expect(missing).toEqual([]);
+    expect(missing).toStrictEqual([]);
   });
 
   it("are none of the check's, but the smells, held tighter here, and those at none, which it holds", () => {
@@ -63,7 +63,7 @@ describe("the dailies' rules", () => {
     );
 
     // Assert
-    expect(twice).toEqual([]);
+    expect(twice).toStrictEqual([]);
   });
 
   it("are bfg's and the smells alone, each named once, and none that's left out", () => {
@@ -76,8 +76,8 @@ describe("the dailies' rules", () => {
     );
 
     // Assert
-    expect(unknown).toEqual([]);
-    expect(DAILY_RULES.filter(({ rule }) => LEFT_OUT.has(rule))).toEqual([]);
+    expect(unknown).toStrictEqual([]);
+    expect(DAILY_RULES.filter(({ rule }) => LEFT_OUT.has(rule))).toStrictEqual([]);
     expect(LISTED.size).toBe(DAILY_RULES.length);
   });
 });
@@ -92,8 +92,8 @@ describe("the dailies' rules, in the config", () => {
     );
 
     // Assert
-    expect(new Set(Object.keys(on))).toEqual(LISTED);
-    expect(Object.values(on).map(([level]) => level)).toEqual(DAILY_RULES.map(() => "warn"));
+    expect(new Set(Object.keys(on))).toStrictEqual(LISTED);
+    expect(Object.values(on).map(([level]) => level)).toStrictEqual(DAILY_RULES.map(() => "warn"));
   });
 });
 
@@ -108,7 +108,7 @@ describe("the settings", () => {
     const [smells, inTests] = DAILY_LINT_OVERRIDES;
 
     // Assert
-    expect(Object.fromEntries(most)).toEqual({
+    expect(Object.fromEntries(most)).toStrictEqual({
       complexity: 8,
       "max-depth": 3,
       "max-lines": 200,
@@ -128,8 +128,8 @@ describe("the settings", () => {
       excludeFiles: tests,
       rules: { "eslint/max-params": ["warn", { max: 3 }] },
     });
-    expect(inTests).toEqual({ files: tests, rules: { "vitest/require-hook": ["warn"] } });
-    expect(Object.keys(DAILY_LINT_RULES).filter((rule) => rule in SMELLS)).toEqual([]);
+    expect(inTests).toStrictEqual({ files: tests, rules: { "vitest/require-hook": ["warn"] } });
+    expect(Object.keys(DAILY_LINT_RULES).filter((rule) => rule in SMELLS)).toStrictEqual([]);
   });
 });
 
@@ -161,7 +161,7 @@ describe("where bfg's own plugins are read, and by what", () => {
     const [notInTests, , notInBrands] = DAILY_LINT_OVERRIDES;
 
     // Assert
-    expect(notInTests?.rules).toEqual({
+    expect(notInTests?.rules).toStrictEqual({
       ...Object.fromEntries(
         Object.entries(SMELLS).map(([rule, settings]) => [rule, ["warn", ...settings]]),
       ),
@@ -170,7 +170,7 @@ describe("where bfg's own plugins are read, and by what", () => {
       "unwritable/no-throw": loud,
       "unwritable/throw-fails-loudly": loud,
     });
-    expect(notInBrands).toEqual({
+    expect(notInBrands).toStrictEqual({
       files: ["**/*"],
       excludeFiles: ["packages/brands/**"],
       rules: { "closed-sets/no-bare-brand": ["warn"] },

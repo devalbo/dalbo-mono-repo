@@ -17,7 +17,7 @@ describe("a fault planted by the review", () => {
     const faults = tagFaults(filesOf(files), commandsOf("slices"), []);
 
     // Assert
-    expect(faults.map(({ file, code, also }) => [file, code, also?.file])).toEqual([
+    expect(faults.map(({ file, code, also }) => [file, code, also?.file])).toStrictEqual([
       [second, "ID_TWICE", first],
       [third, "ID_TWICE", first],
     ]);

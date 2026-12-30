@@ -21,9 +21,9 @@ const link = (over: Partial<Link>): Link => ({
   ...over,
 });
 
-const run = (links: readonly Link[], files: Files) => {
+const run = async (links: readonly Link[], files: Files) => {
   const asked: Words[] = [];
-  const report = docLinksRun([], {
+  const report = await docLinksRun([], {
     portsAt: repoOf(files),
     linksAt: (_root, words) => {
       asked.push(...words);
@@ -34,12 +34,12 @@ const run = (links: readonly Link[], files: Files) => {
 };
 
 describe("doc-links, which docs", () => {
-  it("reads those of docs/dalbo that are kept up, and leaves out a folder of tests at the root", () => {
+  it("reads those of docs/dalbo that are kept up, and leaves out a folder of tests at the root", async () => {
     // Arrange
     const files = { "docs/dalbo/lifecycle.md": "", "tests/a.md": "", "fixtures/a.md": "" };
 
     // Act
-    const { asked } = run([], files);
+    const { asked } = await run([], files);
 
     // Assert
     expect(asked.filter((word) => word.endsWith(".md"))).toStrictEqual(["docs/dalbo/lifecycle.md"]);
@@ -47,14 +47,14 @@ describe("doc-links, which docs", () => {
 });
 
 describe("doc-links, a link linkinator skipped", () => {
-  it("isn't broken: one to the web", () => {
+  it("isn't broken: one to the web", async () => {
     // Arrange
     const web = link({ url: "https://example.com/", status: 0, state: "SKIPPED" });
     const files = { "README.md": "", "a.md": "" };
     const doc = { url: "a.md", status: 200, state: "OK" };
 
     // Act
-    const { report } = run([READ, doc, link({}), web], files);
+    const { report } = await run([READ, doc, link({}), web], files);
 
     // Assert
     expect(report.exit).toBe(0);
@@ -62,17 +62,17 @@ describe("doc-links, a link linkinator skipped", () => {
 });
 
 describe("closed-sets-spelled-once, what's a set and what's source", () => {
-  it("takes a number alone for no set, and reads .mts and .cts", () => {
+  it("takes a number alone for no set, and reads .mts and .cts", async () => {
     // Arrange
     const one = "export const ONE = [1] as const;\n";
     const sides = 'export type Side = "first" | "second";\n';
 
     // Act
-    const alone = spelledOnceRun(
+    const alone = await spelledOnceRun(
       [],
       repoOf({ "packages/a/src/a.ts": one, "packages/b/src/b.ts": one }),
     );
-    const twice = spelledOnceRun(
+    const twice = await spelledOnceRun(
       [],
       repoOf({ "packages/a/src/a.mts": sides, "packages/b/src/b.cts": sides }),
     );

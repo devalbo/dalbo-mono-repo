@@ -5,7 +5,8 @@ import { heldOver } from "./heldScene.ts";
 /** The secrets scan's list, whose rows say who and when at the start of one text (slice-047d, Design 8). */
 
 const SECRETS = "secrets-scan-allowed.approved.json";
-const OLD = 'devalbo, 2026-12-20: "yes, those"';
+const OLD = 'devalbo, 2026-12-20T12:00:00.000Z: "yes, those"';
+const NO_TIME = 'devalbo, 2026-12-20: "yes, those"';
 const [THEN, AT, LATER] = [
   "2026-12-28T10:11:12.131Z",
   "2026-12-29T04:36:55.685Z",
@@ -49,8 +50,8 @@ describe("one more secret in a file that has some, let by", () => {
 
 describe("one more secret with no time at the start of its text", () => {
   it.each([
-    ["an old row's", OLD],
-    ["an old row's, a note after it", `${OLD}, and this one is as those were`],
+    ["an old row's", NO_TIME],
+    ["an old row's, a note after it", `${NO_TIME}, and this one is as those were`],
     ["a new one with a day alone", 'devalbo, 2026-12-29: "yes"'],
     ["one whose time comes later on", `devalbo: "yes", at ${AT}`],
     ["one that begins with the time", `${AT}, devalbo: "yes"`],
@@ -93,14 +94,17 @@ describe("one more secret whose text has who and when", () => {
 });
 
 describe("a secrets list no longer than it was", () => {
-  it("is as it was, its rows with a day alone let be", async () => {
+  it.each([
+    ["passes, its old rows at noon of their day", OLD, 0],
+    ["fails where a row has a day alone, though nothing rose", NO_TIME, 1],
+  ])("%s", async (_what, approved, exit) => {
     // Arrange
-    const rows = [secret("one", OLD), secret("two", OLD)];
+    const rows = [secret("one", OLD), secret("two", approved)];
 
     // Act
-    const { exit } = await heldOver({ was: { [SECRETS]: rows }, now: { [SECRETS]: rows } });
+    const found = await heldOver({ was: { [SECRETS]: rows }, now: { [SECRETS]: rows } });
 
     // Assert
-    expect(exit).toBe(0);
+    expect(found.exit).toBe(exit);
   });
 });

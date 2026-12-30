@@ -101,7 +101,7 @@ export const standInList = (folder: FilePath): FilePath =>
 
 // The one thing the scan asks of git, word for word; asked anything else, it fails.
 const STAND_IN = `#!/bin/sh
-[ "$*" = "ls-files -z --cached --others --exclude-standard -- ." ] || exit 1
+[ "$*" = "ls-files -z --cached --others --exclude-standard" ] || exit 1
 exec cat "$(dirname "$0")/listed"
 `;
 

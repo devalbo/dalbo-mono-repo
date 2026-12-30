@@ -65,6 +65,11 @@ const MOVED: readonly Row[] = [
     "const f = (n: number | undefined) => n;\nf(undefined);\n",
   ],
   [
+    "of a type that's given, and never undefined",
+    "const f = <T extends number>(n: T = 2) => n;\nf();\n",
+    "const f = <T extends number>(n: T) => n;\nf(2);\n",
+  ],
+  [
     "a function expression's",
     "const f = function (n = 2) {};\nf();\n",
     "const f = function (n: number) {};\nf(2);\n",
@@ -155,6 +160,13 @@ const LEFT: readonly Row[] = [
   ],
   ["of any type at all", "const f = (n: unknown = 2) => n;\n", `f's n: ${MAY_BE_UNDEFINED}`],
   ["of any", "const f = (n: any = 2) => n;\n", `f's n: ${MAY_BE_UNDEFINED}`],
+  ["that may be void", "const f = (n: void | 1 = 1) => n;\n", `f's n: ${MAY_BE_UNDEFINED}`],
+  ["of a type that's given", "const f = <T,>(n: T = 2) => n;\n", `f's n: ${MAY_BE_UNDEFINED}`],
+  [
+    "of a type that's given, and may be undefined",
+    "const f = <T extends number | undefined>(n: T = 2) => n;\n",
+    `f's n: ${MAY_BE_UNDEFINED}`,
+  ],
   ["a method's", "class C { go(n = 2) {} }\n", `a function with no name's n: ${METHOD}`],
   [
     "a constructor's",

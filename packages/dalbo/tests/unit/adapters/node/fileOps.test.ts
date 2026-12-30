@@ -26,7 +26,7 @@ describe("Node's file operations, writing (Design 11)", () => {
     await nodeFileOps.append(log, text("two\n"));
 
     // Assert
-    expect(await nodeFileOps.read(log)).toBe("one\ntwo\n");
+    await expect(nodeFileOps.read(log)).resolves.toBe("one\ntwo\n");
   });
 
   it("writes a file whole, over what it held", async () => {
@@ -40,7 +40,7 @@ describe("Node's file operations, writing (Design 11)", () => {
 
     // Assert
     expect(readFileSync(journal, "utf8")).toBe("b\n");
-    expect(readdirSync(dirname(journal))).toEqual(["journal.jsonl"]);
+    expect(readdirSync(dirname(journal))).toStrictEqual(["journal.jsonl"]);
   });
 
   it("writes a file whole beside it and renames it over, so a read-only folder refuses it, the old text kept", async () => {
@@ -87,7 +87,7 @@ describe("Node's file operations, cutting and removing (Design 11)", () => {
     await nodeFileOps.remove(journal);
 
     // Assert
-    expect(await nodeFileOps.read(journal)).toBeNull();
+    await expect(nodeFileOps.read(journal)).resolves.toBeNull();
   });
 });
 
@@ -101,11 +101,12 @@ describe("Node's file operations, reading and syncing (Design 11)", () => {
     writeFileSync(at("slices", "slice-1", "slice.log.jsonl"), "");
 
     // Act, Assert
-    expect([...(await nodeFileOps.list(at()))].toSorted()).toEqual([
+    const rows = await nodeFileOps.list(at());
+    expect([...rows].toSorted()).toStrictEqual([
       at("runs", "2026-12-14.log.jsonl"),
       at("slices", "slice-1", "slice.log.jsonl"),
     ]);
-    expect(await nodeFileOps.list(at("nowhere"))).toEqual([]);
+    await expect(nodeFileOps.list(at("nowhere"))).resolves.toStrictEqual([]);
   });
 
   it("syncs a file and its folder, and a removed file's folder alone", async () => {

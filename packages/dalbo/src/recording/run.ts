@@ -10,7 +10,6 @@ import {
   type DalboFacts,
   type Agent,
   agentSchema,
-  type HeldStore,
   type RepoId,
   repoIdSchema,
 } from "dalbo-facts";
@@ -19,14 +18,15 @@ import { findRoot } from "#src/commands/repoRoot.ts";
 import type { CommandError, ErrorCode } from "#src/commands/result.ts";
 import { lockedError, unwritableError } from "#src/commands/signed/lockedWords.ts";
 import { bodyError, closeErrorOf } from "#src/facts/parity/bodyError.ts";
-import { StoreUnwritableError } from "dalbo-store-interface";
+import { StoreUnwritableError, type WritesTo } from "dalbo-store-interface";
 import { authorOf } from "#src/commands/storeChoice.ts";
 import { workspaceConfigFrom } from "#src/workspace/configPlace.ts";
 import type { refuse } from "#src/cli/args.ts";
 import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 import { conditionsOf, keepOutput } from "./conditions.ts";
 import { factsOf, keepPending, pendingFileOf, takePending } from "./pending.ts";
-import type { LockMeasure, MeasuresWaiting } from "#src/recording/usage/lockTimings.contract.ts";
+import type { LockMeasure } from "#src/recording/usage/lockTimings.contract.ts";
+import type { PendingRow } from "#src/recording/usage/pendingLines.ts";
 import { faultTold, unreadableTold } from "#src/recording/trouble/watch/faults.ts";
 import { watching } from "#src/recording/trouble/watch/watching.ts";
 import { commandRow, timeOf, type Ending, type Ran } from "./row.ts";
@@ -44,9 +44,9 @@ import { commandRow, timeOf, type Ending, type Ran } from "./row.ts";
 const repoIdAt = async (ctx: Context, cwd: FilePath): Promise<RepoId | null> => {
   if (ctx.env.testStoreDir !== null) return repoIdSchema.parse("000000000000");
   const root = await findRoot(ctx, cwd);
-  return root === null
-    ? null
-    : repoIdSchema.parse((await ctx.code.repoIdentity(root)).slice(0, 12));
+  if (root === null) return null;
+  const { own } = await ctx.history.whichRepo(root);
+  return own;
 };
 
 /** The author `--author` gave, when the command takes it. */
@@ -78,7 +78,7 @@ const printedBy =
 /** The run's own row, once a write took it, and the stores it's still to reach. */
 interface Taken {
   readonly fact: FactOf<DalboFacts, "commandRan">;
-  readonly missing: readonly HeldStore[];
+  readonly missing: WritesTo["lacks"];
 }
 
 /** A run being recorded: what the command is told, and what's done when it ends. */
@@ -106,7 +106,7 @@ const toldOf = (ctx: Context) => {
 };
 
 /** A run's measures, every store still to be reached; null for a run that took no lock. */
-const waitingFrom = (measures: readonly LockMeasure[]): MeasuresWaiting | null =>
+const waitingFrom = (measures: readonly LockMeasure[]): PendingRow["locks"] =>
   measures.length === 0 ? null : { measures: [...measures], missing: null };
 
 const runOf = (ctx: Context, cwd: FilePath, ran: Ran, me: Agent): Run => {
@@ -120,8 +120,8 @@ const runOf = (ctx: Context, cwd: FilePath, ran: Ran, me: Agent): Run => {
     const output = printed === null ? null : await keepOutput(ctx, repoId, printed);
     return commandRow(ran, ending, { startedAt, at: ctx.now() }, repoId, await conditions, output);
   };
-  const joining: Recording["joining"] = async ({ repoId, into, holds }) => {
-    placed = { repoId, holds };
+  const joining: Recording["joining"] = async ({ repoId, lacks }) => {
+    placed = { repoId };
     const file = pendingFileOf(ctx.env, repoId);
     const pending = await takePending(ctx, file, me);
     const own =
@@ -132,10 +132,8 @@ const runOf = (ctx: Context, cwd: FilePath, ran: Ran, me: Agent): Run => {
     const joined: Joined = {
       facts: [...(own === null ? [] : [own]), ...waited.flat()],
       settle: async (written) => {
-        await pending.settle(written, into, holds);
-        if (written && own !== null) {
-          taken = { fact: own, missing: holds.filter((store) => !into.includes(store)) };
-        }
+        await pending.settle(written, lacks);
+        if (written && own !== null) taken = { fact: own, missing: lacks };
       },
     };
     return joined;

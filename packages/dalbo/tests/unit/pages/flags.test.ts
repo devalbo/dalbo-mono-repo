@@ -57,9 +57,9 @@ describe("a write's pages, the slik pages only with messagePages on (answer 1)",
     const pages = await pagesOwed(pagePortsOver(ops), FILES, touchedBy(rows));
 
     // Assert
-    expect(pages.filter((page) => slik(page))).toEqual([]);
+    expect(pages.filter((page) => slik(page))).toStrictEqual([]);
     expect(pages).toContain("slices.md");
-    expect(staleNamesIn({ files })).toEqual([MSG_6]);
+    expect(staleNamesIn({ files })).toStrictEqual([MSG_6]);
   });
 
   it("never read the flags when no slik page is touched, so a slice's write is taken over a bad file", async () => {
@@ -110,9 +110,9 @@ describe("every page rendered, the flags always read (pages render, answer 1)", 
 
     // Assert
     expect(found.messagePages).toBe(false);
-    expect(found.pages.map(({ page }) => page).filter((page) => slik(page))).toEqual([]);
+    expect(found.pages.map(({ page }) => page).filter((page) => slik(page))).toStrictEqual([]);
     expect(found.pages.length).toBeGreaterThan(0);
-    expect([...files.keys()].filter((path) => path.includes("/sliks/"))).toEqual([]);
+    expect([...files.keys()].filter((path) => path.includes("/sliks/"))).toStrictEqual([]);
   });
 
   it("is refused ConfigInvalid over a bad file, with no slik row too", async () => {

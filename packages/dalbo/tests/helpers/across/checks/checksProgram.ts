@@ -3,7 +3,6 @@ import { delimiter, join } from "node:path";
 import { filePathSchema } from "dalbo-facts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { z } from "zod";
-import { stepVariableSchema, stepWordSchema } from "#src/adapters/git/startSteps.contract.ts";
 import { nodeProcesses } from "#src/adapters/node/processes.ts";
 import { toolArgSchema, toolSchema } from "#src/adapters/ports.ts";
 import {
@@ -12,6 +11,7 @@ import {
   exitedSchema,
 } from "#src/commands/check/dalboCheck.contract.ts";
 import type { Exited } from "#src/commands/check/followed.ts";
+import { stepVariableSchema, stepWordSchema } from "dalbo-version-control";
 
 /** This repo's own program for its checks, run with a moon and a git that stand in (slice-003a4, Design 2). */
 
@@ -40,7 +40,7 @@ process.exit(checks.includes(fails) ? 1 : 0);
 export const PARTED = "98f885d4b0c1d2e3f405162738495a6b7c8d9e0f";
 /** A git whose branch parted from its base at `PARTED`, with nothing changed since. */
 const GIT = `#!${process.execPath}
-if (process.argv[2] === "merge-base") process.stdout.write("${PARTED}\\n");
+if (process.argv.includes("merge-base")) process.stdout.write("${PARTED}\\n");
 `;
 
 const givenSchema = z.record(stepVariableSchema, stepWordSchema);

@@ -54,6 +54,6 @@ describe("each query's structure under its schema (IF-01)", () => {
 
     // Assert
     expect(given.length).toBeGreaterThan(0);
-    expect(schema.parse(JSON.parse(JSON.stringify(given)))).toEqual(given);
+    expect(schema.parse(JSON.parse(JSON.stringify(given)))).toStrictEqual(given);
   });
 });

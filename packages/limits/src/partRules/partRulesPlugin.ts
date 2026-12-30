@@ -1,33 +1,13 @@
-import type { Argv } from "#src/report.ts";
+import type { Context, Keyed, Member, Named, Node, Quasi, Text, Written } from "./nodes.ts";
 import { PART_TABLE } from "./parts.contract.ts";
+import { storeNamed } from "#src/partRules/storeNamed/rule.ts";
 
 /**
  * The rule that finds what each file uses (slice-063, Design 3), a plugin for the lint, by oxlint.json beside it and by nothing else. It
  * says each import as it's written, and each string that names a package kept from some parts; found.ts tells whose it is, and check.ts
- * judges. The nodes have the few parts it reads.
+ * judges. Beside it in the plugin is `store-named` (slice-062e), in storeNamed/.
  */
 
-/** What the parser calls a node, and what the code has in it. */
-type Text = Argv[number];
-interface Node {
-  readonly type: Text;
-}
-interface Quasi extends Node {
-  readonly value: { readonly cooked: Text | null };
-}
-/** What a literal has: a text, a number, a pattern, or null. */
-type Value = { readonly toString: () => Text } | null;
-/** A name or a text: a literal's is its value, and a template's is in its quasis. */
-interface Written extends Node {
-  readonly name?: Text | Node;
-  readonly value?: Value;
-  readonly quasis?: readonly Quasi[];
-}
-/** The name of a thing's part: as it is, or as a text. */
-interface Named extends Node {
-  readonly name?: Value;
-  readonly value?: Value;
-}
 interface Sourced extends Node {
   readonly source: Written;
 }
@@ -49,20 +29,6 @@ interface Specifier extends Node {
 interface Imported extends Sourced {
   readonly specifiers: readonly Specifier[];
 }
-interface Keyed extends Node {
-  readonly key: Named;
-}
-interface Member extends Node {
-  readonly property: Named;
-}
-interface Found {
-  readonly node: Node;
-  readonly message: Text;
-}
-interface Context {
-  readonly report: (found: Found) => void;
-}
-
 /** A comment, `value` being what's after its `//`. */
 interface Comment extends Node {
   readonly value: Text;
@@ -192,6 +158,9 @@ const whatItUses = {
   },
 };
 
-const partRulesPlugin = { meta: { name: "parts" }, rules: { "what-it-uses": whatItUses } };
+const partRulesPlugin = {
+  meta: { name: "parts" },
+  rules: { "what-it-uses": whatItUses, "store-named": storeNamed },
+};
 
 export default partRulesPlugin;

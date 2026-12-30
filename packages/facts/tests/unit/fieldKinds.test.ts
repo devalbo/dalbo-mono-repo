@@ -15,7 +15,7 @@ describe("a field's kind (slice-003a2a)", () => {
       { type: "string", nullable: false },
       { type: "string", brand: "FreeText", nullable: false },
     ]);
-    expect(fieldKindOf(z.enum(["a", "b"]).nullable())).toEqual({
+    expect(fieldKindOf(z.enum(["a", "b"]).nullable())).toStrictEqual({
       type: "string",
       enum: ["a", "b"],
       nullable: true,
@@ -50,10 +50,12 @@ describe("a kind's fields, each with its kind (slice-003a2a)", () => {
     });
 
     // Act, Assert
-    expect(fieldKindsOf(KINDS.runStarted).get(fieldNameSchema.parse("cacheIgnored"))).toEqual({
-      type: "boolean",
-      nullable: false,
-    });
+    expect(fieldKindsOf(KINDS.runStarted).get(fieldNameSchema.parse("cacheIgnored"))).toStrictEqual(
+      {
+        type: "boolean",
+        nullable: false,
+      },
+    );
   });
 
   it("is worked out once a schema, since every row Evolu gives asks", () => {
@@ -77,14 +79,18 @@ describe("a CSV cell read as its field's kind (slice-003a2a)", () => {
     const seen = fieldKindOf(z.boolean());
 
     // Act, Assert
-    expect(["0", "12", "-3"].map((text) => valueAs(count, text))).toEqual([0, 12, -3]);
-    expect(["01", "1.5", "ten", ""].map((text) => valueAs(count, text))).toEqual([
+    expect(["0", "12", "-3"].map((text) => valueAs(count, text))).toStrictEqual([0, 12, -3]);
+    expect(["01", "1.5", "ten", ""].map((text) => valueAs(count, text))).toStrictEqual([
       "01",
       "1.5",
       "ten",
       "",
     ]);
-    expect(["true", "false", "1"].map((text) => valueAs(seen, text))).toEqual([true, false, "1"]);
+    expect(["true", "false", "1"].map((text) => valueAs(seen, text))).toStrictEqual([
+      true,
+      false,
+      "1",
+    ]);
     expect([valueAs(fieldKindOf(WORDS), "12"), valueAs(undefined, "12")]).toStrictEqual([
       "12",
       "12",

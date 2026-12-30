@@ -40,12 +40,12 @@ describe("a list of migrations against dalbo's (V2)", () => {
   it("is older by each prefix, naming the rest in order, and current when whole", () => {
     // Act, Assert
     for (const at of [...VERSION_1.keys()].slice(1)) {
-      expect(judged(VERSION_1.slice(0, at))).toEqual({
+      expect(judged(VERSION_1.slice(0, at))).toStrictEqual({
         is: "older",
         why: [{ why: "migrations", store: "sqlite", missing: namesOf(VERSION_1.slice(at)) }],
       });
     }
-    expect(judged(VERSION_1)).toEqual({ is: "current" });
+    expect(judged(VERSION_1)).toStrictEqual({ is: "current" });
     expect(judged([])).toStrictEqual({ is: "not-dalbos", store: "sqlite" });
   });
 
@@ -89,7 +89,9 @@ describe("each store's version is the config's claim (V4; slice-062, Design 1)",
       is: "older",
       why: [{ why: "migrations", store: "sqlite", missing: namesOf(VERSION_1.slice(2)) }],
     });
-    expect(judge(seenWith({ config: claiming(SIXTH) }), VERSION_1, REPO, idsOf("sqlite"))).toEqual({
+    expect(
+      judge(seenWith({ config: claiming(SIXTH) }), VERSION_1, REPO, idsOf("sqlite")),
+    ).toStrictEqual({
       is: "diverged",
       unknown: { migration: SIXTH.name },
     });
@@ -104,7 +106,9 @@ describe("each store's version is the config's claim (V4; slice-062, Design 1)",
       is: "older",
       why: [{ why: "migrations", store: "evolu", missing: namesOf(VERSION_1.slice(2)) }],
     });
-    expect(judge(seenWith({ config: claiming(SIXTH) }), VERSION_1, REPO, idsOf("evolu"))).toEqual({
+    expect(
+      judge(seenWith({ config: claiming(SIXTH) }), VERSION_1, REPO, idsOf("evolu")),
+    ).toStrictEqual({
       is: "diverged",
       unknown: { migration: SIXTH.name },
     });
@@ -125,25 +129,25 @@ describe("the JSON store by the config, as Evolu is (slice-003a3, part 4; cl-rp1
   const newest = versionOnes("last");
   it("is current with its store/ there and its claim dalbo's newest", () => {
     // Act, Assert
-    expect(judge(trio(newest, "there"), VERSION_1, REPO, TRIO)).toEqual({ is: "current" });
+    expect(judge(trio(newest, "there"), VERSION_1, REPO, TRIO)).toStrictEqual({ is: "current" });
   });
 
   it("is missing when its store/ isn't there, as an entry added by hand is", () => {
     // Act, Assert
-    expect(judge(trio(newest, "absent"), VERSION_1, REPO, TRIO)).toEqual({
+    expect(judge(trio(newest, "absent"), VERSION_1, REPO, TRIO)).toStrictEqual({
       is: "missing",
       stores: [JSONL_FS],
     });
-    expect(judge(trio(newest, "absent"), VERSION_1, REPO, PAIR)).toEqual({ is: "current" });
+    expect(judge(trio(newest, "absent"), VERSION_1, REPO, PAIR)).toStrictEqual({ is: "current" });
   });
 
   it("reads its claim: an earlier migration is older, one dalbo doesn't know diverged", () => {
     // Act, Assert
-    expect(judge(trio(versionOnes("fourth"), "there"), VERSION_1, REPO, TRIO)).toEqual({
+    expect(judge(trio(versionOnes("fourth"), "there"), VERSION_1, REPO, TRIO)).toStrictEqual({
       is: "older",
       why: [{ why: "migrations", store: JSONL_FS, missing: namesOf(VERSION_1.slice(4)) }],
     });
-    expect(judge(trio(SIXTH, "there"), VERSION_1, REPO, TRIO)).toEqual({
+    expect(judge(trio(SIXTH, "there"), VERSION_1, REPO, TRIO)).toStrictEqual({
       is: "diverged",
       unknown: { migration: SIXTH.name },
     });

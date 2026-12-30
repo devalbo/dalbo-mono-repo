@@ -1,5 +1,6 @@
 import { checkExitSchema, type CheckExit, shownWords, type ShownWords } from "dalbo-brands";
-import type { FileText, ReadText, RepoPath } from "dalbo-limits";
+import { VersionControlFailedError } from "dalbo-version-control";
+import type { FileText, Ports, ReadText, RepoPath } from "dalbo-limits";
 import type { Argv } from "#src/repo/syntaxCheck.ts";
 import { byName } from "./byName.ts";
 import type {
@@ -22,8 +23,8 @@ export interface Conflict {
 }
 
 export interface ByNamePorts {
-  /** Every file git lists; null where it couldn't. */
-  readonly listPaths: () => readonly RepoPath[] | null;
+  /** Every file version control has or would; null where it can't say. */
+  readonly listPaths: Ports["listPaths"];
   readonly readText: ReadText;
   readonly writeText: (file: RepoPath, text: FileText) => void;
   /** The formatter over `files`, and why it couldn't. */
@@ -31,10 +32,10 @@ export interface ByNamePorts {
   /** `text` as the formatter has a file of that name; as it was where it couldn't. */
   readonly formatText: (file: RepoPath, text: FileText) => FileText;
   /** Each `.ts` file in conflict in a merge that's stopped; null where none is. */
-  readonly conflicts: () => readonly Conflict[] | null;
+  readonly conflicts: () => Promise<readonly Conflict[] | null>;
   readonly mergeFile: Parameters<Settle>[1];
-  /** A file that's settled, told to git. */
-  readonly add: (file: RepoPath) => void;
+  /** A file said to be settled. */
+  readonly add: (file: RepoPath) => Promise<void>;
 }
 
 /** What's printed, and how it ends: 0; 1 with a conflict left; 2 where it couldn't. */
@@ -67,8 +68,8 @@ const saidOf = ({ imports, files, left }: Written): readonly ShownWords[] => [
 ];
 
 /** Nothing is written where one can't be read: a file in conflict is such a one. */
-const everyImport = (ports: ByNamePorts): ByNameRun => {
-  const paths = ports.listPaths();
+const everyImport = async (ports: ByNamePorts): Promise<ByNameRun> => {
+  const paths = await ports.listPaths();
   if (paths === null) return ended(2, shownWords("✗ git couldn't list the root's files"));
   const all = paths.filter((path) => isRead(path)).flatMap(namedAt(ports));
   const read = all.flatMap(({ file, named }) => (named === null ? [] : [{ file, ...named }]));
@@ -101,18 +102,21 @@ const markedAlike = (text: FileText): ReturnType<FileText["replaceAll"]> =>
   text.replaceAll(/^(?<mark><{7}|\|{7}|>{7}) .*$/gmu, "$<mark>");
 
 /** Whether nobody has changed it since the merge stopped: what git makes of the three as they were. Else what they've settled by hand would be written over. */
-const isAsGitLeftIt = (
+const isAsGitLeftIt = async (
   { readText, mergeFile }: ByNamePorts,
   file: RepoPath,
   { base, ours, theirs }: InConflict,
-): boolean => {
+): Promise<boolean> => {
   const now = readText(file);
-  const left = mergeFile(ours.text, base.text, theirs.text).text;
+  const { text: left } = await mergeFile(ours.text, base.text, theirs.text);
   return now !== null && markedAlike(now) === markedAlike(left);
 };
 
 /** What came of one: settled, or why it's still somebody's to settle. */
-const settling = (ports: ByNamePorts, { file, versions }: Conflict): ShownWords | null => {
+const settling = async (
+  ports: ByNamePorts,
+  { file, versions }: Conflict,
+): Promise<ShownWords | null> => {
   if (versions === null) return shownWords(`${file}: a side has no such file`);
   if (!isReadable(versions))
     return shownWords(
@@ -120,14 +124,15 @@ const settling = (ports: ByNamePorts, { file, versions }: Conflict): ShownWords 
     );
   // Each formatted by the path it had, so that a line its new name made longer is laid out alike in all three.
   const { base, ours, theirs } = versions;
-  const merged = settle(versions, (mine, was, other) =>
+  const merged = await settle(versions, (mine, was, other) =>
     ports.mergeFile(
       ports.formatText(ours.path, mine),
       ports.formatText(base.path, was),
       ports.formatText(theirs.path, other),
     ),
   );
-  if (!isAsGitLeftIt(ports, file, versions))
+  const isUntouched = await isAsGitLeftIt(ports, file, versions);
+  if (!isUntouched)
     return merged.is === "still-in-conflict" && ports.readText(file) === merged.text
       ? shownWords(`${file}: a real one, marked in it already`)
       : shownWords(
@@ -135,12 +140,25 @@ const settling = (ports: ByNamePorts, { file, versions }: Conflict): ShownWords 
         );
   ports.writeText(file, merged.text);
   if (merged.is === "still-in-conflict") return shownWords(`${file}: a real one, marked in it`);
-  ports.add(file);
+  await ports.add(file);
   return null;
 };
 
-const settled = (ports: ByNamePorts): ByNameRun => {
-  const conflicts = ports.conflicts();
+/** Each settled after the one before: saying so writes, and two at once would each find the other's lock. */
+const whatsLeft = async (
+  ports: ByNamePorts,
+  conflicts: readonly Conflict[],
+): Promise<readonly ShownWords[]> => {
+  const left: ShownWords[] = [];
+  for (const one of conflicts) {
+    const why = await settling(ports, one);
+    if (why !== null) left.push(why);
+  }
+  return left;
+};
+
+const settled = async (ports: ByNamePorts): Promise<ByNameRun> => {
+  const conflicts = await ports.conflicts();
   if (conflicts === null)
     return ended(
       2,
@@ -148,7 +166,7 @@ const settled = (ports: ByNamePorts): ByNameRun => {
         `✗ ${refused("NO_MERGE", shownWords("no merge is stopped here, so nothing's to settle"))}`,
       ),
     );
-  const left = conflicts.map((one) => settling(ports, one)).filter((why) => why !== null);
+  const left = await whatsLeft(ports, conflicts);
   return ended(
     left.length > 0 ? 1 : 0,
     shownWords(
@@ -158,8 +176,15 @@ const settled = (ports: ByNamePorts): ByNameRun => {
   );
 };
 
-export const byNameRun = (argv: Argv, ports: ByNamePorts): ByNameRun => {
+export const byNameRun = async (argv: Argv, ports: ByNamePorts): Promise<ByNameRun> => {
   const [asked, ...more] = argv;
   if (asked === undefined) return everyImport(ports);
-  return asked === "--settle" && more.length === 0 ? settled(ports) : ended(2, BY_NAME_USAGE);
+  if (asked !== "--settle" || more.length > 0) return ended(2, BY_NAME_USAGE);
+  try {
+    return await settled(ports);
+  } catch (error) {
+    if (error instanceof VersionControlFailedError)
+      return ended(2, shownWords(`✗ ${error.message}`));
+    throw error;
+  }
 };

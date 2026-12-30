@@ -64,7 +64,7 @@ describe("pnpm lint-dailies", () => {
     const { status, stdout, stderr } = lintDailies(made());
 
     // Assert
-    expect({ status, stderr }).toEqual({ status: 0, stderr: "" });
+    expect({ status, stderr }).toStrictEqual({ status: 0, stderr: "" });
     const counts = countsSchema.parse(JSON.parse(stdout));
     const oxlint = join(REPO, "node_modules/oxlint/package.json");
     const { version } = packageSchema.parse(JSON.parse(readFileSync(oxlint, "utf8")));
@@ -74,7 +74,7 @@ describe("pnpm lint-dailies", () => {
       "typescript/dot-notation": { "one/src": 1 },
       "vitest/require-hook": { "one/tests": 1 },
     });
-    expect(new Map(Object.entries(counts.design)).get("eslint/max-params")).toEqual({
+    expect(new Map(Object.entries(counts.design)).get("eslint/max-params")).toStrictEqual({
       "one/bin": 1,
       "one/shared-test": 1,
       "one/src/deep": 1,
@@ -99,7 +99,7 @@ export default { ...config, rules: { ...config.rules, "eslint/curly": "off" } };
     const { status, stdout, stderr } = lintDailies(root);
 
     // Assert
-    expect({ status, stdout }).toEqual({ status: 2, stdout: "" });
+    expect({ status, stdout }).toStrictEqual({ status: 2, stdout: "" });
     expect(stderr).toContain(why);
   });
 });

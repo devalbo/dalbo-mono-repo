@@ -38,9 +38,9 @@ describe("dalbo's command line", () => {
     const fake = workspace();
 
     // Act, Assert
-    expect(await cli(fake, "help")).toEqual({ code: 0, printed: [USAGE] });
-    expect(await cli(fake)).toEqual({ code: 2, printed: [USAGE] });
-    expect(await cli(fake, "agents")).toEqual({ code: 2, printed: [USAGE] });
+    await expect(cli(fake, "help")).resolves.toStrictEqual({ code: 0, printed: [USAGE] });
+    await expect(cli(fake)).resolves.toStrictEqual({ code: 2, printed: [USAGE] });
+    await expect(cli(fake, "agents")).resolves.toStrictEqual({ code: 2, printed: [USAGE] });
   });
 });
 
@@ -78,13 +78,30 @@ describe("dalbo's command line: validation's commands", () => {
         "dalbo: AUTHOR_REQUIRED: no author: neither --author nor DALBO_AUTHOR names one\n  set DALBO_AUTHOR for this shell: export DALBO_AUTHOR=<you>",
       ],
     });
+  });
+});
+
+describe("dalbo's command line: validation's commands, refused", () => {
+  it("refuses a slice there isn't, and a landing on a parent there isn't", async () => {
+    // Arrange
+    const fake = workspace();
+    for (const args of [ADD, ASSIGN, setTo("building")]) await cli(fake, ...args);
 
     // Act, Assert
-    expect(
-      (await cli(fake, "slice", "set", "slice-999", "--state", "building", "--author", "devalbo"))
-        .printed,
-    ).toEqual(["dalbo: SLICE_NOT_FOUND: no slice slice-999\n  add it before setting it"]);
-    expect(await cli(fake, ...setTo("landed-on-parent"))).toEqual({
+    const told = await cli(
+      fake,
+      "slice",
+      "set",
+      "slice-999",
+      "--state",
+      "building",
+      "--author",
+      "devalbo",
+    );
+    expect(told.printed).toStrictEqual([
+      "dalbo: SLICE_NOT_FOUND: no slice slice-999\n  add it before setting it",
+    ]);
+    await expect(cli(fake, ...setTo("landed-on-parent"))).resolves.toStrictEqual({
       code: 2,
       printed: [
         "dalbo: SLICE_MOVE_INVALID: slice-001 has no parent to land on\n  a slice at the top lands on main",
@@ -100,7 +117,7 @@ describe("dalbo's command line: slice add --plan, taken out (slice-003a2a)", () 
     const withPlan = [...ADD, "--plan", "docs/dalbo/plans/x.md"];
 
     // Act, Assert
-    expect(await cli(fake, ...withPlan)).toEqual({
+    await expect(cli(fake, ...withPlan)).resolves.toStrictEqual({
       code: 2,
       printed: [
         "dalbo: VALUE_INVALID: --plan is taken out: a slice's plan, docs/dalbo/plans/x.md, is recorded by its start\n  add it without --plan, then start it: pnpm dalbo slice start <slice> --plan-from docs/dalbo/plans/x.md",
@@ -141,12 +158,12 @@ describe("dalbo's command line: what slices shows", () => {
     );
 
     // Act, Assert
-    expect((await cli(fake, "slices", "--owner", "devalbo")).printed).toEqual([
+    const told = await cli(fake, "slices", "--owner", "devalbo");
+    expect(told.printed).toStrictEqual([
       "  slice-001a  -  devalbo  a part  part of slice-001  note: halfway",
     ]);
-    expect((await cli(fake, "slices", "--state", "building")).printed).toEqual([
-      "dalbo: no slices",
-    ]);
+    const building = await cli(fake, "slices", "--state", "building");
+    expect(building.printed).toStrictEqual(["dalbo: no slices"]);
   });
 });
 
@@ -159,7 +176,8 @@ describe("dalbo's command line: the same said twice", () => {
     await cli(fake, ...ASSIGN);
 
     // Act, Assert
-    expect((await cli(fake, ...ASSIGN)).printed[0]).toMatch(/ \(already there\)$/u);
+    const told = await cli(fake, ...ASSIGN);
+    expect(told.printed[0]).toMatch(/ \(already there\)$/u);
   });
 });
 
@@ -171,18 +189,20 @@ describe("dalbo's command line: slice start's plan, one of the two (START-25)", 
     const start = ["slice", "start", "slice-001", "--author", "devalbo"];
 
     // Act, Assert
-    expect(await cli(fake, ...start, "--plan-from", "plan.md", "--title", "Validate")).toEqual({
+    await expect(
+      cli(fake, ...start, "--plan-from", "plan.md", "--title", "Validate"),
+    ).resolves.toStrictEqual({
       code: 2,
       printed: [
         'dalbo: "--plan-from" "plan.md" and "--title" "Validate" cannot be used together.',
         USAGE,
       ],
     });
-    expect(await cli(fake, ...start)).toEqual({
+    await expect(cli(fake, ...start)).resolves.toStrictEqual({
       code: 2,
       printed: ["dalbo: No matching option found.", USAGE],
     });
-    expect(fake.startsAsked).toEqual([]);
+    expect(fake.startsAsked).toStrictEqual([]);
   });
 });
 
@@ -207,7 +227,7 @@ describe("dalbo's command line: refusals", () => {
     // Assert
     expect([givenId.code, givenId.printed.at(-1)]).toStrictEqual([2, USAGE]);
     // A slice with no purpose given no name: dalbo's refusal, `--name` optional (slice-003a2a).
-    expect(noName).toEqual({
+    expect(noName).toStrictEqual({
       code: 2,
       printed: [
         "dalbo: VALUE_INVALID: no name for the slice\n  give --name; only a purpose subslice, added with --purpose, is named from its parent",
@@ -222,7 +242,8 @@ describe("dalbo's command line: refusals", () => {
     expect(badAuthor.printed[0]).toMatch(/^dalbo: .*Not An Agent.*an agent is lowercase letters/su);
 
     // Act, Assert
-    expect((await cli(fake, "slices", "--state", "done")).code).toBe(2);
+    const told = await cli(fake, "slices", "--state", "done");
+    expect(told.code).toBe(2);
   });
 });
 
@@ -232,13 +253,16 @@ describe("dalbo's command line: relay", () => {
     const fake = workspace();
 
     // Act, Assert
-    expect(await cli(fake, "relay")).toEqual({
+    const told = await cli(fake, "relay");
+    expect(told).toStrictEqual({
       code: 0,
       printed: [`dalbo: relay at ${wsAt("localhost:4398/")}, until stopped`],
     });
-    expect((await cli(fake, "relay", "--port", "5000")).code).toBe(0);
-    expect((await cli(fake, "relay", "--port", "0")).code).toBe(2);
-    expect(await cli(fakeContext(), "relay")).toEqual({
+    const given = await cli(fake, "relay", "--port", "5000");
+    expect(given.code).toBe(0);
+    const wrong = await cli(fake, "relay", "--port", "0");
+    expect(wrong.code).toBe(2);
+    await expect(cli(fakeContext(), "relay")).resolves.toStrictEqual({
       code: 2,
       printed: [
         "dalbo: ROOT_NOT_FOUND: no pnpm-workspace.yaml at or above /repo/packages/p\n  run dalbo in the repo",

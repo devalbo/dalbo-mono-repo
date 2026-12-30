@@ -164,10 +164,13 @@ const judged = (
     : brokenReport(broken);
 };
 
-export const docLinksRun = (argv: Argv, { portsAt, linksAt }: LinksPorts): CheckReport => {
+export const docLinksRun = async (
+  argv: Argv,
+  { portsAt, linksAt }: LinksPorts,
+): Promise<CheckReport> => {
   if (argv.length > 1) return unable([DOC_LINKS_USAGE]);
   const root = folderPathSchema.parse(argv[0] ?? ".");
-  const paths = portsAt(root).listPaths();
+  const paths = await portsAt(root).listPaths();
   if (paths === null) return unable([shownWords("✗ git couldn't list the root's files")]);
   const docs = paths.filter(
     (path) => path.endsWith(".md") && !LEFT_OUT.some((by) => by.test(path)),

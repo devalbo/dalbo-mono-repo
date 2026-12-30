@@ -23,7 +23,11 @@ describe("a command that refuses or writes", () => {
   it("gives its fact as signed, and says the same again was there already", async () => {
     // Arrange
     const { ctx } = fakeContext({ files: workspaceFiles() });
-    const signed = { fact: FACT, id: idOf(FACT, ME), into: ["sqlite", "evolu"] };
+    const signed = {
+      fact: FACT,
+      id: idOf(FACT, ME),
+      into: { stores: [{ shown: "sqlite" }, { shown: "evolu" }], pages: false },
+    };
 
     // Act
     const once = await checkAndWrite(ctx, RUN_IN, adding);

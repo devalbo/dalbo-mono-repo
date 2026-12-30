@@ -100,5 +100,5 @@ const CHECK: SyntaxCheck = {
   ),
 };
 
-export const vitestConfigsRun = (argv: Argv, portsAt: PortsAt): CheckReport =>
+export const vitestConfigsRun = (argv: Argv, portsAt: PortsAt): Promise<CheckReport> =>
   syntaxCheckRun(CHECK, argv, portsAt);

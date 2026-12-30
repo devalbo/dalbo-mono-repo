@@ -7,6 +7,7 @@ import {
   type FactType,
   type DalboFacts,
   fileTextSchema,
+  JSONL_FS,
 } from "dalbo-facts";
 import { timingOn } from "#src/adapters/timings/timings.ts";
 import { bothLockTimes, gatheredLockTimes } from "#src/recording/usage/lockTimes.ts";
@@ -16,6 +17,7 @@ import { cli } from "#tests/helpers/cli.ts";
 import type { Fake, FakeOptions } from "#tests/helpers/fakeContext.ts";
 import { leaveWaiting, pendingText } from "#tests/helpers/locks/pending/pendingText.ts";
 import { joined, waitUnseen } from "dalbo-facts/shared-test";
+import { TRIO_SEEN } from "#tests/helpers/sets/trio.ts";
 import { workspace } from "#tests/helpers/sliceCommands.ts";
 
 /** What a run's locks came to, kept (slice-033a): waiting with its run, then in the stores about it. */
@@ -98,17 +100,17 @@ describe("a run's measures, kept", () => {
         },
       },
     ]);
-    expect(measuredIn(fake, "sqlite")).toEqual([]);
+    expect(measuredIn(fake, "sqlite")).toStrictEqual([]);
 
     // Act
     await add(fake, "two");
 
     // Assert
     for (const store of BOTH) {
-      expect(measuredIn(fake, store)).toEqual(["slice add 5"]);
+      expect(measuredIn(fake, store)).toStrictEqual(["slice add 5"]);
       expect(factsIn(fake, store, "commandRan")).toHaveLength(2);
     }
-    expect(linesIn(fake).map(({ locks }) => locks?.measures[0]?.measuredValue)).toEqual([7]);
+    expect(linesIn(fake).map(({ locks }) => locks?.measures[0]?.measuredValue)).toStrictEqual([7]);
     const [first] = factsIn(fake, "sqlite", "measured");
     expect(first?.fact).toMatchObject({
       aboutKind: "commandRan",
@@ -132,7 +134,7 @@ describe("where a run's measures go", () => {
 
     // Assert
     for (const store of BOTH) {
-      expect(measuredIn(fake, store)).toEqual(["slice add 5"]);
+      expect(measuredIn(fake, store)).toStrictEqual(["slice add 5"]);
       expect(factsIn(fake, store, "commandRan")).toHaveLength(2);
     }
   });
@@ -153,8 +155,8 @@ describe("where a read's measures go, and where one store has them", () => {
     await add(fake, "one");
 
     // Assert
-    expect(measuredIn(fake, "evolu")).toEqual(["slices 3"]);
-    expect(linesIn(fake)).toEqual([]);
+    expect(measuredIn(fake, "evolu")).toStrictEqual(["slices 3"]);
+    expect(linesIn(fake)).toStrictEqual([]);
   });
 
   it("are missing the stores they haven't reached, apart from their run's", async () => {
@@ -165,17 +167,39 @@ describe("where a read's measures go, and where one store has them", () => {
     await add(fake, "one");
 
     // Assert
-    expect(linesIn(fake)).toMatchObject([{ missing: ["evolu"], locks: { missing: null } }]);
+    expect(linesIn(fake)).toMatchObject([
+      { missing: [{ shown: "evolu" }], locks: { missing: null } },
+    ]);
 
     // Act
     await add(fake, "two");
 
     // Assert
-    expect(measuredIn(fake, "sqlite")).toEqual(["slice add 5"]);
+    expect(measuredIn(fake, "sqlite")).toStrictEqual(["slice add 5"]);
     expect(linesIn(fake).map(({ missing, locks }) => [missing, locks?.missing])).toContainEqual([
-      ["evolu"],
-      ["evolu"],
+      [{ shown: "evolu" }],
+      [{ shown: "evolu" }],
     ]);
+  });
+});
+
+describe("a run that's in every store, its measures in none", () => {
+  it("has its measures wait for the stores the next write left out, and is itself in them all", async () => {
+    // Arrange
+    const first = waiting([5], { seen: TRIO_SEEN });
+    await add(first, "one");
+    const next = workspace({ store: "sqlite", seen: TRIO_SEEN });
+    next.files.set(PENDING, pendingText(first, PENDING));
+
+    // Act
+    await add(next, "two");
+
+    // Assert
+    const [waits] = linesIn(next);
+    expect(waits).toMatchObject({
+      missing: [],
+      locks: { missing: [{ shown: "evolu" }, { shown: JSONL_FS }] },
+    });
   });
 });
 
@@ -189,7 +213,7 @@ describe("whose measures they are", () => {
     await add(fake, "two");
 
     // Assert
-    expect(measuredIn(fake, "sqlite")).toEqual(["slice add 7", "slices 5"]);
+    expect(measuredIn(fake, "sqlite")).toStrictEqual(["slice add 7", "slices 5"]);
   });
 
   it("a run's with no author are dropped, never the next command's (case 12)", async () => {
@@ -226,7 +250,7 @@ describe("whose measures they are, and which are kept", () => {
     await add(fake, "one");
 
     // Assert
-    expect(measuredIn(fake, "sqlite")).toEqual(["slices 5"]);
+    expect(measuredIn(fake, "sqlite")).toStrictEqual(["slices 5"]);
     const wasNamed = await idOf(before);
     expect(aboutIn(fake)).toHaveLength(1);
     expect(aboutIn(fake)).not.toContain(wasNamed);
@@ -244,7 +268,7 @@ describe("a hold, as it's kept and as it's shown (case 11)", () => {
     for (const held of [40, 61, 7]) both.held("sqlite", ms(held));
 
     // Assert
-    expect(take().map(({ measuredValue }) => measuredValue)).toEqual([61]);
+    expect(take().map(({ measuredValue }) => measuredValue)).toStrictEqual([61]);
     expect(timings.report()).toContain("sqlite lock held ×3  108.0");
   });
 });

@@ -140,17 +140,11 @@ describe("every command's four, resolved after its own options (slice-013a, Desi
 describe("a command line's words (slice-013a, chosen 7)", () => {
   it("splits a line into words, and refuses a quote left open", () => {
     // Act, Assert
-    expect(splitWords(commandLineSchema.parse(`a "b c" 'd e' "say \\"hi\\"" $x *  ~`))).toEqual([
-      "a",
-      "b c",
-      "d e",
-      'say "hi"',
-      "$x",
-      "*",
-      "~",
-    ]);
-    expect(splitWords(commandLineSchema.parse('""'))).toEqual([""]);
-    expect(splitWords(commandLineSchema.parse(" a  b "))).toEqual(["a", "b"]);
+    expect(
+      splitWords(commandLineSchema.parse(`a "b c" 'd e' "say \\"hi\\"" $x *  ~`)),
+    ).toStrictEqual(["a", "b c", "d e", 'say "hi"', "$x", "*", "~"]);
+    expect(splitWords(commandLineSchema.parse('""'))).toStrictEqual([""]);
+    expect(splitWords(commandLineSchema.parse(" a  b "))).toStrictEqual(["a", "b"]);
     expect(splitWords(commandLineSchema.parse('a "open'))).toBeNull();
   });
 });

@@ -79,7 +79,7 @@ describe("lists:today, what a check says of a list it brought", () => {
     const lines = [shownWords("✗ a rule has come to none: name it"), ...said.lines];
     const { answer } = repoWith({
       files: { [NAKED]: nakedOf(2), [SIZES]: SIZED },
-      own: new Map([[listFileSchema.parse(SIZES), () => ({ ...said, lines })]]),
+      own: new Map([[listFileSchema.parse(SIZES), () => Promise.resolve({ ...said, lines })]]),
     });
 
     // Act
@@ -258,7 +258,7 @@ describe("lists:today, a list its own code brings", () => {
         listFileSchema.parse(NAKED),
         ({ write }) => {
           write(jsonText({ approvedBy: [], rows: [] }));
-          return passing(shownWords("brought by its own"), []);
+          return Promise.resolve(passing(shownWords("brought by its own"), []));
         },
       ],
     ]);

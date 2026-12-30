@@ -9,6 +9,7 @@ tasks:
     inputs:
       [
         "/oxlint.config.ts",
+        "/package.json",
         "/pnpm-workspace.yaml",
         "/archive/dalbo/package.json",
         "/packages/lint/src/{immutable,lintCounts,plugins}/**/*",
@@ -20,6 +21,7 @@ tasks:
     inputs:
       [
         "/oxlint.config.ts",
+        "/package.json",
         "/pnpm-workspace.yaml",
         "/archive/dalbo/package.json",
         "/packages/lint/src/{immutable,lintCounts,plugins}/**/*",

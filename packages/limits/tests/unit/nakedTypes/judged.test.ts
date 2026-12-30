@@ -28,7 +28,7 @@ describe("a file not listed", () => {
 
     // Assert
     expect(report.exit).toBe(1);
-    expect(saidOf(report, A)).toEqual([
+    expect(saidOf(report, A)).toStrictEqual([
       `✗ ${A}:1:5: a naked string: give it a brand (the style guide's "Every string is branded")`,
       `✗ ${A}:2:5: a naked string: give it a brand (the style guide's "Every string is branded")`,
     ]);
@@ -48,7 +48,7 @@ describe("a listed file", () => {
     // Assert
     expect(report.exit).toBe(1);
     const [said = "", ...more] = saidOf(report, A);
-    expect(more).toEqual([]);
+    expect(more).toStrictEqual([]);
     expect(said).toMatch(
       /^✗ \S+: 3 naked types, grown from the 2 naked-types\.approved\.json lists/u,
     );
@@ -61,7 +61,7 @@ describe("a listed file", () => {
 
     // Assert
     expect(report.exit).toBe(1);
-    expect(saidOf(report, A)).toEqual([
+    expect(saidOf(report, A)).toStrictEqual([
       `✗ ${A}: 3 naked types, below the 4 naked-types.approved.json lists: lower its row to 3, so it's kept`,
     ]);
 
@@ -80,7 +80,7 @@ describe("a listed file with none left, or beside another", () => {
 
     // Assert
     expect(report.exit).toBe(1);
-    expect(saidOf(report, A)).toEqual([expect.stringContaining("remove its row")]);
+    expect(saidOf(report, A)).toStrictEqual([expect.stringContaining("remove its row")]);
 
     // Act, Assert
     expect(nakedReport([], files, listOf([])).exit).toBe(0);
@@ -101,8 +101,8 @@ describe("a listed file with none left, or beside another", () => {
     );
 
     // Assert
-    expect(saidOf(report, A)).toEqual([expect.stringContaining("grown from the 2")]);
-    expect(saidOf(report, B)).toEqual([expect.stringContaining("below the 2")]);
+    expect(saidOf(report, A)).toStrictEqual([expect.stringContaining("grown from the 2")]);
+    expect(saidOf(report, B)).toStrictEqual([expect.stringContaining("below the 2")]);
   });
 });
 
@@ -178,6 +178,6 @@ describe("a file that has to have them", () => {
 
     // Assert
     expect(report.exit).toBe(1);
-    expect(saidOf(report, A)).toEqual([expect.stringContaining(says)]);
+    expect(saidOf(report, A)).toStrictEqual([expect.stringContaining(says)]);
   });
 });

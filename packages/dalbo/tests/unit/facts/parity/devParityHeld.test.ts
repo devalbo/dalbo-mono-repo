@@ -3,7 +3,7 @@ import { type DalboFacts, type FactStore, StoreWriteError } from "dalbo-facts";
 import { idOf, readOnly, sliceAddedFact } from "dalbo-facts/shared-test";
 import { failingCommitsIn } from "dalbo-store-sqlite/shared-test";
 import { factsOver } from "#src/adapters/facts.ts";
-import { parityOver } from "#src/adapters/parity.ts";
+import { parityOver } from "#src/adapters/opening/parity.ts";
 import {
   copiedOver,
   freshStores,
@@ -40,7 +40,8 @@ describe("DevParityStore on the real stores: the write held open (slice-003a1, V
   it("keeps none in SQLite when Evolu refuses under the hold", async () => {
     // Arrange
     const stores = await freshStores();
-    await (await openAs(stores)(AGENT_A))[Symbol.asyncDispose]();
+    const as = await openAs(stores)(AGENT_A);
+    await as[Symbol.asyncDispose]();
     const writable = await readOnly(stores.evoluFolder);
     const parity = await openAs(stores)(AGENT_A);
 
@@ -52,7 +53,7 @@ describe("DevParityStore on the real stores: the write held open (slice-003a1, V
     await parity[Symbol.asyncDispose]();
     await writable();
     const sqlite = sqliteAs(stores.sqliteFile, AGENT_A);
-    expect(await sqlite.list("sliceAdded")).toEqual([]);
+    await expect(sqlite.list("sliceAdded")).resolves.toStrictEqual([]);
     await sqlite[Symbol.asyncDispose]();
   });
 });
@@ -69,7 +70,8 @@ describe("DevParityStore on the real stores: SQLite's COMMIT failing (slice-003a
     async (_how, writing) => {
       // Arrange
       const stores = await freshStores();
-      await (await openAs(stores)(AGENT_A))[Symbol.asyncDispose]();
+      const as = await openAs(stores)(AGENT_A);
+      await as[Symbol.asyncDispose]();
       const lift = failingCommitsIn(stores.sqliteFile, "sliceAdded");
       const parity = await openAs(stores)(AGENT_A);
 
@@ -79,7 +81,8 @@ describe("DevParityStore on the real stores: SQLite's COMMIT failing (slice-003a
       // Assert
       expect(refused).toBeInstanceOf(StoreWriteError);
       expect(refused).toMatchObject({ store: "sqlite", heldBy: ["evolu"] });
-      expect(await gapsOf(parity)).toEqual([
+      const gaps = await gapsOf(parity);
+      expect(gaps).toStrictEqual([
         { type: "sliceAdded", id: idOf(sliceAddedFact(), AGENT_A), missingFrom: "sqlite" },
       ]);
 
@@ -88,13 +91,13 @@ describe("DevParityStore on the real stores: SQLite's COMMIT failing (slice-003a
       lift();
 
       // Act, Assert
-      expect((await copiedIn(stores)).success).toBe(true);
+      const copied = await copiedIn(stores);
+      expect(copied.success).toBe(true);
 
       // Assert
       const whole = await openAs(stores)(AGENT_A);
-      expect((await whole.list("sliceAdded")).map((row) => row.id)).toEqual([
-        idOf(sliceAddedFact(), AGENT_A),
-      ]);
+      const rows = await whole.list("sliceAdded");
+      expect(rows.map((row) => row.id)).toStrictEqual([idOf(sliceAddedFact(), AGENT_A)]);
       await whole[Symbol.asyncDispose]();
     },
   );

@@ -17,7 +17,7 @@ const spelled = (path: z.input<typeof filePathSchema>, code: z.input<typeof file
 describe("no word of the catalog's spelled in src/ (slice-016a, Done when 3)", () => {
   it.each(OWN_FOLDERS)("is spelled only in the catalog's data, in %s", (folder) => {
     // Act, Assert
-    expect(spelledUnder(CATALOG, filePathSchema.parse(join(TOP, folder, "src")))).toEqual([]);
+    expect(spelledUnder(CATALOG, filePathSchema.parse(join(TOP, folder, "src")))).toStrictEqual([]);
   });
 
   it("finds an option, a dalbo command and a mark set by hand, each a line", () => {
@@ -25,7 +25,7 @@ describe("no word of the catalog's spelled in src/ (slice-016a, Done when 3)", (
     const code = 'const s = `pnpm dalbo slice set x --owner y`;\nconst p = safe(flag("--x"));';
 
     // Act, Assert
-    expect(spelled("commands/x.ts", code)).toEqual([
+    expect(spelled("commands/x.ts", code)).toStrictEqual([
       "commands/x.ts spells --owner",
       "commands/x.ts spells dalbo slice set",
       "commands/x.ts marks a parser itself",
@@ -41,30 +41,27 @@ describe("no word of the catalog's spelled in src/ (slice-016a, Done when 3)", (
     ].join("\n");
 
     // Act, Assert
-    expect(spelled("commands/x.ts", code)).toEqual([]);
-    expect(spelled("catalog/options.ts", 'word: "--owner"')).toEqual([]);
-    expect(spelled("catalog/parsers.ts", "safe(parser)")).toEqual([]);
-  });
-
-  it("leaves git's own --reason alone where a start gives it to git, and nowhere else", () => {
-    // Arrange
-    const code = 'const made = ["worktree", "add", "--lock", "--reason", mark];';
-
-    // Act, Assert
-    expect(spelled("adapters/git/stepsFor.ts", code)).toEqual([]);
-    expect(spelled("adapters/git/git.ts", code)).toEqual(["adapters/git/git.ts spells --reason"]);
+    expect(spelled("commands/x.ts", code)).toStrictEqual([]);
+    expect(spelled("catalog/options.ts", 'word: "--owner"')).toStrictEqual([]);
+    expect(spelled("catalog/parsers.ts", "safe(parser)")).toStrictEqual([]);
   });
 });
 
-describe("a word of dalbo's that's git's too", () => {
-  it("leaves git's own --format alone where a look at the branches gives it to git, and nowhere else", () => {
-    // Arrange
-    const code = 'const byName = "--format=%(refname:lstrip=2)";';
+describe("a word of dalbo's that git has too (slice-066)", () => {
+  it.each([
+    ["--reason", "branches/stepsFor.ts", 'const made = ["worktree", "add", "--reason", mark];'],
+    ["--format", "branches/branchesAt.ts", 'const byName = "--format=%(refname:lstrip=2)";'],
+    ["--format", "history/steps.ts", 'const said = "--format=%H";'],
+    ["--format", "depths.ts", 'const ever = ["log", "--format=%H"];'],
+    ["--cached", "folder/workingFolder.ts", 'const kept = ["ls-files", "--cached"];'],
+  ])(
+    "leaves git's own %s alone in %s, which gives it to git, and nowhere else",
+    (word, at, code) => {
+      // Act
+      const found = [at, "adapters/git/git.ts"].map((file) => spelled(file, code));
 
-    // Act, Assert
-    expect(spelled("adapters/git/branchesAt.ts", code)).toStrictEqual([]);
-    expect(spelled("adapters/git/git.ts", code)).toStrictEqual([
-      "adapters/git/git.ts spells --format",
-    ]);
-  });
+      // Assert
+      expect(found).toStrictEqual([[], [`adapters/git/git.ts spells ${word}`]]);
+    },
+  );
 });

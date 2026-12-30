@@ -5,7 +5,7 @@ import { suggested } from "#src/catalog/said.ts";
 import { failed, faulted, type Refused } from "#src/commands/result.ts";
 import type { JudgedWhere } from "#src/commands/store/judged.ts";
 import type { StoreVersion } from "#src/facts/layout/version.ts";
-import { SQLITES } from "./faultWhere.ts";
+import { ONE_DATABASE, type StoreNamed } from "dalbo-store-interface";
 
 /** A store's files set aside by hand, as a refusal prints it to be run: never deleted, and each by a name that says when. */
 
@@ -55,6 +55,9 @@ export type NoStore = Extract<StoreVersion, { readonly is: "unreadable" | "not-d
 
 /** What a file that's no store is refused with: what SQLite keeps beside it, and what to do where it's the only store. */
 interface Aside {
+  /** Which store it was to be. */
+  readonly named: StoreNamed;
+  readonly file: FilePath;
   readonly beside: readonly FilePath[];
   readonly onlyStore: Message | null;
 }
@@ -62,10 +65,9 @@ interface Aside {
 /** SQLite's file, no store: moved aside with what's beside it and filled again, or put back from a backup where it's the only store. */
 export const noStoreRefusal = (
   version: NoStore,
-  { folder, asMe, now }: JudgedWhere,
-  { beside, onlyStore }: Aside,
+  { asMe, now }: Pick<JudgedWhere, "asMe" | "now">,
+  { named, file, beside, onlyStore }: Aside,
 ): Refused => {
-  const file = filePathSchema.parse(`${folder}/${STORE_FILES.sqlite}`);
   const advice = onlyStore ?? filledAgain([file, ...beside], now(), asMe);
   if (version.is === "not-dalbos") {
     return failed(
@@ -76,6 +78,6 @@ export const noStoreRefusal = (
   return faulted(
     "STORE_UNREADABLE",
     message`${value(file)} isn't a SQLite database: ${version.why}${lineBreak()}${advice}`,
-    { stores: ["sqlite"], problem: version.problem, where: SQLITES, writing: null },
+    { stores: [named.shown], problem: version.problem, where: ONE_DATABASE, writing: null },
   );
 };

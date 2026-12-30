@@ -42,7 +42,8 @@ describe("sliks receipts", () => {
     const fake = await answered();
 
     // Act
-    const printed = (await receipts(fake, "cl-vk7")).printed.join("\n");
+    const told = await receipts(fake, "cl-vk7");
+    const printed = told.printed.join("\n");
 
     // Assert
     expect(printed.split("\n").toSorted()).toStrictEqual(NEWS.split("\n").toSorted());
@@ -53,12 +54,10 @@ describe("sliks receipts", () => {
     const fake = await answered();
 
     // Act, Assert
-    expect((await receipts(fake, "--self")).printed[0]).toBe(
-      "--self is cl-vk7, from DALBO_CLANKER",
-    );
-    expect((await receipts(at(fake, 4000), "cl-vk7")).printed).toStrictEqual([
-      "no news on what you sent",
-    ]);
+    const told = await receipts(fake, "--self");
+    expect(told.printed[0]).toBe("--self is cl-vk7, from DALBO_CLANKER");
+    const later = await receipts(at(fake, 4000), "cl-vk7");
+    expect(later.printed).toStrictEqual(["no news on what you sent"]);
   });
 
   it("a look kept by the author's next write still counts", async () => {
@@ -72,9 +71,8 @@ describe("sliks receipts", () => {
     await tx(at(fake, 4000), "a note", "--to", "nobody");
 
     // Act, Assert
-    expect((await receipts(at(fake, 5000), "cl-vk7")).printed).toStrictEqual([
-      "no news on what you sent",
-    ]);
+    const told = await receipts(at(fake, 5000), "cl-vk7");
+    expect(told.printed).toStrictEqual(["no news on what you sent"]);
   });
 });
 
@@ -90,9 +88,8 @@ describe("sliks receipts, what's a look (SINCE-01, SINCE-02)", () => {
     );
 
     // Act, Assert
-    expect((await receipts(at(fake, 4000), "cl-vk7")).printed).not.toStrictEqual([
-      "no news on what you sent",
-    ]);
+    const told = await receipts(at(fake, 4000), "cl-vk7");
+    expect(told.printed).not.toStrictEqual(["no news on what you sent"]);
   });
 
   it("a look by another, or for another, moves none", async () => {
@@ -104,9 +101,8 @@ describe("sliks receipts, what's a look (SINCE-01, SINCE-02)", () => {
     await receipts(fake, "cl-rv1");
 
     // Act, Assert
-    expect((await receipts(at(fake, 4000), "cl-vk7")).printed).not.toStrictEqual([
-      "no news on what you sent",
-    ]);
+    const told = await receipts(at(fake, 4000), "cl-vk7");
+    expect(told.printed).not.toStrictEqual(["no news on what you sent"]);
   });
 });
 
@@ -128,9 +124,8 @@ describe("sliks receipts, a look elsewhere or as it begins (SINCE-01, SINCE-02)"
     pendingOfAnother(fake);
 
     // Act, Assert
-    expect((await receipts(at(fake, 4000), "cl-vk7")).printed).not.toStrictEqual([
-      "no news on what you sent",
-    ]);
+    const told = await receipts(at(fake, 4000), "cl-vk7");
+    expect(told.printed).not.toStrictEqual(["no news on what you sent"]);
   });
 
   it("what's timed as a look begins is told by the next, and by it alone (SINCE-03)", async () => {

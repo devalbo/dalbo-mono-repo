@@ -29,8 +29,7 @@ const joinedBy = async (ctx: Inside) => {
   const joining = await ctx.recording?.joining({
     me: agentSchema.parse("devalbo"),
     repoId: repoIdSchema.parse("0123456789ab"),
-    into: ["sqlite"],
-    holds: ["sqlite"],
+    lacks: [],
   });
   await joining?.settle(true);
   return joining;
@@ -50,15 +49,17 @@ describe("a run called by hand: its writes, and a throw", () => {
       TRY_IT,
       {},
       async (ctx) => {
-        carried.push(await joinedBy(ctx), await joinedBy(ctx));
+        const joined = await joinedBy(ctx);
+        const again = await joinedBy(ctx);
+        carried.push(joined, again);
         return 0;
       },
       refuse,
     );
 
     // Assert
-    expect(carried.map((joining) => joining?.facts.length)).toEqual([1, 0]);
-    expect(pendingIn(fake)).toEqual([]);
+    expect(carried.map((joining) => joining?.facts.length)).toStrictEqual([1, 0]);
+    expect(pendingIn(fake)).toStrictEqual([]);
   });
 
   it("keeps a throw as failed, and passes it on", async () => {

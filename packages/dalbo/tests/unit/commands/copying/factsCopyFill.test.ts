@@ -36,18 +36,17 @@ describe("facts copy with one store (choice 9)", () => {
     const { fake, code, words } = await copied(ONE);
 
     // Assert
-    expect({ code, words }).toEqual({
+    expect({ code, words }).toStrictEqual({
       code: 0,
       words: "dalbo: nothing to copy between: the store is one",
     });
-    expect(fake.opened).toEqual([]);
+    expect(fake.opened).toStrictEqual([]);
   });
 
   it("is refused, VALUE_INVALID, for DALBO_STORE naming no store of the config", async () => {
     // Act, Assert
-    expect((await copiedWith(ONE, { store: "evolu" })).words).toMatch(
-      /^dalbo: VALUE_INVALID: DALBO_STORE: evolu isn't a store/u,
-    );
+    const refused = await copiedWith(ONE, { store: "evolu" });
+    expect(refused.words).toMatch(/^dalbo: VALUE_INVALID: DALBO_STORE: evolu isn't a store/u);
   });
 
   it("is so for DALBO_STORE naming one of the pair", async () => {
@@ -56,7 +55,7 @@ describe("facts copy with one store (choice 9)", () => {
 
     // Assert
     expect(words).toBe("dalbo: nothing to copy between: the store is one");
-    expect(fake.opened).toEqual([]);
+    expect(fake.opened).toStrictEqual([]);
   });
 });
 
@@ -78,10 +77,10 @@ describe("facts copy fills a lost store, where every other command is refused (c
 
     // Assert
     expect(code).toBe(0);
-    expect(fake.layout.filled).toEqual(["begun", "done"]);
-    expect(fake.opened.filter((o) => o.choice.kind === "sqlite").map((o) => o.folder)).toEqual([
-      `${FOLDER}/dalbo-store-filling`,
-    ]);
+    expect(fake.layout.filled).toStrictEqual(["begun", "done"]);
+    expect(
+      fake.opened.filter((o) => o.choice.kind === "sqlite").map((o) => o.folder),
+    ).toStrictEqual([`${FOLDER}/dalbo-store-filling`]);
     expect(words).toMatch(/^dalbo: made dalbo-db.sqlite again, filled from the others$/mu);
     expect(fake.layout.looks).toBe(2);
   });
@@ -92,7 +91,7 @@ describe("facts copy fills a lost store, where every other command is refused (c
 
     // Assert
     expect(code).toBe(0);
-    expect(fake.layout.filled).toEqual([]);
+    expect(fake.layout.filled).toStrictEqual([]);
     expect(fake.opened.map((o) => o.choice.kind)).toContain("evolu");
   });
 });
@@ -108,7 +107,7 @@ describe("facts copy's second look, once the lock is had (choice 9)", () => {
 
     // Assert
     expect(code).toBe(0);
-    expect(fake.layout.filled).toEqual([]);
+    expect(fake.layout.filled).toStrictEqual([]);
   });
 
   it("finds the config changed to one store once the lock is had: nothing to copy between", async () => {
@@ -132,7 +131,7 @@ describe("facts copy's second look, refused (choice 9)", () => {
     // Assert
     expect(code).toBe(2);
     expect(words).toMatch(/^dalbo: STORE_LOCKED: another dalbo has been using the store/u);
-    expect(fake.layout.filled).toEqual([]);
+    expect(fake.layout.filled).toStrictEqual([]);
   });
 
   it("is refused as every command is when there's worse beside the lost one", async () => {
@@ -140,7 +139,8 @@ describe("facts copy's second look, refused (choice 9)", () => {
     const older: FolderSeen = { ...EVOLU_LOST, list: listOf(VERSION_1.slice(0, 4)) };
 
     // Act, Assert
-    expect((await copied(older)).words).toMatch(/^dalbo: STORE_OLDER/u);
+    const stopped = await copied(older);
+    expect(stopped.words).toMatch(/^dalbo: STORE_OLDER/u);
   });
 
   it("is refused once the lock is had, when another dalbo left worse", async () => {
@@ -164,15 +164,16 @@ describe("no store left to fill from (Design 1's words, no backup yet)", () => {
     const gone: StoreSeen = { ...SQLITE_LOST, evolu: "absent" };
 
     // Act, Assert
-    expect((await copied(gone)).words).toBe(none);
-    expect((await slicesOn(gone)).words).toBe(none);
+    const stopped = await copied(gone);
+    expect(stopped.words).toBe(none);
+    const slices = await slicesOn(gone);
+    expect(slices.words).toBe(none);
   });
 
   it("says so for a config of one store, its store lost", async () => {
     // Act, Assert
-    expect((await slicesOn({ ...ONE, sqlite: "absent" })).words).toMatch(
-      /\n {2}there's no backup\n/u,
-    );
+    const slices = await slicesOn({ ...ONE, sqlite: "absent" });
+    expect(slices.words).toMatch(/\n {2}there's no backup\n/u);
   });
 });
 
@@ -192,8 +193,7 @@ describe("STORE_UNREADABLE's words (Design 1)", () => {
 
   it("with one store: there's nothing to fill it from, and no backup", async () => {
     // Act, Assert
-    expect((await slicesOn({ ...ONE, list: UNREADABLE })).words).toMatch(
-      /\n {2}there's no backup\n {2}or start with an empty store/u,
-    );
+    const slices = await slicesOn({ ...ONE, list: UNREADABLE });
+    expect(slices.words).toMatch(/\n {2}there's no backup\n {2}or start with an empty store/u);
   });
 });

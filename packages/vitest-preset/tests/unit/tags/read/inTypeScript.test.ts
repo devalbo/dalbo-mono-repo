@@ -32,7 +32,7 @@ describe("a TypeScript file's tags", () => {
     ];
 
     // Act, Assert
-    expect(read(...text)).toEqual(
+    expect(read(...text)).toStrictEqual(
       found([
         carrying("describe", 1, ["slice:012d"]),
         carrying("describe", 2, [], [1]),
@@ -55,7 +55,7 @@ describe("a TypeScript file's tags", () => {
     ["it.runIf(linked).each([1])", "test"],
   ])("are read on %s, once", (call, on) => {
     // Act, Assert
-    expect(read(`${call}("a", { tags: ["slice:012d"] }, () => {});`)).toEqual(
+    expect(read(`${call}("a", { tags: ["slice:012d"] }, () => {});`)).toStrictEqual(
       found([carrying(on, 1, ["slice:012d"])]),
     );
   });
@@ -71,7 +71,7 @@ describe("a TypeScript file's text", () => {
     ];
 
     // Act, Assert
-    expect(read(...text)).toEqual(found([carrying("test", 3, ["slice:012d"])]));
+    expect(read(...text)).toStrictEqual(found([carrying("test", 3, ["slice:012d"])]));
   });
 
   it("gives nothing that only looks like a test", () => {
@@ -83,7 +83,7 @@ describe("a TypeScript file's text", () => {
     ];
 
     // Act, Assert
-    expect(read(...text)).toEqual(found([]));
+    expect(read(...text)).toStrictEqual(found([]));
   });
 });
 
@@ -101,7 +101,7 @@ describe("a test's options", () => {
     [`it("a", OPTIONS, runs(1));`],
   ])("aren't read where they aren't plain strings, and its file's others are: %s", (line) => {
     // Act, Assert
-    expect(read(line, `it("b", { tags: ["slice:012d"] }, () => {});`)).toEqual(
+    expect(read(line, `it("b", { tags: ["slice:012d"] }, () => {});`)).toStrictEqual(
       found([carrying("test", 1, []), carrying("test", 2, ["slice:012d"])], [1]),
     );
   });
@@ -116,7 +116,7 @@ describe("a test's options", () => {
     ];
 
     // Act, Assert
-    expect(read(...text)).toEqual(found(text.map((_, at) => carrying("test", at + 1, []))));
+    expect(read(...text)).toStrictEqual(found(text.map((_, at) => carrying("test", at + 1, []))));
   });
 
   it("are read past a place in the list with nothing in it", () => {
@@ -128,6 +128,6 @@ describe("a test's options", () => {
 
   it("isn't read where it doesn't parse, and it says at which line", () => {
     // Act, Assert
-    expect(read("const a = 1;", "const b = ;")).toEqual({ is: "does-not-parse", line: 2 });
+    expect(read("const a = 1;", "const b = ;")).toStrictEqual({ is: "does-not-parse", line: 2 });
   });
 });

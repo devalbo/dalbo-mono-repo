@@ -75,8 +75,8 @@ const CHANGING = [...USED.names].filter((used) => changes(used)).toSorted();
 describe("what the packages take from node:fs", () => {
   it("is read whole: every file names each function, and those known are found", () => {
     // Assert
-    expect(USED.unread).toEqual([]);
-    expect(CHANGING).toEqual(
+    expect(USED.unread).toStrictEqual([]);
+    expect(CHANGING).toStrictEqual(
       expect.arrayContaining([
         "node:fs/promises cp",
         "node:fs/promises truncate",
@@ -98,12 +98,12 @@ describe("what the packages take from node:fs", () => {
     const { names, unread } = usedInOne(fileTextSchema.parse(text));
 
     // Assert
-    expect([...names]).toEqual([
+    expect([...names]).toStrictEqual([
       "node:fs/promises rename",
       "node:fs/promises rm",
       "node:fs cpSync",
     ]);
-    expect(unread).toEqual([]);
+    expect(unread).toStrictEqual([]);
   });
 
   it.each([
@@ -113,7 +113,7 @@ describe("what the packages take from node:fs", () => {
     [`const fs = process.getBuiltinModule("node:fs");`],
   ])("is said to be unread, taken whole: %s", (text) => {
     // Act, Assert
-    expect(usedInOne(fileTextSchema.parse(text)).unread).toEqual(["a.ts"]);
+    expect(usedInOne(fileTextSchema.parse(text)).unread).toStrictEqual(["a.ts"]);
   });
 });
 
@@ -124,7 +124,7 @@ describe("a function that changes a file", () => {
     const { steps, signal, stderr } = called(used);
 
     // Assert
-    expect({ counted: steps.length > 0, signal, stderr }).toEqual({
+    expect({ counted: steps.length > 0, signal, stderr }).toStrictEqual({
       counted: true,
       signal: null,
       stderr: "",

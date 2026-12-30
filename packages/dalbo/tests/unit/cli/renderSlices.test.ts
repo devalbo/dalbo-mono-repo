@@ -16,6 +16,7 @@ import { formatMessage } from "@optique/core/message";
 import type { Paint, Say } from "#src/adapters/ports.ts";
 import { renderSigned, renderSlices } from "#src/cli/renderSlices.ts";
 import type { SliceView } from "#src/commands/sliceView.ts";
+import { storeNamed } from "dalbo-store-interface";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 
 const fact = sliceAddedFact();
@@ -33,7 +34,7 @@ const ADDED = shownWords("slice-001 added");
 const signed = (into: readonly HeldStore[], written: boolean) => ({
   fact,
   id: idOf(fact, null),
-  into,
+  into: { stores: into.map((store) => storeNamed(store)), pages: false },
   written,
 });
 
@@ -200,7 +201,7 @@ describe("renderSlices: what to do, and what's wrong, as they're written", () =>
       .slice(1);
 
     // Assert
-    expect(said).toEqual([
+    expect(said).toStrictEqual([
       "  started, but branch",
       "      slice-003-start-it isn't made",
       "    run the git commands below",

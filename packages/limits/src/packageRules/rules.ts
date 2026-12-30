@@ -17,13 +17,21 @@ const ruleSchema = z.strictObject({
 });
 export type PackageRule = Inferred<typeof ruleSchema>;
 
+/** Git's package, named here once. */
+const GIT = "dalbo-version-control-git";
+
 export const PACKAGE_RULES: readonly PackageRule[] = z.array(ruleSchema).parse([
   { name: "dalbo-brands", folder: "packages/brands", uses: [], node: false },
-  { name: "dalbo-limits", folder: "packages/limits", uses: ["dalbo-brands"], node: false },
+  {
+    name: "dalbo-limits",
+    folder: "packages/limits",
+    uses: ["dalbo-brands", "dalbo-facts", "dalbo-version-control", GIT],
+    node: false,
+  },
   {
     name: "dalbo-codemods",
     folder: "packages/codemods",
-    uses: ["dalbo-brands", "dalbo-limits"],
+    uses: ["dalbo-brands", "dalbo-facts", "dalbo-limits", "dalbo-version-control", GIT],
     node: true,
   },
   {
@@ -35,14 +43,20 @@ export const PACKAGE_RULES: readonly PackageRule[] = z.array(ruleSchema).parse([
   {
     name: "dalbo-vitest-preset",
     folder: "packages/vitest-preset",
-    uses: ["dalbo-brands", "dalbo-shared-dalbo-folder"],
+    uses: [
+      "dalbo-brands",
+      "dalbo-facts",
+      "dalbo-shared-dalbo-folder",
+      "dalbo-version-control",
+      GIT,
+    ],
     node: true,
   },
   { name: "dalbo-facts", folder: "packages/facts", uses: ["dalbo-brands"], node: false },
   {
     name: "dalbo-lint",
     folder: "packages/lint",
-    uses: ["dalbo-brands", "dalbo-facts", "dalbo-limits"],
+    uses: ["dalbo-brands", "dalbo-facts", "dalbo-limits", "dalbo-version-control", GIT],
     node: true,
   },
   {
@@ -70,6 +84,19 @@ export const PACKAGE_RULES: readonly PackageRule[] = z.array(ruleSchema).parse([
     uses: ["dalbo-brands", "dalbo-facts", "dalbo-store-interface"],
     node: true,
   },
+  // What's asked of version control, and no system: git's package answers it, and only what puts the two together names that (slice-066).
+  {
+    name: "dalbo-version-control",
+    folder: "packages/version-control",
+    uses: ["dalbo-brands", "dalbo-facts"],
+    node: false,
+  },
+  {
+    name: GIT,
+    folder: "packages/version-control-git",
+    uses: ["dalbo-brands", "dalbo-facts", "dalbo-version-control"],
+    node: true,
+  },
   {
     name: "dalbo",
     folder: "packages/dalbo",
@@ -81,6 +108,8 @@ export const PACKAGE_RULES: readonly PackageRule[] = z.array(ruleSchema).parse([
       "dalbo-store-interface",
       "dalbo-store-json",
       "dalbo-store-sqlite",
+      "dalbo-version-control",
+      GIT,
     ],
     node: true,
   },

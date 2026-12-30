@@ -34,7 +34,8 @@ describe("a start by --in, its folder gone from the disk", () => {
     goneFrom(at);
 
     // Act
-    const refused = refusal(await byIn(at));
+    const by = await byIn(at);
+    const refused = refusal(by);
 
     // Assert
     expect(refused?.code).toBe("FOLDER_TAKEN");
@@ -49,7 +50,8 @@ describe("a start by --in, its folder gone from the disk", () => {
     goneFrom(at, folder);
 
     // Act
-    const refused = refusal(await byIn(at, START, { folder }));
+    const by = await byIn(at, START, { folder });
+    const refused = refusal(by);
 
     // Assert
     expect(refused?.message).toContain("git worktree unlock '/w/dalbo 044'");

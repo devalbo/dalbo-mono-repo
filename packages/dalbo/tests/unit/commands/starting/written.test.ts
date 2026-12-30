@@ -16,7 +16,7 @@ import {
 import type { Word } from "#tests/helpers/git/startGit/repo.ts";
 import { id, IN_REPO, set, WRITE } from "#tests/helpers/sliceCommands.ts";
 import { start } from "#tests/helpers/sliceStarting.ts";
-import { shortNameSchema } from "#src/commands/planFile.ts";
+import { shortNameSchema } from "#src/commands/planning/planLines.ts";
 
 /** What's written by a start by `--in`, once its steps are done: by whom, when, and what if it can't be (slice-044, Designs 4, 5, 7 and 10). */
 
@@ -110,18 +110,20 @@ describe("a start by --in, the store refusing", () => {
     ["building", ["a write"]],
   ])("says so at %s, and run again ends the same", async (_at, taken) => {
     // Arrange
-    const [whole, at] = [await world(), await world()];
+    const whole = await world();
+    const at = await world();
     await byIn(whole);
 
     // Act
-    const refused = refusal(await byIn(refusing(at, ...taken)));
+    const by = await byIn(refusing(at, ...taken));
+    const refused = refusal(by);
     const again = await byIn(at);
 
     // Assert
     expect(refused?.code).toBe("STORE_WRITE_FAILED");
     expect(refused?.message).toContain("run this again as typed");
     expect(again.success).toBe(true);
-    expect(endOf(at)).toEqual(endOf(whole));
+    expect(endOf(at)).toStrictEqual(endOf(whole));
   });
 
   it("says the step it stopped at too, where that couldn't be kept", async () => {
@@ -130,7 +132,8 @@ describe("a start by --in, the store refusing", () => {
     at.git.failAt("pnpm");
 
     // Act
-    const refused = refusal(await byIn(refusing(at)));
+    const by = await byIn(refusing(at));
+    const refused = refusal(by);
 
     // Assert
     expect(refused?.message).toContain("it stopped at install: stopped here");
@@ -140,7 +143,8 @@ describe("a start by --in, the store refusing", () => {
 describe("a start by --in, its steps kept", () => {
   it("keeps each step's line, and how each ended, as a block's run", async () => {
     // Arrange
-    const [whole, stopped] = [await world(), await world()];
+    const whole = await world();
+    const stopped = await world();
     stopped.git.failAt("git", "switch");
 
     // Act
@@ -171,7 +175,7 @@ describe("a start by --in, and the workspace's install", () => {
 
     // Assert
     expect(result.success).toBe(true);
-    expect(at.git.ran.filter(([program]) => program === "pnpm")).toEqual([]);
+    expect(at.git.ran.filter(([program]) => program === "pnpm")).toStrictEqual([]);
     expect(endOf(at).steps).toHaveLength(3);
   });
 

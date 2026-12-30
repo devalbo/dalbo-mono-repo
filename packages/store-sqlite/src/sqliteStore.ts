@@ -19,7 +19,7 @@ import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { SQLITE_TABLES, type SqliteTables } from "#src/tables/sqliteTables.ts";
 import { readsOf, readsUnder } from "#src/tables/sqliteReads.ts";
-import { heldWrites, inserterOver, removedFrom } from "./sqliteWrites.ts";
+import { heldWrites, inserterOver, removedFrom, SQLITE_SAYS } from "./sqliteWrites.ts";
 import { type Transactions, transactionsOn } from "./transactions.ts";
 import { connectedHeld } from "#src/keeping/connected.ts";
 import type { ListHeldStore } from "dalbo-store-interface";
@@ -134,6 +134,7 @@ export const openSqliteStore = <S extends FactSchemas<S>>(
   );
   return {
     batches: "all-or-none",
+    ...SQLITE_SAYS,
     write: (facts) => writeHeld(facts, NOTHING),
     writeHeld,
     keep: (rows) => keepHeld(rows, NOTHING),

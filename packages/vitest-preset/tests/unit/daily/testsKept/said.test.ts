@@ -33,7 +33,7 @@ describe("what's given back", () => {
     const given = testsKeptSaid(compared, new Map(), null);
 
     // Assert
-    expect(Object.keys(given)).toEqual(["lines"]);
+    expect(Object.keys(given)).toStrictEqual(["lines"]);
   });
 });
 

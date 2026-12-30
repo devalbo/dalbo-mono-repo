@@ -53,7 +53,7 @@ describe("the list of every test", () => {
 
     // Assert
     expect(lines[0]).toBe("## unit: 3");
-    expect(lines.slice(1, 6)).toEqual([
+    expect(lines.slice(1, 6)).toStrictEqual([
       "a.test.ts: 2",
       "  a one",
       "  a two",
@@ -77,13 +77,17 @@ describe("the list of every test", () => {
     );
     expect(lines.filter((line) => line === "a: 2")).toHaveLength(2);
   });
+});
 
+describe("the list of every test, its files given in any order", () => {
   it("keeps the files in order, whichever came first", () => {
     // Act
     const one = listingLines([listed("unit", { "/r/a": ["x"], "/r/b": ["y"] })], FROM);
 
     // Act, Assert
-    expect(listingLines([listed("unit", { "/r/b": ["y"], "/r/a": ["x"] })], FROM)).toEqual(one);
+    expect(listingLines([listed("unit", { "/r/b": ["y"], "/r/a": ["x"] })], FROM)).toStrictEqual(
+      one,
+    );
   });
 });
 
@@ -93,10 +97,10 @@ describe("a list that isn't whole", () => {
     const why = { file: "failed", message: "no such module" };
 
     // Act, Assert
-    expect(listingFaults([listed("unit", { "/r/a": [] }, why)])).toEqual([
+    expect(listingFaults([listed("unit", { "/r/a": [] }, why)])).toStrictEqual([
       "unit: /r/a didn't load: no such module",
     ]);
-    expect(listingFaults([listed("unit", { "/r/a": [] }, { file: "failed" })])).toEqual([
+    expect(listingFaults([listed("unit", { "/r/a": [] }, { file: "failed" })])).toStrictEqual([
       "unit: /r/a didn't load: ",
     ]);
   });
@@ -107,8 +111,8 @@ describe("a list that isn't whole", () => {
     const failed = listed("unit", { "/r/a": ["y"] }, { test: "failed" });
 
     // Act, Assert
-    expect(listingFaults([ran, failed])).toEqual(["unit: x was run", "unit: y was run"]);
-    expect(listingFaults([listed("unit", { "/r/a": ["x"] })])).toEqual([]);
+    expect(listingFaults([ran, failed])).toStrictEqual(["unit: x was run", "unit: y was run"]);
+    expect(listingFaults([listed("unit", { "/r/a": ["x"] })])).toStrictEqual([]);
   });
 });
 
@@ -120,7 +124,7 @@ describe("the kinds that are only loaded", () => {
     const said = loadedSaid(STRESS, [listed("stress", { "/r/a": ["x", "y"], "/r/b": ["z"] })]);
 
     // Assert
-    expect(said).toEqual({ passed: true, lines: ["tests-load ✓: stress, 3 tests"] });
+    expect(said).toStrictEqual({ passed: true, lines: ["tests-load ✓: stress, 3 tests"] });
   });
 
   it("fail for a file that can't load, saying why", () => {
@@ -134,7 +138,7 @@ describe("the kinds that are only loaded", () => {
     ]);
 
     // Assert
-    expect(said).toEqual({
+    expect(said).toStrictEqual({
       passed: false,
       lines: ["✗ stress: /r/b didn't load: no such module"],
     });
@@ -145,6 +149,6 @@ describe("the kinds that are only loaded", () => {
     const said = loadedSaid(STRESS, []);
 
     // Assert
-    expect(said).toEqual({ passed: false, lines: ["✗ stress: no test was found"] });
+    expect(said).toStrictEqual({ passed: false, lines: ["✗ stress: no test was found"] });
   });
 });

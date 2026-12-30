@@ -1,21 +1,10 @@
-import {
-  defaultBranded,
-  type Inferred,
-  type ShownWords,
-  shownWords,
-  type CheckExit,
-} from "dalbo-brands";
-import { z } from "zod";
+import { type CheckExit, type ShownWords, shownWords } from "dalbo-brands";
 import type { FilePath, FileText } from "dalbo-facts";
 
 /**
  * What the secrets scan reads through (slice-024, Design 2), so its judging is pure and the unit
- * tests reach it: `bin/scrubCheck.ts` gives git's list and Node's files, a test its own.
+ * tests reach it: `bin/scrubCheck.ts` gives the repo's list and Node's files, a test its own.
  */
-
-/** Git's list of files as it prints it with `-z`: each name whole, NUL after it. */
-export const gitListSchema = defaultBranded("GitList", z.string()).schema();
-export type GitList = Inferred<typeof gitListSchema>;
 
 /** A file read: its text; gone, which is not found and nothing else; or any other failure. */
 export type FileRead =
@@ -26,8 +15,8 @@ export type FileRead =
 export type ReadFile = (path: FilePath) => Promise<FileRead>;
 
 export interface ScanPorts {
-  /** The files git has or would add, from the repo's root; null when git fails. */
-  readonly gitList: () => Promise<GitList | null>;
+  /** The files the repo has or would add, each once, from its root; null where it can't say. */
+  readonly listed: () => Promise<readonly FilePath[] | null>;
   readonly read: ReadFile;
 }
 

@@ -44,7 +44,7 @@ const ownLimitUnread: WorkersFor = (suite, before, limits) =>
 describe("9 and 10: made-up orders", () => {
   it("are in parts that leave none out", () => {
     // Act, Assert
-    expect(PARTS.flatMap((part) => partOf(part))).toEqual(ORDERS);
+    expect(PARTS.flatMap((part) => partOf(part))).toStrictEqual(ORDERS);
   });
 
   it.each(PARTS)(
@@ -59,7 +59,7 @@ describe("9 and 10: made-up orders", () => {
       );
 
       // Assert
-      expect(faults).toEqual([]);
+      expect(faults).toStrictEqual([]);
     },
   );
 

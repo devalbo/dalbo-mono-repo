@@ -4,8 +4,8 @@ import { branchNameSchema, sliceIdSchema } from "dalbo-facts";
 import {
   checkpointPathSchema as path,
   checkpointSubjectSchema as subject,
-  gitWordsSchema,
-} from "#src/commits/checkpoint.contract.ts";
+  systemWordsSchema,
+} from "dalbo-version-control";
 
 /** A dalbo command as a step types it. */
 const typedCommandSchema = defaultBranded("TypedCommand", z.string().min(1)).schema();
@@ -22,7 +22,7 @@ export const CHECKPOINT_SENTENCES = {
     how: z.enum(["changed", "removed", "staged by hand"]),
   }),
   busy: sentence("another git is using the records", {}),
-  hook: sentence('the hook refuses every commit, saying "{words…}"', { words: gitWordsSchema }),
+  hook: sentence('the hook refuses every commit, saying "{words…}"', { words: systemWordsSchema }),
   between: sentence("{path…} is staged by hand as the checkpoint commits", { path }),
   made: sentence('one commit is made, "{subject…}"', { subject }),
   notMade: sentence("no commit is made", {}),

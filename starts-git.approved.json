@@ -1,0 +1,182 @@
+{
+  "approvedBy": [
+    {
+      "approver": "devalbo",
+      "at": "2026-12-29T18:29:24.388Z",
+      "asked": "\"Do you approve both for slice-066: the list of 26 files and 43 uses in `starts-git.approved.json`, and a row of 6 throws for `packages/version-control-git` in `lint-counts.approved.json`?\"",
+      "words": "yes"
+    }
+  ],
+  "rows": [
+    {
+      "file": "packages/dalbo/src/commands/cmd/block.ts",
+      "most": 3
+    },
+    {
+      "file": "packages/dalbo/src/commands/cmd/runBlock.ts",
+      "most": 3
+    },
+    {
+      "file": "packages/dalbo/src/recording/scrub.ts",
+      "most": 1
+    },
+    {
+      "file": "packages/dalbo/src/recording/typed.ts",
+      "most": 2
+    },
+    {
+      "file": "packages/dalbo/src/recording/usage/usage.ts",
+      "most": 1
+    },
+    {
+      "file": "packages/dalbo/src/workspace/shipped/launcher/here.ts",
+      "most": 5
+    },
+    {
+      "file": "packages/dalbo/src/workspace/shipped/ownFolders.ts",
+      "most": 1
+    },
+    {
+      "file": "packages/limits/src/packageRules/rules.ts",
+      "most": 2
+    },
+    {
+      "file": "packages/limits/src/partRules/parts.contract.ts",
+      "most": 1
+    },
+    {
+      "file": "packages/version-control/src/checkpoints.contract.ts",
+      "most": 1
+    },
+    {
+      "file": "packages/vitest-preset/src/inTests/programLimit.ts",
+      "most": 1
+    },
+    {
+      "file": "packages/vitest-preset/src/inTests/programLimitHeld.ts",
+      "most": 1
+    }
+  ],
+  "forGood": [
+    {
+      "file": "packages/dalbo/src/commands/cmd/block.ts",
+      "why": "it reads a line somebody typed, which may begin with git",
+      "approvedBy": {
+        "approver": "devalbo",
+        "at": "2026-12-29T18:29:24.388Z",
+        "asked": "\"Do you approve both for slice-066: the list of 26 files and 43 uses in `starts-git.approved.json`, and a row of 6 throws for `packages/version-control-git` in `lint-counts.approved.json`?\"",
+        "words": "yes"
+      }
+    },
+    {
+      "file": "packages/dalbo/src/commands/cmd/runBlock.ts",
+      "why": "it reads a line somebody typed, which may begin with git",
+      "approvedBy": {
+        "approver": "devalbo",
+        "at": "2026-12-29T18:29:24.388Z",
+        "asked": "\"Do you approve both for slice-066: the list of 26 files and 43 uses in `starts-git.approved.json`, and a row of 6 throws for `packages/version-control-git` in `lint-counts.approved.json`?\"",
+        "words": "yes"
+      }
+    },
+    {
+      "file": "packages/dalbo/src/recording/scrub.ts",
+      "why": "it reads a line somebody typed, which may begin with git",
+      "approvedBy": {
+        "approver": "devalbo",
+        "at": "2026-12-29T18:29:24.388Z",
+        "asked": "\"Do you approve both for slice-066: the list of 26 files and 43 uses in `starts-git.approved.json`, and a row of 6 throws for `packages/version-control-git` in `lint-counts.approved.json`?\"",
+        "words": "yes"
+      }
+    },
+    {
+      "file": "packages/dalbo/src/recording/typed.ts",
+      "why": "it reads a line somebody typed, which may begin with git",
+      "approvedBy": {
+        "approver": "devalbo",
+        "at": "2026-12-29T18:29:24.388Z",
+        "asked": "\"Do you approve both for slice-066: the list of 26 files and 43 uses in `starts-git.approved.json`, and a row of 6 throws for `packages/version-control-git` in `lint-counts.approved.json`?\"",
+        "words": "yes"
+      }
+    },
+    {
+      "file": "packages/dalbo/src/recording/usage/usage.ts",
+      "why": "it reads a line somebody typed, which may begin with git",
+      "approvedBy": {
+        "approver": "devalbo",
+        "at": "2026-12-29T18:29:24.388Z",
+        "asked": "\"Do you approve both for slice-066: the list of 26 files and 43 uses in `starts-git.approved.json`, and a row of 6 throws for `packages/version-control-git` in `lint-counts.approved.json`?\"",
+        "words": "yes"
+      }
+    },
+    {
+      "file": "packages/dalbo/src/workspace/shipped/launcher/here.ts",
+      "why": "it finds the main checkout before any package is installed",
+      "approvedBy": {
+        "approver": "devalbo",
+        "at": "2026-12-29T18:29:24.388Z",
+        "asked": "\"Do you approve both for slice-066: the list of 26 files and 43 uses in `starts-git.approved.json`, and a row of 6 throws for `packages/version-control-git` in `lint-counts.approved.json`?\"",
+        "words": "yes"
+      }
+    },
+    {
+      "file": "packages/dalbo/src/workspace/shipped/ownFolders.ts",
+      "why": "a table that names every package, git's among them",
+      "approvedBy": {
+        "approver": "devalbo",
+        "at": "2026-12-29T18:29:24.388Z",
+        "asked": "\"Do you approve both for slice-066: the list of 26 files and 43 uses in `starts-git.approved.json`, and a row of 6 throws for `packages/version-control-git` in `lint-counts.approved.json`?\"",
+        "words": "yes"
+      }
+    },
+    {
+      "file": "packages/limits/src/packageRules/rules.ts",
+      "why": "a table that names every package, git's among them",
+      "approvedBy": {
+        "approver": "devalbo",
+        "at": "2026-12-29T18:29:24.388Z",
+        "asked": "\"Do you approve both for slice-066: the list of 26 files and 43 uses in `starts-git.approved.json`, and a row of 6 throws for `packages/version-control-git` in `lint-counts.approved.json`?\"",
+        "words": "yes"
+      }
+    },
+    {
+      "file": "packages/limits/src/partRules/parts.contract.ts",
+      "why": "a table that names every package, git's among them",
+      "approvedBy": {
+        "approver": "devalbo",
+        "at": "2026-12-29T18:29:24.388Z",
+        "asked": "\"Do you approve both for slice-066: the list of 26 files and 43 uses in `starts-git.approved.json`, and a row of 6 throws for `packages/version-control-git` in `lint-counts.approved.json`?\"",
+        "words": "yes"
+      }
+    },
+    {
+      "file": "packages/version-control/src/checkpoints.contract.ts",
+      "why": "it only refuses a path with .git in it",
+      "approvedBy": {
+        "approver": "devalbo",
+        "at": "2026-12-29T18:29:24.388Z",
+        "asked": "\"Do you approve both for slice-066: the list of 26 files and 43 uses in `starts-git.approved.json`, and a row of 6 throws for `packages/version-control-git` in `lint-counts.approved.json`?\"",
+        "words": "yes"
+      }
+    },
+    {
+      "file": "packages/vitest-preset/src/inTests/programLimit.ts",
+      "why": "it holds every way a test starts a program to a time limit, so it names each way",
+      "approvedBy": {
+        "approver": "devalbo",
+        "at": "2026-12-29T18:29:24.388Z",
+        "asked": "\"Do you approve both for slice-066: the list of 26 files and 43 uses in `starts-git.approved.json`, and a row of 6 throws for `packages/version-control-git` in `lint-counts.approved.json`?\"",
+        "words": "yes"
+      }
+    },
+    {
+      "file": "packages/vitest-preset/src/inTests/programLimitHeld.ts",
+      "why": "it holds every way a test starts a program to a time limit, so it names each way",
+      "approvedBy": {
+        "approver": "devalbo",
+        "at": "2026-12-29T18:29:24.388Z",
+        "asked": "\"Do you approve both for slice-066: the list of 26 files and 43 uses in `starts-git.approved.json`, and a row of 6 throws for `packages/version-control-git` in `lint-counts.approved.json`?\"",
+        "words": "yes"
+      }
+    }
+  ]
+}

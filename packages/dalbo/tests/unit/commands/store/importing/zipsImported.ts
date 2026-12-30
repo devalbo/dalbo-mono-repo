@@ -33,7 +33,7 @@ const joined = ({ printed }: Awaited<ReturnType<typeof cli>>) => printed.join("\
 const refusal = async (fake: ReturnType<typeof into>): Promise<ReturnType<typeof joined>> => {
   const done = await cli(fake, "facts", "import", "facts.zip");
   expect(done.code).toBe(2);
-  expect(fake.layout.written).toEqual([]);
+  expect(fake.layout.written).toStrictEqual([]);
   return joined(done);
 };
 

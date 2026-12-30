@@ -17,7 +17,8 @@ Branded types for dAlbo, and for any repo that installs them from here: bfg-mono
   `say` reads back what it said, and throws when that isn't the same data.
 - **`notBuilt("name")`:** what a contract's stub throws until it's built.
 - **What a checker found** (slice-023h): `checkResultSchema`, the one shape every checker of ours prints with `--json`;
-  `countsOf` makes its counts, and `dalbo-brands/print-report`, for a checker's `bin/` alone since it uses Node, prints them, or its words without `--json`.
+  `countsOf` makes its counts, and `dalbo-brands/print-report`, for a checker's `bin/` alone since it uses Node, prints them, or its words without `--json`. It's handed what says which
+  commit was read, `readAt`, by the checker's own package: this one is under `dalbo-version-control`, so it can't ask (slice-066a).
 - **Checks at run time:** `brandOfSchema`, `brandsOf`, `sharedBrandsOf`.
 
 ## Where it came from

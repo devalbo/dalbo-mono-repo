@@ -25,12 +25,15 @@ describe("new messages, unseen, oldest first (RX-01)", () => {
     );
 
     // Act, Assert
-    expect(shown(rows).map(({ message: named }) => named)).toEqual(["cl-vk7/1", "cl-albo1/1"]);
+    expect(shown(rows).map(({ message: named }) => named)).toStrictEqual([
+      "cl-vk7/1",
+      "cl-albo1/1",
+    ]);
   });
 
   it("never gives a note to nobody", () => {
     // Act, Assert
-    expect(newSliks(rowsOf(message("A", "cl-vk7", 1, 1, [])), RV1)).toEqual([]);
+    expect(newSliks(rowsOf(message("A", "cl-vk7", 1, 1, [])), RV1)).toStrictEqual([]);
   });
 
   it("gives each one's page whole, as the page's query makes it", () => {
@@ -51,7 +54,7 @@ describe("a respond line under a request still owed (RX-02)", () => {
     );
 
     // Act, Assert
-    expect(shown(rows).map(({ respond }) => respond)).toEqual([true, false]);
+    expect(shown(rows).map(({ respond }) => respond)).toStrictEqual([true, false]);
   });
 
   it("never asks one of a group message, nor of a request answered before it was seen", () => {
@@ -64,7 +67,7 @@ describe("a respond line under a request still owed (RX-02)", () => {
     );
 
     // Act, Assert
-    expect(shown(rows).map(({ respond }) => respond)).toEqual([false, false]);
+    expect(shown(rows).map(({ respond }) => respond)).toStrictEqual([false, false]);
   });
 
   it("never asks one already given, nor of a request superseded", () => {
@@ -78,7 +81,7 @@ describe("a respond line under a request still owed (RX-02)", () => {
     );
 
     // Act, Assert
-    expect(shown(rows).map(({ respond }) => respond)).toEqual([false, false, true]);
+    expect(shown(rows).map(({ respond }) => respond)).toStrictEqual([false, false, true]);
   });
 });
 
@@ -91,7 +94,7 @@ describe("a request is one labelled so as it was written (Design 1)", () => {
     );
 
     // Act, Assert
-    expect(shown(rows).map(({ respond }) => respond)).toEqual([false]);
+    expect(shown(rows).map(({ respond }) => respond)).toStrictEqual([false]);
   });
 });
 
@@ -101,7 +104,7 @@ describe("nothing new (RX-04)", () => {
     const rows = rowsOf(message("A", "cl-vk7", 1, 1, ["cl-rv1"]), seen("A", "cl-rv1", 2));
 
     // Act, Assert
-    expect(newSliks(rows, RV1)).toEqual([]);
-    expect(newSliks(rowsOf(message("A", "cl-vk7", 1, 1, ["cl-albo1"])), RV1)).toEqual([]);
+    expect(newSliks(rows, RV1)).toStrictEqual([]);
+    expect(newSliks(rowsOf(message("A", "cl-vk7", 1, 1, ["cl-albo1"])), RV1)).toStrictEqual([]);
   });
 });

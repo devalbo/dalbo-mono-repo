@@ -112,7 +112,7 @@ describe("the slice lifecycle doc", () => {
 
     // Assert
     expect(drawn).toHaveLength(table.length);
-    expect(drawn).toEqual(expect.arrayContaining(table));
+    expect(drawn).toStrictEqual(expect.arrayContaining(table));
   });
 
   it("ends the final states, and only those", () => {
@@ -122,6 +122,6 @@ describe("the slice lifecycle doc", () => {
     // Assert
     const final = SLICE_STATES.filter((state) => SLICE_MOVES[state].length === 0);
     expect(ended).toHaveLength(final.length);
-    expect(ended).toEqual(expect.arrayContaining(final));
+    expect(ended).toStrictEqual(expect.arrayContaining(final));
   });
 });

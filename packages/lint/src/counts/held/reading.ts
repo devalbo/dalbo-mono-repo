@@ -6,6 +6,8 @@ import type { Row } from "#src/counts/listRows.ts";
 import { namedTwice } from "./heldTo.ts";
 import { type Cant, cant } from "./history.ts";
 import {
+  type Approval,
+  approvalSchema,
   type Approvers,
   approversSchema,
   type ListFile,
@@ -66,6 +68,20 @@ export const rowsIn = (
   return more.is === "wrong"
     ? wrongIn(file, where, more.why)
     : { is: "read", value: [...both.value, ...more.value].map((row) => rowRead(row)) };
+};
+
+/** Each approval over a list as a whole; none in the secrets scan's, which is its rows alone. */
+const OVER_ALL: z.ZodType<readonly Approval[]> = z.union([
+  z
+    .looseObject({ approvedBy: z.array(approvalSchema).default([]) })
+    .transform(({ approvedBy }) => approvedBy),
+  z.array(z.json()).transform(() => []),
+]);
+/** Those of a list as it is now; none where it isn't there. */
+export const overAllIn = ({ list }: HeldList, text: FileText | null): Read<readonly Approval[]> => {
+  if (text === null) return { is: "read", value: [] };
+  const read = readBy(OVER_ALL, text);
+  return read.is === "wrong" ? wrongIn(pathOf(list), shownWords("as it is now"), read.why) : read;
 };
 
 /** A list as it is now: none of its names on two rows. One that isn't there is gone, but where a repo may be without it, and then it allows nothing. */

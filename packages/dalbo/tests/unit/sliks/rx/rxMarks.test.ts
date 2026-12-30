@@ -33,10 +33,11 @@ describe("sliks rx stopped while showing (RX-03)", () => {
 
     // Assert
     await expect(stopped).rejects.toThrow("stopped");
-    expect(rowsOf(fake, "slikSeen")).toEqual([]);
+    expect(rowsOf(fake, "slikSeen")).toStrictEqual([]);
 
     // Act, Assert
-    expect((await rx(fake, "cl-vk7")).printed[0]).toMatch(/^pong: 2 new\n/u);
+    const told = await rx(fake, "cl-vk7");
+    expect(told.printed[0]).toMatch(/^pong: 2 new\n/u);
   });
 });
 
@@ -70,11 +71,12 @@ describe("sliks rx, a message written after the read (RX-06)", () => {
 
     // Assert
     expect(ran.success).toBe(true);
-    expect(shown).toEqual([1, 2]);
+    expect(shown).toStrictEqual([1, 2]);
     expect(rowsOf(fake, "slikSeen").map((row) => row["slikId"])).not.toContain(thirdId);
     expect(rowsOf(fake, "slikSeen")).toHaveLength(2);
 
     // Act, Assert
-    expect((await rx(fake, "cl-vk7")).printed[0]).toMatch(/^pong: 1 new\n.*\[msg 3\]: three/u);
+    const told = await rx(fake, "cl-vk7");
+    expect(told.printed[0]).toMatch(/^pong: 1 new\n.*\[msg 3\]: three/u);
   });
 });

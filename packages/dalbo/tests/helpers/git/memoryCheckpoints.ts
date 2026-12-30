@@ -1,22 +1,22 @@
 import { createHash } from "node:crypto";
-import { fileTextSchema, type BranchName, commitSchema, measureValueSchema } from "dalbo-facts";
+import { type FileText, type BranchName, commitSchema, measureValueSchema } from "dalbo-facts";
+import { RECORDS } from "#src/commits/checkpoint.contract.ts";
+import type { CommitMade, GitByHand } from "./gitByHand.ts";
 import {
   type ChangedFile,
-  type Checkpoints,
   type CheckpointPath,
+  type Checkpoints,
   type CheckpointSubject,
-  type GitWords,
+  inByteOrder,
   type MayStage,
-  RECORDS,
   type StagedTree,
   stagedTreeSchema,
-} from "#src/commits/checkpoint.contract.ts";
-import { inByteOrder } from "#src/commits/gitStatus.ts";
-import type { CommitMade, GitByHand } from "./gitByHand.ts";
+  type SystemWords,
+} from "dalbo-version-control";
 
 /** `Checkpoints` over an index in memory, no process run, and what drives it (slice-033b). */
 
-type Texts = ReadonlyMap<ChangedFile, string>;
+type Texts = ReadonlyMap<ChangedFile, FileText>;
 
 /** The files in memory beside those written by hand: a fake JSON store's, from the repo's top. */
 export type AlsoThere = () => Texts;
@@ -25,14 +25,14 @@ interface Repo {
   branch: BranchName | null;
   merging: boolean;
   busy: boolean;
-  refusing: GitWords | null;
+  refusing: SystemWords | null;
   before: (() => Promise<void>) | null;
-  readonly folder: Map<ChangedFile, string>;
-  index: Map<ChangedFile, string>;
+  readonly folder: Map<ChangedFile, FileText>;
+  index: Map<ChangedFile, FileText>;
   readonly commits: CommitMade[];
 }
 
-const hex = (of: string): string => createHash("sha1").update(of).digest("hex");
+const hex = (of: ReturnType<typeof JSON.stringify>) => createHash("sha1").update(of).digest("hex");
 const treeOf = (index: Texts): StagedTree =>
   stagedTreeSchema.parse(
     hex(JSON.stringify(inByteOrder(index.keys()).map((name) => [name, index.get(name)]))),
@@ -42,7 +42,7 @@ const treeOf = (index: Texts): StagedTree =>
 const differing = (one: Texts, other: Texts): readonly ChangedFile[] =>
   inByteOrder([...one.keys(), ...other.keys()]).filter((name) => one.get(name) !== other.get(name));
 
-const under = (name: string, path: string): boolean => name === path || name.startsWith(`${path}/`);
+const under = (name: ChangedFile, path: CheckpointPath) => `${name}/`.startsWith(`${path}/`);
 
 /** `Checkpoints` over `repo`, whose folder also has what `also` gives. */
 const over = (repo: Repo, folder: () => Texts, head: () => Texts): Checkpoints => {
@@ -97,7 +97,7 @@ const stagedIn = (repo: Repo, name: ChangedFile, folder: Texts): void => {
 };
 
 const committedIn = (repo: Repo, subject: CheckpointSubject) => {
-  const files = new Map([...repo.index].map(([name, text]) => [name, fileTextSchema.parse(text)]));
+  const files = new Map(repo.index);
   repo.commits.push({ subject, files });
   return commitSchema.parse(hex(`${String(repo.commits.length)} ${subject}`));
 };

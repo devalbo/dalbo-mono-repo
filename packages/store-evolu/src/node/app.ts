@@ -63,19 +63,20 @@ export const appAt = async (
     run[Symbol.dispose]();
   });
   // The author's own owner stays on this machine: only the group syncs.
-  const evolu = opening.use(
-    await run.ok(
-      createEvolu(tables, {
-        appName: AppName.orThrow(`${APP_PREFIX}-${author}`),
-        appOwner,
-        transports: [],
-      }),
-    ),
+  const created = await run.ok(
+    createEvolu(tables, {
+      appName: AppName.orThrow(`${APP_PREFIX}-${author}`),
+      appOwner,
+      transports: [],
+    }),
   );
+  const evolu = opening.use(created);
   const opened = opening.move();
   return { evolu, deps, group, [Symbol.asyncDispose]: () => opened.disposeAsync() };
 };
 
 /** An author's Evolu app over their own database in the store's folder, there already: `madeWhole` makes it. */
-export const appIn = async (tables: AnyTables, folder: EvoluFolder, author: Agent) =>
-  appAt(tables, author, await ownersIn(folder, author), nodeEvoluDeps(folder, author));
+export const appIn = async (tables: AnyTables, folder: EvoluFolder, author: Agent) => {
+  const owners = await ownersIn(folder, author);
+  return appAt(tables, author, owners, nodeEvoluDeps(folder, author));
+};

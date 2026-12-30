@@ -29,7 +29,7 @@ describe("poll, of a config that isn't right", () => {
     const { code, printed } = await cli(fake, "poll", "cl-vk7", ...check);
 
     // Assert
-    expect([code, printed]).toEqual([2, [expect.stringContaining("CONFIG_INVALID")]]);
+    expect([code, printed]).toStrictEqual([2, [expect.stringContaining("CONFIG_INVALID")]]);
     expect([...fake.json.files.values()].join("\n")).not.toMatch(SEEN);
   });
 
@@ -42,9 +42,11 @@ describe("poll, of a config that isn't right", () => {
     fake.json.files.set(FILE, "{}");
 
     // Act, Assert
-    expect((await cli(fake, "poll", "cl-vk7")).printed.join("\n")).toContain("is it right?");
+    const told = await cli(fake, "poll", "cl-vk7");
+    expect(told.printed.join("\n")).toContain("is it right?");
     expect([...fake.json.files.values()].join("\n")).toMatch(SEEN);
-    expect((await cli(fake, "poll", "cl-vk7")).printed.join("\n")).toContain("nothing new");
+    const again = await cli(fake, "poll", "cl-vk7");
+    expect(again.printed.join("\n")).toContain("nothing new");
   });
 });
 
@@ -59,7 +61,7 @@ describe("sliks rx, of a config that isn't right", () => {
     const { code, printed } = await cli(fake, "sliks", "rx", "cl-vk7");
 
     // Assert
-    expect([code, printed]).toEqual([2, [expect.stringContaining("CONFIG_INVALID")]]);
+    expect([code, printed]).toStrictEqual([2, [expect.stringContaining("CONFIG_INVALID")]]);
     expect([...fake.json.files.values()].join("\n")).not.toMatch(SEEN);
   });
 });
@@ -70,7 +72,7 @@ describe("a slip's line", () => {
     const { problems } = judge(SECTIONS, holding('{\n  "a": 1,\n}'), ABSENT).shown;
 
     // Assert
-    expect(problems).toEqual([
+    expect(problems).toStrictEqual([
       { is: "not-json", why: "line 3: Expected double-quoted property name in JSON" },
     ]);
   });

@@ -48,7 +48,7 @@ describe("36: whether the view is up to date", () => {
     const beside = its.viewBesideRecord();
 
     // Assert
-    expect(beside).toEqual({ inSync: false, record: its.lastChange(), view: before });
+    expect(beside).toStrictEqual({ inSync: false, record: its.lastChange(), view: before });
     expect(beside.record.number).toBeGreaterThan(before.number);
   });
 

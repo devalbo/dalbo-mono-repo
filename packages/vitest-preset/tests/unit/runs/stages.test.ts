@@ -24,7 +24,10 @@ describe("a check's stages", () => {
 
       // Assert
       const all = checksOf(checkCommandSchema.parse(command));
-      expect(stages).toEqual({ static: all.filter((check) => !tests.includes(check)), tests });
+      expect(stages).toStrictEqual({
+        static: all.filter((check) => !tests.includes(check)),
+        tests,
+      });
     },
   );
 });
@@ -41,7 +44,7 @@ describe("what a check says last", () => {
     const said = stagesSaid("check:all", { static: PASSED, tests: PASSED });
 
     // Assert
-    expect(said).toEqual(["check:all: static: passed", "check:all: tests: passed"]);
+    expect(said).toStrictEqual(["check:all: static: passed", "check:all: tests: passed"]);
   });
 
   it("names every check that failed, and why the tests weren't run", () => {
@@ -52,7 +55,7 @@ describe("what a check says last", () => {
     const said = stagesSaid("check", { static: failed, tests: NOT_RUN });
 
     // Assert
-    expect(said).toEqual([
+    expect(said).toStrictEqual([
       "check: static: failed: root:format, dalbo:typecheck",
       "check: tests: not run, since static failed",
     ]);
@@ -76,7 +79,7 @@ describe("what a check says last", () => {
     const said = stagesSaid("check", { static: { is: "failed-unread" }, tests: NOT_RUN });
 
     // Assert
-    expect(said).toEqual([
+    expect(said).toStrictEqual([
       "check: static: didn't pass, and moon's report names no check that failed: it was stopped, ended early, or had no check to run",
       "check: tests: not run, since static didn't pass",
     ]);

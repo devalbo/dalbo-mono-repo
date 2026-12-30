@@ -143,14 +143,17 @@ describe("the kinds' brands: numbers, yes or no, and names (slice-003a2a)", () =
   it("takes whole numbers, from 0, or from 1 for a slik's number", () => {
     // Act, Assert
     for (const schema of [durationMsSchema, tokenCountSchema, measureValueSchema]) {
-      expect([0, 12].map((value) => schema.safeParse(value).success)).toEqual([true, true]);
-      expect([-1, 1.5].map((value) => schema.safeParse(value).success)).toEqual([false, false]);
+      expect([0, 12].map((value) => schema.safeParse(value).success)).toStrictEqual([true, true]);
+      expect([-1, 1.5].map((value) => schema.safeParse(value).success)).toStrictEqual([
+        false,
+        false,
+      ]);
     }
-    expect([1, 158].map((value) => slikNumberSchema.safeParse(value).success)).toEqual([
+    expect([1, 158].map((value) => slikNumberSchema.safeParse(value).success)).toStrictEqual([
       true,
       true,
     ]);
-    expect([0, 1.5].map((value) => slikNumberSchema.safeParse(value).success)).toEqual([
+    expect([0, 1.5].map((value) => slikNumberSchema.safeParse(value).success)).toStrictEqual([
       false,
       false,
     ]);

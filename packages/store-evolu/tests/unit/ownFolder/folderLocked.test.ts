@@ -4,20 +4,16 @@ import {
   type MemoryLock,
   steppedClock,
   waitOf,
-  memoryStore,
-  type Row,
   sliceAddedFact,
 } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
+import { databaseInMemory } from "#tests/helpers/inMemory.ts";
 import { folderLocked } from "#src/folderLocked.ts";
 import {
   holdLock,
   type LockHold,
   StoreLocked,
   TEN_SECONDS,
-  type DalboFacts,
-  type FactId,
-  FACTS,
   agentSchema,
   storeFolderSchema,
 } from "dalbo-facts";
@@ -28,7 +24,7 @@ const FOLDER = storeFolderSchema.parse("/stores/a");
 const VK7 = agentSchema.parse("cl-vk7");
 
 const lockedUnder = (held: LockHold | null, lock: MemoryLock) => {
-  const inner = memoryStore(FACTS, new Map<FactId, Row<DalboFacts>>(), VK7);
+  const inner = databaseInMemory(VK7);
   const by = {
     folder: FOLDER,
     held,
@@ -63,7 +59,7 @@ describe("Evolu alone, its folder's lock", () => {
       const afterExclusive = lock.tries();
 
       // Assert
-      expect(await store.list("sliceAdded")).toHaveLength(2);
+      await expect(store.list("sliceAdded")).resolves.toHaveLength(2);
       expect([afterWrite, afterKeep, afterExclusive, lock.tries()]).toStrictEqual([1, 2, 3, 3]);
       expect(heldInside).toBe(1);
       expect(lock.held.size).toBe(0);
@@ -83,13 +79,13 @@ describe("Evolu alone, its folder's lock held", () => {
       // Act, Assert
       await expect(store.write([sliceAddedFact()])).rejects.toThrow(StoreLocked);
       await expect(store.exclusive(() => Promise.resolve())).rejects.toThrow(StoreLocked);
-      expect(await store.list("sliceAdded")).toEqual([]);
+      await expect(store.list("sliceAdded")).resolves.toStrictEqual([]);
 
       // Arrange
       await release?.();
 
       // Act, Assert
-      expect(await store.write([sliceAddedFact()])).toMatchObject({ written: 1 });
+      await expect(store.write([sliceAddedFact()])).resolves.toMatchObject({ written: 1 });
     },
   );
 

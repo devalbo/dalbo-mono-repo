@@ -1,14 +1,15 @@
 import { countsOf, shownWords } from "dalbo-brands";
 import type { ShownWords } from "dalbo-brands";
+import type { Said } from "dalbo-version-control";
 import { failing, passing } from "#src/report.ts";
-import type { BranchCommit, MessagesJudged } from "./commitMessages.contract.ts";
+import type { MessagesJudged } from "./commitMessages.contract.ts";
 
 /** commit-messages' judging (slice-023g): a message is its subject, and nothing after it but blank lines. */
 
 const LINE_END = /\r\n|\r|\n/u;
 
 /** What's wrong with one: nothing, or its commit and subject, then each line that follows. */
-const faultOf = ({ commit, message }: BranchCommit): readonly ShownWords[] => {
+const faultOf = ({ commit, message }: Said): readonly ShownWords[] => {
   const [subject, ...rest] = message.split(LINE_END).filter((line) => line.trim() !== "");
   const short = commit.slice(0, 8);
   if (subject === undefined) return [shownWords(`✗ ${short} has an empty message`)];

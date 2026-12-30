@@ -1,7 +1,5 @@
-import { repoPathSchema } from "dalbo-limits";
 import { describe, expect, it } from "vitest";
 import { codemodCommand } from "#src/cli/command.ts";
-import { statusAsked, toldByStatus } from "#src/cli/committed.ts";
 import { madeRepo } from "#tests/unit/helpers/repo.ts";
 import type { Text } from "#src/sweeps/code.ts";
 
@@ -31,42 +29,5 @@ describe("pnpm codemod", () => {
   ])("ends 2 where %s", async (_what, line) => {
     // Arrange, Act, Assert
     await expect(ran(line)).resolves.toMatchObject({ exit: 2 });
-  });
-});
-
-describe("what git's asked", () => {
-  it("is of each file by itself, one ignored or not known to it too", () => {
-    // Arrange
-    const file = repoPathSchema.parse(FILE);
-
-    // Act
-    const asked = statusAsked([file]);
-
-    // Assert
-    expect(asked).toStrictEqual([
-      "status",
-      "--porcelain",
-      "-z",
-      "--no-renames",
-      "--untracked-files=all",
-      "--ignored",
-      "--",
-      FILE,
-    ]);
-  });
-});
-
-describe("what git status told of", () => {
-  it("is each path, changed, not known or ignored, as it's spelled", () => {
-    // Arrange, Act
-    const paths = toldByStatus(" M packages/a.ts\0?? packages/b c.ts\0!! packages/é.ts\0");
-
-    // Assert
-    expect(paths).toStrictEqual(["packages/a.ts", "packages/b c.ts", "packages/é.ts"]);
-  });
-
-  it("is nothing where it printed nothing", () => {
-    // Arrange, Act, Assert
-    expect(toldByStatus("")).toStrictEqual([]);
   });
 });

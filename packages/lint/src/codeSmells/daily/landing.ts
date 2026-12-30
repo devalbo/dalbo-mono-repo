@@ -10,7 +10,7 @@ import { keptListSchema, landingSmellsSchema } from "#src/codeSmells/codeSmells.
 import type { CodeSmellsDaily, KeptList, KeptRow } from "#src/codeSmells/codeSmells.contract.ts";
 
 /**
- * What a land on `main` did to the counts, read from git with no lint run: `pnpm check` passed at each, so its list is its
+ * What a land on `main` did to the counts, read from its history with no lint run: `pnpm check` passed at each, so its list is its
  * counts (slice-023's plan, Design 1).
  */
 
@@ -26,7 +26,7 @@ export interface Landed {
 /** One with another before it. */
 type Followed = Landed & { readonly before: Commit };
 
-/** A file's text as it was at a commit, or null where git can't show it. */
+/** A file's text as it was at a commit, or null where it wasn't there. */
 export type TextAt = (commit: Commit, path: RepoPath) => FileText | null;
 
 type Landing = CodeSmellsDaily["landings"][number];
@@ -38,7 +38,7 @@ export interface Read {
 
 /** Each file that decides a count: the rules, which files are read, what puts a site in its package and part, and the caps' limits. */
 const DECIDES =
-  /^packages\/(?:lint\/(?:src\/(?:codeSmells\/(?:rules\/|counts\.ts$|oxlint\.json$|codeSmells\.contract\.ts$)|immutable\/)|bin\/smellsPlugin\.ts$)|limits\/(?:src\/(?:limits|folderSizes\/sizes)|bin\/nodePorts)\.ts$)/u;
+  /^packages\/(?:lint\/(?:src\/(?:codeSmells\/(?:rules\/|counts\.ts$|oxlint\.json$|codeSmells\.contract\.ts$)|immutable\/)|bin\/smellsPlugin\.ts$)|limits\/(?:src\/(?:limits|folderSizes\/sizes)|bin\/nodePorts)\.ts$|version-control-git\/src\/folder\/workingFolder\.ts$)/u;
 /** The rules' own tests and fixtures, which go with them. */
 const WITH_RULES = /^packages\/lint\/(?:tests|fixtures)\//u;
 const CODE = /^(?:packages\/.+|[^/]+)\.[cm]?tsx?$/u;
@@ -51,6 +51,12 @@ export const changesCounts = ({ changed }: Landed): boolean =>
   );
 
 const PACKAGES = /^packages\/[^/]+\/package\.json$/u;
+
+/** The files a landing is told by: the list, and each manifest it changed. */
+export const readOf = ({ changed }: Landed): readonly RepoPath[] => [
+  LIST_FILE,
+  ...changed.filter((path) => path === MANIFEST || PACKAGES.test(path)),
+];
 
 const oxlintSchema = z
   .object({ devDependencies: z.object({ oxlint: z.json().optional() }) })

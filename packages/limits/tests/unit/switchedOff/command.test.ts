@@ -74,18 +74,18 @@ describe("switched-off-checks, over a repo", () => {
     );
 
     // Assert
-    expect(report.lines.map((line) => line.split(": ", 2).join(": "))).toEqual([
+    expect(report.lines.map((line) => line.split(": ", 2).join(": "))).toStrictEqual([
       "✗ packages/a/bin/b.mjs:1: @ts-ignore",
       "✗ root.cts:1: @ts-ignore",
       "switched-off-checks ✗: 2 to put right. Found",
     ]);
-    expect(roots).toEqual(["/a/repo"]);
-    expect(asked).toEqual(Object.keys(configs).map((file) => ["/a/repo", file]));
+    expect(roots).toStrictEqual(["/a/repo"]);
+    expect(asked).toStrictEqual(Object.keys(configs).map((file) => ["/a/repo", file]));
   });
 
   it("passes what's listed, a rule turned off in a config with it", async () => {
     // Act, Assert
-    expect(await run(REPO)).toEqual({
+    await expect(run(REPO)).resolves.toStrictEqual({
       exit: 0,
       counts: [{ of: "lint-rule-off no-eval", in: CONFIG, many: 1, needsApproval: true }],
       lines: [
@@ -124,9 +124,8 @@ describe("a row with nothing to match", () => {
 
   it("says its file isn't there, or that it is and has none, a JSON config's too", async () => {
     // Act, Assert
-    expect((await run(files)).lines[0]).toContain(
-      `${JSON_CONFIG}: lint-rule-off no-eval: not there now`,
-    );
+    const ran = await run(files);
+    expect(ran.lines[0]).toContain(`${JSON_CONFIG}: lint-rule-off no-eval: not there now`);
 
     // Act
     const there = await run({ ...files, [JSON_CONFIG]: "{}" }, { ...CONFIGS, [JSON_CONFIG]: {} });
@@ -141,23 +140,23 @@ describe("a row with nothing to match", () => {
 describe("a rule turned off in two places of one config", () => {
   const off = { rules: { "no-eval": "off" } };
   const configs = { [CONFIG]: { categories: HELD, ...off, overrides: [off] } };
-  const said = async (text: Words) =>
-    (await run({ ...REPO, [LIST]: listText(), [CONFIG]: text }, configs)).lines
-      .slice(0, -1)
-      .map((line) => line.split(": ", 1)[0]);
+  const said = async (text: Words) => {
+    const ran = await run({ ...REPO, [LIST]: listText(), [CONFIG]: text }, configs);
+    return ran.lines.slice(0, -1).map((line) => line.split(": ", 1)[0]);
+  };
 
   it("is two, each at its own line, or both at the one that names it", async () => {
     // Arrange
     const twice = 'const a = { "no-eval": "off" };\nconst b = { "no-eval": "off" };\n';
 
     // Act, Assert
-    expect(await said(twice)).toEqual([`✗ ${CONFIG}:1`, `✗ ${CONFIG}:2`]);
+    await expect(said(twice)).resolves.toStrictEqual([`✗ ${CONFIG}:1`, `✗ ${CONFIG}:2`]);
 
     // Arrange
     const once = '\nconst off = { "no-eval": "off" };\nconst both = [off, off];\n';
 
     // Act, Assert
-    expect(await said(once)).toEqual([`✗ ${CONFIG}:2`, `✗ ${CONFIG}:2`]);
+    await expect(said(once)).resolves.toStrictEqual([`✗ ${CONFIG}:2`, `✗ ${CONFIG}:2`]);
   });
 });
 
@@ -223,7 +222,7 @@ describe("the lint's categories", () => {
     const configs = { ...CONFIGS, [other]: { categories: { pedantic: "off" } } };
 
     // Act, Assert
-    expect(await run({ ...REPO, [other]: "{}" }, configs)).toMatchObject({ exit: 0 });
+    await expect(run({ ...REPO, [other]: "{}" }, configs)).resolves.toMatchObject({ exit: 0 });
   });
 });
 
@@ -240,13 +239,17 @@ describe("switched-off-checks, refused before it reads the code", () => {
     ["no config at the root", noConfig, `✗ ${CONFIG}: not there, and its categories are held`],
   ])("says %s", async (_name, files, line) => {
     // Act, Assert
-    expect(await run(files)).toEqual({ exit: 2, counts: [], lines: [line] });
+    await expect(run(files)).resolves.toStrictEqual({ exit: 2, counts: [], lines: [line] });
   });
 
   it("says its usage when given more than a root, and when git can't list the files", async () => {
     // Act, Assert
-    expect(await runWithNoGit(["a", "b"])).toEqual({ exit: 2, counts: [], lines: [USAGE] });
-    expect(await runWithNoGit([])).toEqual({
+    await expect(runWithNoGit(["a", "b"])).resolves.toStrictEqual({
+      exit: 2,
+      counts: [],
+      lines: [USAGE],
+    });
+    await expect(runWithNoGit([])).resolves.toStrictEqual({
       exit: 2,
       counts: [],
       lines: ["✗ git couldn't list the root's files"],

@@ -2,12 +2,12 @@ import { existsSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { expect } from "vitest";
-import type { ChangedFile } from "#src/commits/checkpoint.contract.ts";
 import type { CHECKPOINT_SENTENCES } from "#tests/helpers/across/checkpointSentences.ts";
 import { textAt } from "#tests/helpers/git/standIn/state.ts";
 import { type StandInRepo, standInRepo } from "#tests/helpers/git/standIn/standInRepo.ts";
 import { MAINTAINER, type Scenario } from "#tests/helpers/featureWorld.ts";
 import { filesUnder, journalOf, logsOf, rootOf, saidBy } from "#tests/helpers/jsonStoreHeld.ts";
+import type { ChangedFile } from "dalbo-version-control";
 
 /** A scenario's repo, its git the stand-in, and what's been committed in it (slice-033b). */
 

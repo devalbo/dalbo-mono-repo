@@ -21,7 +21,7 @@ describe("whose databases a folder holds", () => {
       await mkdir(folder);
 
       // Act, Assert
-      expect(await evoluAuthorsIn(folder)).toEqual([]);
+      await expect(evoluAuthorsIn(folder)).resolves.toStrictEqual([]);
     },
   );
 
@@ -34,8 +34,8 @@ describe("whose databases a folder holds", () => {
       await writeFile(join(folder, "authors", "cl-rv1.secret"), "a secret");
 
       // Act, Assert
-      expect(await evoluFileOf(folder, agentSchema.parse("cl-rv1"))).toBeNull();
-      expect(await evoluAuthorsIn(folder)).toEqual([VK7]);
+      await expect(evoluFileOf(folder, agentSchema.parse("cl-rv1"))).resolves.toBeNull();
+      await expect(evoluAuthorsIn(folder)).resolves.toStrictEqual([VK7]);
     },
   );
 });
@@ -53,8 +53,8 @@ describe("a database open to read", () => {
       // Act, Assert
       await expect(reader.write([stateSetFact()])).rejects.toThrow(refused);
       await expect(reader.keep([])).rejects.toThrow(refused);
-      expect(await reader.exclusive(() => reader.list("sliceAdded"))).toHaveLength(1);
-      expect(await reader.list("sliceStateSet")).toEqual([]);
+      await expect(reader.exclusive(() => reader.list("sliceAdded"))).resolves.toHaveLength(1);
+      await expect(reader.list("sliceStateSet")).resolves.toStrictEqual([]);
       await reader[Symbol.asyncDispose]();
     },
   );

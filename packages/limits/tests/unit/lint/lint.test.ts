@@ -5,7 +5,7 @@ import {
   packageFolderSchema,
   sharedLimitRules,
 } from "#src/lint/limitRules.ts";
-import { LIMITS, overridesOf } from "#src/limits.ts";
+import { LIMITS, overridesOf } from "#src/limitsApproved/limits.ts";
 
 /** The lint's limit rules, shared and each package's own (src/lint/limitRules.ts; slice-017, Design 2). */
 

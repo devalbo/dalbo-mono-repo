@@ -19,7 +19,11 @@ export const fakePorts = (
   return {
     readText: (path) => fileTextSchema.nullable().parse(texts.get(path) ?? null),
     listPaths: () =>
-      listed === "git can't" ? null : Object.keys(files).map((path) => repoPathSchema.parse(path)),
+      Promise.resolve(
+        listed === "git can't"
+          ? null
+          : Object.keys(files).map((path) => repoPathSchema.parse(path)),
+      ),
   };
 };
 

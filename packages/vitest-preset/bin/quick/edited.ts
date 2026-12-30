@@ -63,6 +63,9 @@ const runOne = async (task: Task, paths: Paths): Promise<TaskRan> => {
 /** The edited tests, a run for each package and kind, one after another beside moon's. */
 export const runEdited = async (edited: readonly EditedTest[]): Promise<readonly TaskRan[]> => {
   const all: TaskRan[] = [];
-  for (const [task, paths] of byTask(edited)) all.push(await runOne(task, paths));
+  for (const [task, paths] of byTask(edited)) {
+    const result = await runOne(task, paths);
+    all.push(result);
+  }
   return all;
 };

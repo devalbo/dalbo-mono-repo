@@ -83,5 +83,6 @@ const done = (act: Act): Had | Promise<Had> => {
 };
 for (const act of acts) {
   say(act.does, "begins");
-  say(act.does, await done(act));
+  const came = await done(act);
+  say(act.does, came);
 }

@@ -1,7 +1,7 @@
 import { shownWords } from "dalbo-brands";
 import { z } from "zod";
 import { packagesIn } from "#src/folderSizes/sizes.ts";
-import { overridesSchema } from "#src/limits.ts";
+import { overridesSchema } from "#src/limitsApproved/limits.ts";
 import { manifestsIn, readJson } from "#src/reading/ports.ts";
 import type { PortsAt } from "#src/reading/ports.ts";
 import { unable, folderPathSchema } from "#src/report.ts";
@@ -25,10 +25,10 @@ const manifestSchema = z.looseObject({
   limits: overridesSchema.optional(),
 });
 
-export const limitsApprovedRun = (argv: Argv, portsAt: PortsAt): CheckReport => {
+export const limitsApprovedRun = async (argv: Argv, portsAt: PortsAt): Promise<CheckReport> => {
   if (argv.length > 1) return unable([USAGE]);
   const { readText, listPaths } = portsAt(folderPathSchema.parse(argv[0] ?? "."));
-  const paths = listPaths();
+  const paths = await listPaths();
   if (paths === null) return unable([shownWords("✗ git couldn't list the root's files")]);
   const list = readJson(readText, LIST_FILE, listSchema);
   if (list.kind === "unusable") return unable([shownWords(`✗ ${list.why}`)]);

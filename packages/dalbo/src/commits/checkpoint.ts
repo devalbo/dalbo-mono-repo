@@ -1,17 +1,14 @@
 import type { PagesStaged } from "dalbo-store-interface";
 import type { Context } from "#src/adapters/ports.ts";
 import { type FilePath, filePathSchema, type JsonRoot } from "dalbo-facts";
-import type { PagesStore } from "#src/facts/layout/keeping.ts";
 import { type CommandResult, succeeded } from "#src/commands/result.ts";
 import { withOpened, type WriteArgs } from "#src/commands/storeAccess.ts";
-import { type PagesStoreAt, pagesStoreAt } from "#src/pages/render.ts";
+import type { PagesStoreAt } from "#src/adapters/folderPorts.ts";
+import { pagesStoreAt } from "#src/pages/render.ts";
 import {
-  changedFileSchema,
   type CheckpointAsked,
   type CheckpointMade,
-  type Committing,
   type RecordsCheckpoint,
-  type Staging,
 } from "./checkpoint.contract.ts";
 import {
   alwaysStaged,
@@ -29,8 +26,7 @@ import {
   notChanged,
   stateRefused,
 } from "./checkpointRefusals.ts";
-
-export { gitCheckpoints } from "./gitCheckpoints.ts";
+import { changedFileSchema, type Committing, type Staging } from "dalbo-version-control";
 
 /**
  * `records checkpoint` (slice-033b, Design 2): the records committed by one command, while other dalbos write. The pages
@@ -44,7 +40,7 @@ interface Records {
   readonly top: FilePath;
   /** The store's root from there, `/` after it. */
   readonly from: RootFromTop;
-  readonly store: PagesStore;
+  readonly store: PagesStoreAt;
 }
 
 /** The paths asked for with nothing to commit at them: no change, or a file the store never commits. */
@@ -118,10 +114,11 @@ const checkpointed = async (
 };
 
 /** The top of the repo that holds the store, the same wherever the command is run from. */
-const topOf = ({ code }: Context, root: JsonRoot): Promise<FilePath> =>
-  code.repoRoot(filePathSchema.parse(root)).catch((cause: unknown) => {
-    throw new Error(`the JSON store's root, ${root}, isn't in a git repo`, { cause });
-  });
+const topOf = async ({ workingFolder }: Context, root: JsonRoot): Promise<FilePath> => {
+  const top = await workingFolder.top(filePathSchema.parse(root));
+  if (top === null) throw new Error(`the JSON store's root, ${root}, isn't in a git repo`);
+  return top;
+};
 
 export const recordsCheckpoint: RecordsCheckpoint = (ctx, from, args: WriteArgs, asked) =>
   withOpened<PagesStoreAt, CheckpointMade>(

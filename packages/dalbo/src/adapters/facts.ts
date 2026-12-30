@@ -39,6 +39,8 @@ import { timingOf } from "#src/recording/usage/timingOf.ts";
 import type { FactsTimed } from "#src/recording/usage/lockTimings.contract.ts";
 import type { JudgedStore } from "#src/facts/layout/version.ts";
 import { nodeFileOps } from "#src/adapters/node/fileOps.ts";
+import { pagesOpenedBy } from "#src/adapters/opening/pagesOpened.ts";
+import { failedWhereOf } from "#src/adapters/opening/failedWhere.ts";
 import type { Facts, JsonChoice } from "./ports.ts";
 
 /** What a person, or a computer, stops a program with. */
@@ -171,6 +173,7 @@ export const factsOver = (asGiven: FactsTimed): Facts => {
   const known = knownMigrations(DALBO_SQLITE.migrations);
   const evolus = evoluKeepingsBy(given);
   const rewriteFiles = rewriteFilesFor(known);
+  const openTheJson: Facts["openJson"] = (judged, as) => openJson(judged, as, given);
   const making = { ...evolus, sqliteIn, rewriteFiles, relayCopied: relayCopiedWithin(lockWait) };
   return {
     ...takersOver(making, timing),
@@ -188,7 +191,9 @@ export const factsOver = (asGiven: FactsTimed): Facts => {
     rebuilding: (folder) => rebuildingIn(folder),
     writeConfig,
     openSqlite: openSqliteOver(lockWait, timing),
-    openJson: (judged, as) => openJson(judged, as, given),
+    openJson: openTheJson,
+    failedWhere: failedWhereOf,
+    openPages: pagesOpenedBy(openTheJson),
     openEvolu: openEvoluOver(given),
     open: openerOver(given),
     everyRow: ({ folder }, store) =>

@@ -19,7 +19,7 @@ describe("the store folder's lock, on Node", () => {
     const letGo = await nodeLock.tryTake(folder);
 
     // Act, Assert
-    expect(await nodeLock.tryTake(folder)).toBeNull();
+    await expect(nodeLock.tryTake(folder)).resolves.toBeNull();
 
     // Arrange
     await letGo?.();
@@ -59,7 +59,7 @@ describe("the store folder's lock, its file on Node", () => {
     await letGo?.();
 
     // Assert
-    expect(readdirSync(folder)).toEqual([STORE_FILES.lock]);
+    expect(readdirSync(folder)).toStrictEqual([STORE_FILES.lock]);
     expect(statSync(join(folder, STORE_FILES.lock)).size).toBe(0);
   });
 

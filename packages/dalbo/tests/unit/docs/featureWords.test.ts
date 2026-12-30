@@ -7,12 +7,12 @@ const read = (command: z.input<typeof commandSchema>) => readCommand(commandSche
 describe("readCommand", () => {
   it("reads dalbo's words, quotes taken off, and the variables before them", () => {
     // Act, Assert
-    expect(read(`DALBO_TIMINGS=1 pnpm dalbo slice add --name "a <part>; it's" --note 'b'`)).toEqual(
-      {
-        vars: { DALBO_TIMINGS: "1" },
-        args: ["slice", "add", "--name", "a <part>; it's", "--note", "b"],
-      },
-    );
+    expect(
+      read(`DALBO_TIMINGS=1 pnpm dalbo slice add --name "a <part>; it's" --note 'b'`),
+    ).toStrictEqual({
+      vars: { DALBO_TIMINGS: "1" },
+      args: ["slice", "add", "--name", "a <part>; it's", "--note", "b"],
+    });
   });
 
   it.each([

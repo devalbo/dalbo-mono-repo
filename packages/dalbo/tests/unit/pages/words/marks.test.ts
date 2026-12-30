@@ -19,7 +19,7 @@ describe("each agent's mark, from its name's hash (slice-012c, Design 2)", () =>
 
   it("is the same each time, in a browser as in Node: these, pinned", () => {
     // Act, Assert
-    expect(Object.fromEntries(AGENTS.map((agent) => [agent, markOf(agent)]))).toEqual({
+    expect(Object.fromEntries(AGENTS.map((agent) => [agent, markOf(agent)]))).toStrictEqual({
       "cl-albo1": { icon: "🐿️", color: "#b82ea1" },
       "cl-ops1": { icon: "🐞", color: "#b84e2e" },
       "cl-rp1": { icon: "🐙", color: "#2eb832" },

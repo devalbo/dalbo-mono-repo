@@ -46,12 +46,12 @@ describe("CONFIG-03: a file that's right is in force, and is kept where the back
     const kept = { inForce: "file", keep: textOf(RIGHT), ...fromFile, problems: [] };
 
     // Act, Assert
-    expect(judged(RIGHT, backup)).toEqual(kept);
+    expect(judged(RIGHT, backup)).toStrictEqual(kept);
   });
 
   it("the backup the same: nothing to keep", () => {
     // Act, Assert
-    expect(judged(RIGHT, RIGHT)).toEqual({
+    expect(judged(RIGHT, RIGHT)).toStrictEqual({
       inForce: "file",
       keep: null,
       ...fromFile,
@@ -61,7 +61,7 @@ describe("CONFIG-03: a file that's right is in force, and is kept where the back
 
   it("{} is everything as shipped, over a backup that sets some", () => {
     // Act, Assert
-    expect(judged(written({}), OLDER)).toEqual({
+    expect(judged(written({}), OLDER)).toStrictEqual({
       inForce: "file",
       keep: "{}",
       ...shipped,
@@ -73,7 +73,7 @@ describe("CONFIG-03: a file that's right is in force, and is kept where the back
 describe("CONFIG-03: no file", () => {
   it("and no backup: everything as shipped, no fault, and nothing kept", () => {
     // Act, Assert
-    expect(judged(ABSENT, ABSENT)).toEqual({
+    expect(judged(ABSENT, ABSENT)).toStrictEqual({
       inForce: "shipped",
       keep: null,
       ...shipped,
@@ -99,7 +99,7 @@ describe("CONFIG-03: a file that's wrong, or gone where there's a backup: nothin
     ["a name neither knows", NEWER, NEWER, "not-known"],
   ])("%s", (_which, file, backup, problem) => {
     // Act, Assert
-    expect(judged(file, backup)).toEqual({
+    expect(judged(file, backup)).toStrictEqual({
       inForce: "nothing",
       keep: null,
       looks: null,
@@ -113,7 +113,7 @@ describe("CONFIG-03: a file that's wrong, or gone where there's a backup: nothin
     const { settings } = judge(SECTIONS, WRONG, ABSENT).shown;
 
     // Assert
-    expect(settings.map(({ name, shipped: was, comesTo }) => [name, was, comesTo])).toEqual([
+    expect(settings.map(({ name, shipped: was, comesTo }) => [name, was, comesTo])).toStrictEqual([
       ["testWaiting.looks", "3", null],
       ["testWaiting.everySeconds", "30", null],
       ["testPages.shown", "true", null],

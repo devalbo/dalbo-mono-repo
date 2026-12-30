@@ -62,20 +62,24 @@ const rowsAs = <Shape extends z.ZodType>(
 ): List["rows"] =>
   z.looseObject({ rows: z.array(shape) }).transform(({ rows }) => rows.map((one) => read(one)));
 
+/** A list of files, each with the most it may have, and those let have some for good beside them. */
+const FILES: Parameters<typeof list>[2] = {
+  rows: rowsAs(z.looseObject({ file: word, most: manySchema, approvedBy }), (one) =>
+    row(shownWords(one.file), one.most, one.approvedBy),
+  ),
+  rowOf: (count) => shownWords(count.in),
+  newRow: (count) => ({ file: shownWords(count.in) }),
+  beside: z
+    .looseObject({ forGood: z.array(z.looseObject({ file: word, approvedBy })).default([]) })
+    .transform(({ forGood }) =>
+      forGood.map((one) => row(shownWords(`forGood: ${one.file}`), null, one.approvedBy)),
+    ),
+};
+
 /** Each checker that has a list, by its name. */
 export const LISTS: readonly List[] = [
-  list("naked-types", "naked-types.approved.json", {
-    rows: rowsAs(z.looseObject({ file: word, most: manySchema, approvedBy }), (one) =>
-      row(shownWords(one.file), one.most, one.approvedBy),
-    ),
-    rowOf: (count) => shownWords(count.in),
-    newRow: (count) => ({ file: shownWords(count.in) }),
-    beside: z
-      .looseObject({ forGood: z.array(z.looseObject({ file: word, approvedBy })).default([]) })
-      .transform(({ forGood }) =>
-        forGood.map((one) => row(shownWords(`forGood: ${one.file}`), null, one.approvedBy)),
-      ),
-  }),
+  list("naked-types", "naked-types.approved.json", FILES),
+  list("starts-git", "starts-git.approved.json", FILES),
   list("code-smells", "code-smells.approved.json", {
     rows: rowsAs(
       z.looseObject({ package: word, part: word, smell: word, most: manySchema, approvedBy }),

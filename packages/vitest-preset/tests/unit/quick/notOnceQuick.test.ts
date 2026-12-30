@@ -51,7 +51,7 @@ const found = (...nodes: readonly Node[]) =>
 describe("a command's quick scenario", () => {
   it("is right as one, its command its own or its Feature's or its Rule's", () => {
     // Act, Assert
-    expect(found({ line: 5, tags: ["command:slices", QUICK] })).toEqual([]);
+    expect(found({ line: 5, tags: ["command:slices", QUICK] })).toStrictEqual([]);
     expect(
       found(
         { on: "feature", line: 1, tags: ["command:slices"] },
@@ -59,15 +59,17 @@ describe("a command's quick scenario", () => {
         { line: 5, tags: [QUICK], under: [1, 3] },
         { line: 9, tags: [], under: [1, 3] },
       ),
-    ).toEqual([]);
+    ).toStrictEqual([]);
   });
 
   it("is missed where there's none", () => {
     // Act, Assert
-    expect(found()).toEqual([["slices"]]);
-    expect(found({ line: 5, tags: ["command:slices"] })).toEqual([["slices"]]);
-    expect(found({ line: 5, tags: [QUICK] })).toEqual([["slices"]]);
-    expect(found({ line: 5, tags: ["command:slices", "test-phase:check+"] })).toEqual([["slices"]]);
+    expect(found()).toStrictEqual([["slices"]]);
+    expect(found({ line: 5, tags: ["command:slices"] })).toStrictEqual([["slices"]]);
+    expect(found({ line: 5, tags: [QUICK] })).toStrictEqual([["slices"]]);
+    expect(found({ line: 5, tags: ["command:slices", "test-phase:check+"] })).toStrictEqual([
+      ["slices"],
+    ]);
   });
 
   it("is one too many where there are two, both said", () => {
@@ -75,33 +77,35 @@ describe("a command's quick scenario", () => {
     const two = [5, 9].map((line) => ({ line, tags: ["command:slices", QUICK] }));
 
     // Act, Assert
-    expect(found(...two)).toEqual([["slices", 5, 9]]);
+    expect(found(...two)).toStrictEqual([["slices", 5, 9]]);
     expect(
       found(
         { on: "feature", line: 1, tags: ["command:slices", QUICK] },
         { line: 5, tags: [], under: [1] },
         { line: 9, tags: [], under: [1] },
       ),
-    ).toEqual([["slices", 5, 9]]);
+    ).toStrictEqual([["slices", 5, 9]]);
   });
 });
 
 describe("a command's quick scenario, by what it isn't", () => {
   it("isn't one that something blocks, since it never runs", () => {
     // Act, Assert
-    expect(found({ line: 5, tags: ["command:slices", QUICK, "blocked-by:slice-002e"] })).toEqual([
-      ["slices"],
-    ]);
+    expect(
+      found({ line: 5, tags: ["command:slices", QUICK, "blocked-by:slice-002e"] }),
+    ).toStrictEqual([["slices"]]);
   });
 
   it("isn't a TypeScript test, nor an Outline counted again by its Examples", () => {
     // Act, Assert
-    expect(found({ on: "test", line: 5, tags: ["command:slices", QUICK] })).toEqual([["slices"]]);
+    expect(found({ on: "test", line: 5, tags: ["command:slices", QUICK] })).toStrictEqual([
+      ["slices"],
+    ]);
     expect(
       found(
         { line: 5, tags: ["command:slices", QUICK] },
         { on: "examples", line: 9, tags: [], under: [5] },
       ),
-    ).toEqual([]);
+    ).toStrictEqual([]);
   });
 });

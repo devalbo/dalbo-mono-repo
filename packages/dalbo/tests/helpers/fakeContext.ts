@@ -2,12 +2,8 @@ import type { StoreChoice } from "#src/adapters/folderPorts.ts";
 import type { z } from "zod";
 import { JUST_BUILT } from "#src/commands/store/judged.ts";
 import { type ShownWords, shownWords } from "dalbo-brands";
-import {
-  type Context,
-  envValueSchema,
-  type Say,
-  type SliceStartAsked,
-} from "#src/adapters/ports.ts";
+import { type Context, envValueSchema, type Say } from "#src/adapters/ports.ts";
+import type { SliceStartAsked } from "dalbo-version-control";
 import type {
   Agent,
   DalboFacts,
@@ -26,12 +22,15 @@ import { heldIn } from "#tests/helpers/fakeFolder/fakeList.ts";
 import type { FakeLayout, FakeLayoutOptions, LayoutPorts } from "./fakeLayout.ts";
 import { filesOver } from "./fakeFiles.ts";
 import { type BytesHeld, type FilesHeld, heldFrom } from "#tests/helpers/sets/workspaceFiles.ts";
-import { codeOver, type FakeCode } from "./fakeCode.ts";
+import { versionsOver, type FakeCode } from "./fakeCode.ts";
 import { withoutProcesses } from "#tests/helpers/git/scriptedGit.ts";
 import { configIn, jsonOpened, jsonStorage } from "./jsonStores.ts";
 import { type JsonStorage } from "dalbo-store-json/shared-test";
 import { withJson } from "./jsonImporting.ts";
-import { parityOver } from "#src/adapters/parity.ts";
+import { failedWhereOf } from "#src/adapters/opening/failedWhere.ts";
+import { pagesOpenedBy } from "#src/adapters/opening/pagesOpened.ts";
+import { parityOver } from "#src/adapters/opening/parity.ts";
+import { saidAs } from "#shared-test/saidAs.ts";
 import { nodeVersionSchema } from "#src/commands/nodeVersion.ts";
 import { formatMessage } from "@optique/core/message";
 import type { ContextLockTimes } from "#src/recording/usage/lockTimings.contract.ts";
@@ -141,7 +140,11 @@ const factsOver = (
   const sqliteAs = async (judged: JudgedStore, author: Agent) => {
     await held(judged);
     const store = heldOver(open("sqlite", author), rows.sqlite, commitFails);
-    return { ...store, stillItsList: () => held(judged) };
+    return saidAs("sqlite", { ...store, stillItsList: () => held(judged) });
+  };
+  const openJson: Context["facts"]["openJson"] = (judged, as) => {
+    noted(judged, { kind: JSONL_FS, author: as.author });
+    return jsonOpened(json, judged, as);
   };
   return {
     open: (judged, choice) => {
@@ -149,16 +152,17 @@ const factsOver = (
       const { kind, author } = choice;
       if (kind === JSONL_FS) return jsonOpened(json, judged, choice);
       // parityOver opens parity over these; a reader reads Evolu's rows, as every author's are here.
-      return kind === "sqlite" ? sqliteAs(judged, author) : Promise.resolve(open("evolu", author));
+      return kind === "sqlite"
+        ? sqliteAs(judged, author)
+        : Promise.resolve(saidAs("evolu", open("evolu", author)));
     },
-    openJson: (judged, as) => {
-      noted(judged, { kind: JSONL_FS, author: as.author });
-      return jsonOpened(json, judged, as);
-    },
+    openJson,
+    openPages: pagesOpenedBy(openJson),
+    failedWhere: failedWhereOf,
     configAt: configIn(json),
     openEvolu: (judged, { author, relay }) => {
       noted(judged, { kind: "evolu", author, relay, held: null, stillCurrent: JUST_BUILT });
-      return Promise.resolve(open("evolu", author));
+      return Promise.resolve(saidAs("evolu", open("evolu", author)));
     },
     openSqlite: (judged, author) => {
       noted(judged, { kind: "sqlite", author });
@@ -195,12 +199,32 @@ const envOf = (options: FakeOptions): Context["env"] => ({
   clanker: envValueOrNull(options.clanker),
 });
 
+/** What's printed, kept in a list for each stream, and the two ports that keep it. */
+interface Printing extends Pick<Fake, "printed" | "printedError"> {
+  readonly ports: Pick<Context, "print" | "printError">;
+}
+const printing = (): Printing => {
+  const [printed, printedError]: [ShownWords[], ShownWords[]] = [[], []];
+  return {
+    printed,
+    printedError,
+    ports: {
+      print: (words) => {
+        printed.push(words);
+      },
+      printError: (words) => {
+        printedError.push(words);
+      },
+    },
+  };
+};
+
 /** A context of fakes: files in memory, git answering from fixed state, stores in memory. */
 export const fakeContext = (options: FakeOptions = {}): Fake => {
   const say = sayOver(options);
   const files = heldFrom(options.files);
   const bytes: BytesHeld = new Map();
-  const [printed, printedError]: [ShownWords[], ShownWords[]] = [[], []];
+  const { printed, printedError, ports } = printing();
   const opened: Opened[] = [];
   const rows = { sqlite: inMemory(), evolu: inMemory() };
   const json = jsonStorage();
@@ -210,19 +234,14 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
   const ctx: Context = {
     ...withoutProcesses(options.running),
     files: filesOver(files, options.readOnly, options.links, bytes),
-    code: codeOver(options.code ?? {}, startsAsked),
+    ...versionsOver(options.code ?? {}, startsAsked),
     facts: parityOver({
       ...factsOver(options, { rows, json }, opened, heldIn(folder.facts)),
       ...withJson(folder, options, json),
     }),
     now: () => (clock.length > 1 ? (clock.shift() ?? 0) : (clock[0] ?? 0)),
     env: envOf(options),
-    print: (words) => {
-      printed.push(words);
-    },
-    printError: (words) => {
-      printedError.push(words);
-    },
+    ...ports,
     paint: (style, words) =>
       options.marked === true ? shownWords(`<${style}>${words}</${style}>`) : words,
     say,

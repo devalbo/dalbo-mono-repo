@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { limitsApprovedRun, USAGE } from "#src/limitsApproved/command.ts";
-import type { Most } from "#src/limits.ts";
+import type { Most } from "#src/limitsApproved/limits.ts";
 import type { FolderPath } from "#src/report.ts";
 import { fakePorts, fakePortsAt } from "#tests/helpers/fakePorts.ts";
 import { APPROVAL } from "#tests/helpers/approval.ts";
@@ -19,12 +19,12 @@ const REPO = {
 };
 
 describe("limitsApprovedRun, reading", () => {
-  it("judges each package but the root and the archive's, at the root it's given", () => {
+  it("judges each package but the root and the archive's, at the root it's given", async () => {
     // Arrange
     const asked: FolderPath[] = [];
 
     // Act
-    const report = limitsApprovedRun(["/a/repo"], fakePortsAt(fakePorts(REPO), asked));
+    const report = await limitsApprovedRun(["/a/repo"], fakePortsAt(fakePorts(REPO), asked));
 
     // Assert
     expect({ report, asked }).toStrictEqual({
@@ -39,7 +39,7 @@ describe("limitsApprovedRun, reading", () => {
     });
   });
 
-  it("refuses a looser limit, read from a package.json, with no row", () => {
+  it("refuses a looser limit, read from a package.json, with no row", async () => {
     // Arrange
     const loose = JSON.stringify({
       name: "plain",
@@ -47,7 +47,7 @@ describe("limitsApprovedRun, reading", () => {
     });
 
     // Act
-    const report = limitsApprovedRun(
+    const report = await limitsApprovedRun(
       [],
       fakePortsAt(fakePorts({ ...REPO, "p/plain/package.json": loose })),
     );
@@ -58,36 +58,39 @@ describe("limitsApprovedRun, reading", () => {
 });
 
 describe("limitsApprovedRun, refusing", () => {
-  it("says its usage when given more than a root", () => {
-    // Act, Assert
-    expect(limitsApprovedRun(["a", "b"], fakePortsAt(fakePorts(REPO))).lines).toStrictEqual([
-      USAGE,
-    ]);
+  it("says its usage when given more than a root", async () => {
+    // Act
+    const { lines } = await limitsApprovedRun(["a", "b"], fakePortsAt(fakePorts(REPO)));
+
+    // Assert
+    expect(lines).toStrictEqual([USAGE]);
   });
 
-  it("says when git can't list the files", () => {
-    // Act, Assert
-    expect(limitsApprovedRun([], fakePortsAt(fakePorts(REPO, "git can't"))).lines).toStrictEqual([
-      "✗ git couldn't list the root's files",
-    ]);
+  it("says when git can't list the files", async () => {
+    // Act
+    const { lines } = await limitsApprovedRun([], fakePortsAt(fakePorts(REPO, "git can't")));
+
+    // Assert
+    expect(lines).toStrictEqual(["✗ git couldn't list the root's files"]);
   });
 
-  it("names a list that isn't there", () => {
+  it("names a list that isn't there", async () => {
     // Arrange
     const { "limits.approved.json": _, ...rest } = REPO;
 
-    // Act, Assert
-    expect(limitsApprovedRun([], fakePortsAt(fakePorts(rest))).lines).toStrictEqual([
-      "✗ limits.approved.json: not there",
-    ]);
+    // Act
+    const { lines } = await limitsApprovedRun([], fakePortsAt(fakePorts(rest)));
+
+    // Assert
+    expect(lines).toStrictEqual(["✗ limits.approved.json: not there"]);
   });
 
-  it("names a package.json whose limits aren't the style guide's", () => {
+  it("names a package.json whose limits aren't the style guide's", async () => {
     // Arrange
     const odd = JSON.stringify({ name: "plain", limits: { fileLines: { most: 400 } } });
 
     // Act
-    const report = limitsApprovedRun(
+    const report = await limitsApprovedRun(
       [],
       fakePortsAt(fakePorts({ ...REPO, "p/plain/package.json": odd })),
     );
@@ -108,13 +111,13 @@ const plainRow = (most: Most) => ({
 });
 
 describe("limitsApprovedRun, a row with no approval", () => {
-  it("refuses the list whole, naming the row", () => {
+  it("refuses the list whole, naming the row", async () => {
     // Arrange
     const { approvedBy: _, ...row } = plainRow(400);
     const list = JSON.stringify({ approvedBy: [], rows: [row] });
 
     // Act
-    const { exit, lines } = limitsApprovedRun(
+    const { exit, lines } = await limitsApprovedRun(
       [],
       fakePortsAt(fakePorts({ ...REPO, "limits.approved.json": list })),
     );
@@ -126,12 +129,12 @@ describe("limitsApprovedRun, a row with no approval", () => {
 });
 
 describe("limitsApprovedRun, a list naming one package's limit twice (amended)", () => {
-  it("refuses the list whole, naming the package, the limit and both rows' most", () => {
+  it("refuses the list whole, naming the package, the limit and both rows' most", async () => {
     // Arrange
     const list = JSON.stringify({ approvedBy: [], rows: [plainRow(400), plainRow(350)] });
 
     // Act
-    const report = limitsApprovedRun(
+    const report = await limitsApprovedRun(
       [],
       fakePortsAt(fakePorts({ ...REPO, "limits.approved.json": list })),
     );

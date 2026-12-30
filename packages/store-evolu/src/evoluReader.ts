@@ -2,6 +2,7 @@ import { appIn } from "#src/node/app.ts";
 import { type EvoluDatabase, lookOver, openedAs } from "./evoluLook.ts";
 import type { EvoluSchema } from "./evoluStore.ts";
 import type { FactSchemas, Agent, FactId, AskedById, Look, StoredHead } from "dalbo-facts";
+import { EVOLU_SAYS } from "#src/faults/says.ts";
 import type { Whose } from "#src/faults/thrownFrom.ts";
 import type { OtherAuthors } from "./given.ts";
 
@@ -25,6 +26,7 @@ const readerFor = async <S extends FactSchemas<S>>(
   return {
     // It refuses every write, keeping none.
     batches: "all-or-none",
+    ...EVOLU_SAYS,
     write: () => Promise.reject(neverWritten(options.author)),
     keep: () => Promise.reject(neverWritten(options.author)),
     ...lookOver(schema, app.evolu, app.group),
@@ -71,13 +73,19 @@ const openedOnce = <S extends FactSchemas<S>>(others: OtherAuthors<S>) => {
   const opening = (author: Agent): ReturnType<OtherAuthors<S>["opened"]> => {
     const already = kept.get(author);
     if (already !== undefined) return already;
-    const store = last.then(async () => opened.use(await others.opened(author)));
+    const store = last.then(async () => {
+      const theirs = await others.opened(author);
+      return opened.use(theirs);
+    });
     kept.set(author, store);
     last = store.catch(() => kept.delete(author));
     return store;
   };
   return {
-    now: async () => Promise.all((await others.now()).map((author) => opening(author))),
+    now: async () => {
+      const authors = await others.now();
+      return Promise.all(authors.map((author) => opening(author)));
+    },
     [Symbol.asyncDispose]: async () => {
       await last;
       await opened.disposeAsync();
@@ -129,6 +137,8 @@ export const everyEvoluStore = <S extends FactSchemas<S>>(
   const theirs = openedOnce(others);
   return {
     batches: own.batches,
+    writesTo: own.writesTo,
+    writeFailed: own.writeFailed,
     write: (facts) => own.write(facts),
     keep: (rows) => own.keep(rows),
     ...lookingAtEach(own, theirs.now),
