@@ -17,8 +17,7 @@ import type { Joined, Placed, Recording } from "#src/adapters/recordingPorts.ts"
 import { findRoot } from "#src/commands/repoRoot.ts";
 import type { CommandError, ErrorCode } from "#src/commands/result.ts";
 import { lockedError, unwritableError } from "#src/commands/signed/lockedWords.ts";
-import { bodyError, closeErrorOf } from "#src/facts/parity/bodyError.ts";
-import { StoreUnwritableError, type WritesTo } from "dalbo-store-interface";
+import { StoreUnwritableError, type WritesTo, thrownApart } from "dalbo-store-interface";
 import { authorOf } from "#src/commands/storeChoice.ts";
 import { workspaceConfigFrom } from "#src/workspace/configPlace.ts";
 import type { refuse } from "#src/cli/args.ts";
@@ -93,7 +92,7 @@ interface Run {
 }
 
 /** What a run is told of how it ends: the refusal first given, and whether its exit is a finding. */
-const toldOf = (ctx: Context) => {
+const toldOf = (ctx: Context, { name: command }: Ran) => {
   const told: { refusal: ErrorCode | null; found: boolean } = { refusal: null, found: false };
   const refused: Recording["refused"] = (error) => {
     told.refusal ??= error.code;
@@ -102,7 +101,7 @@ const toldOf = (ctx: Context) => {
   const found: Recording["found"] = () => {
     told.found = true;
   };
-  return { told, refused, found };
+  return { told, tells: { command, refused, found } };
 };
 
 /** A run's measures, every store still to be reached; null for a run that took no lock. */
@@ -112,7 +111,7 @@ const waitingFrom = (measures: readonly LockMeasure[]): PendingRow["locks"] =>
 const runOf = (ctx: Context, cwd: FilePath, ran: Ran, me: Agent): Run => {
   const startedAt = ctx.now();
   const conditions = conditionsOf(ctx, ran.usage);
-  const { told, refused, found } = toldOf(ctx);
+  const { told, tells } = toldOf(ctx, ran);
   let placed: Placed | null = null;
   let taken: Taken | null = null;
   const printed: ShownWords[] | null = ran.why?.keepOutput === true ? [] : null;
@@ -150,7 +149,7 @@ const runOf = (ctx: Context, cwd: FilePath, ran: Ran, me: Agent): Run => {
   const at: Recording["placed"] = (where) => {
     placed = where;
   };
-  const recording = { startedAt: timeOf(startedAt), refused, found, placed: at, joining };
+  const recording = { ...tells, startedAt: timeOf(startedAt), placed: at, joining };
   return { recording, print: printedBy(ctx, printed), ended };
 };
 
@@ -177,11 +176,10 @@ const saidWhenHeldOff = async (
   try {
     return await run();
   } catch (thrown) {
-    const error = bodyError(thrown);
-    const said = saidOf(error);
+    const { body, closes: closeError } = thrownApart(thrown);
+    const said = saidOf(body);
     if (said === null) throw thrown;
     faultTold(ctx, said, null);
-    const closeError = closeErrorOf(thrown);
     return refuse(ctx, { ...said, ...(closeError === null ? {} : { closeError }) });
   }
 };

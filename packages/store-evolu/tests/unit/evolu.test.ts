@@ -4,7 +4,7 @@ import { everyEvoluStore, together } from "#src/evoluReader.ts";
 import type { EvoluDatabase } from "#src/evoluLook.ts";
 import { FACTS, type DalboFacts, type FactId, agentSchema } from "dalbo-facts";
 import { memoryStore, type Row, idOf, sliceAddedFact } from "dalbo-facts/shared-test";
-import { othersOf } from "#shared-test/othersOf.ts";
+import { othersOf } from "#tests/helpers/othersOf.ts";
 import { EVOLU_SAYS } from "#src/faults/says.ts";
 import { databaseInMemory } from "#tests/helpers/inMemory.ts";
 import { AGENT_A, AGENT_B, freshFolder } from "#tests/helpers/evoluFolder.ts";
@@ -153,5 +153,19 @@ describe("an Evolu store read with every author's database, as the runner's own"
 
     // Assert
     expect(closed).toStrictEqual(["second", "first", "own"]);
+  });
+});
+
+describe("what an Evolu store read with every author's database would never take", () => {
+  it("is what the runner's own wouldn't", () => {
+    // Arrange
+    const never = new Error("too big");
+    const own = { ...databaseOf("devalbo"), neverTakes: () => never };
+
+    // Act
+    const said = everyEvoluStore(own, othersOf([databaseOf("cl-x")])).neverTakes([]);
+
+    // Assert
+    expect(said).toBe(never);
   });
 });

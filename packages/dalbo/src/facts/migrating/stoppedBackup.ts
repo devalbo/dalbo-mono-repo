@@ -36,13 +36,16 @@ export interface WhoseRun extends Omit<Stopped, "at"> {
 /** What a rewrite has to do in a file. */
 type ToDo = Omit<Rewrite, "ids">;
 
-/** Whether a row is a `migrated` label of one of `ids`. */
-const isLabelOf = (
-  ids: ReadonlySet<FactId>,
-  { type, fields: { label, aboutId } }: KindAndFields,
-): boolean => {
+/** The row that `row` labels `migrated`; null where it's no such label. */
+export const migratedBy = ({ type, fields: { label, aboutId } }: KindAndFields): FactId | null => {
   const about = factIdSchema.safeParse(aboutId);
-  return type === "rowLabelled" && label === MIGRATED && about.success && ids.has(about.data);
+  return type === "rowLabelled" && label === MIGRATED && about.success ? about.data : null;
+};
+
+/** Whether a row is a `migrated` label of one of `ids`. */
+const isLabelOf = (ids: ReadonlySet<FactId>, row: KindAndFields): boolean => {
+  const about = migratedBy(row);
+  return about !== null && ids.has(about);
 };
 
 /** Whether every row the file has came from the backup: held in it, made by the rewrite, or a `migrated` label of one it made, whoever signed it. */

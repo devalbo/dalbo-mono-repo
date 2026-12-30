@@ -4,12 +4,10 @@ import { WHY } from "#src/recording/why.ts";
 import { commandLine, lineBreak, type Message, message, value } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import { type Context } from "#src/adapters/ports.ts";
-import { filePathSchema, type HeldStore, JSONL_FS, jsonLogsAt } from "dalbo-facts";
+import { filePathSchema } from "dalbo-facts";
 import type { CopyDone } from "#src/commands/copying/filling.ts";
 import { copyFacts } from "#src/commands/copying/factsCopy.ts";
 import { rowWords } from "#src/commands/signed/faultsFound.ts";
-import { asMeOf } from "#src/commands/storeChoice.ts";
-import { givenHashSchema } from "#src/facts/migrating/steps.ts";
 import { type Exported, exportFacts } from "#src/commands/store/export.ts";
 import { type Imported, importFacts } from "#src/commands/store/import.ts";
 import { migrate } from "#src/commands/store/migrate.ts";
@@ -17,32 +15,26 @@ import { printMigrated, sayRewritten } from "./migrateCli.ts";
 import { PASSED, type refuse, settle } from "./args.ts";
 import { author, relay, writeOf } from "./sliceCli.ts";
 import { recorded } from "#src/recording/recorded.ts";
-import { argumentOf, commandOf, nameOf, valuedOf } from "#src/catalog/parsers.ts";
+import { argumentOf, commandOf, nameOf } from "#src/catalog/parsers.ts";
 import { root } from "./initCli.ts";
 import { printWarning } from "./slicePrint.ts";
 import { suggested } from "#src/catalog/said.ts";
 
-/** Why a store doesn't take a fact with no author. */
-const NOBODYS: Readonly<Record<HeldStore, Message>> = {
-  sqlite: message`SQLite won't take it as anyone's`,
-  evolu: message`no Evolu database takes it`,
-  [JSONL_FS]: message`the JSON store won't take it as anyone's`,
-};
+/** What was copied between several stores. */
+type Copied = Extract<CopyDone, { readonly is: "several" }>;
 
 /**
  * A fact another author's Evolu database lacks, and who's to copy it there: the command names them,
  * since run as anyone else it copies nothing (cl-rv1's validation, 2026-12-11).
  */
 const leftWords = ({
-  type,
+  row: { type, id, author: by },
   fact,
-  id,
-  author: by,
   missingFrom,
-}: CopyDone["left"][number]): Message =>
+}: Copied["left"][number]): Message =>
   by === null
-    ? message`${rowWords(type, fact, id)} isn't in ${missingFrom}, and has no author, so ${NOBODYS[missingFrom]}${lineBreak()}start the stores again, as a store gone wrong is`
-    : message`${rowWords(type, fact, id)} isn't in evolu, and it's ${value(by)}'s${lineBreak()}${value(by)} copies it: ${commandLine(suggested("facts copy", [["author", by]]))}`;
+    ? message`${rowWords(type, fact, id)} isn't in ${missingFrom}, and has no author, so it won't take it as anyone's${lineBreak()}start the stores again, as a store gone wrong is`
+    : message`${rowWords(type, fact, id)} isn't in ${missingFrom}, and it's ${value(by)}'s${lineBreak()}${value(by)} copies it: ${commandLine(suggested("facts copy", [["author", by]]))}`;
 
 /**
  * Rows counted by kind, naming only the kinds with rows (slice-003a2a, implementation 6: there are
@@ -56,24 +48,20 @@ const countWords = (counts: Exported["rows"]) =>
 
 /** What `facts copy` did: a line a fact copied, then each left for its author; or nothing to copy. */
 const printCopied = (ctx: Context, done: CopyDone): ReturnType<typeof refuse> => {
-  if (done.one) {
+  if (done.is === "one") {
     ctx.print(shownWords("dalbo: nothing to copy between: the store is one"));
     return PASSED;
   }
-  const { sqlite, json } = done.made;
-  if (sqlite) {
-    ctx.print(shownWords("dalbo: made dalbo-db.sqlite again, filled from the others"));
+  for (const made of done.made) {
+    ctx.print(shownWords(`dalbo: made ${made}, filled from the others`));
   }
-  if (json !== null) {
-    ctx.print(shownWords(`dalbo: made ${jsonLogsAt(json)}, filled from the others`));
-  }
-  for (const { held, to } of done.copied) {
-    ctx.print(shownWords(`dalbo: copied ${rowWords(held.type, held.fact, held.id)} to ${to}`));
+  for (const { row, fact, to } of done.copied) {
+    ctx.print(shownWords(`dalbo: copied ${rowWords(row.type, fact, row.id)} to ${to}`));
   }
   for (const left of done.left) {
     printWarning(ctx, leftWords(left));
   }
-  if (done.copied.length === 0 && done.left.length === 0 && !sqlite && json === null) {
+  if (done.copied.length + done.left.length + done.made.length === 0) {
     ctx.print(shownWords("dalbo: nothing to copy"));
   }
   return PASSED;
@@ -123,21 +111,13 @@ export const FACTS_COPY = recorded(
     settle(ctx, await copyFacts(ctx, cwd, writeOf(asked)), (done) => printCopied(ctx, done)),
 );
 
-/** `dalbo facts migrate` (slice-003a2a, Design 5): the review's run, or a store rebuilt. */
+/** `dalbo facts migrate` (slice-003a2c, Design 2): a store brought to this dalbo's version. */
 export const FACTS_MIGRATE = recorded(
   nameOf("facts migrate"),
-  merge(
-    object({
-      author,
-      reviewed: valuedOf("reviewed", givenHashSchema, "HASH", givenHashSchema.parse("0")),
-    }),
-    WHY,
-  ),
+  merge(object({ author }), WHY),
   async (ctx, asked, cwd) => {
     const args = writeOf(asked);
-    return settle(ctx, await migrate(ctx, cwd, args, asked.reviewed ?? null), (said) =>
-      printMigrated(ctx, said, shownWords(asMeOf(args.author))),
-    );
+    return settle(ctx, await migrate(ctx, cwd, args), (said) => printMigrated(ctx, said));
   },
 );
 

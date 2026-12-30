@@ -39,6 +39,7 @@ export const VIEW_COMMANDS = [
     ],
     refuses: ["BOX_NOT_IMPORTED"],
     reads: ["the repo's stores"],
+    tellsWhatWaits: true,
     longest: USUAL,
     concept: "Fact, and document",
     contract: "status.feature",

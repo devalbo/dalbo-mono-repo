@@ -7,4 +7,5 @@ import { EVOLU_SAYS } from "#src/faults/says.ts";
 export const databaseInMemory = (author: Agent): EvoluDatabase<DalboFacts> => ({
   ...memoryStore(FACTS, new Map<FactId, Row<DalboFacts>>(), author),
   ...EVOLU_SAYS,
+  neverTakes: () => null,
 });

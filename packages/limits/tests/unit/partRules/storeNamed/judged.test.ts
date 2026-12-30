@@ -1,6 +1,7 @@
+import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
 import { STORE_NAMED_TABLE, type StoreNaming } from "#src/partRules/storeNamed.contract.ts";
-import { A, B, FILE, FOLDER, judged, naming, SOURCE } from "./given.ts";
+import { A, B, FILE, FOLDER, judged, naming, refusedByOurs, SOURCE } from "./given.ts";
 
 /** What's found of a store's name, judged against the table (slice-062e, Design 6). */
 
@@ -95,4 +96,21 @@ describe("the table there is", () => {
     // Assert
     expect(outside).toStrictEqual([]);
   });
+
+  it(
+    "lets no store be named in facts migrate, and does where the stores are opened",
+    { timeout: PROGRAM_LIMIT_MS },
+    () => {
+      // Arrange
+      const migrate = `${SOURCE}/commands/store/migrate.ts`;
+      const opened = `${SOURCE}/adapters/opening/storesOf.ts`;
+      const names = 'export const one = "sqlite";';
+
+      // Act
+      const refused = refusedByOurs({ [migrate]: names, [opened]: names });
+
+      // Assert
+      expect(refused).toStrictEqual([migrate]);
+    },
+  );
 });

@@ -1,10 +1,12 @@
+import { SAID_NOTHING } from "#shared-test/opening.ts";
+import { combining, partsBy } from "#shared-test/saidAs.ts";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { JUST_BUILT } from "#src/commands/store/judged.ts";
 import { timedBy, steppedClock, wsAt, lockedBySomebody } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
 import { parityOver } from "#src/adapters/opening/parity.ts";
 import type { Facts } from "#src/adapters/ports.ts";
-import { devParityStore } from "#src/facts/devParityStore.ts";
+import { devParityStore } from "dalbo-store-combined";
 import {
   holdLock,
   lockWaitMsSchema,
@@ -15,7 +17,7 @@ import {
   storeFolderSchema,
 } from "dalbo-facts";
 import { judgedStoreOf } from "#src/facts/layout/version.ts";
-import { StoreParityError } from "#src/facts/parity/gaps.ts";
+import { StoreParityError } from "dalbo-store-interface";
 import { fakeContext } from "#tests/helpers/fakeContext.ts";
 import { jsonStorage } from "#tests/helpers/jsonStores.ts";
 import { LOCK_FOLDER } from "dalbo-store-json/shared-test";
@@ -101,7 +103,7 @@ type Evolu = PartsInMemory["parts"]["evolu"];
 /** Evolu's store behind at its first list, and not after: a gap that passes with the lock held. */
 const behindAtFirst = (evolu: Evolu) => {
   const looked: FactType<DalboFacts>[] = [];
-  const behind: Evolu = evolu && {
+  const behind: Evolu = {
     ...evolu,
     list: async (type) => {
       looked.push(type);
@@ -129,7 +131,10 @@ describe("parity's hold", { tags: ["joins:its-stores+parity"] }, () => {
       LOCK_FOLDER,
       async (held) => {
         const json = await storage.open(AUTHOR, { held });
-        return endsWithin(TURNS, devParityStore({ ...parts, evolu, json }).list("sliceAdded"));
+        return endsWithin(
+          TURNS,
+          devParityStore(partsBy({ ...parts, evolu, json }), combining()).list("sliceAdded"),
+        );
       },
       TEN_SECONDS,
     );
@@ -182,6 +187,7 @@ describe("parity's open", { tags: ["joins:its-stores+parity"] }, () => {
       relay,
       held: null,
       stillCurrent: JUST_BUILT,
+      met: SAID_NOTHING,
     };
 
     // Act, Assert

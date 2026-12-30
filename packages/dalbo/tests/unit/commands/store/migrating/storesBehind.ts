@@ -4,9 +4,10 @@ import { readConfig } from "#src/facts/layout/configRead.ts";
 import type { StoreSeen } from "#src/facts/layout/version.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { type FakeOptions, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
-import { FAKE_REPO } from "#tests/helpers/fakeLayout.ts";
-import { configOf, type FolderSeen } from "#tests/helpers/storeConfigs.ts";
-import { type HeldStore, JSONL_FS } from "dalbo-facts";
+import { configOf, FAKE_REPO, type FolderSeen } from "#tests/helpers/storeConfigs.ts";
+import { type HeldStore, JSONL_FS, repoIdSchema, repoSchema, storeFolderSchema } from "dalbo-facts";
+import { shownWords } from "dalbo-brands";
+import type { Under } from "#src/commands/store/migrating/under.ts";
 
 const BACKUP = "/home/me/.local/share/dalbo/backups/dalbo-mono-repo-0123456789ab";
 
@@ -33,6 +34,15 @@ const seenWith = (older: readonly HeldStore[]): StoreSeen => ({
   [JSONL_FS]: "absent",
 });
 
+/** Where a folder is judged, and for whom. */
+const WHERE: Under["where"] = {
+  folder: storeFolderSchema.parse("/store"),
+  repo: repoIdSchema.parse(FAKE_REPO.id),
+  asMe: shownWords("--author cl-vk7"),
+  repoName: repoSchema.parse(FAKE_REPO.name),
+  now: () => 0,
+};
+
 /** What a run left: the fake it ran on, its exit code, what it printed. */
 interface Ran {
   readonly fake: ReturnType<typeof fakeContext>;
@@ -51,4 +61,23 @@ const SQLITE_OLDER = seenWith(["sqlite"]);
 
 const EVOLU_OLDER = seenWith(["evolu"]);
 
-export { BACKUP, behind, pairWith, seenWith, migrated, SQLITE_OLDER, EVOLU_OLDER };
+const TRIO = behind(configOf("trio", FAKE_REPO), [JSONL_FS]);
+/** The three stores, the JSON store alone behind. */
+const JSON_OLDER: StoreSeen = {
+  config: readConfig(JSON.stringify(TRIO)),
+  sqlite: "there",
+  evolu: "there",
+  [JSONL_FS]: "there",
+};
+
+export {
+  WHERE,
+  BACKUP,
+  behind,
+  pairWith,
+  seenWith,
+  migrated,
+  SQLITE_OLDER,
+  EVOLU_OLDER,
+  JSON_OLDER,
+};

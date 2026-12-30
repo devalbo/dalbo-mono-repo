@@ -15,7 +15,6 @@ import {
 import { counted, defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import type { Migration } from "dalbo-store-interface";
-import type { CopiesInto, EvoluKeepings, ListKeepingIn } from "./keeping.ts";
 import { readConfig } from "./configRead.ts";
 
 /** A backup's folder, under `backups/` beside the stores' folders (slice-003a2c, choice 8). */
@@ -146,30 +145,21 @@ const freeName = (at: BackupPath, prefix: BackupPrefix, now: Now): BackupName =>
   return backupNameSchema.parse(`${prefix}${timeOf(ms)}`);
 };
 
-/**
- * Where an old store goes when it's rebuilt (slice-003a2a, implementation 5): a backup's name,
- * free from `now` on, among the others, not yet made.
- */
-export const asideFor = (folder: StoreFolder, of: BackupOf, now: Now): BackupPath => {
-  const at = backupsBeside(folder);
-  return backupPathSchema.parse(join(at, freeName(at, prefixOf(of), now)));
-};
-
-/** What copies each store, and the relay's folder. */
-export interface BackedUpBy extends Pick<EvoluKeepings, "evoluIn"> {
-  readonly sqliteIn: ListKeepingIn;
-  readonly relayCopied: CopiesInto;
-}
+/** What copies one store of a folder into another, each of its databases as of one moment: Evolu's with the relay's folder (slice-062b, Design 8). */
+export type BackedUpBy = (
+  store: DatabaseStore,
+  folder: StoreFolder,
+  to: StoreFolder,
+) => Promise<void>;
 
 /**
- * One store backed up (choice 8): each of its databases as of one moment, permissions kept, and `dalbo-store.json`; Evolu's with
- * the relay's folder (slice-062b, Design 8). Made under its name with `-partial` on the end, and renamed once whole.
+ * One store backed up (choice 8), permissions kept, and `dalbo-store.json` with it. Made under its name with `-partial` on the end, and renamed once whole.
  */
 export const backUp = async (
   folder: StoreFolder,
   of: BackupOf,
   now: Now,
-  { sqliteIn, evoluIn, relayCopied }: BackedUpBy,
+  copied: BackedUpBy,
 ): Promise<BackupPath> => {
   const at = backupsBeside(folder);
   await mkdir(at, { recursive: true });
@@ -179,8 +169,7 @@ export const backUp = async (
   const config = join(folder, STORE_FILES.config);
   if (existsSync(config))
     await cp(config, join(partial, STORE_FILES.config), { preserveTimestamps: true });
-  await (of.store === "sqlite" ? sqliteIn(folder) : evoluIn(folder)).copiedTo(partial);
-  if (of.store === "evolu") await relayCopied(folder, partial);
+  await copied(of.store, folder, partial);
   await rename(partial, join(at, name));
   return backupPathSchema.parse(join(at, name));
 };

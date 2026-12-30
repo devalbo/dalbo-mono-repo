@@ -11,7 +11,7 @@ import {
 } from "#src/facts/export/manifest.ts";
 import { filesOf, type ZipFile, zipNameSchema, zipOf } from "#src/facts/export/zip.ts";
 import { fieldNameSchema, filePathSchema, type FileText, fileTextSchema } from "dalbo-facts";
-import { defaultBranded, type Inferred } from "dalbo-brands";
+import { defaultBranded, type Inferred, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import { NAMING } from "#src/facts/migrating/rewrite.ts";
 import type { Scenario } from "#tests/helpers/featureWorld.ts";
@@ -183,7 +183,7 @@ Then("it prints, the JSON store's own line aside:", async (world: Scenario, said
   const shown = withoutCommandsRan(world.ran.stdout);
   const has = setStore() === "jsonl-fs" || setStore() === "all-together";
   expect(shown.match(JSON_LINE) ?? []).toHaveLength(has ? 1 : 0);
-  await expectShown(shown.replaceAll(JSON_LINE, ""), said.toString());
+  await expectShown(shownWords(shown.replaceAll(JSON_LINE, "")), shownWords(said.toString()));
 });
 
 // The import's JSON store built apart and put in place only when checked (cl-albo1 msg 504): a refused one leaves the

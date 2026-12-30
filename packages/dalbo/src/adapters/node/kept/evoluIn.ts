@@ -9,7 +9,6 @@ import {
 } from "dalbo-store-evolu";
 import type { EvoluKeepings } from "#src/facts/layout/keeping.ts";
 import { OLD_ANSWERS, OLD_WRITTEN } from "#src/facts/migrating/rewrite.ts";
-import { VERSION_ONE } from "#src/facts/migrating/readOld.ts";
 
 /** Evolu's store as each part of dalbo is given it (slice-062b, Design 7): the tables it may meet are given as it's made. */
 
@@ -24,18 +23,7 @@ export const OLDER_TABLES = {
 };
 const OLDER_EVOLU: EvoluSchema<DalboFacts> = { facts: FACTS, tables: OLDER_TABLES };
 
-/** Version 1's, its three tables alone and its ids made without the author: opened with today's too, a store that's only to be read would gain them. */
-export const V1_EVOLU: EvoluSchema<typeof VERSION_ONE.facts> = {
-  ...VERSION_ONE,
-  tables: {
-    slice: evoluTableOf(VERSION_ONE.facts.slice),
-    sliceUpdate: evoluTableOf(VERSION_ONE.facts.sliceUpdate),
-    sliceStarted: evoluTableOf(VERSION_ONE.facts.sliceStarted),
-  },
-};
-
 export const evoluKeepingsBy = (given: EvoluCopiedBy): EvoluKeepings => ({
   evoluIn: evoluUnsynced(DALBO_EVOLU, given),
   olderEvoluIn: evoluUnsynced(OLDER_EVOLU, given),
-  versionOneIn: evoluUnsynced(V1_EVOLU, given),
 });

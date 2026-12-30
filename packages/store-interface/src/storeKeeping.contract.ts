@@ -17,6 +17,7 @@ import {
   type FactStore,
   type FactTypeName,
   type FilePath,
+  type HeldStore,
   type KeptOf,
   type LockWaitMs,
   type OldRow,
@@ -26,6 +27,7 @@ import {
 } from "dalbo-facts";
 import { z } from "zod";
 import { storeProblemSchema } from "./storeProblem.ts";
+import type { SaysWhatItNeverTakes } from "./someStores.contract.ts";
 import type { SaysOfItself } from "./storeSays.contract.ts";
 
 /**
@@ -153,6 +155,8 @@ export interface KeepsItsList {
  */
 export interface LineUnreadable extends Error, Inferred<typeof lineAtSchema> {
   readonly name: "LineUnreadableError";
+  /** Which store it's from, as a trouble report names it. */
+  readonly store: HeldStore;
   /** Where the store keeps its files. */
   readonly root: FilePath;
   /** Why it's no fact. */
@@ -185,7 +189,7 @@ export type KeepingIn<
  * It's what `SqliteStore` has, but `rewrite`, which is `StoreKeeping`'s.
  */
 export interface WriteHoldingStore<S extends FactSchemas<S>>
-  extends FactStore<S>, Readings<S>, AskedById<S>, SaysOfItself {
+  extends FactStore<S>, Readings<S>, AskedById<S>, SaysOfItself, SaysWhatItNeverTakes<S> {
   readonly writeHeld: (facts: readonly FactOf<S>[], then: () => Promise<void>) => Promise<Written>;
   readonly keepHeld: (rows: readonly KeptOf<S>[], then: () => Promise<void>) => Promise<Written>;
 }

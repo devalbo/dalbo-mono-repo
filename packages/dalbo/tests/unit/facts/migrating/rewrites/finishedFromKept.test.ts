@@ -1,8 +1,8 @@
-import type { OldRow, StoreFolder } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
-import { bringUpIn } from "#src/facts/layout/bringUp.ts";
+import { broughtUpIn } from "#tests/helpers/older/bringing/databaseUp.ts";
+import { keptAt, RUN_FILE } from "#tests/helpers/older/bringing/runFile.ts";
 import type { ListKeeping } from "#src/facts/layout/keeping.ts";
-import type { Making } from "#src/facts/layout/make.ts";
+import type { Making } from "#src/adapters/opening/make.ts";
 import { rewriteOld } from "#src/facts/migrating/rewrite.ts";
 import { OLD_MESSAGES, REWRITER } from "#tests/helpers/older/oldMessages.ts";
 import { olderWrites } from "#tests/helpers/older/oldStore.ts";
@@ -11,7 +11,7 @@ import { BY_VK7, idsIn, olderHolding } from "./stoppedRun.ts";
 
 /** A `facts migrate` that stopped at each step of its rewrite, finished from what it kept, by real files (slice-062b, Design 6). */
 
-const HOW = { by: REWRITER, kept: null, rowsFrom: null };
+const HOW = { by: REWRITER, rowsFrom: null };
 type When = "before" | "after";
 type Asked = "broughtUp" | "rewritten";
 
@@ -30,19 +30,12 @@ const stoppedAt = (at: Asked, when: When): Making => ({
   },
 });
 
-/** What's kept in `folder`; refused where there's none. */
-const keptIn = async (folder: StoreFolder) => {
-  const left = await MAKING.rewriteFiles.left(folder, "sqlite");
-  if (left.is !== "left") throw new Error(`nothing kept that can be gone by: ${left.is}`);
-  return left.kept;
-};
-
 /** A run that stopped, and then one that finishes it by what it kept. */
-const stoppedThenFinished = async (rows: readonly OldRow[], making: Making) => {
+const stoppedThenFinished = async (rows: typeof OLD_MESSAGES, making: Making) => {
   const folder = olderHolding(rows);
-  await expect(bringUpIn(folder, "sqlite", HOW, making)).rejects.toThrow("killed");
-  const kept = await keptIn(folder);
-  const { ids } = await bringUpIn(folder, "sqlite", { by: kept, kept, rowsFrom: null }, MAKING);
+  await expect(broughtUpIn(folder, "sqlite", HOW, making)).rejects.toThrow("killed");
+  const kept = await keptAt(folder);
+  const { ids } = await broughtUpIn(folder, "sqlite", { by: kept, rowsFrom: null }, MAKING);
   return { folder, ids };
 };
 
@@ -72,13 +65,13 @@ describe("a rewrite that stopped before its migrations, and an older dalbo wrote
     // Arrange
     const folder = olderHolding(OLD_MESSAGES.slice(0, 1));
     const making = stoppedAt("broughtUp", "before");
-    await expect(bringUpIn(folder, "sqlite", HOW, making)).rejects.toThrow("killed");
-    const kept = await keptIn(folder);
+    await expect(broughtUpIn(folder, "sqlite", HOW, making)).rejects.toThrow("killed");
+    const kept = await keptAt(folder);
     olderWrites(folder, OLD_MESSAGES.slice(1));
     const expected = await rewriteOld(OLD_MESSAGES, REWRITER);
 
     // Act
-    await bringUpIn(folder, "sqlite", { by: kept, kept, rowsFrom: null }, MAKING);
+    await broughtUpIn(folder, "sqlite", { by: kept, rowsFrom: null }, MAKING);
 
     // Assert
     const held = await idsIn(folder);
@@ -91,15 +84,15 @@ describe("a rewrite that stopped twice", () => {
     // Arrange
     const folder = olderHolding(OLD_MESSAGES);
     const making = stoppedAt("broughtUp", "after");
-    await expect(bringUpIn(folder, "sqlite", HOW, making)).rejects.toThrow("killed");
-    const first = await keptIn(folder);
+    await expect(broughtUpIn(folder, "sqlite", HOW, making)).rejects.toThrow("killed");
+    const first = await keptAt(folder);
 
     // Act
-    const again = { by: first, kept: first, rowsFrom: null };
-    await expect(bringUpIn(folder, "sqlite", again, making)).rejects.toThrow("killed");
+    const again = { by: first, rowsFrom: null };
+    await expect(broughtUpIn(folder, "sqlite", again, making)).rejects.toThrow("killed");
 
     // Assert
-    const second = await keptIn(folder);
+    const second = await keptAt(folder);
     expect(second).toStrictEqual(first);
     expect(second.runner).not.toBe(BY_VK7.runner);
   });
@@ -109,10 +102,10 @@ describe("a rewrite that stopped twice", () => {
     const folder = olderHolding([]);
 
     // Act
-    await bringUpIn(folder, "sqlite", HOW, MAKING);
+    await broughtUpIn(folder, "sqlite", HOW, MAKING);
 
     // Assert
-    const left = await MAKING.rewriteFiles.left(folder, "sqlite");
+    const left = await RUN_FILE.left(folder);
     expect(left).toStrictEqual({ is: "none" });
   });
 });

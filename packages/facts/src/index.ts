@@ -27,10 +27,11 @@ export {
   nextTopId,
   parentOf,
   purposeChild,
+  purposeOf,
   purposeSubsliceOf,
   sliceFolderOf,
 } from "#src/basics/sliceIds.ts";
-export { canonicalJson, factId, type IdOf, versionOneIdOf, withIds } from "./factId.ts";
+export { canonicalJson, factId, type IdOf, withIds } from "./factId.ts";
 export { type FieldKind, fieldKindOf, fieldKindsOf, valueAs } from "./fieldKinds.ts";
 export { KINDS, type Kinds } from "#src/kinds/all.ts";
 export {
@@ -221,7 +222,7 @@ export {
   type ShortHolds,
   shortHoldsOver,
 } from "#src/stores/shortHolds.ts";
-export { heldBy } from "#src/stores/holding/heldBy.ts";
+export { heldBy, whoseCommand } from "#src/stores/holding/heldBy.ts";
 export { namedOnce, noted, watching } from "#src/stores/holding/watching.ts";
 export { lockFileOf, notHad, StoreLocked } from "#src/stores/storeLocked.ts";
 export {

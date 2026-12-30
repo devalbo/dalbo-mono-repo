@@ -1,5 +1,6 @@
 import { VERSION_4 } from "dalbo-store-sqlite/shared-test";
 import { NODE_TIMING, NO_RELAY, wsAt } from "dalbo-facts/shared-test";
+import { copyFile, rename } from "node:fs/promises";
 import { join } from "node:path";
 import type { Facts } from "#src/adapters/ports.ts";
 import { copyFacts } from "#src/commands/copying/factsCopy.ts";
@@ -19,7 +20,7 @@ import {
   evoluFolderSchema,
   openEvoluStore,
 } from "dalbo-store-evolu";
-import { writeConfig } from "#src/facts/layout/make.ts";
+import { writeConfig } from "#src/adapters/opening/make.ts";
 import {
   DALBO_SQLITE,
   makeSqliteStore,
@@ -42,8 +43,6 @@ export const freshStores = () => {
     evoluFolder: evoluFolderSchema.parse(join(folder, "dalbo-db-evolu")),
   });
 };
-
-export type FreshStores = Awaited<ReturnType<typeof freshStores>>;
 
 /**
  * Facts copied as `dalbo facts copy` copies them, as agent-a with no relay, over the real stores in
@@ -71,3 +70,10 @@ export const evoluAlone = (folder: EvoluFolder, author: Agent) =>
 /** SQLite alone at `file`, as `author`: what a test writes or reads behind the pair. */
 export const sqliteAs = (file: SqliteFile, author: Agent) =>
   openSqliteStore(DALBO_SQLITE, file, author, TEN_SECONDS, NODE_TIMING);
+
+/** A copy of SQLite's file put in its place, and the file itself moved aside, as a rebuild does: whoever has it open has the one aside. */
+export const putAnew = async (file: SqliteFile): Promise<void> => {
+  await copyFile(file, `${file}.new`);
+  await rename(file, `${file}.aside`);
+  await rename(`${file}.new`, file);
+};

@@ -85,14 +85,16 @@ export const madeUpRepo = (): MadeUpRepo => {
   return { root, made };
 };
 
-/** git, which says one file is new, one isn't committed, and nothing else: no test runs the real one. */
+/** git, which says one file is new, one isn't committed, and no more; asked anything else, it fails and says what. No test runs the real one. */
 const STAND_IN_GIT = `#!/bin/sh
 case "$*" in
   *"rev-parse --show-toplevel") pwd ;;
   *"branch --show-current") echo slice-043-made-up ;;
-  *"rev-parse HEAD" | *merge-base*) echo 0123456789abcdef0123456789abcdef01234567 ;;
+  *"rev-parse HEAD" | *"rev-parse --verify --quiet refs/heads/main" | *merge-base*) echo 0123456789abcdef0123456789abcdef01234567 ;;
   *"status --porcelain=v1 -z "*) printf '?? packages/made/src/new.ts\\0' ;;
   *ls-files*) printf 'packages/made/src/new.ts\\0' ;;
+  *" diff "*) ;;
+  *) echo "unknown to the stand-in: $*" >&2; exit 1 ;;
 esac
 `;
 /** moon, which starts one real suite whatever it's asked to run, and knows of no task's inputs. */

@@ -1,0 +1,166 @@
+import { existsSync } from "node:fs";
+import { cp, mkdir, rename, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import {
+  type FilePath,
+  filePathSchema,
+  type FileText,
+  fileTextSchema,
+  type Agent,
+  type StoreFolder,
+  STORE_FILES,
+  storeFolderSchema,
+  JSONL_FS,
+  type JsonRoot,
+  jsonRootSchema,
+  jsonLogsAt,
+} from "dalbo-facts";
+import type { CopiesInto, EvoluKeepings, ListKeepingIn } from "#src/facts/layout/keeping.ts";
+import { recordsFolderOf, type StoreConfig, storeConfigSchema } from "#src/facts/layout/config.ts";
+import type { Filling, Importing, JsonMade } from "#src/facts/layout/made.ts";
+import type { Kept } from "#src/facts/layout/setUp.ts";
+import { type JudgedStore, madeStoreOf } from "#src/facts/layout/version.ts";
+import { timeOf } from "#src/facts/layout/backup.ts";
+import type { RewriteFiles } from "#src/facts/migrating/rewriteKept.ts";
+import { besideSqlite } from "./look.ts";
+
+/** What making, or bringing up, a store is given: SQLite's and Evolu's, in whichever folder, where a rewrite of old rows is kept, and how the relay's folder is copied. */
+export interface Making extends EvoluKeepings {
+  readonly sqliteIn: ListKeepingIn;
+  readonly rewriteFiles: RewriteFiles;
+  readonly relayCopied: CopiesInto;
+}
+
+/**
+ * A store made whole, then closed (slice-003a2c, implementation, choice 3): SQLite's file made and
+ * migrated; Evolu's database for `author` made apart and linked in (slice-033), with no relay.
+ */
+export const makeStore = async (
+  folder: StoreFolder,
+  store: Kept,
+  author: Agent,
+  given: Making,
+): Promise<void> => {
+  await mkdir(folder, { recursive: true });
+  const keeping = store === "sqlite" ? given.sqliteIn(folder) : given.evoluIn(folder);
+  await keeping.madeFor(author);
+};
+
+/** The config as a person would want to read it: two spaces, the schema's order, a line end last. */
+export const configText = (config: StoreConfig): FileText =>
+  fileTextSchema.parse(`${JSON.stringify(storeConfigSchema.parse(config), null, 2)}\n`);
+
+/**
+ * The config written whole: to `dalbo-store.json.new`, then renamed over, so a reader finds the old
+ * one, or none, or the new one, never a part (implementation, choice 10).
+ */
+export const writeConfig = async (folder: StoreFolder, config: StoreConfig): Promise<void> => {
+  const file = join(folder, STORE_FILES.config);
+  await mkdir(folder, { recursive: true });
+  await writeFile(`${file}.new`, configText(config));
+  await rename(`${file}.new`, file);
+};
+
+/**
+ * What a lost SQLite file left beside it, set aside by a name that says when, never deleted: SQLite
+ * writes a `-wal` it finds over whatever file has the name, so the new one would silently be the old
+ * one again, and `integrity_check` say `ok` (tried, slice-033d2; sqlite.org/howtocorrupt.html, 1.4).
+ */
+const leftAside = async (folder: StoreFolder): Promise<void> => {
+  const file = join(folder, STORE_FILES.sqlite);
+  const aside = `${file}-aside-${timeOf(Date.now())}`;
+  await Promise.all(
+    besideSqlite(folder).map((left) => rename(left, `${aside}${left.slice(file.length)}`)),
+  );
+};
+
+/** SQLite's file, built whole in `at`, put in its place in `folder`. */
+const sqlitePlaced = async (at: StoreFolder, folder: StoreFolder): Promise<void> => {
+  await leftAside(folder);
+  await rename(join(at, STORE_FILES.sqlite), join(folder, STORE_FILES.sqlite));
+};
+
+/**
+ * A lost SQLite file filled in a folder of its own, `dalbo-store-filling/` (implementation, choice
+ * 9): one a stopped copy left is deleted first, and a store made there. Once it's filled and closed,
+ * `done` renames it into place, what the lost one left beside it set aside, so one stopped partway is still missing, never a part-filled store.
+ */
+export const fillingSqlite = async (
+  folder: StoreFolder,
+  runner: Agent,
+  sqliteIn: ListKeepingIn,
+): Promise<Filling> => {
+  const at = storeFolderSchema.parse(join(folder, STORE_FILES.filling));
+  await rm(at, { recursive: true, force: true });
+  await mkdir(at, { recursive: true });
+  await sqliteIn(at).madeFor(runner);
+  return {
+    store: madeStoreOf(at, null),
+    done: async () => {
+      await sqlitePlaced(at, folder);
+      await rm(at, { recursive: true, force: true });
+    },
+  };
+};
+
+/**
+ * The JSON store's folder made, where the judged config says (slice-003a3, Design 6): empty, the
+ * store is there, and holds nothing; one there already is left as it is, whatever it holds. Thrown
+ * with no `jsonl-fs` entry.
+ */
+export const makeJson = async ({ recordsFolder }: JudgedStore): Promise<JsonMade> => {
+  if (recordsFolder === null)
+    throw new Error("the JSON store is made only at a root a config names");
+  const made = await mkdir(jsonLogsAt(recordsFolder), { recursive: true });
+  return { root: recordsFolder, made: made !== undefined };
+};
+
+/** A folder moved whole, copied then deleted where a rename can't, as across two disks. */
+export const moved = async (from: FilePath, to: FilePath, renaming = rename): Promise<void> => {
+  try {
+    await renaming(from, to);
+  } catch {
+    await cp(from, to, { recursive: true, errorOnExist: true, force: false });
+    await rm(from, { recursive: true, force: true });
+  }
+};
+
+/** `config` as its stores are built apart, its JSON store's root `built`. */
+export const builtApart = (config: StoreConfig, built: JsonRoot): StoreConfig => ({
+  ...config,
+  stores: config.stores.map((entry) =>
+    entry.type === JSONL_FS ? { ...entry, config: { root: built } } : entry,
+  ),
+});
+
+/**
+ * A store built by `facts import` in a folder of its own, `dalbo-store-importing/` (slice-003a2d,
+ * Designs 3 and 5), one a stopped import left deleted first. Once it's checked, `done` moves its
+ * SQLite file and Evolu folder into place; refused, `drop` deletes it, so the folder is left as it
+ * was found, but for the lock's empty file.
+ */
+export const importingInto = async (
+  folder: StoreFolder,
+  config: StoreConfig,
+): Promise<Importing> => {
+  const at = storeFolderSchema.parse(join(folder, STORE_FILES.importing));
+  const built = jsonRootSchema.parse(join(at, "json"));
+  const root = recordsFolderOf(config);
+  const drop = () => rm(at, { recursive: true, force: true });
+  await drop();
+  await mkdir(at, { recursive: true });
+  return {
+    store: madeStoreOf(at, builtApart(config, built)),
+    done: async () => {
+      if (existsSync(join(at, STORE_FILES.sqlite))) await sqlitePlaced(at, folder);
+      if (existsSync(join(at, STORE_FILES.evolu)))
+        await rename(join(at, STORE_FILES.evolu), join(folder, STORE_FILES.evolu));
+      if (root !== null) {
+        const [from, to] = [jsonLogsAt(built), jsonLogsAt(root)];
+        await moved(filePathSchema.parse(from), filePathSchema.parse(to));
+      }
+      await drop();
+    },
+    drop,
+  };
+};

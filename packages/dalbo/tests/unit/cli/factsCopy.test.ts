@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ANY_FACT } from "#src/commands/copying/held.ts";
+import { ANY_FACT } from "#src/facts/anyFact.ts";
 import { FACT_TYPES, FACTS, agentSchema } from "dalbo-facts";
 import {
   idOf,
@@ -81,7 +81,7 @@ describe("dalbo facts copy: what it leaves, and whose databases it reads", () =>
     expect(told).toStrictEqual({
       code: 0,
       printed: [
-        `dalbo: sliceAdded slice-009 ${short(nobodys, null)} isn't in evolu, and has no author, so no Evolu database takes it\n  start the stores again, as a store gone wrong is`,
+        `dalbo: sliceAdded slice-009 ${short(nobodys, null)} isn't in evolu, and has no author, so it won't take it as anyone's\n  start the stores again, as a store gone wrong is`,
         `dalbo: sliceStateSet slice-001 ${short(theirs, OTHER)} isn't in evolu, and it's cl-albo1's\n  cl-albo1 copies it: pnpm dalbo facts copy --author cl-albo1`,
       ],
     });
@@ -97,7 +97,7 @@ describe("dalbo facts copy: what it leaves, and whose databases it reads", () =>
     // Act, Assert
     const told = await cli(fake, ...COPY);
     expect(told.printed).toStrictEqual([
-      `dalbo: sliceAdded slice-001 ${short(nobodys, null)} isn't in sqlite, and has no author, so SQLite won't take it as anyone's\n  start the stores again, as a store gone wrong is`,
+      `dalbo: sliceAdded slice-001 ${short(nobodys, null)} isn't in sqlite, and has no author, so it won't take it as anyone's\n  start the stores again, as a store gone wrong is`,
     ]);
     expect(fake.opened.map(({ choice }) => `${choice.kind} ${choice.author}`)).toStrictEqual([
       "sqlite devalbo",

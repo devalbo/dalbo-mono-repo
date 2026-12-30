@@ -1,6 +1,8 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import type {
+  Agent,
   AskedById,
+  FactId,
   FactOf,
   FactSchemas,
   FactStore,
@@ -29,7 +31,7 @@ export interface UndoableWrite extends Written {
 }
 /** A store whose write can be taken back once it's done. `WriteHoldingStore` is the other way: a write held open. The trio asks for one of each. */
 export interface WriteUndoingStore<S extends FactSchemas<S>>
-  extends FactStore<S>, Readings<S>, AskedById<S>, SaysOfItself {
+  extends FactStore<S>, Readings<S>, AskedById<S>, SaysOfItself, SaysWhatItNeverTakes<S> {
   readonly writeHeld: (facts: readonly FactOf<S>[], hold: LockHold) => Promise<UndoableWrite>;
   readonly keepHeld: (rows: readonly KeptOf<S>[], hold: LockHold) => Promise<UndoableWrite>;
   /** `body` under the lock of the store's folder: the hold it was opened with, the running `exclusive`'s, or one taken for it. **Taken before a store that holds its write open is asked to write,** or two writers could each wait for the other. */
@@ -82,4 +84,15 @@ export interface KeepsPages {
   readonly staging: <R>(body: (staged: PagesStaged) => Promise<R>) => Promise<R>;
   /** By its name alone: it opens nothing. */
   readonly fileIs: (path: Inferred<typeof pathFromRootSchema>) => FileIs;
+}
+
+/** A row about to be written: its id, which an error names it by, and whose it is, or nobody's. */
+export interface RowToTake<S extends FactSchemas<S>> {
+  readonly id: FactId;
+  readonly author: Agent | null;
+  readonly fact: FactOf<S>;
+}
+/** Asked of each store before a write is noted: what it would refuse for good, whoever asked and whenever. The error it would throw; null where it would take them all. Evolu refuses a row over its size. */
+export interface SaysWhatItNeverTakes<S extends FactSchemas<S>> {
+  readonly neverTakes: (rows: readonly RowToTake<S>[]) => Error | null;
 }

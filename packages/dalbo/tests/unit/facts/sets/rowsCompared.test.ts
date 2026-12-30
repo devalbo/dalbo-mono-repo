@@ -18,23 +18,23 @@ import { evoluFolderSchema } from "dalbo-store-evolu";
 import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "dalbo-store-sqlite";
 import { tempFolder } from "dalbo-vitest-preset";
 import type { Migration } from "dalbo-store-interface";
-import { writeConfig } from "#src/facts/layout/make.ts";
+import { writeConfig } from "#src/adapters/opening/make.ts";
 import { logsOf, rootOf } from "#tests/helpers/jsonStoreHeld.ts";
 import { storeOf } from "#tests/helpers/realDalbo.ts";
 import { evoluAlone, sqliteAs } from "#tests/helpers/sets/parityStores.ts";
 import { differencesSaid, rowsCompared } from "#tests/helpers/sets/rowsCompared.ts";
-import { type RowsCompared, rowCountSchema } from "#tests/helpers/sets/sets.contract.ts";
+import type { RowsCompared } from "#tests/helpers/sets/sets.contract.ts";
 import { configOf, type Held } from "#tests/helpers/storeConfigs.ts";
 
 /** Every row compared across the three stores (slice-031d, ROWS-1 and ROWS-2), on real ones, each written alone. */
 
 const AUTHOR = agentSchema.parse("agent-a");
-const AS_THEY_ARE = { putIn: null, broken: false };
+const AS_THEY_ARE = { broken: false };
 type One = "sqlite" | "evolu" | typeof JSONL_FS;
 const STORES: readonly One[] = ["sqlite", "evolu", JSONL_FS];
 
 /** The rows these tests keep, `~` before one kept wrongly. */
-type Named = "first" | "second" | "by hand" | "and another" | "~first";
+type Named = "first" | "second" | "~first";
 
 /** Each row's name, by the store it's in: `first` and `second` in every one, unless a test says. */
 type Names = Readonly<Record<One, readonly Named[]>>;
@@ -156,39 +156,6 @@ describe("every row, across the three stores", () => {
   });
 });
 
-/** The JSON store alone said to hold `left` rows, put in by hand. */
-const putIn = (left: 1 | 2 | 3): Parameters<typeof rowsCompared>[1] => ({
-  broken: false,
-  putIn: { store: JSONL_FS, left: rowCountSchema.parse(left) },
-});
-
-describe("a scenario that ends with its stores apart", () => {
-  const APART: Names = { ...ALIKE, [JSONL_FS]: ["first", "by hand", "and another"] };
-
-  it("is let by with as many rows in that store alone as it said, and no more or fewer", async () => {
-    // Arrange
-    const workspace = await holding(APART);
-
-    // Act, Assert
-    await expect(rowsCompared(workspace, putIn(2))).resolves.toStrictEqual({
-      is: "alike",
-      rows: 1,
-    });
-    await expect(rowsCompared(workspace, putIn(1))).resolves.toMatchObject({ is: "differ" });
-    await expect(rowsCompared(workspace, putIn(3))).resolves.toMatchObject({ is: "differ" });
-  });
-
-  it("is still held to every row in two or more", async () => {
-    // Arrange
-    const workspace = await holding({ ...APART, evolu: ["~first"] });
-    const { id } = await rowOf("first");
-
-    // Act, Assert
-    const compared = await rowsCompared(workspace, putIn(2));
-    expect(told(compared)).toStrictEqual([[id, [...STORES]]]);
-  });
-});
-
 describe("a store that isn't looked at", () => {
   it("is one of SQLite and Evolu, one a migration behind, and one broken by hand; none changed", async () => {
     // Arrange
@@ -201,7 +168,7 @@ describe("a store that isn't looked at", () => {
     };
 
     // Act, Assert
-    await expect(looked({ ...AS_THEY_ARE, broken: true })).resolves.toBe("broken-by-hand");
+    await expect(looked({ broken: true })).resolves.toBe("broken-by-hand");
 
     // Arrange
     await configuredAs(workspace, "parity", VERSION_4.at(-1));

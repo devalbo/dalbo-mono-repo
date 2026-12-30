@@ -74,9 +74,9 @@ describe("facts copy over the trio: what no store takes", () => {
     const { printed } = await copy(fake);
 
     // Assert
-    expect(printed.join("\n")).toMatch(/isn't in evolu, and has no author, so no Evolu database/u);
+    expect(printed.join("\n")).toMatch(/isn't in evolu, and has no author, so it won't take it/u);
     expect(printed.join("\n")).toMatch(
-      /isn't in jsonl-fs, and has no author, so the JSON store won't/u,
+      /isn't in jsonl-fs, and has no author, so it won't take it/u,
     );
     expect(fake.json.files.size).toBe(0);
   });

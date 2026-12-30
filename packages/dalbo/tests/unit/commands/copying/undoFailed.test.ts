@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { copyFacts } from "#src/commands/copying/factsCopy.ts";
 import { IN_REPO, WRITE } from "#tests/helpers/sliceCommands.ts";
 import type { Fake } from "#tests/helpers/fakeContext.ts";
+import { factsWith } from "#tests/helpers/fakeFolder/factsWith.ts";
 import { copyTold, eachLacking, ME, wroteAs } from "./lacking.ts";
 
 /** `facts copy` where the JSON store fails, and can't undo what it had begun (slice-033d2, Design 2; cl-vk7/818#19). */
@@ -18,7 +19,7 @@ const jsonFailing = async (): Promise<Fake> => {
     const opened = await facts.open(judged, choice);
     return choice.kind === JSONL_FS ? { ...opened, keep: undoFailing } : opened;
   };
-  return { ...fake, ctx: { ...fake.ctx, facts: { ...facts, open } } };
+  return { ...fake, ctx: { ...fake.ctx, facts: factsWith(facts, { open }) } };
 };
 
 describe("facts copy, the JSON store failing and its undo too", () => {

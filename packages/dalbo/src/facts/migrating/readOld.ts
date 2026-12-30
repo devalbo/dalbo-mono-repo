@@ -1,32 +1,17 @@
-import { existsSync } from "node:fs";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import {
   factId,
   type FactSchema,
-  type FactType,
   factTypeNameSchema,
+  filePathSchema,
+  type HeldStore,
+  type JsonRoot,
   type OldRow,
-  parseStored,
-  STORE_FILES,
-  type StoredOf,
-  type StoreFolder,
-  storeFolderSchema,
-  versionOneIdOf,
 } from "dalbo-facts";
-import type { KindsAsWritten, RowAsWritten } from "dalbo-store-interface";
-import type { ListKeepingIn, ReadsRows, RewritesRows } from "#src/facts/layout/keeping.ts";
-import { V1_FACTS, type V1Facts } from "#src/facts/v1/schemas.ts";
-import type { OldRows } from "./classify.ts";
+import { type KindsAsWritten, LineUnreadableError, type RowAsWritten } from "dalbo-store-interface";
+import type { ReadsRows, RewritesRows } from "#src/facts/layout/keeping.ts";
 import { OLD_FACTS, rowWhy } from "./rewrite.ts";
 
-/**
- * A version-1 store read for its rebuild (slice-003a2a, implementation 5), changing none of its
- * bytes: SQLite from a copy of its file and `-wal`, never brought up; Evolu with every author's
- * database, as `facts export` reads it. A version-1 table a store hasn't got is read as no rows
- * (cl-rv1's review, 1): a store behind version 1's last migration is classified as any other.
- */
+/** An older dalbo's rows, read as their writers had them. */
 
 /** Kinds of fact by their names, as a store's tables are read by them. */
 const kindsOf = (facts: object): KindsAsWritten =>
@@ -36,50 +21,6 @@ const kindsOf = (facts: object): KindsAsWritten =>
       schema,
     ]),
   );
-
-/** What a version-1 store's rows were written by: its facts, and its ids, made without the author. */
-export const VERSION_ONE = { facts: V1_FACTS, idOf: versionOneIdOf };
-const V1_KINDS = kindsOf(V1_FACTS);
-
-/** The rows of one of version 1's kinds, each checked by it. */
-const checkedAs = <T extends FactType<V1Facts>>(
-  rows: readonly OldRow[],
-  kind: T,
-): readonly StoredOf<V1Facts, T>[] =>
-  rows
-    .filter(({ type }) => type === kind)
-    .map(({ id, author, fields }) => parseStored(V1_FACTS[kind], { ...fields, id, author }));
-
-/** Version 1's rows, each checked by its kind. */
-const versionOnes = (rows: readonly OldRow[]): OldRows => ({
-  slice: checkedAs(rows, "slice"),
-  sliceUpdate: checkedAs(rows, "sliceUpdate"),
-  sliceStarted: checkedAs(rows, "sliceStarted"),
-});
-
-/** Version 1's SQLite rows in `folder`, read from a copy made where nothing else can change it. */
-export const readOldSqlite = async (
-  folder: StoreFolder,
-  sqliteIn: ListKeepingIn,
-): Promise<OldRows> => {
-  const made = await mkdtemp(join(tmpdir(), "dalbo-old-"));
-  const apart = storeFolderSchema.parse(made);
-  try {
-    const [file, copy] = [join(folder, STORE_FILES.sqlite), join(apart, STORE_FILES.sqlite)];
-    await writeFile(copy, await readFile(file));
-    if (existsSync(`${file}-wal`)) await writeFile(`${copy}-wal`, await readFile(`${file}-wal`));
-    const rows = await sqliteIn(apart).rowsAsWritten(V1_KINDS);
-    return versionOnes(rows);
-  } finally {
-    await rm(apart, { recursive: true, force: true });
-  }
-};
-
-/** A version-1 Evolu store's rows, every author's database read together. */
-export const readOldEvolu = async (evolu: ReadsRows): Promise<OldRows> => {
-  const rows = await evolu.rowsAsWritten(V1_KINDS);
-  return versionOnes(rows);
-};
 
 /** This dalbo's kinds, an older dalbo's for the two it changed: `slikAnswers`, and `slikWritten` with `replacesSlikId`. */
 const KINDS = kindsOf(OLD_FACTS);
@@ -111,8 +52,40 @@ export const checkedRowsIn = async (store: ReadsRows): Promise<readonly OldRow[]
   return rows.map(({ at: _nowhere, ...row }) => checkedRow(row));
 };
 
+/** Which store's logs, and where. */
+interface LinesAt {
+  readonly store: HeldStore;
+  readonly root: JsonRoot;
+}
+
+/** The first that can't be read, as its older kind had it or as this dalbo's, by its line; null, and they all can. */
+export const lineUnreadable = (
+  rows: readonly RowAsWritten[],
+  at: LinesAt,
+): LineUnreadableError | null => {
+  for (const row of rows) {
+    const why = rowWhy(row);
+    if (why !== null && row.at !== null)
+      return new LineUnreadableError(
+        { store: at.store, root: filePathSchema.parse(at.root) },
+        row.at,
+        why,
+      );
+  }
+  return null;
+};
+
+/** The same as `checkedRowsIn`, of a store kept in logs at `root`: one that's no row is thrown by its line, to be put back from git. */
+export const checkedLinesIn = async (store: ReadsRows, at: LinesAt): Promise<readonly OldRow[]> => {
+  const rows = await store.rowsAsWritten(KINDS);
+  const refused = lineUnreadable(rows, at);
+  return refused === null
+    ? rows.map(({ at: _line, ...row }) => row)
+    : Promise.reject<readonly OldRow[]>(refused);
+};
+
 /** A store whose tables never lose a column, as Evolu's, its rows read as their writers had them. */
-export const withColumnsLeft = (store: RewritesRows): RewritesRows => ({
+export const withColumnsLeft = <Store extends RewritesRows>(store: Store): Store => ({
   ...store,
   rowsAsWritten: async (kinds) => {
     const rows = await store.rowsAsWritten(kinds);

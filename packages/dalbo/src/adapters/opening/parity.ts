@@ -1,6 +1,65 @@
-import { devParityStore } from "#src/facts/devParityStore.ts";
-import type { Facts } from "#src/adapters/ports.ts";
-import { JSONL_FS } from "dalbo-facts";
+import {
+  type Combining,
+  devParityStore,
+  type LastStore,
+  type Noting,
+  type ParityParts,
+} from "dalbo-store-combined";
+import type { TogetherChosen } from "#src/adapters/folderPorts.ts";
+import type { JudgedStore } from "#src/facts/layout/version.ts";
+import { factIn, wholeBy } from "#src/adapters/opening/whole.ts";
+import { storesBy } from "#src/adapters/opening/storesOf.ts";
+import { noteFileOf } from "#src/facts/noteFile.ts";
+import type { WriteNotes } from "#src/adapters/opening/writeNotes.ts";
+import type { Facts, FactsApart } from "#src/adapters/ports.ts";
+import { type DalboFacts, FACT_TYPES, JSONL_FS } from "dalbo-facts";
+import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
+
+/** The workspace's own refusal, which the JSON store meets as it reads what its pages are to have (slice-043). */
+const isNotTheStores = (thrown: Error): boolean => thrown instanceof ConfigInvalid;
+
+/** How each write through them is noted, of dalbo's own kinds (slice-062g). */
+const notingOf = (
+  { notes, begun, settledBy }: WriteNotes,
+  { author: by, met }: Pick<TogetherChosen, "author" | "met">,
+): Noting<DalboFacts> => ({
+  notes,
+  begun,
+  fileOf: noteFileOf,
+  by,
+  settled: settledBy(by),
+  kinds: FACT_TYPES,
+  factIn,
+  met,
+});
+
+/** The stores opened. */
+interface Opened extends Omit<ParityParts<DalboFacts>, "last"> {
+  readonly evolu: LastStore<DalboFacts>["store"] | null;
+}
+
+/** What they were opened by. */
+interface OpenedBy extends Pick<Combining<DalboFacts>, "stillCurrent"> {
+  readonly facts: FactsApart;
+  readonly judged: JudgedStore;
+  readonly choice: TogetherChosen;
+}
+
+/** They as one, said in the config's order. Evolu keeps each author's facts in a database of their own, so only they can copy one into it. */
+const togetherOf = (
+  { evolu, ...first }: Opened,
+  { facts, judged, choice, stillCurrent }: OpenedBy,
+) =>
+  devParityStore(
+    { ...first, last: evolu && { store: evolu, copiedBy: "its-author" } },
+    {
+      order: judged.holds,
+      isNotTheStores,
+      locked: facts.lockedIn(judged.folder, choice.held),
+      stillCurrent,
+      noting: notingOf(facts.writeNotesIn(judged.folder), choice),
+    },
+  );
 
 /**
  * `facts` with `parity` opened over them (slice-002a2, Design 1), as `DevParityStore` over the
@@ -10,8 +69,10 @@ import { JSONL_FS } from "dalbo-facts";
  * the order here is the lock's (slice-033, C1). Opened over `facts` rather than inside it, so `DALBO_TIMINGS` times each store apart,
  * and the tests' stores in memory make parity the same way.
  */
-export const parityOver = (facts: Facts): Facts => ({
+export const parityOver = (facts: FactsApart): Facts => ({
   ...facts,
+  wholeOf: wholeBy(facts),
+  storesOf: storesBy(facts),
   open: async (judged, choice) => {
     if (choice.kind !== "parity") {
       return facts.open(judged, choice);
@@ -24,7 +85,7 @@ export const parityOver = (facts: Facts): Facts => ({
     const sqlite = holds.includes("sqlite")
       ? opened.use(await facts.openSqlite(judged, choice.author))
       : null;
-    // Asked under the folder's lock, before a journal is replayed: the config, then the list of the file that's open (Design 4).
+    // Asked under the folder's lock, before a journal is replayed, and before each write: the config, then the list of the file that's open (Design 4).
     const stillCurrent = async (): Promise<void> => {
       await choice.stillCurrent();
       await sqlite?.stillItsList();
@@ -40,6 +101,7 @@ export const parityOver = (facts: Facts): Facts => ({
       : null;
     // All open: they're the parity store's to close now.
     opened.move();
-    return devParityStore({ sqlite, evolu, json }, holds);
+    const by = { facts, judged, choice, stillCurrent };
+    return togetherOf({ heldOpen: sqlite, takenBack: json, evolu }, by);
   },
 });

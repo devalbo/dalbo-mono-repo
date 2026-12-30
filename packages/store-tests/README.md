@@ -14,7 +14,10 @@ The tests of dalbo's stores together. It has no code of its own, and coverage ho
   - **The steps** are in `tests/integration/steps/owed/`, and ask a store through its interface: no command does just that, so nobody can run
     them by hand. Another dalbo is a process of its own (`tests/helpers/owed/running/`), told what to do and killed from outside; an older
     dalbo is one too (`tests/helpers/owed/older/`).
-  - **Killed partway,** a check tries each place that matters; `pnpm check:all` adds 10 tries by time, and the daily 30.
+  - **What meets by chance is tried more often the more a run is to find:** once in a check, 11 times in `pnpm check:all`, 31 in a daily, each on a
+    store of its own. An outline's rows have a few of the tries each, in its `tries` column, and a run leaves out the rows past its own, so no
+    test has them all in its one limit; `tests/unit/tries.test.ts` holds that each store has every try once. Killed partway, a check tries
+    each place that matters, and the tries after the first are killed by time.
 - **What a command reads, then writes** (`tests/integration/read-then-write/`): what comes between the two, and after each way to stop.
 - **The kinds in the pair** (`tests/integration/kindsStores.test.ts`): every kind of row written to SQLite and Evolu
   together, and read back.

@@ -72,19 +72,22 @@ describe("one checker of ours", () => {
     expect(checkResultSchema.parse(JSON.parse(stdout)).commit).toBe(HEAD);
   });
 
-  it("can't look where the files can't be listed, and never passes for having none", async () => {
-    // Arrange
-    const git = tempFolder("dalbo-no-list-");
-    write(join(git, "git"), shownWords("#!/bin/sh\nexit 128\n"));
-    chmodSync(join(git, "git"), 0o755);
+  it.each<Parameters<typeof checkerOf>[0]>(["folder-sizes", "test-tags"])(
+    "%s can't look where the files can't be listed, and never passes for having none",
+    async (name) => {
+      // Arrange
+      const git = tempFolder("dalbo-no-list-");
+      write(join(git, "git"), shownWords("#!/bin/sh\nexit 128\n"));
+      chmodSync(join(git, "git"), 0o755);
 
-    // Act
-    const { exit, stdout } = await ranOver({ ...repo(), git }, checkerOf("folder-sizes"));
+      // Act
+      const { exit, stdout } = await ranOver({ ...repo(), git }, checkerOf(name));
 
-    // Assert
-    expect(exit).toBe("2");
-    expect(stdout).not.toContain("✓");
-  });
+      // Assert
+      expect(exit).toBe("2");
+      expect(stdout).not.toContain("✓");
+    },
+  );
 
   it("test-tags reads a package's own features, as it does dalbo's", async () => {
     // Arrange

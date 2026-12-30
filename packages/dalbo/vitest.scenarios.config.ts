@@ -17,6 +17,10 @@ import {
 import { commitWholeAt } from "dalbo-vitest-preset/commit-whole";
 import { parseGherkin, quickpickle } from "quickpickle";
 import type { TestProjectInlineConfiguration } from "vitest/config";
+import {
+  SCENARIO_PROJECTS,
+  scenarioNotForThisRun,
+} from "#tests/helpers/sets/which/notForThisRun.ts";
 
 /**
  * The commands' contracts, the scenarios, run on the real binary (slice-002a3), a set for each
@@ -24,16 +28,10 @@ import type { TestProjectInlineConfiguration } from "vitest/config";
  * says which (`scenarios-on-…`, `features-…` until slice-003a2a; devalbo: "use the store-based names"). No
  * coverage: only unit tests count toward it (slice-014). What a tag stops from running is in its
  * list of tags (slice-031f): what's `blocked-by:` anything, as the scenarios that need git are by
- * slice-002e, and `test-phase:by-hand`. Which sets a scenario runs on, by `store-setup:` and the run, is
- * `setsFor`'s to say and the steps' to hold, as the projects share one transform of each feature, so one list.
+ * item 436, and `test-phase:by-hand`. Which sets a scenario runs on, by `store-setup:` and the run, is
+ * `setsFor`'s to say and the steps' to hold, as the projects share one transform of each feature, so one list; and one
+ * that leaves itself out where `setsFor` has it done fails its run (slice-040b).
  */
-const SET_NAMES = {
-  sqlite: "scenarios-on-sqlite-store",
-  evolu: "scenarios-on-evolu-store",
-  "jsonl-fs": "scenarios-on-jsonl-fs-store",
-  "all-together": "scenarios-on-paired-stores",
-} as const;
-
 const RUN = testRunOf();
 /** `scenarios-whole`, run by its task with no `DALBO_TEST_RUN`, would be an ordinary check under another name. */
 if (process.env["DALBO_SCENARIOS"] === "whole" && (RUN === "check" || RUN === "quick")) {
@@ -60,6 +58,11 @@ const STEP_FILES = setupFilesWith([
   "tests/integration/steps/steps.ts",
   "tests/integration/steps/storeSteps.ts",
   "tests/integration/steps/storeVersions/storeVersionSteps.ts",
+  "tests/integration/steps/storeVersions/whole/wholeThens.ts",
+  "tests/integration/steps/storeVersions/whole/linesSaid.ts",
+  "tests/integration/steps/storeVersions/whole/migrateStoppedSteps.ts",
+  "tests/integration/steps/storeVersions/whole/olderSteps.ts",
+  "tests/integration/steps/storeVersions/whole/goneSteps.ts",
   "tests/integration/steps/storeVersions/ownListSteps.ts",
   "tests/integration/steps/storeVersions/keptRewriteSteps.ts",
   "tests/integration/steps/jsonStoreSteps.ts",
@@ -98,19 +101,23 @@ const STEP_FILES = setupFilesWith([
   "tests/integration/steps/storeHeld/namedSteps.ts",
   "tests/integration/steps/storeHeld/logSpoiledSteps.ts",
   "tests/integration/steps/storeHeld/troubleSteps.ts",
-  "tests/integration/steps/storeHeld/evoluFaultSteps.ts",
-  "tests/integration/steps/storeHeld/faultSteps.ts",
+  "tests/integration/steps/storeHeld/faults/evoluFaultSteps.ts",
+  "tests/integration/steps/storeHeld/faults/faultSteps.ts",
   "tests/integration/steps/storeHeld/freshSteps.ts",
   "tests/integration/steps/storeHeld/makingSteps.ts",
   "tests/integration/steps/storeHeld/atOnceSteps.ts",
-  "tests/integration/steps/storeHeld/unwritableSteps.ts",
+  "tests/integration/steps/storeHeld/faults/unwritableSteps.ts",
+  "tests/integration/steps/storeHeld/stopped/stoppedSteps.ts",
+  "tests/integration/steps/storeHeld/stopped/noteSteps.ts",
+  "tests/integration/steps/storeHeld/stopped/saidSteps.ts",
+  "tests/integration/steps/storeHeld/stopped/killedSteps.ts",
   "tests/integration/steps/failed/failedSteps.ts",
 ]);
 
-const featureSet = (kind: keyof typeof SET_NAMES): TestProjectInlineConfiguration => ({
+const featureSet = (kind: keyof typeof SCENARIO_PROJECTS): TestProjectInlineConfiguration => ({
   plugins: [quickpickle({ stepTimeout: 60_000 }), featureTags(parse)],
   test: {
-    name: SET_NAMES[kind],
+    name: SCENARIO_PROJECTS[kind],
     tags: TAGS,
     include: ["../../docs/dalbo/features/**/*.feature"],
     // Tried many times over, by `pnpm stress` and each daily alone (slice-031e).
@@ -143,14 +150,18 @@ const TIMES =
 export default withWorkers(
   ROOT,
   REPORT[RUN],
-  settingsOf(ROOT, {
-    reporters: ["default", "json", ...TIMES],
-    outputFile: { json: testReportOf(REPORT[RUN]) },
-    projects: [
-      featureSet("sqlite"),
-      featureSet("evolu"),
-      featureSet("jsonl-fs"),
-      featureSet("all-together"),
-    ],
-  }),
+  settingsOf(
+    ROOT,
+    {
+      reporters: ["default", "json", ...TIMES],
+      outputFile: { json: testReportOf(REPORT[RUN]) },
+      projects: [
+        featureSet("sqlite"),
+        featureSet("evolu"),
+        featureSet("jsonl-fs"),
+        featureSet("all-together"),
+      ],
+    },
+    scenarioNotForThisRun,
+  ),
 );

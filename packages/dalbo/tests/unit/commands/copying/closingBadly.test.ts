@@ -4,6 +4,7 @@ import { evoluFolderSchema, evoluUnreadable } from "dalbo-store-evolu";
 import { describe, expect, it } from "vitest";
 import type { Writing } from "#src/recording/trouble/storeFault.contract.ts";
 import type { Fake } from "#tests/helpers/fakeContext.ts";
+import { factsWith } from "#tests/helpers/fakeFolder/factsWith.ts";
 import { copyTold, eachLacking, whole, wroteAs } from "./lacking.ts";
 
 /** `facts copy` where a store has what it lacked, and fails only as it closes (slice-033d2, Design 2; cl-vk7/802#3). */
@@ -30,7 +31,7 @@ const closingBadly = async (store: HeldStore, thrown: Error): Promise<Fake> => {
       },
     };
   };
-  return { ...fake, ctx: { ...fake.ctx, facts: { ...facts, open } } };
+  return { ...fake, ctx: { ...fake.ctx, facts: factsWith(facts, { open }) } };
 };
 
 describe("facts copy, a store failing only as it closes", () => {
@@ -73,7 +74,7 @@ describe("facts copy, a store failing only as it closes", () => {
 });
 
 describe("facts copy, Evolu failing only as it closes", () => {
-  it("says every store has them, Evolu's closing last", async () => {
+  it("says SQLite and Evolu have them, the JSON store's turn not come", async () => {
     // Arrange
     const folder = evoluFolderSchema.parse("/store/dalbo-db-evolu");
     const spoilt = evoluUnreadable(folder, { is: "folder" }, new Error("disk full"));
@@ -85,7 +86,9 @@ describe("facts copy, Evolu failing only as it closes", () => {
 
     // Assert
     expect(words).toMatch(/^dalbo: STORE_UNREADABLE: /u);
-    expect(told).toMatchObject([{ stores: ["evolu"], writing: wroteAs("kept", "kept", "kept") }]);
-    expect(held).toStrictEqual(["sqlite", "evolu", JSONL_FS]);
+    expect(told).toMatchObject([
+      { stores: ["evolu"], writing: wroteAs("kept", "kept", "not-kept") },
+    ]);
+    expect(held).toStrictEqual(["sqlite", "evolu"]);
   });
 });

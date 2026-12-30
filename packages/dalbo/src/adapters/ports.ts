@@ -120,7 +120,7 @@ export interface ContextVersions {
   readonly startLooks: StartLooks;
 }
 
-export type { Facts, JsonChoice } from "./folderPorts.ts";
+export type { Facts, FactsApart, JsonChoice } from "./folderPorts.ts";
 
 export interface Environment {
   readonly home: FilePath;

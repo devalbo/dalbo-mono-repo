@@ -120,7 +120,7 @@ describe("facts import, refused for a zip or a row this dalbo can't take", () =>
     // Act, Assert
     const refused = await refusal(into(zip));
     expect(refused).toBe(
-      `dalbo: IMPORT_OLDER: ${ZIP} was exported by an older dalbo, at ${version.name}\n  import it with a dalbo at that version, then bring the store up: pnpm dalbo facts migrate`,
+      `dalbo: IMPORT_OLDER: ${ZIP} was exported by an older dalbo, at ${version.name}\n  import it with a dalbo at that version, then bring the store up: docs/guide/stores.md, "A store from before 2026-12-14"`,
     );
   });
 

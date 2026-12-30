@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { storeConfigSchema } from "#src/facts/layout/config.ts";
-import { writeConfig } from "#src/facts/layout/make.ts";
+import { writeConfig } from "#src/adapters/opening/make.ts";
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { JSONL_FS, STORE_FILES, storeFolderSchema } from "dalbo-facts";
 import { readConfig } from "#src/facts/layout/configRead.ts";

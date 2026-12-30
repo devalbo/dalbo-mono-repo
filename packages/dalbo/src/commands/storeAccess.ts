@@ -1,7 +1,7 @@
 import { lineBreak, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
 import { join } from "node:path";
-import type { StoreChoice } from "#src/adapters/folderPorts.ts";
+import type { OneChosen } from "#src/adapters/folderPorts.ts";
 import type { Context } from "#src/adapters/ports.ts";
 import {
   type FilePath,
@@ -21,20 +21,26 @@ import {
   type RelayPort,
 } from "dalbo-facts";
 import type { JudgedStore } from "#src/facts/layout/version.ts";
-import { StoreParityError } from "#src/facts/parity/gaps.ts";
-import { type CommandStore, commandStoreOf } from "#src/commands/signed/commandStore.ts";
+import type { CommandStore } from "#src/commands/signed/commandStore.ts";
+import type { MeetingWriter } from "#src/commands/signed/met/finishedBefore.ts";
+import { meetingFor } from "#src/commands/signed/met/meetingFor.ts";
 import { findRoot, repoOf } from "./repoRoot.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { asMeOf, authorOf } from "./storeChoice.ts";
-import { LineUnreadableError, type SaysOfItself, type WritesTo } from "dalbo-store-interface";
-import { writesToOf } from "#src/facts/parity/says.ts";
+import {
+  LineUnreadableError,
+  type SaysOfItself,
+  type WritesTo,
+  writesToOf,
+  thrownApart,
+  StoreParityError,
+} from "dalbo-store-interface";
 import {
   closedAfter,
   refusedBy,
   slowOrConfig,
   logUnreadable,
 } from "#src/commands/store/refusals.ts";
-import { closesSaid } from "#src/facts/parity/bodyError.ts";
 import {
   type JudgedWhere,
   judgedFor,
@@ -186,17 +192,14 @@ export const withStore = <T>(
   ctx: Context,
   from: FilePath,
   args: WriteArgs,
-  body: (store: CommandStore, writer: Writer) => Promise<CommandResult<T>>,
-): Promise<CommandResult<T>> =>
-  withOpened(
-    ctx,
-    { from, args },
-    async (judged, choice) => succeeded(await ctx.facts.open(judged, choice)),
-    (store, writer) => body(commandStoreOf(ctx, store), writer),
-  );
+  body: (store: CommandStore, writer: MeetingWriter) => Promise<CommandResult<T>>,
+): Promise<CommandResult<T>> => {
+  const { open, during } = meetingFor(ctx, body);
+  return withOpened(ctx, { from, args }, open, during);
+};
 
 /** How a command opens its judged store: the store, or why not. */
-export type Opening<S> = (judged: JudgedStore, choice: StoreChoice) => Promise<CommandResult<S>>;
+export type Opening<S> = (judged: JudgedStore, choice: OneChosen) => Promise<CommandResult<S>>;
 
 /** What's opened: closed after, and it says how far its writes go. */
 type Opens = AsyncDisposable & SaysOfItself;
@@ -229,7 +232,7 @@ const ranOn = async <S extends Opens, T>(
     return done;
   } catch (thrown) {
     // The body's own refusal, its store's close failing after it: the refusal said, then the close's (C8).
-    if (done?.success === false) return closedAfter(done, closesSaid(thrown));
+    if (done?.success === false) return closedAfter(done, thrownApart(thrown).every);
     return refusedBy(thrown, (error) => {
       if (error instanceof StoreMovedOn) return { success: false, error: error.refusal };
       if (error instanceof StoreParityError)

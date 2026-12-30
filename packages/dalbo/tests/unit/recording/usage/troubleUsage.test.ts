@@ -1,29 +1,28 @@
 import type { FilePath } from "dalbo-facts";
 import { describe, expect, it, vi } from "vitest";
+import { z } from "zod";
+import { type Report, troubleAddedUpSchema } from "#src/recording/trouble/trouble.contract.ts";
 import {
-  type Report,
-  type ReportsIn,
-  troubleAddedUpSchema,
-} from "#src/recording/trouble/trouble.contract.ts";
+  type KilledReport,
+  killedRowSchema,
+  type ReportsThere,
+} from "#src/recording/trouble/killed/killed.contract.ts";
 import { cli, type Ran } from "#tests/helpers/cli.ts";
 import { type Fake, fakeContext } from "#tests/helpers/fakeContext.ts";
 import { workspace } from "#tests/helpers/sliceCommands.ts";
+import { KILLED } from "#tests/unit/recording/trouble/killed/left.ts";
 import { filed, refusedBy, reportWith } from "#tests/unit/recording/trouble/reports.ts";
 
 /** `dalbo usage --trouble`: the reports on this computer, added up, with no store opened (slice-033d, Design 10). */
 
 /** A workspace with these reports in dalbo's own folder. */
-const withReports = (reports: readonly (Report | null)[]) => {
-  const all = vi.fn<ReturnType<ReportsIn>["all"]>(() => Promise.resolve(filed(reports)));
+const withReports = (reports: readonly (Report | KilledReport | null)[]) => {
+  const all = vi.fn<ReportsThere["all"]>(() => Promise.resolve(filed(reports)));
   const folders: FilePath[] = [];
   const fake = workspace();
-  const troubleReports: ReportsIn = (folder) => {
+  const troubleReports = (folder: FilePath): ReportsThere => {
     folders.push(folder);
-    return {
-      keep: () => Promise.resolve({ is: "day-full" }),
-      again: () => Promise.resolve(),
-      all,
-    };
+    return { all };
   };
   return { fake: { ...fake, ctx: { ...fake.ctx, troubleReports } }, all, folders };
 };
@@ -32,7 +31,10 @@ type Word = Parameters<typeof cli>[1];
 const usage = (fake: Fake, ...more: readonly Word[]) => cli(fake, "usage", "--trouble", ...more);
 
 /** `--json`'s answer, read as the contract has it. */
-const readJson = ({ printed }: Ran) => troubleAddedUpSchema.parse(JSON.parse(printed.join("\n")));
+const readJson = ({ printed }: Ran) =>
+  troubleAddedUpSchema
+    .extend({ killed: z.array(killedRowSchema) })
+    .parse(JSON.parse(printed.join("\n")));
 
 const THREE = [
   ...refusedBy([["cl-rp1", "sliks tx"]], [["cl-rp1", "poll"]]),
@@ -79,6 +81,31 @@ describe("dalbo usage --trouble (slice-033d)", () => {
       "dalbo: no trouble reported",
       "dalbo: no trouble reported\ndalbo: 2 not read: half written, or a newer dalbo's",
     ]);
+  });
+});
+
+describe("the killed commands in dalbo usage --trouble (slice-062g)", () => {
+  it("has the killed commands after them, with neither how long nor who, and as JSON apart", async () => {
+    // Arrange
+    const { fake } = withReports([KILLED, ...THREE]);
+
+    // Act
+    const { printed } = await usage(fake);
+    const json = await usage(fake, "--json", "--agent", "cl-a");
+
+    // Assert
+    expect(
+      printed
+        .join("\n")
+        .split("\n")
+        .map((line) => line.split(/ {2,}/u))
+        .at(-1),
+    ).toStrictEqual(["killed", "slice add", "1", "-", "-", "-", "/stores/trouble/a.json"]);
+    expect(JSON.parse(json.printed.join("\n"))).toStrictEqual({
+      rows: [],
+      notRead: 0,
+      killed: [{ command: "slice add", reports: 1, latest: "/stores/trouble/a.json" }],
+    });
   });
 });
 

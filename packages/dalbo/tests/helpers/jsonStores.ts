@@ -56,7 +56,7 @@ export const pagePortsOver = pagePortsOf(DALBOS);
 
 /** Where a JSON store is, as its folder was judged: its root, and the folder whose lock it takes. */
 interface JsonAt {
-  readonly jsonRoot: JsonRoot | null;
+  readonly recordsFolder: JsonRoot | null;
   readonly folder: StoreFolder;
 }
 
@@ -66,7 +66,7 @@ export const jsonOpened = (
   judged: JsonAt,
   { author, held, stillCurrent }: Pick<StoreChoice, "author" | "held" | "stillCurrent">,
 ): Promise<OpenedJson> => {
-  const root = judged.jsonRoot;
+  const root = judged.recordsFolder;
   return root === null
     ? Promise.reject(new Error("the fake opens the JSON store only at a judged root"))
     : json.open(author, { held, stillCurrent, at: { root, lockFolder: judged.folder } });

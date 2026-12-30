@@ -2,6 +2,7 @@ import type { CheckReport, FolderPath, RepoPath } from "dalbo-limits";
 import { partRulesRun } from "#src/partRules/command.ts";
 import { partTableSchema } from "#src/partRules/parts.contract.ts";
 import {
+  STORE_NAMED_TABLE,
   type StoreNamedTable,
   type StoreNaming,
   storeNamedTableSchema,
@@ -26,13 +27,7 @@ export const FOLDER = `${SOURCE}/commands/store`;
 export const FILE = `${SOURCE}/cli/initCli.ts`;
 
 export const tableOf = (...places: readonly Words[]): StoreNamedTable =>
-  storeNamedTableSchema.parse(
-    places.map((at, turn) => ({
-      at,
-      till: turn === 0 ? "slice-062f" : "it-stays",
-      why: "a test's",
-    })),
-  );
+  storeNamedTableSchema.parse(places.map((at) => ({ at, till: "it-stays", why: "a test's" })));
 
 export const naming = (file: Words, line: Count, is: StoreNaming["is"]): StoreNaming =>
   storeNamingSchema.parse({ is, file, line, named: "sqlite" });
@@ -43,6 +38,13 @@ export const judged = (
   held: readonly Words[],
   places: readonly Words[],
 ): CheckReport => storeNamedReport({ found, held: pathsOf(...held) }, tableOf(...places));
+
+/** The files of `files` that name a store where our own table lets none, as the real lint finds them. */
+export const refusedByOurs = (files: FakeFiles): readonly Words[] => {
+  const held = pathsOf(...Object.keys(files));
+  const { counts } = storeNamedReport({ found: namedIn(files), held }, STORE_NAMED_TABLE);
+  return counts.map(({ in: at }) => at);
+};
 
 /** Each naming the real lint finds in `files`: throws where it can't be believed. */
 export const namedIn = (files: FakeFiles): readonly StoreNaming[] => {

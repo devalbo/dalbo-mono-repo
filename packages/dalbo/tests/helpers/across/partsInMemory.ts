@@ -1,10 +1,10 @@
+import { lockedInMemory } from "dalbo-store-interface/shared-test";
 import { counted, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { devParityStore } from "#src/facts/devParityStore.ts";
-import { saidAs } from "#shared-test/saidAs.ts";
+import { devParityStore, type LastStore } from "dalbo-store-combined";
+import { combining, partsBy, saidAs } from "#shared-test/saidAs.ts";
 import type { PagesStore } from "#src/facts/layout/keeping.ts";
 import type { SqliteStore } from "dalbo-store-sqlite";
-import type { ParityParts } from "#src/facts/parity/writes.ts";
 import {
   type DalboFacts,
   FACTS,
@@ -42,8 +42,9 @@ export interface PartsOptions {
 }
 
 /** SQLite's part is its own store whole, as `Facts` opens it, with its `rewrite`. */
-interface Parts extends ParityParts<DalboFacts> {
+interface Parts {
   readonly sqlite: SqliteStore<DalboFacts> | null;
+  readonly evolu: LastStore<DalboFacts>["store"];
   readonly json: PagesStore | null;
 }
 
@@ -66,17 +67,21 @@ const heldWrite = async (written: Promise<Written>): ReturnType<PagesStore["writ
 });
 const never = (): Promise<never> => Promise.reject(new Error("no check here asks for it"));
 
-const jsonOver = (store: MemoryStore<DalboFacts>, lock: Gate["run"]): PagesStore => ({
-  ...saidAs(JSONL_FS, store),
-  exclusive: lock,
-  writeHeld: (facts) => heldWrite(store.write(facts)),
-  keepHeld: (rows) => heldWrite(store.keep(rows)),
-  locking: never,
-  everyPage: never,
-  staging: never,
-  pagesLeft: never,
-  fileIs: () => "neither",
-});
+const jsonOver = (store: MemoryStore<DalboFacts>, lock: Gate["run"]): PagesStore => {
+  const held = lockedInMemory();
+  return {
+    ...saidAs(JSONL_FS, store),
+    exclusive: (body) => lock(() => held.exclusive(body)),
+    writeHeld: (facts) => heldWrite(store.write(facts)),
+    keepHeld: (rows) => heldWrite(store.keep(rows)),
+    // Its hold is the running `exclusive`'s, which has the lock that's counted.
+    locking: held.locking,
+    everyPage: never,
+    staging: never,
+    pagesLeft: never,
+    fileIs: () => "neither",
+  };
+};
 
 /**
  * The lock as an opened store gives it: taken once at a time, as SQLite's `BEGIN` is, so parity asks
@@ -158,7 +163,7 @@ export const partsInMemory = (
   };
   return {
     parts,
-    parity: devParityStore(parts),
+    parity: devParityStore(partsBy(parts), combining()),
     taken: () => times.parse(lock.asked() - landings),
     listed,
     land: (fact, between = () => Promise.resolve()) => {
