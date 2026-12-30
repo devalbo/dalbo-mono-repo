@@ -103,9 +103,10 @@ describe("the pages a write's rows touch, or don't (slice-012c, Design 2)", () =
   it("touches a slice's page and slices.md, last, for a slice's row; none for one with no slice", () => {
     // Arrange
     const slice = { type: "sliceAdded", sliceId: "slice-007" };
+    const rows = [slice, rowOf("a"), { type: "sliceStateSet" }];
 
     // Act, Assert
-    expect(touched(slice, rowOf("a"), { type: "sliceStateSet" })).toStrictEqual([
+    expect(pagesTouched(rows, rows)).toStrictEqual([
       pagePathSchema.parse("slices/slice-007/slice.md"),
       pagePathSchema.parse("slices.md"),
     ]);

@@ -42,14 +42,15 @@ export const tx = (fake: Fake, ...words: Words) => cli(fake, "sliks", "tx", ...w
 export const rx = (fake: Fake, ...words: Words) => cli(fake, "sliks", "rx", ...words);
 
 type Kept = Row<DalboFacts>["fact"];
+type KeptOf<Kind extends Kept["type"]> = Extract<Kept, { readonly type: Kind }>;
 /** Each row of `kind` SQLite holds, its fields, oldest first: the trio's too. */
 export const rowsOf = <Kind extends Kept["type"]>(
   fake: Fake,
   kind: Kind,
-): readonly Extract<Kept, { readonly type: Kind }>[] =>
+): readonly KeptOf<Kind>[] =>
   [...fake.rows.sqlite.values()]
     .map(({ fact }) => fact)
-    .filter((fact): fact is Extract<Kept, { readonly type: Kind }> => fact.type === kind)
+    .filter((fact): fact is KeptOf<Kind> => fact.type === kind)
     .map((fact) => ({ ...fact }));
 
 /** How many rows a store holds: what a refusal leaves as it was. */
