@@ -33,7 +33,9 @@ const namesIn = (workspace: FilePath): readonly unknown[] => {
 
 /** The pair's two stores agree, or `slices` would be refused. */
 const agreed = async (workspace: FilePath): Promise<void> => {
-  expect(await dalbo(workspace, ["slices", "--author", "devalbo"])).toMatchObject({ code: 0 });
+  await expect(dalbo(workspace, ["slices", "--author", "devalbo"])).resolves.toMatchObject({
+    code: 0,
+  });
 };
 
 describe("V30: init writes the repo's name (names.md, repoNamed)", () => {

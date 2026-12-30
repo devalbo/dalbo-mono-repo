@@ -57,7 +57,7 @@ export const init = (workspace: FilePath, kind: Kind) =>
 /** A store set up by `init`, two authors' slices in it. */
 export const setUp = async (kind: Kind): Promise<FilePath> => {
   const workspace = await freshWorkspace();
-  expect(await init(workspace, kind)).toMatchObject({ code: 0 });
+  await expect(init(workspace, kind)).resolves.toMatchObject({ code: 0 });
   for (const author of ["devalbo", "cl-x"]) {
     const added = await dalbo(workspace, ["slice", "add", "--name", `${author}'s`], {
       DALBO_AUTHOR: author,
