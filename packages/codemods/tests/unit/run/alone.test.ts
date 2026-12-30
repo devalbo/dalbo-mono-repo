@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile, symlink, writeFile } from "node:fs/promises";
+import { link, mkdir, readdir, readFile, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { folderPathSchema } from "dalbo-limits";
 import { tempFolder } from "dalbo-vitest-preset";
@@ -14,7 +14,7 @@ const NOBODY = "99999999";
 
 const checkout = () => {
   const root = folderPathSchema.parse(tempFolder("alone-"));
-  return { root, alone: aloneIn(root), notes: () => readdir(join(root, "node_modules")) };
+  return { root, alone: aloneIn(root, link), notes: () => readdir(join(root, "node_modules")) };
 };
 const leftNote = async (text: Source) => {
   const { root, ...rest } = checkout();
@@ -125,5 +125,20 @@ describe("a note that's there", () => {
 
     // Assert
     await expect(running).rejects.toThrow("EISDIR");
+  });
+});
+
+describe("a note that can't be made", () => {
+  it("falls over, and leaves nothing, where that's for another reason than one being there", async () => {
+    // Arrange
+    const { root, notes } = checkout();
+    const alone = aloneIn(root, () => Promise.reject(new Error("a full disk")));
+
+    // Act
+    const running = alone(() => Promise.resolve("ran"));
+
+    // Assert
+    await expect(running).rejects.toThrow("a full disk");
+    await expect(notes()).resolves.toStrictEqual([]);
   });
 });

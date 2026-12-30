@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { link, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { type link, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { type Pid, pidSchema } from "dalbo-facts";
 import { type FolderPath, folderPathSchema, repoPathSchema } from "dalbo-limits";
@@ -15,13 +15,16 @@ const THERE = z.object({ code: z.literal("EEXIST") });
 const GONE = z.object({ code: z.literal("ENOENT") });
 const NO_PROCESS = z.object({ code: z.literal("ESRCH") });
 
+/** How a file is linked to another name: Node's own `link`. */
+type Links = typeof link;
+
 /** Whether the note was made: written whole beside its name and then linked there, so nobody reads half of one. */
-const isMade = async (note: FolderPath): Promise<boolean> => {
+const isMade = async (note: FolderPath, links: Links): Promise<boolean> => {
   const made = `${note}.${randomUUID()}`;
   await mkdir(dirname(note), { recursive: true });
   await writeFile(made, String(process.pid));
   try {
-    await link(made, note);
+    await links(made, note);
     return true;
   } catch (error) {
     if (!THERE.safeParse(error).success) throw error;
@@ -53,10 +56,10 @@ const isRunning = async (note: FolderPath): Promise<boolean> => {
   }
 };
 
-export const aloneIn = (root: FolderPath): MovingAround["alone"] => {
+export const aloneIn = (root: FolderPath, links: Links): MovingAround["alone"] => {
   const note = folderPathSchema.parse(join(root, NOTE));
   return async <R>(run: () => Promise<R>): Promise<R | AnotherRunning> => {
-    const isOurs = await isMade(note);
+    const isOurs = await isMade(note, links);
     if (!isOurs) {
       const running = await isRunning(note);
       return { refused: "another-is-running", note: NOTE, running };

@@ -1,8 +1,7 @@
-import type { SourceFile } from "ts-morph";
 import type { CodeName } from "#src/codemod.contract.ts";
 import type { Sources } from "#src/move/among.ts";
 import type { Give } from "#src/move/imports/decided.ts";
-import { isType } from "#src/move/imports/given.ts";
+import { declaredIn, isType } from "#src/move/imports/given.ts";
 import { wordsFor } from "#src/move/imports/reached.ts";
 import type { Text } from "#src/sweeps/code.ts";
 import type { PackageChanged } from "./changed.ts";
@@ -26,9 +25,6 @@ export const givenBy = (gives: readonly Give[]): readonly Given[] => {
       .map(({ by, entry, name, file, was }): Given => ({ by, entry, name, file, was, usedBy }));
   });
 };
-
-const declaredIn = (file: SourceFile | undefined, name: CodeName) =>
-  file?.getExportedDeclarations().get(name) ?? [];
 
 /** What an entry gives by a name now: this file's, another's, or nothing. */
 export const givenNow = (

@@ -25,9 +25,12 @@ const namesOf = (declared: Pick<VariableDeclaration, "getNameNode">): readonly I
   const name = declared.getNameNode();
   const one = name.asKind(SyntaxKind.Identifier);
   if (one !== undefined) return [one];
-  const pattern =
-    name.asKind(SyntaxKind.ObjectBindingPattern) ?? name.asKind(SyntaxKind.ArrayBindingPattern);
-  return (pattern?.getElements() ?? []).flatMap((each) => {
+  const patterns = [
+    name.asKind(SyntaxKind.ObjectBindingPattern),
+    name.asKind(SyntaxKind.ArrayBindingPattern),
+  ];
+  const elements = patterns.flatMap((pattern) => pattern?.getElements() ?? []);
+  return elements.flatMap((each) => {
     const element = each.asKind(SyntaxKind.BindingElement);
     return element === undefined ? [] : namesOf(element);
   });

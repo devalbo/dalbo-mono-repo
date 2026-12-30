@@ -1,3 +1,4 @@
+import { link } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { moveAskedSchema, renameAskedSchema } from "#src/moving.contract.ts";
 import { aloneIn } from "#src/run/alone.ts";
@@ -30,7 +31,7 @@ describe("two runs begun together", () => {
   ])("one is done whole, and the other saves nothing: $title", async ({ other }) => {
     // Arrange
     const { root, run } = await movingWorkspace(FILES);
-    const how = { alone: aloneIn(root) };
+    const how = { alone: aloneIn(root, link) };
 
     // Act
     const ran = await Promise.all([run(MOVE, how), run(other, how)]);

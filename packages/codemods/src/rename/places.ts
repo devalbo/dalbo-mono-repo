@@ -91,7 +91,8 @@ export const placesOf = (
   asked: RenameAsked,
 ): ReadonlyMap<SourceFile, readonly NamedPlace[]> => {
   const places = declared
-    .flatMap((node) => node.getSourceFile().getDescendantAtPos(node.getStart()) ?? [])
+    .map((node) => node.getSourceFile().getDescendantAtPos(node.getStart()))
+    .filter((node) => node !== undefined)
     .flatMap((node) =>
       node
         .getProject()

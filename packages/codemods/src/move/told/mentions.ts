@@ -12,7 +12,7 @@ export const mentionsLeft = (
   around: MovingAround,
 ): Promise<MovingReport["mentions"]> => {
   const { sources, moves, homeOf } = among;
-  const inCode = [...sources.keys()].flatMap((file) => inMovedCode(file, among));
+  const inCode = [...sources].flatMap((each) => inMovedCode(each, among));
   return withOthers(inCode, {
     around,
     isCode: (file) => sources.has(file),

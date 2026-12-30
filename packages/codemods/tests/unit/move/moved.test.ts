@@ -73,3 +73,40 @@ describe("a test that moves with what it's shared", () => {
     );
   });
 });
+
+describe("a package a move can't read", () => {
+  it("is said, by its package.json and what's missing, where it has no name", async () => {
+    // Act
+    const moving = movedIn(
+      [
+        ["packages/d/package.json", "{}"],
+        ["packages/a/src/one.ts", "export const one = 1;\n"],
+      ],
+      [{ from: "packages/a/src/one.ts", to: "packages/a/src/two.ts" }],
+    );
+
+    // Assert
+    await expect(moving).rejects.toThrow("packages/d/package.json: a move can't read its name");
+  });
+});
+
+describe("an entry that's built, and isn't among the sources", () => {
+  it("is asked for what it gave before, since whose its names are can't be told", async () => {
+    // Arrange
+    const built = JSON.stringify({ name: "d", exports: "./dist/index.js" });
+
+    // Act
+    const { repo } = await movedIn(
+      [
+        ["packages/d/package.json", built],
+        ["packages/a/src/one.ts", 'import { far } from "d";\nexport const one = far;\n'],
+      ],
+      [{ from: "packages/a/src/one.ts", to: "packages/c/src/one.ts" }],
+    );
+
+    // Assert
+    expect(repo.textOf("packages/c/src/one.ts")).toBe(
+      'import { far } from "d";\nexport const one = far;\n',
+    );
+  });
+});

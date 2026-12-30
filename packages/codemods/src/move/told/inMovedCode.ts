@@ -25,8 +25,10 @@ const mocked = (source: SourceFile, file: RepoPath, among: Among): readonly At[]
   const { moved, sources } = among;
   const isMoving = (words: Text) => {
     const reached = reachedFrom({ file, words }, among);
-    if (reached.is !== "path") return false;
-    return moved.has(reached.file) || (moved.has(file) && sources.has(reached.file));
+    return (
+      reached.is === "path" &&
+      (moved.has(reached.file) || (moved.has(file) && sources.has(reached.file)))
+    );
   };
   return source
     .getDescendantsOfKind(SyntaxKind.StringLiteral)
@@ -45,9 +47,10 @@ const byPlace = (source: SourceFile, file: RepoPath, { moved }: Among): readonly
     : [];
 
 /** One file's, by where it is now. An import's own words aren't among them: those are rewritten. */
-export const inMovedCode = (file: RepoPath, among: Among): readonly Mention[] => {
-  const source = among.sources.get(file);
-  if (source === undefined) return [];
+export const inMovedCode = (
+  [file, source]: readonly [RepoPath, SourceFile],
+  among: Among,
+): readonly Mention[] => {
   const imports = importsOf(file, source);
   const isImport = (at: At) => imports.some(({ piece }) => at >= piece.from && at < piece.to);
   const told = (kind: Mention["in"], at: At): Mention => ({

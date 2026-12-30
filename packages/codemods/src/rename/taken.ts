@@ -72,7 +72,7 @@ const givenBoth = (file: SourceFile, { name, to }: RenameAsked, from: ReadonlySe
 export type InTheWay = Pick<Node, "getSourceFile" | "getStartLineNumber">;
 
 const filesOf = (declared: readonly Named[]): readonly SourceFile[] =>
-  declared[0]?.getProject().getSourceFiles() ?? [];
+  declared.slice(0, 1).flatMap((node) => node.getProject().getSourceFiles());
 
 /** What a name at a file's top would run into, in any file that would have it. */
 export const takenName = (

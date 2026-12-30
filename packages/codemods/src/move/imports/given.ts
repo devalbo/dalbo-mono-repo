@@ -1,5 +1,6 @@
 import {
   type ExportDeclaration,
+  type ExportedDeclarations,
   type ExportSpecifier,
   type ImportDeclaration,
   type ImportSpecifier,
@@ -102,6 +103,12 @@ const TYPES: ReadonlySet<SyntaxKind> = new Set<SyntaxKind>([
   SyntaxKind.TypeAliasDeclaration,
 ]);
 
+/** What a file gives by a name: nothing, for one that isn't among the sources, as an entry that's built. */
+export const declaredIn = (
+  file: SourceFile | undefined,
+  name: CodeName,
+): readonly ExportedDeclarations[] => file?.getExportedDeclarations().get(name) ?? [];
+
 /** Whether what a file gives by this name is a type alone, so that an entry gives it as one. */
 export const isType = (file: SourceFile, name: CodeName): boolean =>
-  (file.getExportedDeclarations().get(name) ?? []).every((each) => TYPES.has(each.getKind()));
+  declaredIn(file, name).every((each) => TYPES.has(each.getKind()));

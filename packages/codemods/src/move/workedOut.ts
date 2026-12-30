@@ -1,7 +1,7 @@
 import { codeLineSchema } from "#src/codemod.contract.ts";
 import type { Among } from "#src/move/among.ts";
 import { type Decided, decidedOf } from "#src/move/imports/decided.ts";
-import { importsOf } from "#src/move/imports/given.ts";
+import { declaredIn, importsOf } from "#src/move/imports/given.ts";
 import { type Given, givenBy, givenNow } from "#src/move/packages/gives.ts";
 import type { MovingRefused } from "#src/moving.contract.ts";
 
@@ -37,11 +37,12 @@ const taken = (given: readonly Given[], { sources }: Among): MovingRefused | nul
   const clashing = [...wanted.values()].filter(
     (each) => each.length > 1 || each.some((one) => givenNow(one, sources) === "another"),
   );
-  const places = clashing.flat().map(({ name, was }) => {
-    const [declared] = sources.get(was)?.getExportedDeclarations().get(name) ?? [];
-    return { file: was, line: codeLineSchema.parse(declared?.getStartLineNumber() ?? 1) };
-  });
-  return places.length === 0 ? null : { refused: "name-taken", places };
+  const places = clashing.flat().flatMap(({ name, was }) =>
+    declaredIn(sources.get(was), name)
+      .slice(0, 1)
+      .map((each) => ({ file: was, line: codeLineSchema.parse(each.getStartLineNumber()) })),
+  );
+  return clashing.length === 0 ? null : { refused: "name-taken", places };
 };
 
 export const workedOut = (among: Among): WorkedOut => {

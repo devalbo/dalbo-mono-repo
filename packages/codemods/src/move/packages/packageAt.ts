@@ -19,7 +19,7 @@ const versionsSchema = z.record(moduleNameSchema, versionSchema).default({});
 /** An entry's file: a path, or one for each condition, as `types`. */
 const entrySchema = z.union([repoPathSchema, z.record(moduleNameSchema, repoPathSchema)]);
 export const manifestSchema = z.object({
-  name: moduleNameSchema.optional(),
+  name: moduleNameSchema,
   exports: z.union([repoPathSchema, z.record(moduleNameSchema, entrySchema)]).optional(),
   dependencies: versionsSchema,
   devDependencies: versionsSchema,
@@ -69,7 +69,9 @@ export const packageJsonOf = (folder: RepoPath): RepoPath =>
 
 const packageAt = (root: FolderPath, folder: RepoPath): PackageAt => {
   const text = readFileSync(join(root, packageJsonOf(folder)), "utf8");
-  const manifest = manifestSchema.parse(JSON.parse(text));
+  const manifest = manifestSchema.parse(JSON.parse(text), {
+    error: ({ path }) => `${packageJsonOf(folder)}: a move can't read its ${path?.join(".")}`,
+  });
   const entries = entriesOf(folder, manifest.exports);
   const exported = entries.map(([, file]) => file);
   return { folder, manifest, text, entries: new Map(entries), exported };

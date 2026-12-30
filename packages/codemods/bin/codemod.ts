@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { link } from "node:fs/promises";
 import { join } from "node:path";
 import { filePathSchema } from "dalbo-facts";
 import { folderPathSchema, type RepoPath, repoPathSchema } from "dalbo-limits";
@@ -42,7 +43,7 @@ try {
     format,
     files: allFiles,
     keeps,
-    alone: aloneIn(ROOT),
+    alone: aloneIn(ROOT, link),
   });
   const say = exit === 0 ? console.log : console.error;
   for (const line of lines) say(line);

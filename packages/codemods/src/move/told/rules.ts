@@ -62,11 +62,15 @@ const leftBy = (
   [from, to]: readonly [RepoPath, RepoPath],
   homeOf: Among["homeOf"],
 ): readonly RuleLeft[] => {
-  const before = readings(from, homeOf(from));
-  const after = readings(to, homeOf(to));
-  const at = before.findIndex((path, which) => matches(path) !== matches(after[which] ?? path));
-  if (at === -1) return [];
-  const only = matches(before[at] ?? from) ? "the-old-place" : "the-new-place";
+  const [before, itsBefore] = readings(from, homeOf(from));
+  const [after, itsAfter] = readings(to, homeOf(to));
+  const both: readonly (readonly [Text, Text])[] = [
+    [before, after],
+    [itsBefore, itsAfter],
+  ];
+  const parts = both.find(([was, now]) => matches(was) !== matches(now));
+  if (parts === undefined) return [];
+  const only = matches(parts[0]) ? "the-old-place" : "the-new-place";
   return [{ ...pattern, only, moved: repoPathSchema.parse(to) }];
 };
 

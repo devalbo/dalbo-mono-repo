@@ -4,7 +4,7 @@ import type { Sources, Workspace } from "#src/move/among.ts";
 import type { Text } from "#src/sweeps/code.ts";
 import type { Edit } from "#src/sweeps/edits.ts";
 import { pathOf } from "#src/workspace/project.ts";
-import type { Import, Taken } from "./given.ts";
+import { declaredIn, type Import, type Taken } from "./given.ts";
 
 /** An import of what an index gives, name by name: which file has each, and the import written again where they part (slice-064b, Design 4). */
 
@@ -23,7 +23,7 @@ export const fileWith = (
   index: RepoPath,
   { root, sources }: Pick<Workspace, "root" | "sources">,
 ): RepoPath | null => {
-  const givenAs = (file: RepoPath) => sources.get(file)?.getExportedDeclarations().get(name) ?? [];
+  const givenAs = (file: RepoPath) => declaredIn(sources.get(file), name);
   const declared = givenAs(index);
   const files = new Set(declared.map((each) => pathOf(root, each.getSourceFile())));
   const [file] = files;

@@ -21,22 +21,21 @@ export interface AskedFor {
 
 const SHARED = "shared-test";
 
-/** The entry for a folder of a package, the one it has or the one it'd be given. */
-const givingFor = (by: PackageAt, folder: Text): Entry | null => {
-  if (folder !== "src" && folder !== SHARED) return null;
+/** The entry for a file's folder in its package, the one it has or the one it'd be given. */
+const givingFor = (by: PackageAt, given: RepoPath): Entry | null => {
+  const folder = ["src", SHARED].find((each) => given.startsWith(`${by.folder}/${each}/`));
+  if (folder === undefined) return null;
   const name = moduleNameSchema.parse(folder === "src" ? "." : `./${SHARED}`);
   const file = by.entries.get(name) ?? posix.join(by.folder, folder, "index.ts");
   return { name, file: repoPathSchema.parse(file) };
 };
 
 /** `.` of `a` is `a`, and its `./made` is `a/made`. */
-const wordsOf = (by: PackageAt, name: ModuleName): Text =>
-  posix.join(by.manifest.name ?? by.folder, name);
+const wordsOf = (by: PackageAt, name: ModuleName): Text => posix.join(by.manifest.name, name);
 
 export const entryFor = (by: PackageAt, file: RepoPath): AskedFor => {
   const itself = [...by.entries].find(([, each]) => each === file);
   if (itself !== undefined) return { entry: null, isItself: true, words: wordsOf(by, itself[0]) };
-  const [folder] = posix.relative(by.folder, file).split("/");
-  const entry = givingFor(by, folder ?? "");
+  const entry = givingFor(by, file);
   return { entry, isItself: false, words: entry === null ? "" : wordsOf(by, entry.name) };
 };

@@ -36,7 +36,8 @@ export const reachedFrom = (
   { packages, homeOf }: Pick<Workspace, "packages" | "homeOf">,
 ): Reached => {
   if (words.startsWith(".")) return pathIn(posix.dirname(file), words);
-  if (words.startsWith("#")) return pathIn(homeOf(file)?.folder ?? "", words.slice(1));
+  const home = homeOf(file);
+  if (words.startsWith("#") && home !== undefined) return pathIn(home.folder, words.slice(1));
   return isBuiltin(words) ? { is: "nodes" } : byName(words, packages);
 };
 
@@ -46,8 +47,6 @@ const isBeside = (from: RepoPath, to: RepoPath) => posix.dirname(from) === posix
 export const wordsFor = (from: RepoPath, to: RepoPath, home: PackageAt): Text =>
   isBeside(from, to) ? `./${posix.basename(to)}` : `#${posix.relative(home.folder, to)}`;
 
-/** An import of a file that's in no package, as the root's own configs: by the way there. */
-export const wayTo = (from: RepoPath, to: RepoPath): Text => {
-  const way = posix.relative(posix.dirname(from), to);
-  return way.startsWith(".") ? way : `./${way}`;
-};
+/** An import, by a package's file, of one that's in no package, as the root's own configs: by the way there, which is always up first. */
+export const wayTo = (from: RepoPath, to: RepoPath): Text =>
+  posix.relative(posix.dirname(from), to);

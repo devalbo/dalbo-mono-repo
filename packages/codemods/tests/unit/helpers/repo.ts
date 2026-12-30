@@ -26,7 +26,7 @@ export const madeRepo = (files: readonly Written[], dirty: readonly RepoPath[]):
   const root = folderPathSchema.parse(tempFolder("codemods-"));
   const all: readonly Written[] = [
     ["pnpm-workspace.yaml", "packages:\n  - packages/*\n  - archive/old\n"],
-    ["packages/one/package.json", "{}"],
+    ["packages/one/package.json", '{ "name": "one" }'],
     ...files,
   ];
   for (const [path, text] of all) {

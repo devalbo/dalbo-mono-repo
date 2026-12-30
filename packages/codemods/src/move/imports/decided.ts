@@ -1,7 +1,7 @@
 import type { RepoPath } from "dalbo-limits";
 import type { CodeName } from "#src/codemod.contract.ts";
 import type { Among } from "#src/move/among.ts";
-import { type ModuleName, moduleNameSchema, type PackageAt } from "#src/move/packages/packageAt.ts";
+import type { ModuleName, PackageAt } from "#src/move/packages/packageAt.ts";
 import type { Text } from "#src/sweeps/code.ts";
 import type { Edit } from "#src/sweeps/edits.ts";
 import { type Entry, entryFor } from "./entry.ts";
@@ -78,7 +78,8 @@ const decided = (
 
 /** What a package runs: its source, and its programs. */
 const isCode = (at: RepoPath, home: PackageAt | undefined): boolean =>
-  ["src/", "bin/"].some((folder) => at.startsWith(`${home?.folder ?? ""}/${folder}`));
+  home !== undefined &&
+  ["src/", "bin/"].some((folder) => at.startsWith(`${home.folder}/${folder}`));
 
 const isNamed = (home: PackageAt, name: ModuleName) => home.manifest.name === name;
 
@@ -89,10 +90,7 @@ const needOf = ({ now, was, inCode }: Ends, { on, ours }: Wanted): readonly Need
 const byName = (ends: Ends, need: Wanted): Decided =>
   decided(ends, { needs: ends.was === ends.now ? [] : needOf(ends, need) });
 
-const oursAs = ({ folder, manifest: { name } }: PackageAt): Wanted => ({
-  on: moduleNameSchema.parse(name ?? folder),
-  ours: true,
-});
+const oursAs = ({ manifest: { name } }: PackageAt): Wanted => ({ on: name, ours: true });
 
 /** An import, by its path, of a file that'll be in another package: through an entry of that one. */
 const throughEntry = (ends: Ends, { was, file }: Goal, by: PackageAt): Decided => {
@@ -162,9 +160,10 @@ const isIndexs = (ends: Ends, { file, home }: Goal): boolean =>
 /** An import, by an entry's name, of names one file has. One of a third package is had through that one's entry, and one in a test through its own package's. */
 const ofFile = (ends: Ends, goal: Goal): Decided => {
   const { home } = goal;
-  if (home === undefined) return byPath(ends, goal);
   const isNear = home === ends.now || home === ends.was;
-  return isNear && !isIndexs(ends, goal) ? byPath(ends, goal) : throughEntry(ends, goal, home);
+  return home === undefined || (isNear && !isIndexs(ends, goal))
+    ? byPath(ends, goal)
+    : throughEntry(ends, goal, home);
 };
 
 const goalAt = (was: RepoPath, { moved, homeOf }: Among): Goal => {
