@@ -66,7 +66,8 @@ export const readOldSqlite = async (
   const apart = storeFolderSchema.parse(made);
   try {
     const [file, copy] = [join(folder, STORE_FILES.sqlite), join(apart, STORE_FILES.sqlite)];
-    await writeFile(copy, await readFile(file));
+    const contents = await readFile(file);
+    await writeFile(copy, contents);
     if (existsSync(`${file}-wal`)) await writeFile(`${copy}-wal`, await readFile(`${file}-wal`));
     const rows = await sqliteIn(apart).rowsAsWritten(V1_KINDS);
     return versionOnes(rows);

@@ -110,10 +110,8 @@ export const rebuildingIn = (folder: StoreFolder, rename: Rename = renameFile): 
       return text === null ? null : stepsOf(fileTextSchema.parse(new TextDecoder().decode(text)));
     },
     zips: async () => {
-      const [oldZip, newZip] = [
-        await readIfThere(fileIn(at, FILES.old)),
-        await readIfThere(fileIn(at, FILES.new)),
-      ];
+      const oldZip = await readIfThere(fileIn(at, FILES.old));
+      const newZip = await readIfThere(fileIn(at, FILES.new));
       return oldZip === null || newZip === null ? null : { oldZip, newZip };
     },
     write: async ({ oldZip, newZip, review, steps }) => {

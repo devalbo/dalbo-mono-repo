@@ -25,8 +25,10 @@ export const reviewHashSchema = defaultBranded(
 export type ReviewHash = Inferred<typeof reviewHashSchema>;
 
 /** A review's hash: the first 12 of `new.zip`'s SHA-256. */
-export const reviewHashOf = async (newZip: Uint8Array): Promise<ReviewHash> =>
-  reviewHashSchema.parse((await sha256Of(newZip)).slice(0, 12));
+export const reviewHashOf = async (newZip: Uint8Array): Promise<ReviewHash> => {
+  const hash = await sha256Of(newZip);
+  return reviewHashSchema.parse(hash.slice(0, 12));
+};
 
 /** The stores a rebuild takes, one a second run. */
 export const rebuiltStoreSchema = databaseStoreSchema;

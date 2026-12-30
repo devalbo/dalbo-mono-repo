@@ -32,13 +32,12 @@ export const manifestSchema = z.strictObject({
 export type Manifest = Inferred<typeof manifestSchema>;
 
 /** The SHA-256 of `bytes`, in hex. */
-export const sha256Of = async (bytes: Uint8Array): Promise<Sha256> =>
-  sha256Schema.parse(
-    Array.from(
-      new Uint8Array(await crypto.subtle.digest("SHA-256", new Uint8Array(bytes))),
-      (byte) => byte.toString(16).padStart(2, "0"),
-    ).join(""),
+export const sha256Of = async (bytes: Uint8Array): Promise<Sha256> => {
+  const digest = await crypto.subtle.digest("SHA-256", new Uint8Array(bytes));
+  return sha256Schema.parse(
+    Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join(""),
   );
+};
 
 /** A kind's file, with the rows it holds. */
 export interface Counted extends ZipFile {
@@ -51,13 +50,17 @@ export const manifestFileOf = async (
   repo: { readonly id: string | null; readonly name: string },
   version: Migration | undefined,
 ): Promise<ZipFile> => {
+  const all = await Promise.all(
+    files.map(async ({ name, rows, bytes }) => {
+      const hash = await sha256Of(bytes);
+      return { name, rows, sha256: hash };
+    }),
+  );
   const manifest = manifestSchema.parse({
     format: 1,
     repo,
     version,
-    files: await Promise.all(
-      files.map(async ({ name, rows, bytes }) => ({ name, rows, sha256: await sha256Of(bytes) })),
-    ),
+    files: all,
   });
   return {
     name: MANIFEST,
@@ -117,8 +120,8 @@ export const checkedZip = async (
   for (const { name, sha256 } of manifest.files) {
     const bytes = files.get(name);
     if (bytes === undefined) return refused(`${name} is in its manifest, and not in it`);
-    if ((await sha256Of(bytes)) !== sha256)
-      return refused(`${name} isn't the one its manifest names`);
+    const hash = await sha256Of(bytes);
+    if (hash !== sha256) return refused(`${name} isn't the one its manifest names`);
   }
   return { is: "checked", manifest, files };
 };
