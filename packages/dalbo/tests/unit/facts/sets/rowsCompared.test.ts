@@ -44,7 +44,8 @@ const ALIKE: Names = { sqlite: ["first"], evolu: ["first"], [JSONL_FS]: ["first"
 const rowOf = async (name: Named) => {
   const right = sliceAddedFact({ sliceName: name.replace("~", "") });
   const fact = name.startsWith("~") ? sliceAddedFact({ sliceName: "kept wrongly" }) : right;
-  return { id: await factId(right, AUTHOR), author: AUTHOR, fact };
+  const id = await factId(right, AUTHOR);
+  return { id, author: AUTHOR, fact };
 };
 
 const configuredAs = async (workspace: FilePath, held: Held, version: Migration | undefined) => {
@@ -78,12 +79,15 @@ const holding = async (names: Names): Promise<FilePath> => {
   const store = storeOf(workspace);
   const rows = (one: One) => Promise.all(names[one].map((name) => rowOf(name)));
   const sqlite = sqliteAs(sqliteFileSchema.parse(join(store, "dalbo-db.sqlite")), AUTHOR);
-  await sqlite.keep(await rows("sqlite"));
+  const all = await rows("sqlite");
+  await sqlite.keep(all);
   await sqlite[Symbol.asyncDispose]();
   const evolu = await evoluAlone(evoluFolderSchema.parse(join(store, "dalbo-db-evolu")), AUTHOR);
-  await evolu.keep(await rows("evolu"));
+  const evoluRows = await rows("evolu");
+  await evolu.keep(evoluRows);
   await evolu[Symbol.asyncDispose]();
-  const lines = (await rows(JSONL_FS)).map(({ id, author, fact }) => ({ ...fact, id, author }));
+  const jsonRows = await rows(JSONL_FS);
+  const lines = jsonRows.map(({ id, author, fact }) => ({ ...fact, id, author }));
   const days = join(logsOf(workspace), "days");
   await mkdir(days, { recursive: true });
   const text = lines.map((line) => `${JSON.stringify(line)}\n`).join("");
@@ -115,7 +119,10 @@ describe("every row, across the three stores", () => {
     });
 
     // Act, Assert
-    expect(await rowsCompared(workspace, AS_THEY_ARE)).toEqual({ is: "alike", rows: 2 });
+    await expect(rowsCompared(workspace, AS_THEY_ARE)).resolves.toStrictEqual({
+      is: "alike",
+      rows: 2,
+    });
   });
 
   it.each(STORES)("differs where %s keeps a field wrongly", async (one) => {
@@ -127,13 +134,13 @@ describe("every row, across the three stores", () => {
     const said = await rowsCompared(workspace, AS_THEY_ARE);
 
     // Assert
-    expect(told(said)).toEqual([[id, [...STORES]]]);
+    expect(told(said)).toStrictEqual([[id, [...STORES]]]);
     const shown = linesOf(said);
-    expect(shown.slice(0, 2)).toEqual([
+    expect(shown.slice(0, 2)).toStrictEqual([
       "the stores don't hold the same rows: 1 differs",
       `  ${id}`,
     ]);
-    expect(shown.filter((line) => line.includes("kept wrongly"))).toEqual([
+    expect(shown.filter((line) => line.includes("kept wrongly"))).toStrictEqual([
       expect.stringMatching(new RegExp(`^ {4}${one} +\\{"atTime":`, "u")),
     ]);
   });
@@ -144,9 +151,8 @@ describe("every row, across the three stores", () => {
     const { id } = await rowOf("first");
 
     // Act, Assert
-    expect(told(await rowsCompared(workspace, AS_THEY_ARE))).toEqual([
-      [id, STORES.filter((each) => each !== one)],
-    ]);
+    const compared = await rowsCompared(workspace, AS_THEY_ARE);
+    expect(told(compared)).toStrictEqual([[id, STORES.filter((each) => each !== one)]]);
   });
 });
 
@@ -164,9 +170,12 @@ describe("a scenario that ends with its stores apart", () => {
     const workspace = await holding(APART);
 
     // Act, Assert
-    expect(await rowsCompared(workspace, putIn(2))).toEqual({ is: "alike", rows: 1 });
-    expect(await rowsCompared(workspace, putIn(1))).toMatchObject({ is: "differ" });
-    expect(await rowsCompared(workspace, putIn(3))).toMatchObject({ is: "differ" });
+    await expect(rowsCompared(workspace, putIn(2))).resolves.toStrictEqual({
+      is: "alike",
+      rows: 1,
+    });
+    await expect(rowsCompared(workspace, putIn(1))).resolves.toMatchObject({ is: "differ" });
+    await expect(rowsCompared(workspace, putIn(3))).resolves.toMatchObject({ is: "differ" });
   });
 
   it("is still held to every row in two or more", async () => {
@@ -175,7 +184,8 @@ describe("a scenario that ends with its stores apart", () => {
     const { id } = await rowOf("first");
 
     // Act, Assert
-    expect(told(await rowsCompared(workspace, putIn(2)))).toEqual([[id, [...STORES]]]);
+    const compared = await rowsCompared(workspace, putIn(2));
+    expect(told(compared)).toStrictEqual([[id, [...STORES]]]);
   });
 });
 
@@ -191,24 +201,25 @@ describe("a store that isn't looked at", () => {
     };
 
     // Act, Assert
-    expect(await looked({ ...AS_THEY_ARE, broken: true })).toBe("broken-by-hand");
+    await expect(looked({ ...AS_THEY_ARE, broken: true })).resolves.toBe("broken-by-hand");
 
     // Arrange
     await configuredAs(workspace, "parity", VERSION_4.at(-1));
 
     // Act, Assert
-    expect(await looked(AS_THEY_ARE)).toBe("not-all-together");
+    await expect(looked(AS_THEY_ARE)).resolves.toBe("not-all-together");
 
     // Arrange
     await configuredAs(workspace, "trio", VERSION_3.at(-1));
 
     // Act, Assert
-    expect(await looked(AS_THEY_ARE)).toBe("not-current");
+    await expect(looked(AS_THEY_ARE)).resolves.toBe("not-current");
 
     // Arrange
     await configured(workspace);
 
     // Act, Assert
-    expect(told(await rowsCompared(workspace, AS_THEY_ARE))).toHaveLength(1);
+    const compared = await rowsCompared(workspace, AS_THEY_ARE);
+    expect(told(compared)).toHaveLength(1);
   });
 });

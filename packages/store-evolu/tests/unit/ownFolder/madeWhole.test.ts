@@ -6,11 +6,11 @@ import {
   filePathSchema,
   realClock,
 } from "dalbo-facts";
-import { chmod, mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
+import { chmod, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { freshFolder } from "#tests/helpers/evoluFolder.ts";
 import { describe, expect, it } from "vitest";
-import { evoluFileOf } from "#src/node/files.ts";
+import { evoluFileOf, thereWith } from "#src/node/files.ts";
 import { linkedAs, madeWhole, MAKING } from "#src/node/madeWhole.ts";
 import { openEvoluReader } from "#src/evoluReader.ts";
 import { DALBO_EVOLU, openEvoluStore } from "#src/evoluStore.ts";
@@ -61,13 +61,12 @@ describe("an author's database, made whole", () => {
       await made(VK7);
 
       // Assert
-      expect(await evoluFileOf(folder, VK7)).not.toBeNull();
-      expect(await making()).toEqual([]);
+      await expect(evoluFileOf(folder, VK7)).resolves.not.toBeNull();
+      await expect(making()).resolves.toStrictEqual([]);
       for (const secret of [join("authors", "cl-vk7.secret"), "group.secret"]) {
-        const [words, { mode }] = [
-          await readFile(join(folder, secret), "utf8"),
-          await stat(join(folder, secret)),
-        ];
+        const file = await readFile(join(folder, secret), "utf8");
+        const stats = await stat(join(folder, secret));
+        const [words, { mode }] = [file, stats];
         expect(words).toHaveLength(43);
         expect(mode % 0o1000).toBe(0o600);
       }
@@ -76,7 +75,7 @@ describe("an author's database, made whole", () => {
       const reader = await openEvoluReader(DALBO_EVOLU, { folder, author: VK7 });
 
       // Assert
-      expect(await reader.list("sliceAdded")).toEqual([]);
+      await expect(reader.list("sliceAdded")).resolves.toStrictEqual([]);
       await reader[Symbol.asyncDispose]();
     },
   );
@@ -94,7 +93,7 @@ describe("an author's database, made whole beside another author's", () => {
       const second = await opened(VK7);
 
       // Act, Assert
-      expect(await second.write([sliceAddedFact()])).toMatchObject({ written: 1 });
+      await expect(second.write([sliceAddedFact()])).resolves.toMatchObject({ written: 1 });
       await second[Symbol.asyncDispose]();
       await first[Symbol.asyncDispose]();
 
@@ -102,7 +101,7 @@ describe("an author's database, made whole beside another author's", () => {
       const reader = await openEvoluReader(DALBO_EVOLU, { folder, author: VK7 });
 
       // Assert
-      expect(await reader.list("sliceAdded")).toHaveLength(1);
+      await expect(reader.list("sliceAdded")).resolves.toHaveLength(1);
       await reader[Symbol.asyncDispose]();
     },
   );
@@ -123,8 +122,8 @@ describe("an author's database, made again or not at all", () => {
       await made(CL);
 
       // Assert
-      expect(await readdir(folder, { recursive: true })).toEqual(before);
-      expect(await readFile(join(folder, "group.secret"), "utf8")).toBe(secret);
+      await expect(readdir(folder, { recursive: true })).resolves.toStrictEqual(before);
+      await expect(readFile(join(folder, "group.secret"), "utf8")).resolves.toBe(secret);
     },
   );
 
@@ -140,9 +139,30 @@ describe("an author's database, made again or not at all", () => {
       // Act, Assert
       await expect(made(CL)).rejects.toThrow(/EACCES/u);
       await chmod(join(folder, "authors"), 0o700);
-      expect(await making()).toEqual([]);
+      await expect(making()).resolves.toStrictEqual([]);
     },
   );
+});
+
+describe("an author's secrets, left by a start killed before its database was there", () => {
+  it("are kept, and the database is made", { tags: ["test-id:U-EVOLU-MADE-09"] }, async () => {
+    // Arrange
+    const { folder, made, making } = given();
+    await made(CL);
+    const secret = await readFile(join(folder, "group.secret"), "utf8");
+    const file = await evoluFileOf(folder, CL);
+    const database = await thereWith(folder, file);
+    await Promise.all(database.map((each) => rm(each)));
+
+    // Act
+    await made(CL);
+
+    // Assert
+    expect(database).not.toHaveLength(0);
+    await expect(evoluFileOf(folder, CL)).resolves.not.toBeNull();
+    await expect(readFile(join(folder, "group.secret"), "utf8")).resolves.toBe(secret);
+    await expect(making()).resolves.toStrictEqual([]);
+  });
 });
 
 describe("what's made, given its name", () => {
@@ -163,7 +183,7 @@ describe("what's made, given its name", () => {
       await linkedAs(mine, theirs);
 
       // Assert
-      expect(await readFile(theirs, "utf8")).toBe("theirs");
+      await expect(readFile(theirs, "utf8")).resolves.toBe("theirs");
 
       // Act, Assert
       await expect(linkedAs(at("none"), at("new"))).rejects.toThrow(/ENOENT/u);
@@ -184,7 +204,7 @@ describe("a making folder left", () => {
       await made(VK7);
 
       // Assert
-      expect(await making()).toEqual([]);
+      await expect(making()).resolves.toStrictEqual([]);
 
       // Arrange
       await leave("making-cl-vk7-999999-b2");
@@ -193,7 +213,7 @@ describe("a making folder left", () => {
       await made(VK7);
 
       // Assert
-      expect(await making()).toEqual([]);
+      await expect(making()).resolves.toStrictEqual([]);
     },
   );
 });
@@ -218,7 +238,7 @@ describe("a making folder that isn't left over", () => {
       const found = await making();
 
       // Assert
-      expect(found.toSorted()).toEqual(left.toSorted());
+      expect(found.toSorted()).toStrictEqual(left.toSorted());
     },
   );
 });
@@ -236,8 +256,8 @@ describe("a secret an older dalbo left empty (C17)", () => {
 
       // Act, Assert
       await expect(made(CL)).rejects.toThrow(`${file} holds no whole secret`);
-      expect(await readFile(file, "utf8")).toBe("");
-      expect(await making()).toEqual([]);
+      await expect(readFile(file, "utf8")).resolves.toBe("");
+      await expect(making()).resolves.toStrictEqual([]);
     },
   );
 });

@@ -59,8 +59,8 @@ describe("where each check runs", () => {
     const gone = GIVEN.map((check) => `runs-elsewhere ${check} facts gone`);
 
     // Act, Assert
-    expect(saidOf(changed(FACTS, 'tags: ["library"]', "tags: []"))).toEqual(gone);
-    expect(saidOf(without(FACTS))).toEqual(gone);
+    expect(saidOf(changed(FACTS, 'tags: ["library"]', "tags: []"))).toStrictEqual(gone);
+    expect(saidOf(without(FACTS))).toStrictEqual(gone);
   });
 
   it("has lost one a package excludes", () => {
@@ -68,7 +68,7 @@ describe("where each check runs", () => {
     const text = `${ourText(FACTS)}workspace:\n  inheritedTasks:\n    exclude: ["lint"]\n`;
 
     // Act, Assert
-    expect(saidOf({ ...OURS, [FACTS]: text })).toEqual(["runs-elsewhere lint facts gone"]);
+    expect(saidOf({ ...OURS, [FACTS]: text })).toStrictEqual(["runs-elsewhere lint facts gone"]);
   });
 
   it("has lost those a package no longer includes", () => {
@@ -76,7 +76,7 @@ describe("where each check runs", () => {
     const text = `${ourText(FACTS)}workspace:\n  inheritedTasks:\n    include: ["lint"]\n`;
 
     // Act, Assert
-    expect(saidOf({ ...OURS, [FACTS]: text })).toEqual(
+    expect(saidOf({ ...OURS, [FACTS]: text })).toStrictEqual(
       GIVEN.filter((check) => check !== "lint").map(
         (check) => `runs-elsewhere ${check} facts gone`,
       ),
@@ -87,7 +87,7 @@ describe("where each check runs", () => {
 describe("where each check runs, by its file", () => {
   it("has a new one where a package has a tag more, a task more, or excludes one no longer", () => {
     // Act, Assert
-    expect(saidOf(changed(FACTS, '["library"]', '["library", "property"]'))).toEqual([
+    expect(saidOf(changed(FACTS, '["library"]', '["library", "property"]'))).toStrictEqual([
       "runs-elsewhere property facts new",
     ]);
 
@@ -95,8 +95,10 @@ describe("where each check runs, by its file", () => {
     const text = `${ourText(FACTS)}tasks:\n  test-tags:\n    command: "vitest"\n`;
 
     // Act, Assert
-    expect(saidOf({ ...OURS, [FACTS]: text })).toEqual(["runs-elsewhere test-tags facts new"]);
-    expect(saidOf(changed("packages/store-tests/moon.yml", ', "quick-unit"', ""))).toEqual([
+    expect(saidOf({ ...OURS, [FACTS]: text })).toStrictEqual([
+      "runs-elsewhere test-tags facts new",
+    ]);
+    expect(saidOf(changed("packages/store-tests/moon.yml", ', "quick-unit"', ""))).toStrictEqual([
       "runs-elsewhere quick-unit store-tests new",
     ]);
   });
@@ -106,13 +108,15 @@ describe("where each check runs, by its file", () => {
     const files = { ...OURS, "packages/planted/moon.yml": 'tags: ["library"]\nlayer: "library"\n' };
 
     // Act, Assert
-    expect(saidOf(files)).toEqual(GIVEN.map((check) => `runs-elsewhere ${check} planted new`));
+    expect(saidOf(files)).toStrictEqual(
+      GIVEN.map((check) => `runs-elsewhere ${check} planted new`),
+    );
 
     // Arrange
     const root = changed("moon.yml", "\ntasks:\n", '\ntasks:\n  coverage:\n    command: "a"\n');
 
     // Act, Assert
-    expect(saidOf(root)).toEqual(["runs-elsewhere coverage root new"]);
+    expect(saidOf(root)).toStrictEqual(["runs-elsewhere coverage root new"]);
   });
 });
 
@@ -122,7 +126,7 @@ describe("where each check runs, held to dev-checks.json", () => {
     const files = kept({ ...KEPT, "test-tags": ["dalbo", "facts"] });
 
     // Act, Assert
-    expect(saidOf(files)).toEqual(["runs-elsewhere test-tags facts gone"]);
+    expect(saidOf(files)).toStrictEqual(["runs-elsewhere test-tags facts gone"]);
   });
 
   it("is all new where dev-checks.json says nothing", () => {
@@ -151,7 +155,7 @@ describe("a check that runs in no package", () => {
     const files = changed(DALBO, 'tags: ["tool", "property"]', 'tags: ["tool"]');
 
     // Act, Assert
-    expect(saidOf({ ...files, "dev-checks.json": JSON.stringify(rest) })).toEqual([
+    expect(saidOf({ ...files, "dev-checks.json": JSON.stringify(rest) })).toStrictEqual([
       "no-task property",
     ]);
   });
@@ -165,7 +169,7 @@ describe("a check that runs in no package", () => {
     );
 
     // Act, Assert
-    expect(saidOf(files)).toEqual(["no-task sizes", "runs-elsewhere sizes root gone"]);
+    expect(saidOf(files)).toStrictEqual(["no-task sizes", "runs-elsewhere sizes root gone"]);
   });
 });
 
@@ -254,7 +258,7 @@ describe("a task every package is given, turned to nothing where it's shared", (
     const own = `${ourText(FACTS)}tasks:\n  lint:\n    command: "noop now"\n`;
 
     // Act, Assert
-    expect(saidOf({ ...OURS, [FACTS]: own })).toEqual(["runs-elsewhere lint facts gone"]);
+    expect(saidOf({ ...OURS, [FACTS]: own })).toStrictEqual(["runs-elsewhere lint facts gone"]);
   });
 });
 

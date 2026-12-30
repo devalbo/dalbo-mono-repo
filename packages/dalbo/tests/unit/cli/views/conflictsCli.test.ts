@@ -51,7 +51,7 @@ describe("which slices are tried", () => {
     const asked = slicesToTry(FACTS, none);
 
     // Assert
-    expect(asked).toEqual({
+    expect(asked).toStrictEqual({
       success: true,
       data: [
         { slice: "slice-003", branch: "slice-003-its-own" },
@@ -69,7 +69,7 @@ describe("which slices are tried", () => {
     const asked = slicesToTry(FACTS, slices);
 
     // Assert
-    expect(asked).toEqual({
+    expect(asked).toStrictEqual({
       success: true,
       data: [
         { slice: "slice-005", branch: "slice-005-its-own" },
@@ -116,7 +116,7 @@ describe("dalbo view conflicts", () => {
     const ran = await cli(fake, "view", "conflicts", "slice-009");
 
     // Assert
-    expect(ran).toEqual({
+    expect(ran).toStrictEqual({
       code: 2,
       printed: [
         "dalbo: SLICE_NOT_FOUND: no slice slice-009\n  pnpm dalbo slices lists those there are",

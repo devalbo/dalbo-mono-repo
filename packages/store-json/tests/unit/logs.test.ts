@@ -54,7 +54,7 @@ describe("logOf, the log a row goes in (Design 2)", () => {
     const logs = new Set(KIND_NAMES.map((kind) => logOf(placedSchema.parse(lined(kind)))));
 
     // Assert
-    expect([...logs].toSorted()).toEqual([
+    expect([...logs].toSorted()).toStrictEqual([
       "agents/agents.log.jsonl",
       "candidates/2026-12-14.log.jsonl",
       "days/2026-12-14.log.jsonl",
@@ -85,7 +85,7 @@ describe("lineOf, a row's line, read back (Design 2)", () => {
     for (const raw of [fullRawOf(kind), emptyRawOf(kind)]) {
       const row = { type: kind, id: ID, author: "cl-vk7", ...KINDS[kind].parse(raw) };
       const read = readLog(lineOf(row));
-      expect(read).toEqual({
+      expect(read).toStrictEqual({
         rows: [{ line: 1, row }],
         length: lineOf(row).length,
         torn: null,
@@ -106,7 +106,7 @@ describe("lineOf, a row's line, read back (Design 2)", () => {
 describe("readLog, a log's text (Design 3)", () => {
   it("reads an empty log as nothing, whole", () => {
     // Act, Assert
-    expect(readLog(text(""))).toEqual({ rows: [], length: 0, torn: null, bad: null });
+    expect(readLog(text(""))).toStrictEqual({ rows: [], length: 0, torn: null, bad: null });
   });
 
   it("cuts a torn last line, counting its bytes, and keeps the rest", () => {
@@ -114,12 +114,12 @@ describe("readLog, a log's text (Design 3)", () => {
     const read = readLog(text('{"a":1}\n{"b":"é'));
 
     // Assert
-    expect(read.rows).toEqual([{ line: 1, row: { a: 1 } }]);
-    expect(read.torn).toEqual({ keep: 8, dropped: 8 });
+    expect(read.rows).toStrictEqual([{ line: 1, row: { a: 1 } }]);
+    expect(read.torn).toStrictEqual({ keep: 8, dropped: 8 });
     expect(read).toHaveLength(8);
 
     // Act, Assert
-    expect(readLog(text('{"b":"é')).torn).toEqual({ keep: 0, dropped: 8 });
+    expect(readLog(text('{"b":"é')).torn).toStrictEqual({ keep: 0, dropped: 8 });
   });
 
   it("names a whole line that isn't JSON by its number, never dropping it", () => {
@@ -127,7 +127,7 @@ describe("readLog, a log's text (Design 3)", () => {
     const read = readLog(text('{"a":1}\n<<<<<<< HEAD\n{"b":2}\n'));
 
     // Assert
-    expect(read.rows).toEqual([{ line: 1, row: { a: 1 } }]);
+    expect(read.rows).toStrictEqual([{ line: 1, row: { a: 1 } }]);
     expect(read.bad?.line).toBe(2);
     expect(read.bad?.why).toMatch(/^not JSON: SyntaxError: /u);
   });

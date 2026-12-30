@@ -48,7 +48,7 @@ describe("a start's steps, run", () => {
     const done = await startedWith(null);
 
     // Assert
-    expect(done).toEqual({
+    expect(done).toStrictEqual({
       is: "stopped",
       at: "write-plan",
       said: "no text for docs/dalbo/plans/slice-044-start.md",
@@ -60,6 +60,6 @@ describe("a start's steps, run", () => {
     const done = await startedWith(fileTextSchema.parse("# slice-044"));
 
     // Assert
-    expect(done).toEqual({ is: "stopped", at: "branch", said: "git ended 3" });
+    expect(done).toStrictEqual({ is: "stopped", at: "branch", said: "git ended 3" });
   });
 });

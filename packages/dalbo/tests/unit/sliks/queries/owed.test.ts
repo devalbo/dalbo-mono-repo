@@ -27,7 +27,7 @@ const REQUEST = request("A", "cl-vk7", 1, 0, ["cl-rv1"]);
 describe("owed, a request seen and not answered (OWED-01)", () => {
   it("owes a request the agent has seen", () => {
     // Act, Assert
-    expect(numbers(rowsOf(REQUEST, seen("A", "cl-rv1", 1)))).toEqual(["cl-vk7/1"]);
+    expect(numbers(rowsOf(REQUEST, seen("A", "cl-rv1", 1)))).toStrictEqual(["cl-vk7/1"]);
   });
 
   it("owes nothing once the agent answers it, an re of its own", () => {
@@ -37,7 +37,7 @@ describe("owed, a request seen and not answered (OWED-01)", () => {
     // Act, Assert
     expect(
       numbers(rowsOf(REQUEST, seen("A", "cl-rv1", 1), answer, relates("B", "A", "re", 2))),
-    ).toEqual([]);
+    ).toStrictEqual([]);
   });
 
   it("owes nothing once the agent declines it", () => {
@@ -45,12 +45,12 @@ describe("owed, a request seen and not answered (OWED-01)", () => {
     const declined = labelled("A", "cl-rv1", "declined", "not mine", 2);
 
     // Act, Assert
-    expect(numbers(rowsOf(REQUEST, seen("A", "cl-rv1", 1), declined))).toEqual([]);
+    expect(numbers(rowsOf(REQUEST, seen("A", "cl-rv1", 1), declined))).toStrictEqual([]);
   });
 
   it("gives each owed one's writer, number, time, first line and no response", () => {
     // Act, Assert
-    expect(owed(rowsOf(REQUEST, seen("A", "cl-rv1", 1)), RV1)).toEqual([
+    expect(owed(rowsOf(REQUEST, seen("A", "cl-rv1", 1)), RV1)).toStrictEqual([
       {
         writer: VK7,
         number: 1,
@@ -71,7 +71,7 @@ describe("owed, accepted and questioned stay owed (OWED-02)", () => {
     const said = labelled("A", "cl-rv1", label, because, 2);
 
     // Act, Assert
-    expect(owed(rowsOf(REQUEST, seen("A", "cl-rv1", 1), said), RV1)[0]?.response).toEqual({
+    expect(owed(rowsOf(REQUEST, seen("A", "cl-rv1", 1), said), RV1)[0]?.response).toStrictEqual({
       label,
       because,
     });
@@ -88,7 +88,7 @@ describe("owed, only an re by the agent answers (OWED-03)", () => {
       // Act, Assert
       expect(
         numbers(rowsOf(REQUEST, seen("A", "cl-rv1", 1), more, relates("B", "A", relation, 2))),
-      ).toEqual(["cl-vk7/1"]);
+      ).toStrictEqual(["cl-vk7/1"]);
     },
   );
 
@@ -99,7 +99,7 @@ describe("owed, only an re by the agent answers (OWED-03)", () => {
     // Act, Assert
     expect(
       numbers(rowsOf(REQUEST, seen("A", "cl-rv1", 1), theirs, relates("B", "A", "re", 2))),
-    ).toEqual(["cl-vk7/1"]);
+    ).toStrictEqual(["cl-vk7/1"]);
   });
 
   it("never owes one the agent answered before seeing it", () => {
@@ -109,7 +109,7 @@ describe("owed, only an re by the agent answers (OWED-03)", () => {
     // Act, Assert
     expect(
       numbers(rowsOf(REQUEST, answer, relates("B", "A", "re", 1), seen("A", "cl-rv1", 2))),
-    ).toEqual([]);
+    ).toStrictEqual([]);
   });
 });
 
@@ -120,15 +120,15 @@ describe("owed, a superseded request (OWED-04)", () => {
     const rows = [REQUEST, seen("A", "cl-rv1", 1), newer, relates("B", "A", "supersedes", 2)];
 
     // Act, Assert
-    expect(numbers(rowsOf(...rows))).toEqual([]);
-    expect(numbers(rowsOf(...rows, seen("B", "cl-rv1", 3)))).toEqual(["cl-vk7/2"]);
+    expect(numbers(rowsOf(...rows))).toStrictEqual([]);
+    expect(numbers(rowsOf(...rows, seen("B", "cl-rv1", 3)))).toStrictEqual(["cl-vk7/2"]);
   });
 });
 
 describe("owed, never from unseen, a group, or what isn't a request (OWED-06)", () => {
   it("owes nothing for a request unseen", () => {
     // Act, Assert
-    expect(numbers(rowsOf(REQUEST))).toEqual([]);
+    expect(numbers(rowsOf(REQUEST))).toStrictEqual([]);
   });
 
   it("owes nothing for a group message, nor for one that isn't a request", () => {
@@ -138,7 +138,7 @@ describe("owed, never from unseen, a group, or what isn't a request (OWED-06)", 
     const rows = rowsOf(group, plain, seen("B", "cl-rv1", 2), seen("C", "cl-rv1", 2));
 
     // Act, Assert
-    expect(numbers(rows)).toEqual([]);
+    expect(numbers(rows)).toStrictEqual([]);
   });
 
   it("owes nothing for a note to nobody, though it were labelled a request", () => {
@@ -146,7 +146,7 @@ describe("owed, never from unseen, a group, or what isn't a request (OWED-06)", 
     const note = [...message("B", "cl-vk7", 2, 1, []), asRequest("B", "cl-vk7", 1)];
 
     // Act, Assert
-    expect(numbers(rowsOf(note, seen("B", "cl-rv1", 2)))).toEqual([]);
+    expect(numbers(rowsOf(note, seen("B", "cl-rv1", 2)))).toStrictEqual([]);
   });
 
   it("owes another agent's requests to that agent alone, oldest first", () => {
@@ -156,6 +156,6 @@ describe("owed, never from unseen, a group, or what isn't a request (OWED-06)", 
     const rows = rowsOf(REQUEST, toAlbo, later, seen("C", "cl-albo1", 3), seen("B", "cl-albo1", 4));
 
     // Act, Assert
-    expect(numbersFor(ALBO1, rows)).toEqual(["cl-vk7/2", "cl-rv1/1"]);
+    expect(numbersFor(ALBO1, rows)).toStrictEqual(["cl-vk7/2", "cl-rv1/1"]);
   });
 });

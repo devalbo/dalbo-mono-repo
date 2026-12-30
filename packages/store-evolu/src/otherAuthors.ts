@@ -10,6 +10,9 @@ export const otherAuthorsIn = <S extends FactSchemas<S>>(
   folder: EvoluFolder,
   runner: Agent,
 ): OtherAuthors<S> => ({
-  now: async () => (await evoluAuthorsIn(folder)).filter((author) => author !== runner),
+  now: async () => {
+    const authors = await evoluAuthorsIn(folder);
+    return authors.filter((author) => author !== runner);
+  },
   opened: (author) => openEvoluReader(schema, { folder, author }),
 });

@@ -10,7 +10,7 @@ const REGENERATE = "run `pnpm --filter dalbo schemas:generate`";
 describe("the kinds' files (slice-003a2a, V24)", () => {
   it("are a JSON Schema a kind, and no other", () => {
     // Act, Assert
-    expect(readdirSync(join(PACKAGE, KIND_SCHEMAS_FOLDER)).toSorted(), REGENERATE).toEqual(
+    expect(readdirSync(join(PACKAGE, KIND_SCHEMAS_FOLDER)).toSorted(), REGENERATE).toStrictEqual(
       ROW_KINDS.map((kind) => `${kind}.schema.json`).toSorted(),
     );
   });
@@ -20,7 +20,7 @@ describe("the kinds' files (slice-003a2a, V24)", () => {
     const file = readFileSync(join(PACKAGE, kindSchemaFileOf(kind)), "utf8");
 
     // Assert
-    expect(JSON.parse(file), `${kindSchemaFileOf(kind)} differs: ${REGENERATE}`).toEqual(
+    expect(JSON.parse(file), `${kindSchemaFileOf(kind)} differs: ${REGENERATE}`).toStrictEqual(
       kindJsonSchema(kind),
     );
   });

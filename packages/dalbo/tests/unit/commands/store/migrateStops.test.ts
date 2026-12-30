@@ -34,7 +34,8 @@ const unfinishing = (
 
 /** A second run of sqlite, stopped at `stop`: the fake, and the hash reviewed. */
 const stoppedAt = async (stop: Stop) => {
-  const fake = rebuildFake(await oldRows(), "parity", { rebuild: { stop } });
+  const old = await oldRows();
+  const fake = rebuildFake(old, "parity", { rebuild: { stop } });
   const hash = await reviewed(fake);
   await expect(migrating(fake, "sqlite", "--reviewed", hash)).rejects.toThrow("the power went");
   return { fake, hash };
@@ -58,10 +59,11 @@ describe("G11: a second run stopped partway, then finished", () => {
       // Act, Assert
       for (const words of [["slices"], ["init"], ["facts", "copy"]]) {
         const done = await cli(fake, ...words);
-        expect([done.code, done.printed.join("\n")]).toEqual([2, partwayWords(hash)]);
+        expect([done.code, done.printed.join("\n")]).toStrictEqual([2, partwayWords(hash)]);
       }
       for (const [store, more] of unfinishing(hash)) {
-        expect((await migrating(fake, store, ...more)).words).toBe(partwayWords(hash));
+        const refused = await migrating(fake, store, ...more);
+        expect(refused.words).toBe(partwayWords(hash));
       }
 
       // Act
@@ -89,8 +91,7 @@ describe("G11: a finishing run refused", () => {
     const { fake } = await stoppedAt("in");
 
     // Act, Assert
-    expect((await migrating(fake, "sqlite", "--reviewed", ANOTHERS_HASH)).words).toMatch(
-      /^dalbo: MIGRATE_NOT_REVIEWED: /u,
-    );
+    const done = await migrating(fake, "sqlite", "--reviewed", ANOTHERS_HASH);
+    expect(done.words).toMatch(/^dalbo: MIGRATE_NOT_REVIEWED: /u);
   });
 });

@@ -43,7 +43,7 @@ describe("a test that's there still", () => {
     const compared = compare([inFile(FILE, before)], [inFile(FILE, after)]);
 
     // Assert
-    expect(compared).toEqual({
+    expect(compared).toStrictEqual({
       ...NOTHING,
       weaker: [{ was: { file: FILE, test: before }, now: { file: FILE, test: after } }],
     });
@@ -57,7 +57,7 @@ describe("a test that's there still", () => {
     const compared = compare([inFile(FILE, before)], [inFile(FILE, after)]);
 
     // Assert
-    expect(compared).toEqual(NOTHING);
+    expect(compared).toStrictEqual(NOTHING);
   });
 
   it("is moved and weaker both, from integration/ to stress/, and nothing is fewer", () => {
@@ -69,7 +69,7 @@ describe("a test that's there still", () => {
     const compared = compare([inFile(FILE, was)], [inFile(STRESS, now)]);
 
     // Assert
-    expect(compared).toEqual({
+    expect(compared).toStrictEqual({
       ...NOTHING,
       moved: 1,
       weaker: [{ was: { file: FILE, test: was }, now: { file: STRESS, test: now } }],
@@ -91,8 +91,8 @@ describe("two tests of one name", () => {
     const compared = compare(was, [inFile(FILE, left)]);
 
     // Assert
-    expect(compared.gone).toEqual([inFile(FILE, gone)]);
-    expect(compared.weaker).toEqual([]);
+    expect(compared.gone).toStrictEqual([inFile(FILE, gone)]);
+    expect(compared.weaker).toStrictEqual([]);
   });
 
   it("moved to two files are paired with their like, not by which file comes first", () => {
@@ -104,7 +104,7 @@ describe("two tests of one name", () => {
     const compared = compare(was, now);
 
     // Assert
-    expect(compared).toEqual({ ...NOTHING, moved: 2 });
+    expect(compared).toStrictEqual({ ...NOTHING, moved: 2 });
   });
 });
 
@@ -118,11 +118,11 @@ describe("tests of one name moved, none alike", () => {
     const compared = compare(was, [inFile(FILE, later), inFile(OTHER, last)]);
 
     // Assert
-    expect(compared.weaker.map(({ was: { file }, now }) => [file, now.file])).toEqual([
+    expect(compared.weaker.map(({ was: { file }, now }) => [file, now.file])).toStrictEqual([
       [FIRST, FILE],
       [SECOND, OTHER],
     ]);
-    expect(compared.gone).toEqual([inFile(THIRD, check)]);
+    expect(compared.gone).toStrictEqual([inFile(THIRD, check)]);
   });
 
   it("moved with none alike are paired by file", () => {
@@ -135,6 +135,6 @@ describe("tests of one name moved, none alike", () => {
 
     // Assert
     expect(moved).toBe(2);
-    expect(weaker.map(({ now }) => now.file).toSorted()).toEqual([OTHER, STRESS].toSorted());
+    expect(weaker.map(({ now }) => now.file).toSorted()).toStrictEqual([OTHER, STRESS].toSorted());
   });
 });

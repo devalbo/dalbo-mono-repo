@@ -56,7 +56,7 @@ describe("the pending files the secrets check reads", () => {
     const given = await pendingGiven(ports, [at("/p/a.jsonl"), at("/p/a.jsonl.waiting-1-x")]);
 
     // Assert
-    expect(given).toEqual([
+    expect(given).toStrictEqual([
       { file: "/p/a.jsonl", text: "1" },
       { file: "/p/a.jsonl.waiting-1-x", text: "2" },
       { file: "/p/a.jsonl.writing-2-y", text: "3" },
@@ -71,7 +71,7 @@ describe("the pending files the secrets check reads", () => {
     const given = await pendingGiven(ports, [at("a.jsonl")]);
 
     // Assert
-    expect(given).toEqual([{ file: "a.jsonl.waiting-1-x", text: "2" }]);
+    expect(given).toStrictEqual([{ file: "a.jsonl.waiting-1-x", text: "2" }]);
   });
 });
 
@@ -84,7 +84,7 @@ describe("a pending file that can't be read", () => {
     const given = await pendingGiven(ports, [at("/p/a.jsonl"), at("/p/b.jsonl")]);
 
     // Assert
-    expect(given).toEqual([
+    expect(given).toStrictEqual([
       { file: "/p/b.jsonl", text: null },
       { file: "/p/a.jsonl", text: null },
     ]);
@@ -100,7 +100,7 @@ describe("the pending files, one gone since they were listed", () => {
     const given = await pendingGiven(ports, [at("/p/a.jsonl")]);
 
     // Assert
-    expect(given).toEqual([{ file: "/p/a.jsonl", text: "1" }]);
+    expect(given).toStrictEqual([{ file: "/p/a.jsonl", text: "1" }]);
     expect(lists()).toBe(2);
   });
 

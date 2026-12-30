@@ -35,7 +35,7 @@ describe("SQLite's older dalbo's rows rewritten in place (slice-012c, R8)", () =
     const read = await checkedRowsIn(keptIn(folder));
 
     // Assert
-    expect(read.map(({ type, id }) => `${type} ${id}`).toSorted()).toEqual(
+    expect(read.map(({ type, id }) => `${type} ${id}`).toSorted()).toStrictEqual(
       OLD_MESSAGES.map(({ type, id }) => `${type} ${id}`).toSorted(),
     );
   });
@@ -50,9 +50,9 @@ describe("SQLite's older dalbo's rows rewritten in place (slice-012c, R8)", () =
     const up = await broughtUp(folder, "sqlite");
 
     // Assert
-    expect(up).toEqual({ authors: [], ids: expected.ids });
+    expect(up).toStrictEqual({ authors: [], ids: expected.ids });
     const held = await checkedRowsIn(keptIn(folder));
-    expect(held.map(({ id }) => id).toSorted()).toEqual(
+    expect(held.map(({ id }) => id).toSorted()).toStrictEqual(
       expected.written.map(({ id }) => id).toSorted(),
     );
   });
@@ -77,7 +77,8 @@ describe("SQLite's rewrite, run again or refused (slice-012c, R8)", () => {
     await broughtUp(folder, "sqlite");
 
     // Act, Assert
-    expect((await broughtUp(folder, "sqlite")).ids.size).toBe(0);
+    const outcome = await broughtUp(folder, "sqlite");
+    expect(outcome.ids.size).toBe(0);
   });
 
   it("keeps the old rows when a rewritten one is refused: one transaction, all or none", async () => {
@@ -95,7 +96,7 @@ describe("SQLite's rewrite, run again or refused (slice-012c, R8)", () => {
 
     // Act, Assert
     await expect(store.rewrite([oldIdOf("A")], [relation])).rejects.toThrow(/refused by the test/u);
-    expect(await store.list("slikWritten")).toHaveLength(1);
+    await expect(store.list("slikWritten")).resolves.toHaveLength(1);
     await store[Symbol.asyncDispose]();
   });
 });

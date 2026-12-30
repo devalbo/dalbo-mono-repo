@@ -8,7 +8,7 @@ describe("the lists the types of a lock and a database's store come from (slice-
     const locks = heldLockSchema.options;
 
     // Assert
-    expect(locks).toEqual(["folder", "sqlite", "pages"]);
+    expect(locks).toStrictEqual(["folder", "sqlite", "pages"]);
   });
 
   it("names every store that's a database, never the repo's own files", () => {
@@ -16,6 +16,6 @@ describe("the lists the types of a lock and a database's store come from (slice-
     const stores = databaseStoreSchema.options;
 
     // Assert
-    expect(stores).toEqual(["sqlite", "evolu"]);
+    expect(stores).toStrictEqual(["sqlite", "evolu"]);
   });
 });

@@ -51,14 +51,17 @@ describe("a start by hand and by --in", () => {
   ])("end the same, from %s", async (_from, given) => {
     // Arrange
     const files = { "/repo/plans/new.md": PLAN };
-    const [hand, into] = [await world({ files }), await world({ files })];
+    const hand = await world({ files });
+    const into = await world({ files });
 
     // Act
-    ok(await byHand(hand, given));
-    ok(await byIn(into, given));
+    const first = await byHand(hand, given);
+    ok(first);
+    const by = await byIn(into, given);
+    ok(by);
 
     // Assert
-    expect(endOf(into)).toEqual(endOf(hand));
+    expect(endOf(into)).toStrictEqual(endOf(hand));
     expect(endOf(into).steps).toHaveLength(3);
     expect(endOf(into).states).toMatchObject([
       { sliceState: "planned" },
@@ -69,14 +72,17 @@ describe("a start by hand and by --in", () => {
   it("end the same for a part, from its parent's branch, its own made already or not", async () => {
     // Arrange
     for (const made of [false, true]) {
-      const [hand, into] = [await partIn(made), await partIn(made)];
+      const hand = await partIn(made);
+      const into = await partIn(made);
 
       // Act
-      ok(await purposeByHand(hand, PART, BRANCH));
-      ok(await purposeIn(into, PART));
+      const first = await purposeByHand(hand, PART, BRANCH);
+      ok(first);
+      const purpose = await purposeIn(into, PART);
+      ok(purpose);
 
       // Assert
-      expect(endOf(into)).toEqual(endOf(hand));
+      expect(endOf(into)).toStrictEqual(endOf(hand));
     }
   });
 });
@@ -84,9 +90,12 @@ describe("a start by hand and by --in", () => {
 describe("the two ways compared", () => {
   it("is seen to differ, by a step left out and by a row changed", async () => {
     // Arrange
-    const [hand, into] = [await world(), await world()];
-    ok(await byHand(hand));
-    ok(await byIn(into));
+    const hand = await world();
+    const into = await world();
+    const first = await byHand(hand);
+    ok(first);
+    const by = await byIn(into);
+    ok(by);
 
     // Act
     const end = endOf(into);
@@ -94,8 +103,10 @@ describe("the two ways compared", () => {
     const states = end.states.map((row) => ({ ...row, note: "another" }));
 
     // Assert
-    expect({ ...end, steps: fewer }).not.toEqual(endOf(hand));
-    expect({ ...end, states }).not.toEqual(endOf(hand));
+    const other = endOf(hand);
+    expect(end).toStrictEqual(other);
+    expect({ ...end, steps: fewer }).not.toStrictEqual(other);
+    expect({ ...end, states }).not.toStrictEqual(other);
   });
 });
 
@@ -111,15 +122,22 @@ describe("a start by --in, stopped and run again as typed", () => {
     ["unmark-folder", ["git", "worktree", "unlock"], [grown]],
   ])("ends the same, stopped at %s, main moved on or not", async (at, words, since) => {
     // Arrange
-    const [whole, still, moved] = [await world(), await world(), await world()];
-    ok(await byIn(whole));
+    const whole = await world();
+    const still = await world();
+    const moved = await world();
+    const by = await byIn(whole);
+    ok(by);
     still.git.failAt(...words);
     moved.git.failAt(...words);
 
     // Act
-    const stops = [await byIn(still), await byIn(moved)];
+    const stillStopped = await byIn(still);
+    const movedStopped = await byIn(moved);
+    const stops = [stillStopped, movedStopped];
     for (const files of since) moved.git.grow(MAIN, files);
-    const agains = [await byIn(still), await byIn(moved)];
+    const stillAgain = await byIn(still);
+    const movedAgain = await byIn(moved);
+    const agains = [stillAgain, movedAgain];
 
     // Assert
     expect(stops).toMatchObject([
@@ -153,7 +171,8 @@ describe("a start by --in, gone on with", () => {
   it("finishes one started by hand that isn't being built yet, and leaves one that is", async () => {
     // Arrange
     const at = await world();
-    ok(await startSlice(at.ctx, IN_REPO, WRITE, START));
+    const started = await startSlice(at.ctx, IN_REPO, WRITE, START);
+    ok(started);
 
     // Act
     const finished = await byIn(at);

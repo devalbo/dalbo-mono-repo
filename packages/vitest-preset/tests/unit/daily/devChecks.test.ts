@@ -34,7 +34,7 @@ describe("DEVCHECK-02: this repo's own scripts, moon files and list", () => {
     const said = saidOf(OURS);
 
     // Assert
-    expect(said).toEqual([]);
+    expect(said).toStrictEqual([]);
   });
 
   it("don't where a name is changed in the stress script, its package before it", () => {
@@ -42,7 +42,7 @@ describe("DEVCHECK-02: this repo's own scripts, moon files and list", () => {
     const said = saidOf(scripted("stress", (was) => was.replace("dalbo:stress", "dalbo:strain")));
 
     // Assert
-    expect(said).toEqual(["never-run stress", "stress-names-another strain"]);
+    expect(said).toStrictEqual(["never-run stress", "stress-names-another strain"]);
   });
 
   it.each([
@@ -63,7 +63,7 @@ describe("DEVCHECK-02: this repo's own scripts, moon files and list", () => {
     const said = saidOf(OURS, rowsWith("secrets-scan", { name: "secrets-scanned" }));
 
     // Assert
-    expect(said).toEqual(["no-task secrets-scanned", "task-not-listed secrets-scan"]);
+    expect(said).toStrictEqual(["no-task secrets-scanned", "task-not-listed secrets-scan"]);
   });
 });
 
@@ -90,7 +90,7 @@ describe("DEVCHECK-02: a name that's only added, or only looks like one", () => 
     );
 
     // Assert
-    expect(said).toEqual(["task-not-listed planted"]);
+    expect(said).toStrictEqual(["task-not-listed planted"]);
   });
 });
 
@@ -123,7 +123,7 @@ describe("DEVCHECK-02: what isn't looked at", () => {
     const said = saidOf(scripted("format", () => text));
 
     // Assert
-    expect(said).toEqual(["script-not-looked-at format"]);
+    expect(said).toStrictEqual(["script-not-looked-at format"]);
   });
 });
 
@@ -147,7 +147,7 @@ describe("DEVCHECK-03: a command that isn't the one that reads the list", () => 
     const said = saidOf(scripted(command, () => text));
 
     // Assert
-    expect(said).toEqual([`not-its-command ${command}`]);
+    expect(said).toStrictEqual([`not-its-command ${command}`]);
   });
 });
 
@@ -160,7 +160,7 @@ describe("DEVCHECK-03: a check no script runs", () => {
     );
 
     // Assert
-    expect(said).toEqual(["never-run property"]);
+    expect(said).toStrictEqual(["never-run property"]);
   });
 
   it.each([
@@ -173,7 +173,7 @@ describe("DEVCHECK-03: a check no script runs", () => {
     const said = saidOf(scripted("stress", text));
 
     // Assert
-    expect(said).toEqual(["never-run stress"]);
+    expect(said).toStrictEqual(["never-run stress"]);
   });
 
   it("is said of stress's script where the row doesn't say it runs it", () => {
@@ -181,6 +181,6 @@ describe("DEVCHECK-03: a check no script runs", () => {
     const said = saidOf(OURS, rowsWith("stress", { runs: [{ daily: "stress" }] }));
 
     // Assert
-    expect(said).toEqual(["stress-names-another stress"]);
+    expect(said).toStrictEqual(["stress-names-another stress"]);
   });
 });

@@ -35,7 +35,7 @@ describe("the first response stands (slice-012c, R11, C1)", () => {
     const rows = [saidWhy("declined", VK7, "not mine"), said("accepted", VK7)];
 
     // Act, Assert
-    expect(standingOf(rows, VK7, labelSchema.parse("accepted"))).toEqual(rows[0]);
+    expect(standingOf(rows, VK7, labelSchema.parse("accepted"))).toStrictEqual(rows[0]);
   });
 
   it("still stands on the latest status, a label of latest-per-agent", () => {

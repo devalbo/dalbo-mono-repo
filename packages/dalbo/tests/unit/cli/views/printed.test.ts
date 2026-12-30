@@ -89,7 +89,7 @@ describe("the roadmap as markdown", () => {
     const short = roadmapPrinted(answered({ flavor: "short" }), "short", "markdown", null);
 
     // Assert
-    expect(short.split("\n").slice(-3)).toEqual([
+    expect(short.split("\n").slice(-3)).toStrictEqual([
       "",
       "- 1 more open: view roadmap full",
       "- not built yet: waits for",
@@ -124,7 +124,9 @@ describe("--show-grid", () => {
 
   it("draws lines, and cuts short's names to the terminal", () => {
     // Act, Assert
-    expect(roadmapPrinted(short, "short", "table", across(60)).split("\n").slice(0, 7)).toEqual([
+    expect(
+      roadmapPrinted(short, "short", "table", across(60)).split("\n").slice(0, 7),
+    ).toStrictEqual([
       "┌──────────────┬──────────┬────────────────────────────────┐",
       "│ SLICE        │ STATE    │ NAME                           │",
       "├──────────────┼──────────┼────────────────────────────────┤",

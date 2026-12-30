@@ -63,7 +63,8 @@ describe("messages shown, and the lock then another dalbo's", () => {
 describe("the lock another dalbo's before anything's shown", () => {
   it("is said as for any command", async () => {
     // Arrange
-    const { fake } = lockHadTimes(await unseen("one"), 0);
+    const seen = await unseen("one");
+    const { fake } = lockHadTimes(seen, 0);
 
     // Act
     const { code, printed } = await cli(fake, "poll", "cl-vk7");

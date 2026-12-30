@@ -46,7 +46,7 @@ describe("sliks rx, new messages shown then marked (RX-01, RX-02)", () => {
       const fake = await sent(store);
 
       // Act, Assert
-      expect(await rx(fake, "cl-vk7")).toEqual({ code: 0, printed: [SHOWN] });
+      await expect(rx(fake, "cl-vk7")).resolves.toStrictEqual({ code: 0, printed: [SHOWN] });
     },
   );
 
@@ -61,7 +61,7 @@ describe("sliks rx, new messages shown then marked (RX-01, RX-02)", () => {
     const ids = [...fake.rows.sqlite.entries()]
       .filter(([, { fact }]) => fact.type === "slikWritten")
       .map(([id]) => id);
-    expect(rowsOf(fake, "slikSeen")).toEqual([
+    expect(rowsOf(fake, "slikSeen")).toStrictEqual([
       expect.objectContaining({ slikId: ids[0], seenByAgent: "cl-vk7" }),
       expect.objectContaining({ slikId: ids[1], seenByAgent: "cl-vk7" }),
     ]);
@@ -72,7 +72,7 @@ describe("sliks rx, new messages shown then marked (RX-01, RX-02)", () => {
     const fake = await sent("sqlite", "cl-vk7");
 
     // Act, Assert
-    expect(await rx(fake, "--self")).toEqual({
+    await expect(rx(fake, "--self")).resolves.toStrictEqual({
       code: 0,
       printed: ["--self is cl-vk7, from DALBO_CLANKER", `\n${SHOWN}`],
     });
@@ -87,7 +87,10 @@ describe("sliks rx, nothing new (RX-04)", () => {
     const before = countOf(fake);
 
     // Act, Assert
-    expect(await rx(fake, "cl-vk7")).toEqual({ code: 0, printed: ["pong: nothing new"] });
+    await expect(rx(fake, "cl-vk7")).resolves.toStrictEqual({
+      code: 0,
+      printed: ["pong: nothing new"],
+    });
     expect(countOf(fake)).toBe(before);
   });
 
@@ -97,7 +100,8 @@ describe("sliks rx, nothing new (RX-04)", () => {
     await tx(fake, "done already", "--to", "cl-rv1", "--re", "cl-rv1/1");
 
     // Act
-    const printed = (await rx(fake, "cl-vk7")).printed.join("\n");
+    const told = await rx(fake, "cl-vk7");
+    const printed = told.printed.join("\n");
 
     // Assert
     expect(printed).toContain("[msg 1]: please look");

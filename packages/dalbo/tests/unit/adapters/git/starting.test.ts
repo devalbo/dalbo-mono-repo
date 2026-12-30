@@ -33,8 +33,8 @@ describe("Code in git: starting a slice, by hand", () => {
     });
 
     // Assert
-    expect(done).toEqual({ is: "printed" });
-    expect(printed).toEqual([
+    expect(done).toStrictEqual({ is: "printed" });
+    expect(printed).toStrictEqual([
       [
         "For the maintainer, git (from Code's by-hand implementer):",
         `  git switch -c ${SLICE} ${HEAD}`,
@@ -42,7 +42,7 @@ describe("Code in git: starting a slice, by hand", () => {
         "  git commit -m 'plan: approved'",
       ].join("\n"),
     ]);
-    expect(seen).toEqual([]);
+    expect(seen).toStrictEqual([]);
   });
 });
 
@@ -64,7 +64,7 @@ describe("Code in git: how the commands to start a slice are shown", () => {
     });
 
     // Assert
-    expect(printed[0]?.split("\n")).toEqual([
+    expect(printed[0]?.split("\n")).toStrictEqual([
       "For the maintainer, git (from Code's by-hand implementer):",
       `<command>  git switch -c ${SLICE} ${HEAD}</command>`,
       "<command>  git add docs/dalbo/plans/p.md</command>",
@@ -89,7 +89,7 @@ describe("Code in git: a purpose subslice's start, with no plan (slice-003a2a, D
     });
 
     // Assert
-    expect(printed).toEqual([
+    expect(printed).toStrictEqual([
       [
         "For the maintainer, git (from Code's by-hand implementer):",
         `  git switch -c ${SLICE} ${HEAD}`,

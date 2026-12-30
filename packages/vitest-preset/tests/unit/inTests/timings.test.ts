@@ -25,13 +25,13 @@ describe("the stopwatch", () => {
     const watch = stopwatch(clockOf(10, 25, 30, 31));
 
     // Act, Assert
-    expect(await watch.step("spawn", () => Promise.resolve("ran"))).toBe("ran");
+    await expect(watch.step("spawn", () => Promise.resolve("ran"))).resolves.toBe("ran");
 
     // Act
     await watch.step("migrate", () => Promise.resolve());
 
     // Assert
-    expect(watch.kept()).toEqual([
+    expect(watch.kept()).toStrictEqual([
       { step: "spawn", ms: 15 },
       { step: "migrate", ms: 1 },
     ]);
@@ -45,7 +45,7 @@ describe("the stopwatch", () => {
     await expect(watch.step("kill", () => Promise.reject(new Error("stopped")))).rejects.toThrow(
       "stopped",
     );
-    expect(watch.kept()).toEqual([{ step: "kill", ms: 7 }]);
+    expect(watch.kept()).toStrictEqual([{ step: "kill", ms: 7 }]);
   });
 });
 
@@ -58,7 +58,7 @@ describe("the stopwatch, by its clock and its steps' names", () => {
     await watch.step("spawn", () => Promise.resolve());
 
     // Assert
-    expect(watch.kept()).toEqual([{ step: "spawn", ms: 0 }]);
+    expect(watch.kept()).toStrictEqual([{ step: "spawn", ms: 0 }]);
   });
 
   it("reads the real clock when given none", async () => {
@@ -99,7 +99,7 @@ describe("the timings kept", () => {
 
     // Assert
     expect(file).toBe(join(root, ".check/numbers/timings/rebuild.test.ts.json"));
-    expect(timingsSchema.parse(JSON.parse(readFileSync(file, "utf8")))).toEqual({
+    expect(timingsSchema.parse(JSON.parse(readFileSync(file, "utf8")))).toStrictEqual({
       file: "rebuild.test.ts",
       steps: [{ step: "spawn", ms: 12.5 }],
     });

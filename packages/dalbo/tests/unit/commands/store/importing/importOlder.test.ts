@@ -48,14 +48,16 @@ describe("a zip from the version before slice-012c's, its rows rewritten (R8; ro
     const read = await rowsRead(olderFiles(OLD_MESSAGES, { "sliceAdded.csv": sliceLine(CLANKER) }));
 
     // Assert
-    expect(read.ids).toEqual(expected.ids);
+    expect(read.ids).toStrictEqual(expected.ids);
     const held = [...read.rows.byAuthor.values()].flat().map(({ id }) => id);
-    expect(held.toSorted()).toEqual(
+    expect(held.toSorted()).toStrictEqual(
       [...expected.written.map(({ id }) => id), idOf(sliceAddedFact(), CLANKER)].toSorted(),
     );
     const count = (type: FactType<DalboFacts>) =>
       read.rows.counts.find((each) => each.type === type)?.count;
-    expect([count("slikRelatesTo"), count("rowLabelled"), count("sliceAdded")]).toEqual([2, 7, 1]);
+    expect([count("slikRelatesTo"), count("rowLabelled"), count("sliceAdded")]).toStrictEqual([
+      2, 7, 1,
+    ]);
   });
 
   it("refuses a row an older dalbo didn't write, naming it, before anything is rewritten", async () => {
@@ -64,14 +66,14 @@ describe("a zip from the version before slice-012c's, its rows rewritten (R8; ro
     const odd = { ...answer, fields: { ...answer.fields, answersSlikId: "nine" } };
 
     // Act, Assert
-    expect(await whyRefused(olderFiles([odd], {}))).toMatch(
+    await expect(whyRefused(olderFiles([odd], {}))).resolves.toMatch(
       /^slikAnswers\.csv's row 1: not a valid slikAnswers as an older dalbo wrote it/u,
     );
   });
 
   it("refuses its files as this dalbo's are refused: its kinds' files, each read", async () => {
     // Act, Assert
-    expect(await whyRefused(olderFiles([], { "slikAnswers.csv": "id\r\n" }))).toMatch(
+    await expect(whyRefused(olderFiles([], { "slikAnswers.csv": "id\r\n" }))).resolves.toMatch(
       /^slikAnswers\.csv: its columns/u,
     );
   });
@@ -118,7 +120,7 @@ describe("facts import of a zip from the version before slice-012c's (R8; round 
     );
     expect(checked).toBe("dalbo: checked: the store exports as the zip's rows rewritten");
     const { ids } = await rewriteOld(OLD_MESSAGES, REWRITER);
-    expect([...fake.rows.sqlite.keys()].toSorted()).toEqual(
+    expect([...fake.rows.sqlite.keys()].toSorted()).toStrictEqual(
       expect.arrayContaining([...ids.values()].toSorted()),
     );
   });
@@ -136,7 +138,7 @@ describe("facts import of a zip from the version before slice-012c's (R8; round 
     );
 
     // Assert
-    expect([code, printed[1]]).toEqual([0, expect.stringMatching(/^dalbo: rewrote 5 rows/u)]);
+    expect([code, printed[1]]).toStrictEqual([0, expect.stringMatching(/^dalbo: rewrote 5 rows/u)]);
   });
 });
 
@@ -156,14 +158,15 @@ describe("facts import of a zip older than slice-012c's before (R8; round 7, 24)
     );
 
     // Assert
-    expect([code, printed[0]]).toEqual([2, expect.stringMatching(/^dalbo: IMPORT_OLDER: /u)]);
+    expect([code, printed[0]]).toStrictEqual([2, expect.stringMatching(/^dalbo: IMPORT_OLDER: /u)]);
   });
 });
 
 describe("facts import of a zip from slice-012c's version, with a migration after it", () => {
   it("reads its rows as they are, none rewritten, every id kept", async () => {
     // Arrange
-    const texts = textsOf(await exportedOf([{ fact: sliceAddedFact(), author: CLANKER }]));
+    const exported = await exportedOf([{ fact: sliceAddedFact(), author: CLANKER }]);
+    const texts = textsOf(exported);
     const zip = await zipWith(texts, { version: mustBe(KNOWN.at(-1), shownWords("migration")) });
     const fake = into(zip, { store: "sqlite", known: SINCE });
 
@@ -171,7 +174,10 @@ describe("facts import of a zip from slice-012c's version, with a migration afte
     const { code, printed } = await cli(fake, "facts", "import", "facts.zip");
 
     // Assert
-    expect([code, printed.at(-1)]).toEqual([0, "dalbo: checked: the store exports as the zip"]);
+    expect([code, printed.at(-1)]).toStrictEqual([
+      0,
+      "dalbo: checked: the store exports as the zip",
+    ]);
   });
 });
 
@@ -182,7 +188,7 @@ describe("a zip from before slice-012c's, its rowLabelled its label's rules refu
     const declined = { ...labelled, fields: { ...labelled.fields, label: "declined" } };
 
     // Act, Assert
-    expect(await whyRefused(olderFiles([declined], {}))).toMatch(
+    await expect(whyRefused(olderFiles([declined], {}))).resolves.toMatch(
       /^rowLabelled\.csv's row 1: declined: it needs a reason/u,
     );
   });

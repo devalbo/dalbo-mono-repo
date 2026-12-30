@@ -59,7 +59,7 @@ describe("Evolu alone, its folder's lock", () => {
       const afterExclusive = lock.tries();
 
       // Assert
-      expect(await store.list("sliceAdded")).toHaveLength(2);
+      await expect(store.list("sliceAdded")).resolves.toHaveLength(2);
       expect([afterWrite, afterKeep, afterExclusive, lock.tries()]).toStrictEqual([1, 2, 3, 3]);
       expect(heldInside).toBe(1);
       expect(lock.held.size).toBe(0);
@@ -79,13 +79,13 @@ describe("Evolu alone, its folder's lock held", () => {
       // Act, Assert
       await expect(store.write([sliceAddedFact()])).rejects.toThrow(StoreLocked);
       await expect(store.exclusive(() => Promise.resolve())).rejects.toThrow(StoreLocked);
-      expect(await store.list("sliceAdded")).toEqual([]);
+      await expect(store.list("sliceAdded")).resolves.toStrictEqual([]);
 
       // Arrange
       await release?.();
 
       // Act, Assert
-      expect(await store.write([sliceAddedFact()])).toMatchObject({ written: 1 });
+      await expect(store.write([sliceAddedFact()])).resolves.toMatchObject({ written: 1 });
     },
   );
 

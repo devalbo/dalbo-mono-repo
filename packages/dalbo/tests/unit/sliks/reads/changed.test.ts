@@ -38,7 +38,8 @@ const CHANGES = [
 describe("slices --changed", () => {
   it("each fact of the agent's slices, oldest first, in answer 2's words", async () => {
     // Act, Assert
-    expect(await cli(await given(), "slices", "--changed", "cl-vk7")).toEqual({
+    const fake = await given();
+    await expect(cli(fake, "slices", "--changed", "cl-vk7")).resolves.toStrictEqual({
       code: 0,
       printed: [CHANGES],
     });
@@ -49,13 +50,10 @@ describe("slices --changed", () => {
     const fake = await given();
 
     // Act, Assert
-    expect((await cli(fake, "slices", "--changed", "--self")).printed).toEqual([
-      "--self is cl-vk7, from DALBO_CLANKER",
-      `\n${CHANGES}`,
-    ]);
-    expect((await cli(at(fake, 4000), "slices", "--changed", "cl-vk7")).printed).toEqual([
-      "no change to your slices",
-    ]);
+    const told = await cli(fake, "slices", "--changed", "--self");
+    expect(told.printed).toStrictEqual(["--self is cl-vk7, from DALBO_CLANKER", `\n${CHANGES}`]);
+    const later = await cli(at(fake, 4000), "slices", "--changed", "cl-vk7");
+    expect(later.printed).toStrictEqual(["no change to your slices"]);
   });
 
   it("a plain slices run is no look for it", async () => {
@@ -66,15 +64,17 @@ describe("slices --changed", () => {
     await cli(fake, "slices");
 
     // Act, Assert
-    expect((await cli(at(fake, 4000), "slices", "--changed", "cl-vk7")).printed).toEqual([CHANGES]);
+    const told = await cli(at(fake, 4000), "slices", "--changed", "cl-vk7");
+    expect(told.printed).toStrictEqual([CHANGES]);
   });
 
   it("another agent's slices aren't the agent's", async () => {
     // Act
-    const ran = await cli(await given(), "slices", "--changed", "cl-rv1");
+    const fake = await given();
+    const ran = await cli(fake, "slices", "--changed", "cl-rv1");
 
     // Assert
-    expect(ran.printed).toEqual(["no change to your slices"]);
+    expect(ran.printed).toStrictEqual(["no change to your slices"]);
   });
 });
 
@@ -94,7 +94,8 @@ describe("slices --changed, every kind of row", () => {
     }
 
     // Act
-    const printed = (await cli(fake, "slices", "--changed", "cl-vk7")).printed.join("\n");
+    const told = await cli(fake, "slices", "--changed", "cl-vk7");
+    const printed = told.printed.join("\n");
 
     // Assert
     expect(printed).toContain("  slice-001: sliceWorkflowSet by devalbo at Jan 1 00:00:02 UTC");
@@ -126,7 +127,9 @@ describe("slices --changed refused (answer 26)", () => {
     ["--changed with --owner", ["slices", "--changed", "cl-vk7", "--owner", "cl-vk7"]],
   ])("%s: a usage error, exit 2", async (_name, words) => {
     // Act, Assert
-    expect((await cli(await given(), ...words)).code).toBe(2);
+    const fake = await given();
+    const told = await cli(fake, ...words);
+    expect(told.code).toBe(2);
   });
 
   it("slices alone still lists, and --state alone still filters", async () => {
@@ -134,13 +137,16 @@ describe("slices --changed refused (answer 26)", () => {
     const fake = await given();
 
     // Act, Assert
-    expect((await cli(fake, "slices")).code).toBe(0);
-    expect((await cli(fake, "slices", "--state", "building")).code).toBe(0);
+    const told = await cli(fake, "slices");
+    expect(told.code).toBe(0);
+    const filtered = await cli(fake, "slices", "--state", "building");
+    expect(filtered.code).toBe(0);
   });
 
   it("--changed with a filter says why, then the usage", async () => {
     // Act
-    const ran = await cli(await given(), "slices", "--changed", "cl-vk7", "--state", "planned");
+    const fake = await given();
+    const ran = await cli(fake, "slices", "--changed", "cl-vk7", "--state", "planned");
 
     // Assert
     expect(ran.printed[0]).toBe("dalbo: `--changed` lists changes, never with a filter");
@@ -150,7 +156,8 @@ describe("slices --changed refused (answer 26)", () => {
 describe("slices --changed refused for its agent (answer 26)", () => {
   it("--changed with neither: AGENT_REQUIRED, said as slices --changed", async () => {
     // Act, Assert
-    expect(await cli(await given(), "slices", "--changed")).toEqual({
+    const fake = await given();
+    await expect(cli(fake, "slices", "--changed")).resolves.toStrictEqual({
       code: 2,
       printed: [
         "dalbo: AGENT_REQUIRED: slices --changed needs an agent: name one, or --self\n  did you mean: dalbo slices --changed --self",

@@ -34,6 +34,12 @@ const MOVED: readonly Row[] = [
     "const loaded = await load(); loaded + 1;",
   ],
   ["from a let", "let a = await load();", "const loaded = await load(); let a = loaded;"],
+  ["from a var", "var a = await load();", "const loaded = await load(); var a = loaded;"],
+  [
+    "from what a loop begins with",
+    "for (const i = await load(); ok; ) {}",
+    "const loaded = await load(); for (const i = loaded; ok; ) {}",
+  ],
   [
     "from what's thrown",
     "throw new Error(await load());",
@@ -128,6 +134,8 @@ describe("an await that stands alone", () => {
   it.each([
     ["a const's whole value", "const a = await load();"],
     ["one in brackets, cast", "const a = (await load()) as number;"],
+    ["a using's whole value", "using a = await load();"],
+    ["an await using's whole value", "await using a = await load();"],
     ["a statement", "await load();"],
     ["what's returned", "return await load();"],
     ["an arrow's body", "return async () => await load();"],

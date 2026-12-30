@@ -20,12 +20,12 @@ describe("every page made at once", () => {
       .toSorted(byPath);
 
     // Act, Assert
-    expect(PAGES.of(EVERY_ROW).made()).toEqual(alone);
+    expect(PAGES.of(EVERY_ROW).made()).toStrictEqual(alone);
     expect(alone.length).toBeLessThan(pagesTouched(EVERY_ROW).length);
   });
 
   it("is none for no rows", () => {
     // Act, Assert
-    expect(PAGES.of([]).made()).toEqual([]);
+    expect(PAGES.of([]).made()).toStrictEqual([]);
   });
 });

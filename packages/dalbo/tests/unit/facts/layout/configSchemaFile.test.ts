@@ -9,6 +9,6 @@ describe("the config's JSON Schema file (V40)", () => {
     const file = readFileSync(join(import.meta.dirname, "../../../..", CONFIG_JSON_SCHEMA), "utf8");
 
     // Act, Assert
-    expect(JSON.parse(file)).toEqual(configJsonSchema());
+    expect(JSON.parse(file)).toStrictEqual(configJsonSchema());
   });
 });

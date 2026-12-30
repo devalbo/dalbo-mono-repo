@@ -38,11 +38,11 @@ const whyOf = (said: ReturnType<typeof read>) =>
 describe("the lint's output", () => {
   it("is read where it's whole", () => {
     // Act, Assert
-    expect(read(output())).toEqual({
+    expect(read(output())).toStrictEqual({
       is: "read",
       found: [{ file: A, line: 1, column: 15, word: "string" }],
     });
-    expect(read(output({ diagnostics: [] }))).toEqual({ is: "read", found: [] });
+    expect(read(output({ diagnostics: [] }))).toStrictEqual({ is: "read", found: [] });
   });
 
   it.each([

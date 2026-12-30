@@ -25,7 +25,7 @@ describe("nobody refused as a name in the reads (answer 19)", () => {
     const { code, printed } = await cli(fake, ...words, "--author", "cl-vk7");
 
     // Assert
-    expect({ code, first: printed[0] }).toEqual({
+    expect({ code, first: printed[0] }).toStrictEqual({
       code: 2,
       first: `dalbo: VALUE_INVALID: ${words[1]}: nobody can't be read as AGENT\n  nobody isn't an agent: name one`,
     });
@@ -59,7 +59,7 @@ describe("nobody refused with another addressee in sliks tx (item 189)", () => {
     );
 
     // Assert
-    expect({ code, first: printed[0] }).toEqual({
+    expect({ code, first: printed[0] }).toStrictEqual({
       code: 2,
       first: `dalbo: VALUE_INVALID: --to: ${to} can't be read as AGENTS\n  nobody isn't an agent: name one`,
     });

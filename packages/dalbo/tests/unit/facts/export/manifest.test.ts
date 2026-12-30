@@ -59,22 +59,24 @@ describe("a manifest", () => {
     expect(file.name).toBe("manifest.json");
 
     // Act, Assert
-    expect(JSON.parse(new TextDecoder().decode(file.bytes))).toEqual({
+    const sliceHash = await sha256Of(text("id,author\r\na,b\r\n"));
+    const stateHash = await sha256Of(text("id\r\n"));
+    expect(JSON.parse(new TextDecoder().decode(file.bytes))).toStrictEqual({
       format: 1,
       repo: REPO,
       version: NEWEST,
       files: [
-        { name: "slice.csv", rows: 1, sha256: await sha256Of(text("id,author\r\na,b\r\n")) },
-        { name: "sliceStateSet.csv", rows: 0, sha256: await sha256Of(text("id\r\n")) },
+        { name: "slice.csv", rows: 1, sha256: sliceHash },
+        { name: "sliceStateSet.csv", rows: 0, sha256: stateHash },
       ],
     });
   });
 
   it("is the same bytes for the same files", async () => {
     // Act, Assert
-    expect(await manifestFileOf(KINDS, REPO, NEWEST)).toEqual(
-      await manifestFileOf(KINDS, REPO, NEWEST),
-    );
+    const manifestFile = await manifestFileOf(KINDS, REPO, NEWEST);
+    const again = await manifestFileOf(KINDS, REPO, NEWEST);
+    expect(manifestFile).toStrictEqual(again);
   });
 
   it("can't be made without a version, as from a dalbo that knows none", async () => {
@@ -87,7 +89,7 @@ describe("a manifest", () => {
 
   it("hashes as SHA-256 does", async () => {
     // Act, Assert
-    expect(await sha256Of(text("abc"))).toBe(
+    await expect(sha256Of(text("abc"))).resolves.toBe(
       "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
     );
   });
@@ -102,7 +104,8 @@ const givenBy = (checked: Checked) =>
 describe("a zip checked", () => {
   it("gives its manifest and each kind's file, the manifest left out", async () => {
     // Act
-    const checked = await checkedZip(await exported(NEWEST), KNOWN);
+    const zip = await exported(NEWEST);
+    const checked = await checkedZip(zip, KNOWN);
 
     // Assert
     expect(givenBy(checked)).toStrictEqual({
@@ -113,12 +116,16 @@ describe("a zip checked", () => {
 
   it("takes one from an older dalbo this one knows", async () => {
     // Act, Assert
-    expect((await checkedZip(await exported(OLDER), KNOWN)).is).toBe("checked");
+    const zip = await exported(OLDER);
+    const checked = await checkedZip(zip, KNOWN);
+    expect(checked.is).toBe("checked");
   });
 
   it("is refused when it isn't a zip", async () => {
     // Act, Assert
-    expect(await checkedZip(text("not a zip at all, nor long enough"), KNOWN)).toEqual({
+    await expect(
+      checkedZip(text("not a zip at all, nor long enough"), KNOWN),
+    ).resolves.toStrictEqual({
       is: "refused",
       why: "it isn't a zip, or it has a comment",
     });
@@ -130,13 +137,13 @@ describe("a zip refused for its manifest", () => {
 
   it("with none", async () => {
     // Act, Assert
-    expect(await checkedZip(zipOf(KINDS), KNOWN)).toEqual(none);
+    await expect(checkedZip(zipOf(KINDS), KNOWN)).resolves.toStrictEqual(none);
   });
 
   it("with one that isn't JSON, or isn't dalbo's", async () => {
     // Act, Assert
-    expect(await checkedZip(withManifest("{"), KNOWN)).toEqual(none);
-    expect(await checkedZip(withManifest('{"format":2}'), KNOWN)).toEqual(none);
+    await expect(checkedZip(withManifest("{"), KNOWN)).resolves.toStrictEqual(none);
+    await expect(checkedZip(withManifest('{"format":2}'), KNOWN)).resolves.toStrictEqual(none);
   });
 
   it("from a dalbo this one doesn't know, by name or by hash", async () => {
@@ -148,13 +155,15 @@ describe("a zip refused for its manifest", () => {
     };
 
     // Act, Assert
-    expect(await checkedZip(await exported(newer), KNOWN)).toEqual(why);
+    const zip = await exported(newer);
+    await expect(checkedZip(zip, KNOWN)).resolves.toStrictEqual(why);
 
     // Arrange
     const other = migrationSchema.parse({ ...NEWEST, hash: "d".repeat(64) });
 
     // Act, Assert
-    expect(await checkedZip(await exported(other), KNOWN)).toMatchObject({
+    const unknown = await exported(other);
+    await expect(checkedZip(unknown, KNOWN)).resolves.toMatchObject({
       why: "it's from a dalbo this one doesn't know: 20261206171733_facts",
     });
   });
@@ -166,7 +175,8 @@ describe("a zip refused for its files", () => {
     const extra = counted("sliceStartedOnBranch.csv", "id\r\n", 0);
 
     // Act, Assert
-    expect(await checkedZip(await exportedOf(NEWEST, KINDS, [extra]), KNOWN)).toEqual({
+    const beside = await exportedOf(NEWEST, KINDS, [extra]);
+    await expect(checkedZip(beside, KNOWN)).resolves.toStrictEqual({
       is: "refused",
       why: "sliceStartedOnBranch.csv isn't in its manifest",
     });
@@ -174,10 +184,11 @@ describe("a zip refused for its files", () => {
 
   it("missing one its manifest names", async () => {
     // Arrange
-    const zip = zipOf([...KINDS.slice(0, 1), await manifestFileOf(KINDS, REPO, NEWEST)]);
+    const manifest = await manifestFileOf(KINDS, REPO, NEWEST);
+    const zip = zipOf([...KINDS.slice(0, 1), manifest]);
 
     // Act, Assert
-    expect(await checkedZip(zip, KNOWN)).toEqual({
+    await expect(checkedZip(zip, KNOWN)).resolves.toStrictEqual({
       is: "refused",
       why: "sliceStateSet.csv is in its manifest, and not in it",
     });
@@ -185,14 +196,15 @@ describe("a zip refused for its files", () => {
 
   it("with one changed since its manifest hashed it", async () => {
     // Arrange
+    const manifest = await manifestFileOf(KINDS, REPO, NEWEST);
     const zip = zipOf([
       counted("slice.csv", "id,author\r\na,c\r\n", 1),
       ...KINDS.slice(1),
-      await manifestFileOf(KINDS, REPO, NEWEST),
+      manifest,
     ]);
 
     // Act, Assert
-    expect(await checkedZip(zip, KNOWN)).toEqual({
+    await expect(checkedZip(zip, KNOWN)).resolves.toStrictEqual({
       is: "refused",
       why: "slice.csv isn't the one its manifest names",
     });

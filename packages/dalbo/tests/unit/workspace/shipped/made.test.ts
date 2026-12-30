@@ -57,7 +57,7 @@ describe("a build's content", { tags: ["slice:045b"] }, () => {
     const before = await contentOf(FILES, LOCKFILE);
 
     // Act, Assert
-    expect(await contentOf(files, lockfile)).not.toBe(before);
+    await expect(contentOf(files, lockfile)).resolves.not.toBe(before);
   });
 });
 

@@ -37,7 +37,7 @@ describe("a store folder, looked at (Design 1)", () => {
     const folder = storeFolder();
 
     // Act, Assert
-    expect(await lookAt(folder)).toEqual({
+    await expect(lookAt(folder)).resolves.toStrictEqual({
       config: { is: "none" },
       sqlite: "absent",
       evolu: "absent",
@@ -49,7 +49,7 @@ describe("a store folder, looked at (Design 1)", () => {
     writeFileSync(at(folder, STORE_FILES.lock), "");
 
     // Act, Assert
-    expect(await lookAt(folder)).toEqual({
+    await expect(lookAt(folder)).resolves.toStrictEqual({
       config: { is: "none" },
       sqlite: "absent",
       evolu: "absent",
@@ -66,13 +66,14 @@ describe("a store folder, looked at (Design 1)", () => {
     const before = snapshot(folder);
 
     // Act, Assert
-    expect(await lookAt(folder)).toEqual({
+    const look = await lookAt(folder);
+    expect(look).toStrictEqual({
       config: { is: "read", config: configOf("parity"), repoId: "a5e9d7879587" },
       sqlite: "there",
       evolu: "there",
       [JSONL_FS]: "absent",
     });
-    expect(snapshot(folder)).toEqual(before);
+    expect(snapshot(folder)).toStrictEqual(before);
   });
 });
 
@@ -84,7 +85,7 @@ describe("a store folder that can't be read, looked at (Design 1)", () => {
     writeFileSync(sqliteIn(folder), "x".repeat(200));
 
     // Act, Assert
-    expect(await lookAt(folder)).toEqual({
+    await expect(lookAt(folder)).resolves.toStrictEqual({
       config: { is: "invalid", lines: ["the file: isn't JSON"], repoId: null },
       sqlite: "there",
       evolu: "absent",
@@ -110,13 +111,15 @@ describe("the JSON store's folder, looked at (slice-003a3, part 4)", () => {
     writeFileSync(at(folder, STORE_FILES.config), JSON.stringify(trioAt(root)));
 
     // Act, Assert
-    expect((await lookAt(folder))[JSONL_FS]).toBe("absent");
+    const look = await lookAt(folder);
+    expect(look[JSONL_FS]).toBe("absent");
 
     // Arrange
     mkdirSync(join(root, JSON_STORE_FILES.store), { recursive: true });
 
     // Act, Assert
-    expect((await lookAt(folder))[JSONL_FS]).toBe("there");
+    const seen = await lookAt(folder);
+    expect(seen[JSONL_FS]).toBe("there");
   });
 });
 

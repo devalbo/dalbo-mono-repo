@@ -31,9 +31,9 @@ describe("the record", () => {
     const second = opened(places);
 
     // Assert
-    expect(second.lastChange()).toEqual({ number: 1, at: NOW });
-    expect(first.record.running()).toEqual([]);
-    expect(readdirSync(places.folder).filter((name) => name.includes("making"))).toEqual([]);
+    expect(second.lastChange()).toStrictEqual({ number: 1, at: NOW });
+    expect(first.record.running()).toStrictEqual([]);
+    expect(readdirSync(places.folder).filter((name) => name.includes("making"))).toStrictEqual([]);
   });
 
   it("gives back what was written, each row by its schema", () => {
@@ -44,7 +44,7 @@ describe("the record", () => {
     const running = opened(places).record.running();
 
     // Assert
-    expect(running).toEqual([ONE]);
+    expect(running).toStrictEqual([ONE]);
   });
 });
 
@@ -57,12 +57,12 @@ describe("the record, of what happened", () => {
     change(places, { ended: ENDED });
 
     // Assert
-    expect(opened(places).record.running()).toEqual([{ run: RUN, suites: [] }]);
+    expect(opened(places).record.running()).toStrictEqual([{ run: RUN, suites: [] }]);
     expect(
       byHand(places, NOTHING, shownWords("select * from changes order by number")).map(
         ({ what, used, limit }) => [what, used, limit],
       ),
-    ).toEqual([
+    ).toStrictEqual([
       ["made", 0, 1],
       ["run-started", 0, 13],
       ["started", 2, 13],
@@ -79,10 +79,10 @@ describe("the record, of what happened", () => {
     change(places, { run: RUN, ...waiting, ended: [] });
 
     // Assert
-    expect(opened(places).record.running()).toEqual([{ run: RUN, suites: [waiting] }]);
+    expect(opened(places).record.running()).toStrictEqual([{ run: RUN, suites: [waiting] }]);
     expect(
       byHand(places, NOTHING, shownWords("select what from changes where number = 3")),
-    ).toEqual([{ what: "asked" }]);
+    ).toStrictEqual([{ what: "asked" }]);
   });
 });
 
@@ -96,7 +96,7 @@ describe("the record's history", () => {
     change(places, { ended: [{ id: RUN.id, how: GONE, exitCode: null }] });
 
     // Assert
-    expect(byHand(places, NOTHING, shownWords("select exitCode from check_runs"))).toEqual([
+    expect(byHand(places, NOTHING, shownWords("select exitCode from check_runs"))).toStrictEqual([
       { exitCode: 3 },
     ]);
   });
@@ -110,7 +110,7 @@ describe("the record's history", () => {
     change(places, { ended: ENDED });
 
     // Assert
-    expect(before).toEqual([]);
+    expect(before).toStrictEqual([]);
     expect(opened(places).record.endedOf(RUN.id)).toMatchObject([{ ended: "gone", endedAt: NOW }]);
   });
 });
@@ -129,7 +129,9 @@ describe("the record's file", () => {
 
     // Assert
     connection.close();
-    expect(columns).toEqual(Object.values(SHARED_TABLES).map(({ shape }) => Object.keys(shape)));
+    expect(columns).toStrictEqual(
+      Object.values(SHARED_TABLES).map(({ shape }) => Object.keys(shape)),
+    );
   });
 });
 
@@ -150,7 +152,7 @@ describe("a change", () => {
     }));
 
     // Assert
-    expect(tried).toEqual({ is: "done", answer: [{ is: "busy" }, []] });
+    expect(tried).toStrictEqual({ is: "done", answer: [{ is: "busy" }, []] });
   });
 
   it("that gives a worker out twice is refused, and leaves nothing of itself", () => {
@@ -163,7 +165,7 @@ describe("a change", () => {
 
     // Assert
     expect(twice).toThrow("UNIQUE constraint failed: workers.worker");
-    expect(opened(places).record.running()).toEqual([ONE]);
+    expect(opened(places).record.running()).toStrictEqual([ONE]);
   });
 });
 
@@ -214,6 +216,6 @@ describe("a change that can't be made", () => {
 
     // Assert
     expect(failing).toThrow("no");
-    expect(change(places, { ended: [] })).toEqual({ is: "done", answer: 0 });
+    expect(change(places, { ended: [] })).toStrictEqual({ is: "done", answer: 0 });
   });
 });

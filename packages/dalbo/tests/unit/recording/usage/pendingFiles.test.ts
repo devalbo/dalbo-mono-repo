@@ -79,7 +79,7 @@ describe("a line kept", () => {
 
     // Assert
     const written = writeText.mock.calls.map(([path]) => path.slice(PENDING.length));
-    expect(written).toEqual([expect.stringMatching(/^\.writing-/u)]);
+    expect(written).toStrictEqual([expect.stringMatching(/^\.writing-/u)]);
   });
 });
 
@@ -103,8 +103,8 @@ describe("what a write takes", () => {
     await add(fake);
 
     // Assert
-    expect(ranIn(fake)).toEqual(["slice add", "slices"]);
-    expect(besideIn(fake)).toEqual([]);
+    expect(ranIn(fake)).toStrictEqual(["slice add", "slices"]);
+    expect(besideIn(fake)).toStrictEqual([]);
   });
 
   it("not one a live run is writing or draining", async () => {
@@ -112,8 +112,8 @@ describe("what a write takes", () => {
     for (const named of LIVE) {
       const fake = await leftIn(named, { running: [999] });
       await add(fake);
-      expect(ranIn(fake)).toEqual(["slice add"]);
-      expect(besideIn(fake)).toEqual([named]);
+      expect(ranIn(fake)).toStrictEqual(["slice add"]);
+      expect(besideIn(fake)).toStrictEqual([named]);
     }
   });
 
@@ -127,8 +127,8 @@ describe("what a write takes", () => {
     await add(fake);
 
     // Assert
-    expect(ranIn(fake)).toEqual(["slice add", "slices"]);
-    expect(others.map((path) => fake.files.get(path))).toEqual(["theirs\n", "theirs\n"]);
+    expect(ranIn(fake)).toStrictEqual(["slice add", "slices"]);
+    expect(others.map((path) => fake.files.get(path))).toStrictEqual(["theirs\n", "theirs\n"]);
   });
 });
 
@@ -138,9 +138,10 @@ describe("what a write does with a torn line, and with another author's", () => 
     const fake = await tornIn(".writing-999-a");
 
     // Act, Assert
-    expect((await add(fake)).code).toBe(0);
-    expect(ranIn(fake)).toEqual(["slice add"]);
-    expect(besideIn(fake)).toEqual([]);
+    const added = await add(fake);
+    expect(added.code).toBe(0);
+    expect(ranIn(fake)).toStrictEqual(["slice add"]);
+    expect(besideIn(fake)).toStrictEqual([]);
   });
 
   it("puts another author's lines back, and stopped before its drains are gone, leaves a row twice, counted once", async () => {
@@ -153,7 +154,7 @@ describe("what a write does with a torn line, and with another author's", () => 
       cli(stopped, "slice", "add", "--name", "one", "--author", "cl-rv1"),
     ).rejects.toThrow("stopped");
     // the drain, the row put back from it, and the stopped run's own
-    expect(besideIn(fake).map((name) => name.split("-")[0])).toEqual([
+    expect(besideIn(fake).map((name) => name.split("-")[0])).toStrictEqual([
       ".draining",
       ".waiting",
       ".waiting",
@@ -201,7 +202,7 @@ describe("what a view sees", () => {
 
     // Assert
     expect(fake.printed.at(-1)).toMatch(/^slices +1 /mu);
-    expect(fake.printedError).toEqual([]);
+    expect(fake.printedError).toStrictEqual([]);
   });
 
   it("what's there after five looks, a file gone at each, and says so (case 17)", async () => {
@@ -212,17 +213,18 @@ describe("what a view sees", () => {
     const { ctx } = withFiles(fake, { list, readText: goneAt(fake, "-b") });
 
     // Act, Assert
-    expect(await runsWaiting(ctx, PENDING)).toHaveLength(1);
+    await expect(runsWaiting(ctx, PENDING)).resolves.toHaveLength(1);
     expect(list).toHaveBeenCalledTimes(5);
-    expect(fake.printedError).toEqual([SAID]);
+    expect(fake.printedError).toStrictEqual([SAID]);
     // `poll` and `receipts` count no runs, so they say nothing of it
-    expect(await rowsWaiting(ctx, PENDING)).toHaveLength(1);
-    expect(fake.printedError).toEqual([SAID]);
+    await expect(rowsWaiting(ctx, PENDING)).resolves.toHaveLength(1);
+    expect(fake.printedError).toStrictEqual([SAID]);
   });
 
   it("not a line still being written; and a file it can't read is thrown", async () => {
     // Act, Assert
-    expect(await rowsWaiting((await leftIn(".writing-1-a", {})).ctx, PENDING)).toEqual([]);
+    const left = await leftIn(".writing-1-a", {});
+    await expect(rowsWaiting(left.ctx, PENDING)).resolves.toStrictEqual([]);
 
     // Arrange
     const fake = await leftIn(".waiting-1-a", {});
@@ -260,8 +262,8 @@ describe("a line, read back", () => {
     await cli(fake, "slice", "add", "--name", "one", "--author", "cl-rv1");
 
     // Assert
-    expect(pendingRowOf(fileTextSchema.parse(pendingText(fake, PENDING).trim()))?.locks).toEqual(
-      locks,
-    );
+    expect(
+      pendingRowOf(fileTextSchema.parse(pendingText(fake, PENDING).trim()))?.locks,
+    ).toStrictEqual(locks);
   });
 });

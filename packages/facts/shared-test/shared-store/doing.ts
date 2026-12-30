@@ -29,10 +29,13 @@ export const doingOver = (
       await opened.keep([{ id: idOf(fact, author), author, fact }]);
       return { is: "done" };
     },
-    list: async () => ({
-      is: "listed",
-      count: measureValueSchema.parse((await opened.list("sliceAdded")).length),
-    }),
+    list: async () => {
+      const rows = await opened.list("sliceAdded");
+      return {
+        is: "listed",
+        count: measureValueSchema.parse(rows.length),
+      };
+    },
   };
 };
 

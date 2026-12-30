@@ -22,8 +22,8 @@ describe("the view's file", () => {
       suites: ONE.suites.map(({ suite }) => ({ id: suite.id })),
       workers: [{ worker: 1 }, { worker: 2 }],
     });
-    expect(viewShows()).toEqual(lastChange());
-    expect(readdirSync(places.folder).filter((name) => name.endsWith(".making"))).toEqual([]);
+    expect(viewShows()).toStrictEqual(lastChange());
+    expect(readdirSync(places.folder).filter((name) => name.endsWith(".making"))).toStrictEqual([]);
   });
 
   it("is another file each time, so one who has it open reads the whole of the one before", () => {
@@ -72,6 +72,6 @@ describe("the view's file, where it can't be written", () => {
 
     // Assert
     expect(writing).toThrow(places.view);
-    expect(readdirSync(places.folder).filter((name) => name.endsWith(".making"))).toEqual([]);
+    expect(readdirSync(places.folder).filter((name) => name.endsWith(".making"))).toStrictEqual([]);
   });
 });

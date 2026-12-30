@@ -37,7 +37,10 @@ const stored = async <
 >({
   type,
   ...fields
-}: F) => ({ ...fields, id: await versionOneIdOf({ type, ...fields }), author: BUILDER });
+}: F) => {
+  const id = await versionOneIdOf({ type, ...fields });
+  return { ...fields, id, author: BUILDER };
+};
 
 const decoded = (bytes: Uint8Array | undefined) => new TextDecoder().decode(bytes);
 
@@ -51,12 +54,12 @@ describe("old.zip's files", () => {
     const files = oldFilesOf({ slice: [later, earlier], sliceUpdate: [], sliceStarted: [] });
 
     // Assert
-    expect(files.map(({ name, rows }) => [name, rows])).toEqual([
+    expect(files.map(({ name, rows }) => [name, rows])).toStrictEqual([
       ["slice.csv", 2],
       ["sliceUpdate.csv", 0],
       ["sliceStarted.csv", 0],
     ]);
-    expect(decoded(files[0]?.bytes).split("\r\n")).toEqual([
+    expect(decoded(files[0]?.bytes).split("\r\n")).toStrictEqual([
       "id,author,repo,slice,name,parent,plan,at",
       `${earlier.id},clanker-d-albo-1,dalbo-mono-repo,slice-001,promote the minimum from the archive,,docs/dalbo/plans/slice-001-promote-minimum.md,2026-12-05T23:00:00.000Z`,
       `${later.id},clanker-d-albo-1,dalbo-mono-repo,slice-002,"a, quoted",,docs/dalbo/plans/slice-001-promote-minimum.md,2026-12-05T23:10:39.894Z`,
@@ -79,7 +82,7 @@ describe("old.zip's files: two rows at one time", () => {
       .split("\r\n")
       .slice(1, 3)
       .map((line) => line.split(",")[0]);
-    expect(ids).toEqual([one.id, other.id].toSorted());
+    expect(ids).toStrictEqual([one.id, other.id].toSorted());
   });
 });
 
@@ -88,7 +91,7 @@ describe("steps.json", () => {
 
   it("reads back what it writes, and nothing that isn't its", () => {
     // Act, Assert
-    expect(stepsOf(stepsText(steps))).toEqual(steps);
+    expect(stepsOf(stepsText(steps))).toStrictEqual(steps);
     expect(stepsOf(fileTextSchema.parse("{ not json"))).toBeNull();
     expect(stepsOf(fileTextSchema.parse(JSON.stringify({ ...steps, stores: [] })))).toBeNull();
   });
@@ -98,19 +101,24 @@ describe("steps.json", () => {
     const zip = new TextEncoder().encode("new.zip's bytes");
 
     // Act, Assert
-    expect(await reviewHashOf(zip)).toBe((await sha256Of(zip)).slice(0, 12));
+    const reviewHash = await reviewHashOf(zip);
+    const hash = await sha256Of(zip);
+    expect(reviewHash).toBe(hash.slice(0, 12));
   });
 });
 
 /** Two slices: one added, its state set with a note read, its owner with one not, and a start. */
-const oldRows = async (): Promise<OldRows> => ({
-  slice: [await stored(v1SliceFact())],
-  sliceUpdate: [
-    await stored(v1SliceUpdateFact({ owner: null, note: "picked up | by\ncl-vk7" })),
-    await stored(v1SliceUpdateFact({ state: null, note: "devalbo's own" })),
-  ],
-  sliceStarted: [await stored(v1SliceStartedFact())],
-});
+const oldRows = async (): Promise<OldRows> => {
+  const kept = await stored(v1SliceFact());
+  const update = await stored(v1SliceUpdateFact({ owner: null, note: "picked up | by\ncl-vk7" }));
+  const second = await stored(v1SliceUpdateFact({ state: null, note: "devalbo's own" }));
+  const started = await stored(v1SliceStartedFact());
+  return {
+    slice: [kept],
+    sliceUpdate: [update, second],
+    sliceStarted: [started],
+  };
+};
 
 /** What the first run's classifier makes of `old`. */
 const madeOf = async (old: OldRows) => {
@@ -151,7 +159,7 @@ describe("review.md", () => {
       "Made at 2026-12-14T09:00:00.000Z, of dalbo-mono-repo: 4 rows of version 1 into 5.",
     ];
     expect(said.filter((words) => !text.includes(words))).toStrictEqual([]);
-    expect(text.trimEnd().split("\n").slice(-2)).toEqual([
+    expect(text.trimEnd().split("\n").slice(-2)).toStrictEqual([
       "    DALBO_STORE=sqlite pnpm dalbo facts migrate --reviewed 0123456789ab --author devalbo",
       "    DALBO_STORE=evolu pnpm dalbo facts migrate --reviewed 0123456789ab --author devalbo",
     ]);
@@ -162,7 +170,8 @@ describe("review.md, given rows its classification doesn't name", () => {
   it("says what it can't find plainly, rather than failing", async () => {
     // Arrange
     const slice = await stored(v1SliceFact());
-    const old = { ...(await oldRows()), slice: [slice] };
+    const rows = await oldRows();
+    const old = { ...rows, slice: [slice] };
 
     // Act
     const text = reviewText(

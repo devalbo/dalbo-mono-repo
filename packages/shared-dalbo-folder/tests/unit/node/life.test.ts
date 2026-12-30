@@ -22,7 +22,9 @@ describe("a file that's held", () => {
     utimesSync(file, LONG_AGO, LONG_AGO);
 
     // Assert
-    expect(life.living()).toEqual([{ id, pid: process.pid, keptAt: "2026-12-24T01:00:00.000Z" }]);
+    expect(life.living()).toStrictEqual([
+      { id, pid: process.pid, keptAt: "2026-12-24T01:00:00.000Z" },
+    ]);
   });
 
   it("has its time set to now by its keepalive, and is held still", () => {
@@ -88,7 +90,7 @@ describe("a file nobody holds", () => {
     life.clearDead();
 
     // Assert
-    expect(life.living()).toEqual([]);
+    expect(life.living()).toStrictEqual([]);
     expect(existsSync(dead)).toBe(false);
     expect(existsSync(file)).toBe(true);
   });
@@ -103,7 +105,7 @@ describe("a file nobody holds", () => {
     const there = life.living();
 
     // Assert
-    expect(there).toEqual([]);
+    expect(there).toStrictEqual([]);
   });
 
   it("with a name that isn't one of these is left alone", () => {
@@ -115,8 +117,8 @@ describe("a file nobody holds", () => {
     life.clearDead();
 
     // Assert
-    expect(life.living()).toEqual([]);
-    expect(readdirSync(running)).toEqual(["notes.txt"]);
+    expect(life.living()).toStrictEqual([]);
+    expect(readdirSync(running)).toStrictEqual(["notes.txt"]);
   });
 });
 
@@ -271,7 +273,7 @@ describe("another process", () => {
 
       // Assert
       expect(before).toMatchObject([{ id, pid: child.pid }]);
-      expect(life.living()).toEqual([]);
+      expect(life.living()).toStrictEqual([]);
     },
     60_000,
   );

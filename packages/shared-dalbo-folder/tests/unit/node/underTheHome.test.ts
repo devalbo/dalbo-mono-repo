@@ -6,7 +6,10 @@ import { asking } from "#tests/helpers/asking.ts";
 /** The interface under this person's home (slice-031h2): a home made for the test, never the real one. */
 
 const HOME = tempFolder("shared-folder-");
-vi.mock(import("node:os"), async (real) => ({ ...(await real()), homedir: () => HOME }));
+vi.mock(import("node:os"), async (real) => {
+  const os = await real();
+  return { ...os, homedir: () => HOME };
+});
 
 describe("the shared folder", () => {
   afterEach(() => {

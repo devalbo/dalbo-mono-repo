@@ -19,16 +19,16 @@ describe("where a relay is (slice-012b, Design 10)", () => {
   it("is an address as the URL standard writes it, one written otherwise told how", () => {
     // Act, Assert
     expect(said(wsAt("localhost:4398/"))).toBeUndefined();
-    expect(said(wsAt("localhost:4398"))).toEqual([
+    expect(said(wsAt("localhost:4398"))).toStrictEqual([
       `give it as the URL standard writes it: ${wsAt("localhost:4398/")}`,
     ]);
   });
 
   it("isn't one that's no URL, or has a login, a fragment or port 0, the login never said back", () => {
     // Act, Assert
-    expect(said("localhost")).toEqual(["a relay's address is a ws:// or wss:// URL"]);
+    expect(said("localhost")).toStrictEqual(["a relay's address is a ws:// or wss:// URL"]);
     for (const refused of [RELAY_WITH_LOGIN, wsAt("localhost:9/#a"), wsAt("localhost:0/")]) {
-      expect(said(refused)).toEqual([
+      expect(said(refused)).toStrictEqual([
         "a relay's address has no user, password or fragment, nor port 0",
       ]);
     }
@@ -48,7 +48,7 @@ describe("where a store is", () => {
     const where = { folder: "/home/me/.local/share/dalbo/a5e9d7879587", repoId: "a5e9d7879587" };
 
     // Act, Assert
-    expect(storeWhereSchema.parse(where)).toEqual(where);
+    expect(storeWhereSchema.parse(where)).toStrictEqual(where);
     expect(storeWhereSchema.safeParse({ ...where, repoId: null }).success).toBe(true);
     // which store is the config's to say, by DALBO_STORE's id (slice-003a3, part 4)
     expect(storeWhereSchema.safeParse({ ...where, kind: "sqlite" }).success).toBe(false);
@@ -69,7 +69,7 @@ describe("where a store is, by its folder's and files' names", () => {
       Object.values(STORE_FILES).filter(
         (name) => !/^dalbo-(?:config|db|pages|store)\b/u.test(name),
       ),
-    ).toEqual([]);
+    ).toStrictEqual([]);
   });
 
   it("is told by its path's last part, whichever slash it's written with", () => {
@@ -79,10 +79,9 @@ describe("where a store is, by its folder's and files' names", () => {
     // Act, Assert
     expect(
       ["/a/dalbo-db.sqlite", String.raw`C:\a\dalbo-db.sqlite`].map((path) => named(path)),
-    ).toEqual([true, true]);
-    expect(["/a/dalbo-db.sqlite/b", "/a/my-dalbo-db.sqlite"].map((path) => named(path))).toEqual([
-      false,
-      false,
-    ]);
+    ).toStrictEqual([true, true]);
+    expect(
+      ["/a/dalbo-db.sqlite/b", "/a/my-dalbo-db.sqlite"].map((path) => named(path)),
+    ).toStrictEqual([false, false]);
   });
 });

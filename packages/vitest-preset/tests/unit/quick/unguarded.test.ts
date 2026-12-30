@@ -162,7 +162,7 @@ describe("where a file is", () => {
     const status = fileTextSchema.parse("M\0a b.ts\0");
 
     // Act, Assert
-    expect(changedIn(status, fileTextSchema.parse(""), text)).toEqual([
+    expect(changedIn(status, fileTextSchema.parse(""), text)).toStrictEqual([
       { path: "a b.ts", lines: [3] },
     ]);
   });

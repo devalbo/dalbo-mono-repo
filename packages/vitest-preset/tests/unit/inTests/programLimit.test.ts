@@ -127,7 +127,7 @@ describe("a run with the preset's setup file", () => {
       await run.close();
 
       // Assert
-      expect(went).toEqual([
+      expect(went).toStrictEqual([
         { name: "too long", why: [expect.stringContaining("has a limit of 120001 ms")] },
         { name: "long enough", why: [] },
         { name: "no limit", why: [] },

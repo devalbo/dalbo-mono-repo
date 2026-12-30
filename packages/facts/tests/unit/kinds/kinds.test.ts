@@ -82,7 +82,7 @@ const TAKEN: readonly (readonly [keyof Kinds, Over])[] = [
 describe("the 36 kinds of row (slice-003a2a, Design 1)", () => {
   it("are RowKind's, in its order, and each takes a row of its own", () => {
     // Assert
-    expect(KIND_NAMES).toEqual([...ROW_KINDS]);
+    expect(KIND_NAMES).toStrictEqual([...ROW_KINDS]);
 
     // Act, Assert
     for (const kind of KIND_NAMES) {

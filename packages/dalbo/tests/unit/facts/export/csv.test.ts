@@ -78,11 +78,11 @@ describe("a kind's CSV read back", () => {
     ];
 
     // Act, Assert
-    expect(read(csvOf(columns("a", "b", "c", "d"), rows), "a", "b", "c", "d")).toEqual({
+    expect(read(csvOf(columns("a", "b", "c", "d"), rows), "a", "b", "c", "d")).toStrictEqual({
       is: "read",
       rows,
     });
-    expect(read("id,note\r\n", "id", "note")).toEqual({ is: "read", rows: [] });
+    expect(read("id,note\r\n", "id", "note")).toStrictEqual({ is: "read", rows: [] });
   });
 
   it("refuses what csvOf doesn't write: no line's end last, a stray quote, nothing", () => {
@@ -90,18 +90,18 @@ describe("a kind's CSV read back", () => {
     const notCsv = { is: "refused", why: "it isn't a CSV as dalbo writes one" };
 
     // Act, Assert
-    expect(read("id,note\r\na,b", "id", "note")).toEqual(notCsv);
-    expect(read('id,note\r\na"b,c\r\n', "id", "note")).toEqual(notCsv);
-    expect(read("", "id")).toEqual({ is: "refused", why: "its columns aren't id" });
+    expect(read("id,note\r\na,b", "id", "note")).toStrictEqual(notCsv);
+    expect(read('id,note\r\na"b,c\r\n', "id", "note")).toStrictEqual(notCsv);
+    expect(read("", "id")).toStrictEqual({ is: "refused", why: "its columns aren't id" });
   });
 
   it("refuses other columns, and a row without a cell a column", () => {
     // Act, Assert
-    expect(read("id,name\r\n", "id", "note")).toEqual({
+    expect(read("id,name\r\n", "id", "note")).toStrictEqual({
       is: "refused",
       why: "its columns aren't id,note",
     });
-    expect(read("id,note\r\na,b\r\nc\r\n", "id", "note")).toEqual({
+    expect(read("id,note\r\na,b\r\nc\r\n", "id", "note")).toStrictEqual({
       is: "refused",
       why: "its row 2 hasn't a cell a column",
     });

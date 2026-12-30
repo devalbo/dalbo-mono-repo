@@ -6,7 +6,10 @@ import type { Checkpoints, CheckpointState } from "dalbo-version-control";
 
 /** `records checkpoint` as something else is at work in the same repo (slice-033b, Design 2): another git, or a change since its first look. */
 
-const saidBy = async (at: At) => (await cli(at.fake, ...LINE)).printed.join("\n");
+const saidBy = async (at: At) => {
+  const told = await cli(at.fake, ...LINE);
+  return told.printed.join("\n");
+};
 
 describe("a checkpoint with another git at work", () => {
   const DONE = "dalbo: GIT_BUSY: another git is using the records: run this again once it's done.";
@@ -17,8 +20,8 @@ describe("a checkpoint with another git at work", () => {
     await at.git.busy(true);
 
     // Act, Assert
-    expect(await saidBy(at)).toBe(DONE);
-    expect(await at.git.staged()).toEqual([]);
+    await expect(saidBy(at)).resolves.toBe(DONE);
+    await expect(at.git.staged()).resolves.toStrictEqual([]);
   });
 
   it("at the staging, once something is staged, says what still is", async () => {
@@ -31,7 +34,7 @@ describe("a checkpoint with another git at work", () => {
     }));
 
     // Act, Assert
-    expect(await saidBy(at)).toMatch(
+    await expect(saidBy(at)).resolves.toMatch(
       /^.*done\. Still staged: .*slice\.md.*\. Take them out: git reset$/u,
     );
   });
@@ -43,15 +46,15 @@ describe("a checkpoint with another git at work", () => {
     }));
 
     // Act, Assert
-    expect(await saidBy(free)).toBe(DONE);
-    expect(await free.git.staged()).toEqual([]);
+    await expect(saidBy(free)).resolves.toBe(DONE);
+    await expect(free.git.staged()).resolves.toStrictEqual([]);
 
     // Arrange
     const still = await records();
     await still.git.beforeCommit(() => still.git.busy(true));
 
     // Act, Assert
-    expect(await saidBy(still)).toMatch(/Still staged: /u);
+    await expect(saidBy(still)).resolves.toMatch(/Still staged: /u);
   });
 });
 
@@ -73,7 +76,10 @@ describe("git looked at again under the lock", () => {
     // Arrange
     const at = await recordsOver("jsonl-fs", (git) => ({
       state: vi
-        .fn<Checkpoints["state"]>(async (top) => ({ ...(await git.state(top)), ...since }))
+        .fn<Checkpoints["state"]>(async (top) => {
+          const state = await git.state(top);
+          return { ...state, ...since };
+        })
         .mockImplementationOnce((top) => git.state(top)),
     }));
 
@@ -83,6 +89,7 @@ describe("git looked at again under the lock", () => {
     // Assert
     expect(exit).toBe(2);
     expect(printed.join("\n")).toMatch(refused(code));
-    expect([await at.git.staged(), at.fake.json.lock.held.size]).toEqual([[], 0]);
+    const staged = await at.git.staged();
+    expect([staged, at.fake.json.lock.held.size]).toStrictEqual([[], 0]);
   });
 });

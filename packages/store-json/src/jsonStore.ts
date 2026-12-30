@@ -151,7 +151,7 @@ const keptIn = async <S extends FactSchemas<S>>(
     opened,
     lines.filter((line) => pages.mayTouch(line)).map(({ id }) => id),
   );
-  const undone = lines.length === 0 ? NOTHING : await appendRows(ops, opened.files, read, lines);
+  const undone = await (lines.length === 0 ? NOTHING : appendRows(ops, opened.files, read, lines));
   return {
     ...writtenOf(
       given,

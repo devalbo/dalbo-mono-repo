@@ -85,8 +85,8 @@ describe("a repo with its own list of measures (slice-033a, case 22)", () => {
     const fake = inItsRepo(workspace());
 
     // Act, Assert
-    expect(await cli(fake, "slice", "add", "--name", "one")).toMatchObject({ code: 0 });
-    expect(await cli(fake, "slice", "add", "--name", "two")).toMatchObject({ code: 0 });
+    await expect(cli(fake, "slice", "add", "--name", "one")).resolves.toMatchObject({ code: 0 });
+    await expect(cli(fake, "slice", "add", "--name", "two")).resolves.toMatchObject({ code: 0 });
     for (const store of BOTH) {
       const facts = [...fake.rows[store].values()].map(({ fact }) => fact);
       expect(facts.filter(({ type }) => type === "sliceAdded")).toHaveLength(2);
