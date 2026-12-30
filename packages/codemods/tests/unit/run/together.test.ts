@@ -36,7 +36,7 @@ describe("two runs begun together", () => {
     const ran = await Promise.all([run(MOVE, how), run(other, how)]);
 
     // Assert
-    const refused = ran.filter(({ answer }) => "refused" in answer);
+    const refused = ran.filter(({ formatted }) => formatted.length === 0);
     expect(refused).toHaveLength(1);
     expect(refused[0]).toMatchObject({
       answer: { refused: "another-is-running", running: true },

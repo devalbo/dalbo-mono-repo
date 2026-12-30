@@ -11,58 +11,35 @@ const USE = 'import { one } from "./one.ts";\nexport const use = one;\n';
 const TWO = packageIs("c", { exports: { ".": "./src/index.ts", "./made": "./src/made.ts" } });
 
 describe("a package with two entries", () => {
-  it("is asked by the one a file has gone to, and the main one doesn't give it", async () => {
-    // Arrange
-    const files = {
-      [FROM]: ONE,
-      "packages/a/src/use.ts": USE,
-      "packages/c/src/index.ts": "export const other = 0;\n",
-      [C]: TWO,
-    };
+  it.each([
+    {
+      entry: "./made",
+      file: "packages/c/src/made.ts",
+      by: "c/made",
+      other: "packages/c/src/index.ts",
+    },
+    { entry: ".", file: "packages/c/src/index.ts", by: "c", other: "packages/c/src/made.ts" },
+  ])(
+    "is asked by $entry where a file has gone to it, and the other doesn't give it",
+    async (to) => {
+      // Arrange
+      const there = "export const other = 0;\n";
+      const files = { [FROM]: ONE, "packages/a/src/use.ts": USE, [to.other]: there, [C]: TWO };
 
-    // Act
-    const { report, after } = await movedWith(
-      files,
-      [{ from: FROM, to: "packages/c/src/made.ts" }],
-      A,
-    );
+      // Act
+      const { report, after } = await movedWith(files, [{ from: FROM, to: to.file }], A);
 
-    // Assert
-    const into = report.packages.find((each) => each.package === "packages/c");
-    expect(into).toMatchObject({
-      entries: [{ entry: "./made", file: "packages/c/src/made.ts" }],
-      gives: [],
-    });
-    expect(after["packages/a/src/use.ts"]).toBe(USE.replace("./one.ts", "c/made"));
-    expect(after["packages/c/src/index.ts"]).toBe("export const other = 0;\n");
-  });
+      // Assert
+      const into = report.packages.find((each) => each.package === "packages/c");
+      expect(into).toMatchObject({ entries: [{ entry: to.entry, file: to.file }], gives: [] });
+      expect(after["packages/a/src/use.ts"]).toBe(USE.replace("./one.ts", to.by));
+      expect(after[to.other]).toBe(there);
+    },
+  );
+});
 
-  it("is asked by its own name where the file has gone to the main one", async () => {
-    // Arrange
-    const files = {
-      [FROM]: ONE,
-      "packages/a/src/use.ts": USE,
-      "packages/c/src/made.ts": "export const made = 0;\n",
-      [C]: TWO,
-    };
-
-    // Act
-    const { report, after } = await movedWith(
-      files,
-      [{ from: FROM, to: "packages/c/src/index.ts" }],
-      A,
-    );
-
-    // Assert
-    const into = report.packages.find((each) => each.package === "packages/c");
-    expect(into).toMatchObject({
-      entries: [{ entry: ".", file: "packages/c/src/index.ts" }],
-      gives: [],
-    });
-    expect(after["packages/a/src/use.ts"]).toBe(USE.replace("./one.ts", "c"));
-  });
-
-  it("keeps an entry whose file moves within the package, at its new place", async () => {
+describe("an entry whose file moves within its package", () => {
+  it("is kept, at its new place", async () => {
     // Arrange
     const files = { "packages/c/src/made.ts": ONE, [C]: TWO };
 

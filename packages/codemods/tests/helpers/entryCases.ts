@@ -76,6 +76,17 @@ export const BY_ENTRY: readonly EntryCase[] = [
     text: taking("tidy"),
   },
   {
+    title: "a name that an index gives of a file in no package, from the index still",
+    moves: [{ from: "packages/b/src/use.ts", to: "packages/a/src/use.ts" }],
+    files: {
+      "shared.ts": ONE,
+      [INDEX]: 'export { one } from "../../../shared.ts";\n',
+      "packages/b/src/use.ts": taking("a"),
+    },
+    at: "packages/a/src/use.ts",
+    text: taking("./index.ts"),
+  },
+  {
     title: "a file that was in no package, by who used it there",
     moves: [{ from: "shared.ts", to: "packages/a/src/shared.ts" }],
     files: { "shared.ts": ONE, "packages/a/src/use.ts": taking("../../../shared.ts") },

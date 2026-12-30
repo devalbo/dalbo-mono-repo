@@ -106,8 +106,10 @@ describe("move, the rules that go by a folder", () => {
     // Assert
     expect(rules).toStrictEqual([{ file: "oxlint.config.ts", line: 2, covers, only, moved: TO }]);
   });
+});
 
-  it("reads those in the source of limits, from the root and from the file's package", async () => {
+describe("move, a rule in the source of limits", () => {
+  it("is read, from the root and from the file's package", async () => {
     // Arrange
     const table = "packages/limits/src/held.ts";
     const files = {
@@ -129,8 +131,10 @@ describe("move, the rules that go by a folder", () => {
       },
     ]);
   });
+});
 
-  it("says nothing of one that covers both places", async () => {
+describe("move, a rule that covers both places", () => {
+  it("isn't said", async () => {
     // Arrange
     const files = {
       [FROM]: ONE,
