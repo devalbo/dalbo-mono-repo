@@ -9,7 +9,7 @@ import {
   type RowsOf,
   type ToHold,
   toHold,
-} from "#src/facts/migrating/toHold.ts";
+} from "#src/facts/migrating/workedOut/toHold.ts";
 import { ALBO1, OLD_MESSAGES, oldIdOf, REWRITER, VK7 } from "#tests/helpers/older/oldMessages.ts";
 
 /** What every store is to hold, worked out once from the rows of them all (slice-062h, Design 3). */

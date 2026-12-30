@@ -1,5 +1,12 @@
-import { factId, type FactSchema, factTypeNameSchema, type OldRow } from "dalbo-facts";
-import type { KindsAsWritten, RowAsWritten } from "dalbo-store-interface";
+import {
+  factId,
+  type FactSchema,
+  factTypeNameSchema,
+  filePathSchema,
+  type JsonRoot,
+  type OldRow,
+} from "dalbo-facts";
+import { type KindsAsWritten, LineUnreadableError, type RowAsWritten } from "dalbo-store-interface";
 import type { ReadsRows, RewritesRows } from "#src/facts/layout/keeping.ts";
 import { OLD_FACTS, rowWhy } from "./rewrite.ts";
 
@@ -44,8 +51,37 @@ export const checkedRowsIn = async (store: ReadsRows): Promise<readonly OldRow[]
   return rows.map(({ at: _nowhere, ...row }) => checkedRow(row));
 };
 
+/** The first that can't be read, as its older kind had it or as this dalbo's, by its line; null, and they all can. */
+export const lineUnreadable = (
+  rows: readonly RowAsWritten[],
+  root: JsonRoot,
+): LineUnreadableError | null => {
+  for (const row of rows) {
+    const why = rowWhy(row);
+    if (why !== null && row.at !== null)
+      return new LineUnreadableError(
+        { store: "jsonl-fs", root: filePathSchema.parse(root) },
+        row.at,
+        why,
+      );
+  }
+  return null;
+};
+
+/** The same as `checkedRowsIn`, of a store kept in logs at `root`: one that's no row is thrown by its line, to be put back from git. */
+export const checkedLinesIn = async (
+  store: ReadsRows,
+  root: JsonRoot,
+): Promise<readonly OldRow[]> => {
+  const rows = await store.rowsAsWritten(KINDS);
+  const refused = lineUnreadable(rows, root);
+  return refused === null
+    ? rows.map(({ at: _line, ...row }) => row)
+    : Promise.reject<readonly OldRow[]>(refused);
+};
+
 /** A store whose tables never lose a column, as Evolu's, its rows read as their writers had them. */
-export const withColumnsLeft = (store: RewritesRows): RewritesRows => ({
+export const withColumnsLeft = <Store extends RewritesRows>(store: Store): Store => ({
   ...store,
   rowsAsWritten: async (kinds) => {
     const rows = await store.rowsAsWritten(kinds);

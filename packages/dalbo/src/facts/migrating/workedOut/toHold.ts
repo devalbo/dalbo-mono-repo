@@ -1,7 +1,12 @@
 import type { FactId, HeldStore, OldRow, Rewrite } from "dalbo-facts";
-import type { Found } from "./migrateKept.ts";
-import { isOld, type RewriteMade, type Rewriter, rewriteOld } from "./rewrite.ts";
-import { migratedBy } from "./stoppedBackup.ts";
+import type { Found } from "#src/facts/migrating/migrateKept.ts";
+import {
+  isOld,
+  type RewriteMade,
+  type Rewriter,
+  rewriteOld,
+} from "#src/facts/migrating/rewrite.ts";
+import { migratedBy } from "#src/facts/migrating/stoppedBackup.ts";
 
 /** What every store is to hold after `facts migrate`, worked out once from the rows of them all (slice-062h, Design 3): it reads and writes nothing. */
 

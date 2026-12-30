@@ -2,8 +2,8 @@ import { type FactId, factTypeNameSchema, heldStoreSchema, type OldRow } from "d
 import { rawRowOf } from "dalbo-facts/shared-test";
 import { cantTakeWhySchema, takesAnything } from "dalbo-store-interface";
 import { describe, expect, it } from "vitest";
-import { type Asked, eachGets, type Gets } from "#src/facts/migrating/eachGets.ts";
-import { foundIn, type ToHold, toHold } from "#src/facts/migrating/toHold.ts";
+import { type Asked, eachGets, type Gets } from "#src/facts/migrating/workedOut/eachGets.ts";
+import { foundIn, type ToHold, toHold } from "#src/facts/migrating/workedOut/toHold.ts";
 import { OLD_MESSAGES, oldIdOf, REWRITER, VK7 } from "#tests/helpers/older/oldMessages.ts";
 
 /** What each store gets of what they're all to hold, asked before any is changed (slice-062h, Design 3). */
