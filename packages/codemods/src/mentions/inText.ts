@@ -15,10 +15,22 @@ const PASSED_BY = ["archive/", "docs/dalbo/system-of-record/", "docs/dalbo/plans
 
 const TEXT: Mention["in"] = "text";
 
+/** What's looked for, and what a file will have where that isn't what it has now. */
+export interface LookedFor {
+  readonly says: (written: Text, file: RepoPath) => boolean;
+  readonly texts: ReadonlyMap<RepoPath, Text>;
+}
+
 const isPassedBy = (file: RepoPath) => PASSED_BY.some((folder) => file.startsWith(folder));
 
-/** What's in it, or none: git may have a file that's gone from the disk, or a folder that's another repo's. */
-const textOf = async (root: FolderPath, file: RepoPath): Promise<Text> => {
+/** What it'll have, or what it has; none where it has none: git may have a file that's gone from the disk, or a folder that's another repo's. */
+const textOf = async (
+  root: FolderPath,
+  file: RepoPath,
+  texts: LookedFor["texts"],
+): Promise<Text> => {
+  const written = texts.get(file);
+  if (written !== undefined) return written;
   try {
     return await readFile(join(root, file), "utf8");
   } catch {
@@ -29,14 +41,14 @@ const textOf = async (root: FolderPath, file: RepoPath): Promise<Text> => {
 const mentionsIn = async (
   root: FolderPath,
   file: RepoPath,
-  says: (line: Text) => boolean,
+  { says, texts }: LookedFor,
 ): Promise<readonly Mention[]> => {
-  const text = await textOf(root, file);
-  if (text.includes("\0") || !says(text)) return [];
+  const text = await textOf(root, file, texts);
+  if (text.includes("\0") || !says(text, file)) return [];
   return text
     .split("\n")
     .flatMap((line, at) =>
-      says(line) ? [{ file, line: codeLineSchema.parse(at + 1), in: TEXT }] : [],
+      says(line, file) ? [{ file, line: codeLineSchema.parse(at + 1), in: TEXT }] : [],
     );
 };
 
@@ -44,9 +56,9 @@ const mentionsIn = async (
 export const inText = async (
   root: FolderPath,
   files: readonly RepoPath[],
-  says: (line: Text) => boolean,
+  lookedFor: LookedFor,
 ): Promise<readonly Mention[]> => {
   const looked = files.filter((file) => !isPassedBy(file));
-  const found = await Promise.all(looked.map((file) => mentionsIn(root, file, says)));
+  const found = await Promise.all(looked.map((file) => mentionsIn(root, file, lookedFor)));
   return found.flat();
 };

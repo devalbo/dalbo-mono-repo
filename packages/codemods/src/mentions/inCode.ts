@@ -38,14 +38,21 @@ const keys = (file: SourceFile, name: CodeName): Said =>
     .filter((key) => key.getText() === name)
     .map((key) => key.getStart());
 
-/** Whether what's here is in a comment: before the word of the code that it's told with, or in a doc comment, which is a piece of its own. */
-const isInComment = (file: SourceFile, at: Found["at"]): boolean => {
+/** A comment that's a piece of its own: one on a line by itself, or a doc comment. */
+const COMMENTS: ReadonlySet<SyntaxKind> = new Set<SyntaxKind>([
+  SyntaxKind.SingleLineCommentTrivia,
+  SyntaxKind.MultiLineCommentTrivia,
+  SyntaxKind.JSDoc,
+]);
+
+/** Whether what's here is in a comment: a piece of its own, or before the word of the code that it's told with. */
+export const isInComment = (file: SourceFile, at: Found["at"]): boolean => {
   const node = file.getDescendantAtPos(at);
   return (
     node === undefined ||
     node.getStart() > at ||
     node.getFirstAncestorByKind(SyntaxKind.JSDoc) !== undefined ||
-    node.getKind() === SyntaxKind.JSDoc
+    COMMENTS.has(node.getKind())
   );
 };
 

@@ -1,16 +1,8 @@
-import { join } from "node:path";
-import type { Project } from "ts-morph";
+import type { RepoPath } from "dalbo-limits";
 import type { MovingAround, MovingReport } from "#src/moving.contract.ts";
-import type { Text } from "#src/sweeps/code.ts";
-import { inText } from "./inText.ts";
+import { inText, type LookedFor } from "./inText.ts";
 
 /** What the code says and isn't changed, with what every other file does (slice-064b, Design 2). */
-
-/** Each file git has that isn't one of the code's we read. */
-const otherFiles = async (project: Project, { root, files }: MovingAround) => {
-  const all = await files();
-  return all.filter((file) => project.getSourceFile(join(root, file)) === undefined);
-};
 
 type Mentions = MovingReport["mentions"];
 const ORDER: readonly Mentions[number]["in"][] = ["string", "key", "by-place", "comment", "text"];
@@ -20,17 +12,18 @@ const inOrder = (mentions: Mentions): Mentions =>
   ORDER.flatMap((kind) => mentions.filter((mention) => mention.in === kind));
 
 /** What's looked in, and for what. */
-interface Asked {
+interface Asked extends LookedFor {
   readonly around: MovingAround;
-  readonly says: (line: Text) => boolean;
+  /** Whether it's one of the code's, which is looked in by itself. */
+  readonly isCode: (file: RepoPath) => boolean;
 }
 
 export const withOthers = async (
-  project: Project,
   inCode: Mentions,
-  { around, says }: Asked,
+  { around, isCode, ...lookedFor }: Asked,
 ): Promise<Mentions> => {
-  const others = await otherFiles(project, around);
-  const inOthers = await inText(around.root, others, says);
+  const all = await around.files();
+  const others = all.filter((file) => !isCode(file));
+  const inOthers = await inText(around.root, others, lookedFor);
   return inOrder([...inCode, ...inOthers]);
 };

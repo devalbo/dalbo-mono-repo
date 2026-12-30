@@ -1,0 +1,149 @@
+import type { RepoPath } from "dalbo-limits";
+import type { CodeName } from "#src/codemod.contract.ts";
+import type { Among } from "#src/move/among.ts";
+import { type ModuleName, moduleNameSchema, type PackageAt } from "#src/move/packages/packageAt.ts";
+import type { Text } from "#src/sweeps/code.ts";
+import { type Entry, entryFor } from "./entry.ts";
+import type { Import, Why } from "./given.ts";
+import { reachedFrom, wayTo, wordsFor } from "./reached.ts";
+
+/** What becomes of one import once everything's moved: its new words, and what a package must have for it; or why it can't be (slice-064b, Designs 4 to 7). */
+
+/** A package that has to depend on another. */
+export interface Need {
+  readonly by: PackageAt;
+  readonly on: ModuleName;
+  readonly ours: boolean;
+  /** Whether it's by what the package runs, and not its tests alone. */
+  readonly inCode: boolean;
+  /** Where the version's taken from. */
+  readonly from: PackageAt | undefined;
+}
+/** Names that an entry has to give, of a file that's moved. */
+export interface Give {
+  readonly by: PackageAt;
+  readonly entry: Entry;
+  readonly file: RepoPath;
+  /** Where that file is now. */
+  readonly was: RepoPath;
+  readonly names: readonly CodeName[];
+  readonly inCode: boolean;
+}
+
+export interface Decided {
+  readonly import: Import;
+  /** Its new words; null where they stay. */
+  readonly words: Text | null;
+  readonly needs: readonly Need[];
+  readonly gives: readonly Give[];
+  /** What it reaches back to; null where it doesn't. */
+  readonly reaches: RepoPath | null;
+  readonly cant: Why | null;
+}
+
+/** The two ends of an import's file: where it is, and where it'll be. */
+interface Ends {
+  readonly each: Import;
+  readonly was: PackageAt | undefined;
+  readonly now: PackageAt | undefined;
+  readonly at: RepoPath;
+  readonly inCode: boolean;
+}
+/** A file that's imported: where it is, where it'll be, and in which package. */
+interface Goal {
+  readonly was: RepoPath;
+  readonly file: RepoPath;
+  readonly home: PackageAt | undefined;
+}
+
+const decided = (
+  { each }: Pick<Ends, "each">,
+  made: Partial<Omit<Decided, "import">>,
+): Decided => ({
+  import: each,
+  words: null,
+  needs: [],
+  gives: [],
+  reaches: null,
+  cant: null,
+  ...made,
+});
+
+/** What a package runs: its source, and its programs. */
+const isCode = (at: RepoPath, home: PackageAt | undefined): boolean =>
+  ["src/", "bin/"].some((folder) => at.startsWith(`${home?.folder ?? ""}/${folder}`));
+
+const isNamed = (home: PackageAt, name: ModuleName) => home.manifest.name === name;
+
+const needOf = (
+  { now, was, inCode }: Ends,
+  { on, ours }: Pick<Need, "on" | "ours">,
+): readonly Need[] =>
+  now === undefined || isNamed(now, on) ? [] : [{ by: now, on, ours, inCode, from: was }];
+
+/** An import of a package by its name: the words stay, and a file that's gone to another package takes what it needs with it. */
+const byName = (ends: Ends, need: Pick<Need, "on" | "ours">): Decided =>
+  decided(ends, { needs: ends.was === ends.now ? [] : needOf(ends, need) });
+
+const oursAs = ({ folder, manifest: { name } }: PackageAt): Pick<Need, "on" | "ours"> => ({
+  on: moduleNameSchema.parse(name ?? folder),
+  ours: true,
+});
+
+/** An import, by its path, of a file that'll be in another package: through an entry of that one. */
+const throughEntry = (ends: Ends, { was, file }: Goal, by: PackageAt): Decided => {
+  const { entry, isItself, words } = entryFor(by, file);
+  const needs = needOf(ends, oursAs(by));
+  if (isItself) return decided(ends, { words, needs });
+  if (entry === null) return decided(ends, { cant: "in-tests-or-bin" });
+  const { taken } = ends.each;
+  if (taken.is === "not-names") return decided(ends, { cant: taken.why });
+  const { names } = taken;
+  const { inCode } = ends;
+  return decided(ends, { words, needs, gives: [{ by, entry, file, was, names, inCode }] });
+};
+
+const rewritten = (ends: Ends, words: Text): Decided =>
+  decided(ends, { words: words === ends.each.words ? null : words });
+
+/** One between two packages: what's moved is had through an entry, and what stays behind can't be. */
+const acrossTo = (ends: Ends, goal: Goal, home: PackageAt): Decided =>
+  goal.file === goal.was ? decided(ends, { reaches: goal.was }) : throughEntry(ends, goal, home);
+
+/** An import of a file by its path. */
+const byPath = (ends: Ends, goal: Goal): Decided => {
+  const { each, at, now } = ends;
+  const { was, file, home } = goal;
+  if (at === each.file && file === was) return decided(ends, {});
+  if (home === undefined) return rewritten(ends, wayTo(at, file));
+  return home === now ? rewritten(ends, wordsFor(at, file, home)) : acrossTo(ends, goal, home);
+};
+
+/** An import of one of our packages by its name. One that's come to live there takes it by its path, and one that's left it reaches back. */
+const byEntry = (ends: Ends, goal: Goal): Decided => {
+  const { home } = goal;
+  if (ends.was === ends.now || home === undefined) return decided(ends, {});
+  return home === ends.now || home === ends.was ? byPath(ends, goal) : byName(ends, oursAs(home));
+};
+
+export const decidedOf = (each: Import, among: Among): Decided => {
+  const { moved, homeOf } = among;
+  const at = moved.get(each.file) ?? each.file;
+  const now = homeOf(at);
+  const ends: Ends = { each, at, was: homeOf(each.file), now, inCode: isCode(at, now) };
+  const goalOf = (was: RepoPath): Goal => {
+    const file = moved.get(was) ?? was;
+    return { was, file, home: homeOf(file) };
+  };
+  const reached = reachedFrom(each, among);
+  switch (reached.is) {
+    case "nodes":
+      return decided(ends, {});
+    case "package":
+      return byName(ends, { on: reached.name, ours: false });
+    case "entry":
+      return byEntry(ends, goalOf(reached.file));
+    case "path":
+      return byPath(ends, goalOf(reached.file));
+  }
+};

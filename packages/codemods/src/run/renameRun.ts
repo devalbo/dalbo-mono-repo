@@ -27,8 +27,10 @@ export const renameRun = async (
   const renamed = renamedIn(file, asked, (each) => pathOf(around.root, each));
   if (renamed.is === "refused") return renamed.refusal;
   const { changed, schemaKeys } = renamed;
-  const mentions = await withOthers(project, renamed.mentions, {
+  const mentions = await withOthers(renamed.mentions, {
     around,
+    isCode: (path) => project.getSourceFile(join(around.root, path)) !== undefined,
+    texts: new Map(),
     says: (line) => wordOf(asked.name).test(line),
   });
   const report: MovingReport = { asked, saving, changed, schemaKeys, mentions };
