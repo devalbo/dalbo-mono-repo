@@ -53,10 +53,11 @@ const placeSchema = z.strictObject({ file: repoPathSchema, line: codeLineSchema 
  * - `string`: the old name as the code's own string. A stale `Omit<K, "opened">`, `Exclude<keyof K, "opened">` or `"opened" in k` compiles, and means something else.
  * - `key`: the old name as a key of an object with no type written, where what's renamed is an optional member: given on through a variable, its value is lost.
  * - `by-place`: a line of a file that moves which works out a path from where the file is, by `import.meta`.
+ * - `own-index`: an import that comes to be of its own package's index, where the file that has the name can't be told: all of it taken, `* as`, or a name the index makes itself. The index gives that file in turn, and a value used as the file loads may not be there yet. **Any other is written as the file that has it, `#src/…`,** and isn't listed (cl-vk7/981).
  * - `comment`, and `text` for the old name or path in any other file git has, but the archive's and the records'.
  */
 export const mentionSchema = placeSchema.extend({
-  in: z.enum(["string", "key", "by-place", "comment", "text"]),
+  in: z.enum(["string", "key", "by-place", "own-index", "comment", "text"]),
 });
 
 /** A folder or a pattern, in a config or in the source of `limits` or `lint`, that covers a file's old place and not its new one, or the other way: **a rule it leaves, or comes under, and no check says so.** */
@@ -116,8 +117,20 @@ export const renamedReportSchema = z.strictObject({
   mentions: z.array(mentionSchema),
 });
 
+/**
+ * Another `move` or `rename` was begun with `--write` in this checkout and hasn't ended: `note` is the file that says so. `running` is whether its process is still there. Where it isn't, it was stopped, and what to do is said:
+ * git puts back what it changed, what it made is taken away, and then the note.
+ */
+export const anotherRunningSchema = z.strictObject({
+  refused: z.literal("another-is-running"),
+  note: repoPathSchema,
+  running: z.boolean(),
+});
+export type AnotherRunning = Inferred<typeof anotherRunningSchema>;
+
 /** Why nothing was done, beside slice-064a's own. **Everything that's in the way is said at once,** in a dry run too: it's the list of what to do first. */
 export const movingRefusedSchema = z.discriminatedUnion("refused", [
+  anotherRunningSchema,
   /** The file has no such name at its top, or `of` has no such member. */
   z.strictObject({ refused: z.literal("no-such-name"), file: repoPathSchema }),
   /** A file is there already, or two would go to one place. Where git doesn't know it, a run that was stopped may have left it, and that's said: take it away, once git has put the rest back. */
@@ -170,6 +183,11 @@ export interface MovingAround extends CodemodAround {
   readonly files: () => Promise<readonly RepoPath[]>;
   /** Whether git keeps this one: asked of each file that's in the way, since one it doesn't may be what a stopped run left. */
   readonly keeps: (file: RepoPath) => Promise<boolean>;
+  /**
+   * Runs `run` with nobody else's going on, or says who's in the way. **With `--write` alone, and before any file is read,** since what one read before the other saved would be written over it.
+   * The note is made in one step, only where there's none, in a place git ignores, and is taken away however `run` ends. A run that's killed leaves it.
+   */
+  readonly alone: <R>(run: () => Promise<R>) => Promise<R | AnotherRunning>;
 }
 
 /** One run, in `src/run/runMoving.ts`. Every file it would change is looked at, and git asked of them all, before the first is saved. A report ends 0 and a refusal 2, as slice-064a's. */
