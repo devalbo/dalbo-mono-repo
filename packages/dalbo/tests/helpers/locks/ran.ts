@@ -1,10 +1,12 @@
 import { object } from "@optique/core";
+import type { z } from "zod";
 import { cliWordSchema, usageSchema } from "#src/cli/words.ts";
 import {
   factId,
   blobSchema,
   commandNameSchema,
   dalboVersionSchema,
+  type durationMsSchema,
   machineNameSchema,
   type Agent,
   agentSchema,
@@ -24,8 +26,13 @@ const CONDITIONS = {
 };
 export const DONE: Ending = { outcome: "done", refusalCode: null };
 
+/** A command's name as a test writes it, or null for words that name none; how long it took; and a day of the month. */
+type Name = z.input<typeof commandNameSchema> | null;
+type Took = z.input<typeof durationMsSchema>;
+type Day = NonNullable<Parameters<DateConstructor["UTC"]>[2]>;
+
 /** A run's row as `commandRow` makes it, `ms` long, started `day` of December 2026. */
-export const factOf = (name: string | null, ending: Ending, ms: number, day = 14) => {
+export const factOf = (name: Name, ending: Ending, ms: Took, day: Day = 14) => {
   const startedAt = Date.UTC(2026, 11, day, 10);
   const words = (name ?? "frob").split(" ").map((word) => cliWordSchema.parse(word));
   return commandRow(
@@ -48,10 +55,10 @@ export const factOf = (name: string | null, ending: Ending, ms: number, day = 14
 
 /** The row as a store lists it: its id worked out as a write gives it. */
 export const stored = async (
-  name: string | null,
+  name: Name,
   ending: Ending,
-  ms: number,
-  { day = 14, by = DEVALBO }: { readonly day?: number; readonly by?: Agent } = {},
+  ms: Took,
+  { day = 14, by = DEVALBO }: { readonly day?: Day; readonly by?: Agent } = {},
 ): Promise<RanStored> => {
   const { type, ...fields } = factOf(name, ending, ms, day);
   return { ...fields, id: await factId({ type, ...fields }, by), author: by };

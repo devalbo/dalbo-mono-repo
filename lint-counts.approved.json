@@ -796,13 +796,13 @@
       "rule": "comments/time-as-plain-number",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 36
+      "most": 34
     },
     {
       "rule": "complexity/complexity",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 21
+      "most": 20
     },
     {
       "rule": "complexity/complexity",
@@ -820,7 +820,7 @@
       "rule": "eslint/complexity",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 32
+      "most": 31
     },
     {
       "rule": "eslint/guard-for-in",

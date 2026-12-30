@@ -154,10 +154,6 @@
       "most": 5
     },
     {
-      "file": "packages/dalbo/tests/helpers/locks/ran.ts",
-      "most": 5
-    },
-    {
       "file": "packages/dalbo/tests/helpers/locks/storeBefore.ts",
       "most": 2
     },

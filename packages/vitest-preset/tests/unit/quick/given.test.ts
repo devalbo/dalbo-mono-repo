@@ -96,8 +96,11 @@ describe("the tasks", () => {
   });
 });
 
+/** How many lines ran, as a coverage summary has it. */
+type Covered = Parameters<typeof coverageSeen>[0][number]["total"]["lines"]["covered"];
+
 /** A file's four measures, `short` of them covered less than all. */
-const measured = (total: 0 | 1000, short = 0) => {
+const measured = (total: 0 | 1000, short: Covered = 0) => {
   const whole = { total, covered: total };
   return {
     lines: whole,
