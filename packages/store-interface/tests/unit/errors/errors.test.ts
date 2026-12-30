@@ -12,7 +12,7 @@ describe("a line of a log that's no fact", () => {
     const at = lineAtSchema.parse({ log: "store/days/2026-12-28.log.jsonl", line: 3 });
 
     // Act
-    const error = new LineUnreadableError(root, at, shownWords("not JSON"));
+    const error = new LineUnreadableError({ store: "jsonl-fs", root }, at, shownWords("not JSON"));
 
     // Assert
     expect(error).toMatchObject({ ...at, name: "LineUnreadableError", root, why: "not JSON" });

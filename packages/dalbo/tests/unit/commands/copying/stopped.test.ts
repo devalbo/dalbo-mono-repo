@@ -65,7 +65,7 @@ describe("facts copy, a log gone bad since it was read", () => {
   it("is refused as the log's, with what the stores before it had", async () => {
     // Arrange
     const gone = new LineUnreadableError(
-      filePathSchema.parse(JSON_ROOT),
+      { store: JSONL_FS, root: filePathSchema.parse(JSON_ROOT) },
       { log: LOG, line: 2 },
       shownWords("no line"),
     );

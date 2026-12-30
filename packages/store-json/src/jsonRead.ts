@@ -91,7 +91,11 @@ export const badLine = (
   line: LineUnreadableError["line"],
   why: ShownWords,
 ): LineUnreadableError =>
-  new LineUnreadableError(filePathSchema.parse(root), { log: fromRoot(log), line }, why);
+  new LineUnreadableError(
+    { store: "jsonl-fs", root: filePathSchema.parse(root) },
+    { log: fromRoot(log), line },
+    why,
+  );
 
 /** Why a row in a folder that isn't its kind's can't be read (slice-070a, Design 5): a read of its kind alone would miss it. */
 const misplaced = ({ fromRoot }: JsonFiles, { type, stored }: LoggedRow): ShownWords => {

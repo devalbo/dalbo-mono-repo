@@ -23,7 +23,7 @@ class RefusedFileError extends Error {
 /** An error of ours, thrown by what a store threw. */
 const caused = (cause: Error) => new Error("it failed", { cause });
 const GONE_BAD = new LineUnreadableError(
-  filePathSchema.parse(JSON_ROOT),
+  { store: "jsonl-fs", root: filePathSchema.parse(JSON_ROOT) },
   { log: LOG, line: 1 },
   shownWords("no line"),
 );

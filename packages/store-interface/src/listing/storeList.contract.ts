@@ -7,8 +7,8 @@ import {
   migrationNameSchema,
   storeSaidSchema,
   type WriteHoldingStore,
-} from "./storeKeeping.contract.ts";
-import { storeProblemSchema } from "./storeProblem.ts";
+} from "#src/storeKeeping.contract.ts";
+import { storeProblemSchema } from "#src/storeProblem.ts";
 
 /**
  * slice-062: a store's own list of migrations, held to this dalbo's wherever its files are used. By cl-albo1, 2026-12-28, the fourth version. In

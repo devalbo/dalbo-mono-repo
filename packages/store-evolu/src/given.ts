@@ -9,7 +9,7 @@ import type {
   RelayAddress,
 } from "dalbo-facts";
 import type { z } from "zod";
-import type { CopiesItself, StoreKeeping } from "dalbo-store-interface";
+import type { CopiesItself, KeptWhole, StoreKeeping } from "dalbo-store-interface";
 import type { EvoluDatabase } from "./evoluLook.ts";
 import type { EvoluFolder } from "#src/node/files.ts";
 
@@ -43,7 +43,7 @@ export type EvoluCopiedBy = Pick<EvoluLookedAfter, "running" | "clock" | "lockWa
 
 /** What's asked of any store, opened for an author and never for nobody, and a copy of itself. */
 export interface EvoluKeeping<S extends FactSchemas<S>>
-  extends StoreKeeping<S, EvoluDatabase<S>, Agent>, CopiesItself {}
+  extends StoreKeeping<S, EvoluDatabase<S>, Agent>, CopiesItself, KeptWhole {}
 
 /** The same, but opening it: what needs no relay. */
 export type EvoluUnsynced<S extends FactSchemas<S>> = Omit<EvoluKeeping<S>, "opened">;

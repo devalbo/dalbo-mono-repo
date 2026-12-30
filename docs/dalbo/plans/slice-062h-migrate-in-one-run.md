@@ -59,13 +59,13 @@ This is one. A builder, a reviewer who isn't the builder, and somebody else for 
 4. **In Evolu it writes to each author's database that's here,** a gap's rows too, as it does today for those it writes anew: the ids are what their own `facts copy` would give (cl-vk7/913). `facts copy` goes on filling its runner's alone.
 5. **`DALBO_STORE` still brings up one, where a person names it.** All of 3 is the same, but that only that store is changed, and the kept file stays. **The run that would write the last version brings every store to the whole first,** and not the one named alone: a current one may still have a label with an old id, and `facts copy` would make two rows of that (cl-rv1/1053#3). It says so.
 6. **Two at once:** the second waits for the lock, and finds it current. A run stopped, then run by three at once: one goes on, and the others find it current.
-7. **The way up from version 1 goes: the review, `--reviewed` and the rebuild.** It's for a store from before 2026-12-13. This computer has one store that dalbo reads, long past it, and no other repo has had one; of six runs of `facts migrate` that dalbo has kept, none used it. Kept, its review would have to be made for several stores at once. Six files, some 800 lines, and their tests go. **What `facts import` reads an old export with stays.** Approved by devalbo (ask 287).
+7. **The way up from version 1 goes: the review, `--reviewed` and the rebuild.** It's for a store from before 2026-12-14. This computer has one store that dalbo reads, long past it, and no other repo has had one; of six runs of `facts migrate` that dalbo has kept, none used it. Kept, its review would have to be made for several stores at once. Six files, some 800 lines, and their tests go. **What `facts import` reads an old export with stays.** Approved by devalbo (ask 287).
    - **An older store is refused with the way on,** `STORE_TOO_OLD`, and `IMPORT_OLDER` names the same page (cl-rp1/956#15, #16):
 
      ```text
-     dalbo: STORE_TOO_OLD: the store at <folder> was last written by a dalbo from before 2026-12-13, and this one can't bring it up
+     dalbo: STORE_TOO_OLD: the store at <folder> was last written by a dalbo from before 2026-12-14, and this one can't bring it up
        nothing was changed: dalbo at commit <hash> can, and then this one goes on from there
-       how, step by step: docs/guide/stores.md, "A store from before 2026-12-13"
+       how, step by step: docs/guide/stores.md, "A store from before 2026-12-14"
      ```
 
    - **Those steps are done once by hand before the code goes:** a version-1 store in a throwaway folder, brought up by the dalbo of that commit, and then by this one.
@@ -106,7 +106,7 @@ Nothing outside our own code.
 - **No new row and no migration.** The kept file is one for a run and not one for each store, `dalbo-store-migrating.json`. Those that an older dalbo's stopped run left, one a store, are read and taken away with it.
 - **What people see changes:** one line to type in place of three, and 9's words.
 - **Crosses:** slice-062e's `StoreNamed` and its table; slice-062b's kept file; slice-062g's notes, till 2026-12-29 the second part's; it's built after that one.
-- **The guide's pages, and their words:** `docs/guide/stores.md`, in "When a store goes wrong": "A row that two stores have under two authors: the JSON store's log is in git, so its history says who wrote it, and when." And a section, "A store from before 2026-12-13", written from the steps as they were done by hand; and: "`dalbo facts migrate` brings up the whole store, however many stores it's kept in, and leaves them the same as each other." `docs/guide/commands.md`: `facts migrate` without `--reviewed`; `STORE_TOO_OLD`, and `IMPORT_OLDER`'s new words. `docs/guide/packages.md`: "`store-combined` is a store like any other: made, brought up, copied and opened by the same words."
+- **The guide's pages, and their words:** `docs/guide/stores.md`, in "When a store goes wrong": "A row that two stores have under two authors: the JSON store's log is in git, so its history says who wrote it, and when." And a section, "A store from before 2026-12-14", written from the steps as they were done by hand; and: "`dalbo facts migrate` brings up the whole store, however many stores it's kept in, and leaves them the same as each other." `docs/guide/commands.md`: `facts migrate` without `--reviewed`; `STORE_TOO_OLD`, and `IMPORT_OLDER`'s new words. `docs/guide/packages.md`: "`store-combined` is a store like any other: made, brought up, copied and opened by the same words."
 
 ## Implementation steps
 
@@ -137,7 +137,7 @@ Nothing outside our own code.
 - **`DALBO_STORE` named, one after another:** the same end as one run; and with SQLite older and named, and a current JSON store that has a label with an old id: that label is put right.
 - **What an older dalbo's stopped run left, its kept file for one store:** finished.
 - **`facts copy`:** its scenarios as they're written, on every set; stopped after each store, what it says is what it said; on one store, `one`.
-- **A store from before 2026-12-13:** `STORE_TOO_OLD`, and nothing in it changed.
+- **A store from before 2026-12-14:** `STORE_TOO_OLD`, and nothing in it changed.
 - **An import over a store with a note.**
 - **A store of a made-up name:** one whose backups hold secrets is told of as Evolu's are, as it's brought up and where it's lost; and one kept by author, with no author yet, says `for no author yet`.
 - **`store-named`:** its four rows, and a name put back in `facts migrate` that fails.
@@ -172,4 +172,5 @@ Nothing outside our own code.
 - **2026-12-29:** added as slice-062h (`g2SnUyei`), 18:40:48 UTC. It was slice-062f's third part till then, and is called that above and in the messages.
 - **2026-12-30 (UTC):** the contract's new end, for software principle 21, found by cl-rp1 and cl-vk7, and approved (devalbo, 2026-12-30T01:25:19.401Z: "yes", ask 300). As it was: `../reviews/design/third.approved-2026-12-29.md`, and its contract beside that.
 - **2026-12-30 (UTC):** how each of 9's lines is said, seven things cl-rp1 asked as its scenarios were written (1014). Words alone.
+- **2026-12-30 (UTC):** begun by cl-rv1. The day in `STORE_TOO_OLD` is 2026-12-14, and was a day early: version 1 was written until slice-003a2 came to `main`, 2026-12-14 05:49 UTC (cl-rv1/1115). A word alone.
 - **Next:** its build, after slice-062g's.

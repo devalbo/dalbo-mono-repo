@@ -1,7 +1,7 @@
 import type { FactSchemas, StoreFolder } from "dalbo-facts";
 import type { EvoluSchema } from "#src/evoluStore.ts";
 import type { EvoluCopiedBy, EvoluUnsynced } from "#src/given.ts";
-import { evoluFolderIn, isFolderThere } from "#src/node/files.ts";
+import { evoluFolderIn, whetherThere } from "#src/node/files.ts";
 import { madeWhole } from "#src/node/madeWhole.ts";
 import { authorsBroughtUp } from "./authorsBroughtUp.ts";
 import { evoluCopied } from "#src/node/evoluCopied.ts";
@@ -17,7 +17,7 @@ export const evoluUnsynced =
     const { tables } = schema;
     const { running } = given;
     return {
-      isThere: () => isFolderThere(folder),
+      ...whetherThere(folder),
       madeFor: (author) => madeWhole(tables, { folder, author }, running),
       broughtUp: () => authorsBroughtUp(tables, folder),
       copiedTo: (to) => evoluCopied(folder, evoluFolderIn(to), given),

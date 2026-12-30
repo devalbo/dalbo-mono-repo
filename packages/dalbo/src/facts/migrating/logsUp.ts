@@ -29,7 +29,11 @@ const unreadable = (rows: readonly RowAsWritten[], root: JsonRoot): LineUnreadab
   for (const row of rows) {
     const why = rowWhy(row);
     if (why !== null && row.at !== null)
-      return new LineUnreadableError(filePathSchema.parse(root), row.at, why);
+      return new LineUnreadableError(
+        { store: "jsonl-fs", root: filePathSchema.parse(root) },
+        row.at,
+        why,
+      );
   }
   return null;
 };

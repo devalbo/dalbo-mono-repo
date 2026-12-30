@@ -17,6 +17,7 @@ import {
   type FactStore,
   type FactTypeName,
   type FilePath,
+  type HeldStore,
   type KeptOf,
   type LockWaitMs,
   type OldRow,
@@ -154,6 +155,8 @@ export interface KeepsItsList {
  */
 export interface LineUnreadable extends Error, Inferred<typeof lineAtSchema> {
   readonly name: "LineUnreadableError";
+  /** Which store it's from, as a trouble report names it. */
+  readonly store: HeldStore;
   /** Where the store keeps its files. */
   readonly root: FilePath;
   /** Why it's no fact. */

@@ -13,6 +13,7 @@ import {
   STORE_FILES,
   type StoreFolder,
 } from "dalbo-facts";
+import { type KeptWhole, type StoreKeeping, wholeAlone } from "dalbo-store-interface";
 import { evoluUnreadable } from "#src/faults/evoluUnreadable.ts";
 
 /** The Evolu store's folder: the store folder's `dalbo-db-evolu`. */
@@ -28,6 +29,14 @@ export const evoluFolderIn = (folder: StoreFolder): EvoluFolder =>
 
 /** Whether anything of Evolu's is there. */
 export const isFolderThere = (folder: EvoluFolder): boolean => existsSync(folder);
+
+/** The same, and so whether it's missing: it's one store, by itself. */
+export const whetherThere = (
+  folder: EvoluFolder,
+): Pick<StoreKeeping<never, never, null>, "isThere"> & KeptWhole => {
+  const isThere = () => isFolderThere(folder);
+  return { isThere, ...wholeAlone("evolu", isThere) };
+};
 
 /** What each author's Evolu app (and so their database file) is named after, with their name. */
 export const APP_PREFIX = "dalbo-db";

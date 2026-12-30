@@ -1,5 +1,5 @@
 import type { HeldStore } from "dalbo-facts";
-import type { Migration } from "./storeKeeping.contract.ts";
+import type { Migration } from "#src/storeKeeping.contract.ts";
 import type { ListDiffers, ListHeldTo, StoreListDiffers } from "./storeList.contract.ts";
 
 /** A store's list held to this dalbo's (slice-062, Design 2). */
