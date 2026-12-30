@@ -1,9 +1,14 @@
 import { mkdir, readdir, readFile, symlink, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
-import { folderPathSchema, type RepoPath } from "dalbo-limits";
+import { dirname, join, relative } from "node:path";
+import { folderPathSchema, type RepoPath, repoPathSchema } from "dalbo-limits";
 import { tempFolder } from "dalbo-vitest-preset";
 import type { CodemodAround, Saving } from "#src/codemod.contract.ts";
-import type { MovingAsked, MovingRefused, MovingReport } from "#src/moving.contract.ts";
+import type {
+  MovingAround,
+  MovingAsked,
+  MovingRefused,
+  MovingReport,
+} from "#src/moving.contract.ts";
 import { runMoving } from "#src/run/runMoving.ts";
 import type { Files, Source } from "./onFiles.ts";
 
@@ -24,9 +29,9 @@ const packageOf = (name: Source): Source =>
     name,
     type: "module",
     exports: { ".": "./src/index.ts" },
-    imports: { "#src/*.ts": "./src/*.ts", "#tests/*.ts": "./tests/*.ts" },
+    imports: { "#src/*": "./src/*", "#tests/*": "./tests/*" },
   });
-/** Two packages, `b` using `a` by its name. */
+/** Three packages: `b` and `c` use `a` by its name, and `c` is where things are moved to. */
 const AROUND: Files = {
   "pnpm-workspace.yaml": "packages:\n  - packages/*\n",
   "package.json": JSON.stringify({ name: "root", type: "module" }),
@@ -34,12 +39,16 @@ const AROUND: Files = {
   "packages/a/tsconfig.json": CONFIG,
   "packages/b/package.json": packageOf("b"),
   "packages/b/tsconfig.json": CONFIG,
+  "packages/c/package.json": packageOf("c"),
+  "packages/c/tsconfig.json": CONFIG,
 };
 
-/** `a` where `b` finds it by name, as pnpm links one of our own. */
+/** `a` where `b` and `c` find it by name, as pnpm links one of our own. */
 const linked = async (root: CodemodAround["root"]): Promise<void> => {
-  await mkdir(join(root, "packages/b/node_modules"), { recursive: true });
-  await symlink(join(root, "packages/a"), join(root, "packages/b/node_modules/a"));
+  for (const user of ["packages/b/node_modules", "packages/c/node_modules"]) {
+    await mkdir(join(root, user), { recursive: true });
+    await symlink(join(root, "packages/a"), join(root, user, "a"));
+  }
 };
 
 export interface MovingRan {
@@ -57,6 +66,10 @@ export interface MovingWorkspace {
 export interface MovingHow {
   readonly saving?: Saving;
   readonly notCommitted?: readonly RepoPath[];
+  /** Files there that git doesn't keep, as a run that was stopped leaves them. */
+  readonly unkept?: readonly RepoPath[];
+  /** What a run with `--write` is told of whoever else is running. Nobody is, where it isn't given. */
+  readonly alone?: MovingAround["alone"];
 }
 
 const writeAll = async (root: CodemodAround["root"], files: Files): Promise<void> => {
@@ -67,13 +80,19 @@ const writeAll = async (root: CodemodAround["root"], files: Files): Promise<void
   }
 };
 
+/** Every file there is, but what's installed: what git would list. */
+const listed = async (root: CodemodAround["root"]): Promise<readonly RepoPath[]> => {
+  const there = await readdir(root, { recursive: true, withFileTypes: true });
+  return there
+    .filter((entry) => entry.isFile() && !entry.parentPath.includes("node_modules"))
+    .map((entry) => repoPathSchema.parse(relative(root, join(entry.parentPath, entry.name))))
+    .toSorted((one, two) => one.localeCompare(two));
+};
+
 /** Every TypeScript file under `packages`: read from the folder, since a move makes new ones. */
 const readAll = async (root: CodemodAround["root"]): Promise<Files> => {
-  const names = await readdir(join(root, "packages"), { recursive: true });
-  const paths = names
-    .filter((name) => name.endsWith(".ts") && !name.includes("node_modules"))
-    .map((name) => `packages/${name}`)
-    .toSorted((one, two) => one.localeCompare(two));
+  const every = await listed(root);
+  const paths = every.filter((path) => path.startsWith("packages/") && path.endsWith(".ts"));
   const texts = await Promise.all(paths.map((path) => readFile(join(root, path), "utf8")));
   return Object.fromEntries(paths.map((path, at) => [path, texts[at] ?? ""]));
 };
@@ -99,6 +118,9 @@ export const movingWorkspace = async (files: Files): Promise<MovingWorkspace> =>
           formatted.push(saved);
           return Promise.resolve();
         },
+        files: () => listed(root),
+        keeps: (file) => Promise.resolve(!(how?.unkept?.includes(file) ?? false)),
+        alone: how?.alone ?? ((alone) => alone()),
       });
       const after = await readAll(root);
       return { answer, after, askedOfGit, formatted };
