@@ -106,10 +106,6 @@
       "most": 2
     },
     {
-      "file": "packages/dalbo/tests/helpers/older/oldMessages.ts",
-      "most": 5
-    },
-    {
       "file": "packages/dalbo/tests/helpers/scenarioOutput.ts",
       "most": 12
     },
