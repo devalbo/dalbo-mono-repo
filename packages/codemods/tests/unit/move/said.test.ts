@@ -34,7 +34,7 @@ describe("move, what it says of the package things go to", () => {
     const { packages } = await saidOf(files, OUT, "only-says");
 
     // Assert
-    const [into] = packages.filter((one) => one.package === "packages/c");
+    const into = packages.find((one) => one.package === "packages/c");
     expect(into?.gives).toStrictEqual([
       { name: "one", usedBy: "code" },
       { name: "two", usedBy: "tests" },
@@ -53,7 +53,7 @@ describe("move, what it says of the package things go to", () => {
     const { packages } = await saidOf(files, OUT, "only-says");
 
     // Assert
-    const [left] = packages.filter((one) => one.package === "packages/a");
+    const left = packages.find((one) => one.package === "packages/a");
     expect(left?.dependsOn).toStrictEqual([{ name: "c", in: "dependencies", ours: true }]);
   });
 });
@@ -122,29 +122,36 @@ describe("move, the rules that go by a folder", () => {
   });
 });
 
+const LEFT = [
+  {
+    title: "a line that works a path out from where the file is",
+    files: { [FROM]: 'export const one = new URL("../..", import.meta.url);\n' },
+    mention: { file: FROM, line: 1, in: "by-place" },
+  },
+  {
+    title: "the old path in a string",
+    files: { [FROM]: ONE, "packages/a/src/say.ts": `export const say = "${FROM}";\n` },
+    mention: { file: "packages/a/src/say.ts", line: 1, in: "string" },
+  },
+  {
+    title: "the old path in a comment",
+    files: { [FROM]: ONE, "packages/a/src/say.ts": `// see ${FROM}\nexport const say = 1;\n` },
+    mention: { file: "packages/a/src/say.ts", line: 1, in: "comment" },
+  },
+  {
+    title: "the old path in a page",
+    files: { [FROM]: ONE, "README.md": `# A\n\nIt's in \`${FROM}\`.\n` },
+    mention: { file: "README.md", line: 3, in: "text" },
+  },
+];
+
+const INDEXED: readonly { readonly saving: Saving; readonly file: Source }[] = [
+  { saving: "only-says", file: "packages/b/src/whole.ts" },
+  { saving: "writes", file: "packages/a/src/whole.ts" },
+];
+
 describe("move, what's left for somebody to look at", () => {
-  it.each([
-    {
-      title: "a line that works a path out from where the file is",
-      files: { [FROM]: 'export const one = new URL("../..", import.meta.url);\n' },
-      mention: { file: FROM, line: 1, in: "by-place" },
-    },
-    {
-      title: "the old path in a string",
-      files: { [FROM]: ONE, "packages/a/src/say.ts": `export const say = "${FROM}";\n` },
-      mention: { file: "packages/a/src/say.ts", line: 1, in: "string" },
-    },
-    {
-      title: "the old path in a comment",
-      files: { [FROM]: ONE, "packages/a/src/say.ts": `// see ${FROM}\nexport const say = 1;\n` },
-      mention: { file: "packages/a/src/say.ts", line: 1, in: "comment" },
-    },
-    {
-      title: "the old path in a page",
-      files: { [FROM]: ONE, "README.md": `# A\n\nIt's in \`${FROM}\`.\n` },
-      mention: { file: "README.md", line: 3, in: "text" },
-    },
-  ])("names $title", async ({ files, mention }) => {
+  it.each(LEFT)("names $title", async ({ files, mention }) => {
     // Act
     const { mentions } = await saidOf(files, INSIDE, "only-says");
 
@@ -164,10 +171,7 @@ describe("move, what's left for somebody to look at", () => {
     expect(mentions).toStrictEqual([]);
   });
 
-  it.each<{ readonly saving: Saving; readonly file: Source }>([
-    { saving: "only-says", file: "packages/b/src/whole.ts" },
-    { saving: "writes", file: "packages/a/src/whole.ts" },
-  ])(
+  it.each(INDEXED)(
     "names an import of its own package's index, taken whole: $saving",
     async ({ saving, file }) => {
       // Arrange

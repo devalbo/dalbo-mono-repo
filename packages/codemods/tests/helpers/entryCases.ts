@@ -18,7 +18,8 @@ const INDEX = "packages/a/src/index.ts";
 const GIVEN = 'export { one } from "./one.ts";\n';
 const wholeOf = (from: Source): Source =>
   `import * as all from "${from}";\nexport const use = all.one;\n`;
-const useOf = (from: Source): Source => `import { one } from "${from}";\nexport const use = one;\n`;
+const taking = (from: Source): Source =>
+  `import { one } from "${from}";\nexport const use = one;\n`;
 
 export const BY_ENTRY: readonly EntryCase[] = [
   {
@@ -38,9 +39,9 @@ export const BY_ENTRY: readonly EntryCase[] = [
   {
     title: "what an index has of its own, once it's in that package",
     moves: [{ from: "packages/b/src/use.ts", to: "packages/a/src/use.ts" }],
-    files: { [INDEX]: ONE, "packages/b/src/use.ts": useOf("a") },
+    files: { [INDEX]: ONE, "packages/b/src/use.ts": taking("a") },
     at: "packages/a/src/use.ts",
-    text: useOf("./index.ts"),
+    text: taking("./index.ts"),
   },
   {
     title: "what an index gives by a name that its file has something else by",
@@ -48,10 +49,10 @@ export const BY_ENTRY: readonly EntryCase[] = [
     files: {
       [FILE]: "export const one = 1;\nexport const two = 2;\n",
       [INDEX]: 'export { two as one } from "./one.ts";\n',
-      "packages/b/src/use.ts": useOf("a"),
+      "packages/b/src/use.ts": taking("a"),
     },
     at: "packages/a/src/use.ts",
-    text: useOf("./index.ts"),
+    text: taking("./index.ts"),
   },
   {
     title: "a test and what it tries, to two packages",
@@ -59,9 +60,9 @@ export const BY_ENTRY: readonly EntryCase[] = [
       { from: "packages/a/tests/use.ts", to: "packages/b/tests/use.ts" },
       { from: FILE, to: "packages/c/src/one.ts" },
     ],
-    files: { [FILE]: ONE, [INDEX]: GIVEN, "packages/a/tests/use.ts": useOf("a") },
+    files: { [FILE]: ONE, [INDEX]: GIVEN, "packages/a/tests/use.ts": taking("a") },
     at: "packages/b/tests/use.ts",
-    text: useOf("c"),
+    text: taking("c"),
   },
   {
     title: "a package it's in no nearer to, where it moves within its own",
@@ -69,16 +70,16 @@ export const BY_ENTRY: readonly EntryCase[] = [
     files: {
       "node_modules/tidy/package.json": JSON.stringify({ name: "tidy", types: "index.d.ts" }),
       "node_modules/tidy/index.d.ts": "export declare const one: number;\n",
-      "packages/b/src/use.ts": useOf("tidy"),
+      "packages/b/src/use.ts": taking("tidy"),
     },
     at: "packages/b/src/deep/use.ts",
-    text: useOf("tidy"),
+    text: taking("tidy"),
   },
   {
     title: "a file that was in no package, by who used it there",
     moves: [{ from: "shared.ts", to: "packages/a/src/shared.ts" }],
-    files: { "shared.ts": ONE, "packages/a/src/use.ts": useOf("../../../shared.ts") },
+    files: { "shared.ts": ONE, "packages/a/src/use.ts": taking("../../../shared.ts") },
     at: "packages/a/src/use.ts",
-    text: useOf("./shared.ts"),
+    text: taking("./shared.ts"),
   },
 ];

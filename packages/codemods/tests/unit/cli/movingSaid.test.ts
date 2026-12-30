@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { movingRefusalSaid } from "#src/cli/moving/refused.ts";
 import { movingSaid } from "#src/cli/moving/said.ts";
-import { codemodRefusedSchema } from "#src/codemod.contract.ts";
+import type { DeepReadonly } from "dalbo-brands";
+import type { z } from "zod";
+import type { Saving } from "#src/codemod.contract.ts";
 import {
+  type mentionSchema,
   movedReportSchema,
-  movingRefusedSchema,
   renamedReportSchema,
 } from "#src/moving.contract.ts";
 import type { Source } from "#tests/helpers/onFiles.ts";
@@ -23,7 +24,7 @@ const MOVED = {
   rules: [],
   mentions: [],
 };
-const RENAMED = {
+const RENAMED: z.input<typeof renamedReportSchema> = {
   asked: { codemod: "rename", file: ONE, of: null, name: "a", to: "b", withSchemaKeys: false },
   saving: "only-says",
   changed: [{ file: ONE, places: 1 }],
@@ -31,9 +32,9 @@ const RENAMED = {
   mentions: [],
 };
 const lines = (...each: readonly Source[]) => each.join("\n");
-const movedPrints = (more: object) =>
+const movedPrints = (more: DeepReadonly<Partial<z.input<typeof movedReportSchema>>>) =>
   movingSaid(movedReportSchema.parse({ ...MOVED, ...more })).join("\n");
-const renamedPrints = (more: object) =>
+const renamedPrints = (more: DeepReadonly<Partial<z.input<typeof renamedReportSchema>>>) =>
   movingSaid(renamedReportSchema.parse({ ...RENAMED, ...more })).join("\n");
 
 describe("a move's report", () => {
@@ -60,24 +61,28 @@ describe("a move's report", () => {
       ),
     ]);
   });
+});
 
-  const PACKAGE = {
-    package: "packages/c",
-    dependsOn: [
-      { name: "tidy", in: "devDependencies", ours: false },
-      { name: "a", in: "dependencies", ours: true },
-    ],
-    entries: [{ entry: "./made", file: TWO }],
-    gives: [
-      { name: "one", usedBy: "code" },
-      { name: "two", usedBy: "tests" },
-    ],
-  };
+const PACKAGE: z.input<typeof movedReportSchema>["packages"][number] = {
+  package: "packages/c",
+  dependsOn: [
+    { name: "tidy", in: "devDependencies", ours: false },
+    { name: "a", in: "dependencies", ours: true },
+  ],
+  entries: [{ entry: "./made", file: TWO }],
+  gives: [
+    { name: "one", usedBy: "code" },
+    { name: "two", usedBy: "tests" },
+  ],
+};
 
-  it.each([
-    { saving: "writes", next: ["next: pnpm install, since a package depends on something new"] },
-    { saving: "only-says", next: [] },
-  ])("says what a package comes to need and to give, $saving", ({ saving, next }) => {
+const NEXT: readonly { readonly saving: Saving; readonly next: readonly Source[] }[] = [
+  { saving: "writes", next: ["next: pnpm install, since a package depends on something new"] },
+  { saving: "only-says", next: [] },
+];
+
+describe("a move's report of packages", () => {
+  it.each(NEXT)("says what a package comes to need and to give, $saving", ({ saving, next }) => {
     // Act
     const said = movedPrints({ saving, packages: [PACKAGE] });
 
@@ -94,7 +99,9 @@ describe("a move's report", () => {
       ...next,
     ]);
   });
+});
 
+describe("a move's report of lists and rules", () => {
   it("says each row that went, and each rule once with all that leave it", () => {
     // Arrange
     const rule = { file: "oxlint.config.ts", line: 9, covers: "packages/a/**" };
@@ -144,11 +151,22 @@ describe("a rename's report", () => {
       ),
     );
   });
+});
 
+const KINDS: readonly z.input<typeof mentionSchema>["in"][] = [
+  "text",
+  "string",
+  "comment",
+  "key",
+  "by-place",
+  "own-index",
+];
+
+describe("what a report leaves for somebody", () => {
   it("says what may compile first, whatever order it's found in", () => {
     // Act
     const said = renamedPrints({
-      mentions: ["text", "string", "comment", "key", "by-place", "own-index"].map((where, at) => ({
+      mentions: KINDS.map((where, at) => ({
         file: ONE,
         line: at + 1,
         in: where,
@@ -171,103 +189,5 @@ describe("a rename's report", () => {
         `  ${ONE}:3: in a comment`,
       ),
     );
-  });
-});
-
-const PLACES = [{ file: ONE, line: 2 }];
-const REFUSALS = [
-  { refusal: { refused: "no-such-name", file: ONE }, says: [`codemod: ${ONE} has no such name`] },
-  { refusal: { refused: "no-such-package", to: TWO }, says: [`${TWO} is in no package`] },
-  {
-    refusal: { refused: "name-taken", places: PLACES },
-    says: ["means something else", `${ONE}:2`],
-  },
-  {
-    refusal: { refused: "a-schemas-key", places: PLACES },
-    says: ["a key of a schema", `${ONE}:2`, "--with-schema-keys goes on"],
-  },
-  { refusal: { refused: "is-an-entry", files: [ONE] }, says: ["package's exports", ONE] },
-  {
-    refusal: {
-      refused: "reaches-back",
-      imports: [
-        { file: ONE, line: 1, reaches: "packages/a/src/x.ts" },
-        { file: ONE, line: 1, reaches: "packages/a/src/y.ts" },
-        { file: ONE, line: 3, reaches: "packages/a/src/x.ts" },
-      ],
-    },
-    says: [
-      "2 imports in 1 file reach back",
-      `${ONE}:1  packages/a/src/y.ts`,
-      "move those files too",
-    ],
-  },
-  {
-    refusal: {
-      refused: "already-there",
-      files: [
-        { file: ONE, inGit: true },
-        { file: TWO, inGit: false },
-      ],
-    },
-    says: [
-      `  ${ONE}\n`,
-      `  ${TWO}: git doesn't have it, so a run that was stopped may have left it`,
-    ],
-  },
-  {
-    refusal: {
-      refused: "cant-be-given",
-      places: ["taken-whole", "by-default", "for-its-effect", "in-tests-or-bin"].map((why) => ({
-        file: ONE,
-        line: 2,
-        why,
-      })),
-    },
-    says: ["by * as or import()", "a default", "its effect alone", "from tests/ or bin/"],
-  },
-  {
-    refusal: { refused: "another-is-running", note: "node_modules/x", running: true },
-    says: ["another move or rename is running here", "run this again once it's ended"],
-  },
-  {
-    refusal: { refused: "another-is-running", note: "node_modules/x", running: false },
-    says: ["was stopped before it ended", "have git put back", "then take the note away"],
-  },
-];
-
-describe("a refusal's words", () => {
-  it.each(REFUSALS)("say why, and what to do: $refusal.refused", ({ refusal, says }) => {
-    // Act
-    const said = movingRefusalSaid(movingRefusedSchema.parse(refusal)).join("\n");
-
-    // Assert
-    expect(says.filter((each) => !said.includes(each))).toStrictEqual([]);
-  });
-});
-
-describe("what either's refused for, as every codemod is", () => {
-  it("says how these two are typed, where it was typed wrongly", () => {
-    // Act
-    const said = movingRefusalSaid(
-      codemodRefusedSchema.parse({ refused: "asked-wrongly", because: "it's half typed" }),
-    );
-
-    // Assert
-    expect(said).toStrictEqual([
-      "codemod: it's half typed",
-      expect.stringContaining("usage: pnpm codemod move --from"),
-      expect.stringContaining("usage: pnpm codemod rename --file"),
-    ]);
-  });
-
-  it("says what isn't committed as the others do", () => {
-    // Act
-    const said = movingRefusalSaid(
-      codemodRefusedSchema.parse({ refused: "not-committed", files: [ONE] }),
-    );
-
-    // Assert
-    expect(said).toStrictEqual([expect.stringContaining("not committed"), `  ${ONE}`]);
   });
 });

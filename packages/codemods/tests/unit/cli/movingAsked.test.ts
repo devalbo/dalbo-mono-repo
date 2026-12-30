@@ -45,12 +45,15 @@ describe("move, as it's typed", () => {
 
 describe("rename, as it's typed", () => {
   it.each([
-    { name: "Keeping.opened", of: "Keeping", withSchemaKeys: true, saving: "writes" },
-    { name: "opened", of: null, withSchemaKeys: false, saving: "only-says" },
-  ])("reads $name", ({ name, of, withSchemaKeys, saving }) => {
-    // Arrange
-    const more = withSchemaKeys ? " --with-schema-keys --write" : "";
-
+    {
+      name: "Keeping.opened",
+      of: "Keeping",
+      withSchemaKeys: true,
+      saving: "writes",
+      more: " --with-schema-keys --write",
+    },
+    { name: "opened", of: null, withSchemaKeys: false, saving: "only-says", more: "" },
+  ])("reads $name", ({ name, of, withSchemaKeys, saving, more }) => {
     // Act
     const asked = read(`rename --file ./a/one.ts --name ${name} --to openedFor${more}`);
 

@@ -81,12 +81,16 @@ describe("two in one checkout", () => {
     // Assert
     expect(second).toBe("second");
   });
+});
 
-  it.each([
-    { title: "whose process is gone", text: NOBODY, running: false },
-    { title: "that says no number", text: "half", running: false },
-    { title: "of one we may not signal", text: "1", running: true },
-  ])("is told of a note $title, and leaves it there", async ({ text, running }) => {
+const NOTES = [
+  { title: "whose process is gone", text: NOBODY, running: false },
+  { title: "that says no number", text: "half", running: false },
+  { title: "of one we may not signal", text: "1", running: true },
+];
+
+describe("a note that's there", () => {
+  it.each(NOTES)("is told of a note $title, and leaves it there", async ({ text, running }) => {
     // Arrange
     const { root, alone } = await leftNote(text);
 

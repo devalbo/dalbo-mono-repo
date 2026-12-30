@@ -15,7 +15,8 @@ const ONE = "export const one = 1;\n";
 const OUT: MoveCase["moves"] = [{ from: FROM, to: TO }];
 const INDEX = "packages/a/src/index.ts";
 const GIVEN = 'export { one } from "./one.ts";\n';
-const useOf = (from: Source): Source => `import { one } from "${from}";\nexport const use = one;\n`;
+const taking = (from: Source): Source =>
+  `import { one } from "${from}";\nexport const use = one;\n`;
 
 const askedOf = (moves: MoveCase["moves"]) => moveAskedSchema.parse({ codemod: "move", moves });
 
@@ -23,9 +24,9 @@ const TAKES = [
   {
     title: "an import of a file that's in no package, by the way there",
     moves: [{ from: USE, to: "packages/a/src/deep/use.ts" }],
-    files: { "shared.ts": ONE, [USE]: useOf("../../../shared.ts") },
+    files: { "shared.ts": ONE, [USE]: taking("../../../shared.ts") },
     at: "packages/a/src/deep/use.ts",
-    text: useOf("../../../../shared.ts"),
+    text: taking("../../../../shared.ts"),
   },
   {
     title: "a file out of a folder that goes somewhere else",
@@ -35,10 +36,10 @@ const TAKES = [
     ],
     files: {
       "packages/a/src/old/one.ts": ONE,
-      "packages/a/src/old/use.ts": useOf("./one.ts"),
+      "packages/a/src/old/use.ts": taking("./one.ts"),
     },
     at: "packages/a/src/new/use.ts",
-    text: useOf("#src/apart/one.ts"),
+    text: taking("#src/apart/one.ts"),
   },
   {
     title: "a file with one of Node's own modules, which stays as it is",
@@ -88,7 +89,7 @@ const WONT = [
   {
     title: "the entry gives that name already, as another's",
     moves: OUT,
-    files: { [FROM]: ONE, [USE]: useOf("./one.ts"), [C_INDEX]: "export const one = 9;\n" },
+    files: { [FROM]: ONE, [USE]: taking("./one.ts"), [C_INDEX]: "export const one = 9;\n" },
     refused: { refused: "name-taken", places: [{ file: FROM, line: 1 }] },
   },
   {
@@ -97,15 +98,15 @@ const WONT = [
     files: {
       [FROM]: ONE,
       "packages/a/src/two.ts": "\nexport const one = 2;\n",
-      [USE]: useOf("./one.ts"),
-      "packages/a/src/more.ts": useOf("./two.ts"),
+      [USE]: taking("./one.ts"),
+      "packages/a/src/more.ts": taking("./two.ts"),
     },
     refused: {
       refused: "name-taken",
-      places: expect.arrayContaining([
-        { file: FROM, line: 1 },
+      places: [
         { file: "packages/a/src/two.ts", line: 2 },
-      ]),
+        { file: FROM, line: 1 },
+      ],
     },
   },
   {
@@ -113,24 +114,9 @@ const WONT = [
     moves: OUT,
     files: {
       [FROM]: "const one = 1;\nexport default one;\n",
-      [USE]: useOf("./one.ts").replace("{ one }", "{ default as one }"),
+      [USE]: taking("./one.ts").replace("{ one }", "{ default as one }"),
     },
     refused: { refused: "cant-be-given", places: [{ file: USE, line: 1, why: "by-default" }] },
-  },
-  {
-    title: "only a letter's case is new",
-    moves: [{ from: FROM, to: "packages/a/src/One.ts" }],
-    files: { [FROM]: ONE },
-    refused: { refused: "asked-wrongly", because: expect.stringContaining("git mv") },
-  },
-  {
-    title: "a file is sent to a folder",
-    moves: [{ from: FROM, to: "packages/a/src/deep" }],
-    files: { [FROM]: ONE, "packages/a/src/deep/two.ts": "export const two = 2;\n" },
-    refused: {
-      refused: "asked-wrongly",
-      because: expect.stringContaining("packages/a/src/deep/one.ts"),
-    },
   },
   {
     title: "it takes the whole package that it would leave",
@@ -164,6 +150,28 @@ describe("move won't, and changes nothing, where", () => {
   });
 });
 
+describe("move is told what to type instead", () => {
+  it.each([
+    { title: "only a letter's case is new", to: "packages/a/src/One.ts", says: "use git mv" },
+    {
+      title: "a file is sent to a folder",
+      to: "packages/a/src/deep",
+      says: "as packages/a/src/deep/one.ts",
+    },
+  ])("where $title", async ({ to, says }) => {
+    // Arrange
+    const files = { [FROM]: ONE, "packages/a/src/deep/two.ts": "export const two = 2;\n" };
+
+    // Act
+    const { answer, after } = await movedOn(files, askedOf([{ from: FROM, to }]));
+
+    // Assert
+    expect(answer).toHaveProperty("refused", "asked-wrongly");
+    expect(answer).toHaveProperty("because", expect.stringContaining(says));
+    expect(after).toHaveProperty([FROM], ONE);
+  });
+});
+
 describe("a folder that half went before", () => {
   it("has git asked of what's gone from it too, and is refused", async () => {
     // Arrange
@@ -194,10 +202,10 @@ describe("a folder with more in it than code", () => {
 
     // Assert
     expect(answer).toMatchObject({
-      moved: expect.arrayContaining([
-        { from: "packages/a/src/old/one.ts", to: "packages/a/src/new/one.ts" },
+      moved: [
         { from: "packages/a/src/old/kept.json", to: "packages/a/src/new/kept.json" },
-      ]),
+        { from: "packages/a/src/old/one.ts", to: "packages/a/src/new/one.ts" },
+      ],
       mentions: [],
     });
   });

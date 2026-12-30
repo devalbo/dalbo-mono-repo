@@ -106,7 +106,8 @@ const readAll = async (root: CodemodAround["root"]): Promise<Files> => {
 };
 
 export const movingWorkspace = async (files: Files): Promise<MovingWorkspace> => {
-  const root = folderPathSchema.parse(await realpath(tempFolder("moving-")));
+  const folder = await realpath(tempFolder("moving-"));
+  const root = folderPathSchema.parse(folder);
   await writeAll(root, { ...AROUND, ...files });
   await linked(root);
   return {
@@ -126,10 +127,7 @@ export const movingWorkspace = async (files: Files): Promise<MovingWorkspace> =>
           formatted.push(saved);
           return Promise.resolve();
         },
-        files: async () => {
-          const there = await listed(root);
-          return [...there, ...(how?.gone ?? [])];
-        },
+        files: () => listed(root).then((there) => [...there, ...(how?.gone ?? [])]),
         keeps: (file) => Promise.resolve(!(how?.unkept?.includes(file) ?? false)),
         alone: how?.alone ?? ((alone) => alone()),
       });
