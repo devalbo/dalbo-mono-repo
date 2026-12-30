@@ -18,7 +18,7 @@ import {
   testFileTextSchema,
   testTagsCounts,
 } from "dalbo-vitest-preset";
-import { shownWords, withoutJson } from "dalbo-brands";
+import { type JudgedReport, shownWords, withoutJson } from "dalbo-brands";
 import { toolIn, writeReport } from "dalbo-brands/print-report";
 import { parseGherkin } from "quickpickle";
 import { CATALOG } from "#src/catalog/catalog.ts";
@@ -54,30 +54,35 @@ const COMMANDS = new Set([
   ...["commit-msg", "secrets-scan"].map((command) => TAG_GROUPS.command.parse(command)),
 ]);
 
-const testFiles = await listed(ROOT);
-const files = new Map(testFiles.map((file) => [file, read(file)]));
-const faults = [...tagFaults(files, COMMANDS, RETIRED), ...guaranteeFaults(files, GUARANTEES)];
-const { lines, exit, read: given } = tagsReport(files, faults);
-// Each command has one scenario `pnpm quick` runs (slice-031g): said here, as one with none has no file or line for a fault.
-const notOnce = notOnceQuick(files, new Set(CATALOGUED));
-const notOnceLines = notOnce.map(({ command, at }) => {
-  const where = at.map(({ file, line }) => `${file}:${line}`).join(", ");
-  const found = at.length === 0 ? "none that runs" : `${at.length}: ${where}`;
-  return `  command:${command} has to have one scenario tagged test-phase:quick+, and has ${found}`;
-});
-// A guarantee is in a list, and a scenario tries it, or nobody can lean on it.
-const notTried = guaranteesNotTried(GUARANTEES, guaranteesTried(files));
-const notTriedLines = notTried.map(
-  (name) => `  guarantee:${name} has to have a scenario that tries it, and has none that runs`,
-);
-const PACKAGE = new URL("../../", import.meta.url);
-await writeReport(
-  json,
-  {
+/** Every tag of these files, judged. */
+const judged = (testFiles: readonly TestFile[]): JudgedReport => {
+  const files = new Map(testFiles.map((file) => [file, read(file)]));
+  const faults = [...tagFaults(files, COMMANDS, RETIRED), ...guaranteeFaults(files, GUARANTEES)];
+  const { lines, exit, read: given } = tagsReport(files, faults);
+  // Each command has one scenario `pnpm quick` runs (slice-031g): said here, as one with none has no file or line for a fault.
+  const notOnce = notOnceQuick(files, new Set(CATALOGUED));
+  const notOnceLines = notOnce.map(({ command, at }) => {
+    const where = at.map(({ file, line }) => `${file}:${line}`).join(", ");
+    const found = at.length === 0 ? "none that runs" : `${at.length}: ${where}`;
+    return `  command:${command} has to have one scenario tagged test-phase:quick+, and has ${found}`;
+  });
+  // A guarantee is in a list, and a scenario tries it, or nobody can lean on it.
+  const notTried = guaranteesNotTried(GUARANTEES, guaranteesTried(files));
+  const notTriedLines = notTried.map(
+    (name) => `  guarantee:${name} has to have a scenario that tries it, and has none that runs`,
+  );
+  return {
     exit: notOnce.length + notTried.length === 0 ? exit : 1,
     lines: [...lines, ...notOnceLines, ...notTriedLines].map((line) => shownWords(line)),
     counts: testTagsCounts(faults, given, { notOnce, notTried }),
-  },
+  };
+};
+
+const found = await listed(ROOT);
+const PACKAGE = new URL("../../", import.meta.url);
+await writeReport(
+  json,
+  found.files === null ? { exit: 2, lines: [found.why], counts: [] } : judged(found.files),
   {
     checker: "test-tags",
     measuredBy: [toolIn(PACKAGE, "quickpickle"), toolIn(PACKAGE, "vite")],

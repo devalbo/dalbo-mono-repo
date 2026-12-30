@@ -8,15 +8,20 @@ import { ROOT } from "./given.ts";
 
 /** What has changed on a branch (slice-031g), and since which commit (slice-003a4). */
 
-interface Changed {
+export interface Changed {
   /** Where the branch parted from its base. */
   readonly from: Inferred<typeof sameAsSchema>;
   readonly files: ReturnType<typeof changedFiles>;
 }
-/** What has changed since a branch parted from `base`, committed or not, new files too. */
-export const changedSince = async (base: Inferred<typeof branchSchema>): Promise<Changed> => {
+/** What has changed since a branch parted from `base`, committed or not, new files too; null where `base` is no branch here. */
+export const changedSince = async (
+  base: Inferred<typeof branchSchema>,
+): Promise<Changed | null> => {
   const root = filePathSchema.parse(ROOT);
-  const parted = await versions.history.partedFrom(root, branchNameSchema.parse(base));
+  const branch = branchNameSchema.parse(base);
+  const head = await versions.history.headOf(root, branch);
+  if (head === null) return null;
+  const parted = await versions.history.partedFrom(root, branch);
   const files = await versions.changedSince(root, parted);
   return { from: sameAsSchema.parse(parted), files: changedFiles(files) };
 };
