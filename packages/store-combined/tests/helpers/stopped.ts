@@ -45,8 +45,15 @@ export interface StoppedIn {
   readonly over: readonly HeldStore[];
   readonly steps: Partial<Steps>;
   readonly at: Partial<NoteSteps>;
+  /** Whether they're still those that were opened, asked once the lock is had. */
+  readonly stillCurrent: () => Promise<void>;
 }
-export const ALL: StoppedIn = { over: TRIO, steps: {}, at: {} };
+export const ALL: StoppedIn = {
+  over: TRIO,
+  steps: {},
+  at: {},
+  stillCurrent: () => Promise.resolve(),
+};
 export const NO_EVOLU: readonly HeldStore[] = [JSONL_FS, "sqlite"];
 /** The two that take a row from anybody. */
 export const PAIR: StoppedIn = { ...ALL, over: NO_EVOLU };
@@ -61,10 +68,10 @@ export interface Stopped extends Together {
 export const stoppedBy = async (
   by: Agent,
   had: readonly HeldStore[],
-  { over, steps, at }: StoppedIn,
+  { over, steps, at, stillCurrent }: StoppedIn,
 ): Promise<Stopped> => {
   const notes = notesInMemory(at);
-  const together = togetherBy(steps, over, { ...combining(), noting: notes.noting });
+  const together = togetherBy(steps, over, { ...combining(), stillCurrent, noting: notes.noting });
   await Promise.all(had.map((store) => together.alone[store].keep([rowBy(by)])));
   notes.leave({ is: "note", note: goingBy(by) });
   return {

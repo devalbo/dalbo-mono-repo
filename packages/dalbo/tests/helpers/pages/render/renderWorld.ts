@@ -221,6 +221,27 @@ const watched = (
   };
 };
 
+/** What a render is given that's the world's own: its lock, its clock, its files, and where what it says goes. */
+interface Given extends Pick<SharedRenderPorts, "clock" | "ops" | "said"> {
+  readonly port: LockPort;
+}
+
+/** The ports of a render, its asking whether the store is still current held to the lock. */
+const portsOver = (course: Course, { port, clock, ops, said }: Given): SharedRenderPorts => ({
+  pages: PAGES,
+  featureFlags: () => Promise.resolve({ messagePages: true }),
+  said,
+  locking: (body) =>
+    holdLock(port, timedBy(clock), LOCK_FOLDER, () => body(HOLDING_PAGES), TEN_SECONDS),
+  clock,
+  sharing: SHARED_LOCK,
+  stillCurrent: () => {
+    if (course.held === null) course.broken.push(shownWords("it asked with no lock held"));
+    return course.movedOn === null ? Promise.resolve() : Promise.reject(course.movedOn.thrown);
+  },
+  ops,
+});
+
 export const renderWorld = (random: Random, records: Records, most: Count): RenderWorld => {
   const chances = chancesOf(random);
   const by = (what: keyof typeof chances): boolean => random.below(100) < chances[what];
@@ -248,22 +269,14 @@ export const renderWorld = (random: Random, records: Records, most: Count): Rend
     }
   };
   return {
-    ports: {
-      pages: PAGES,
-      featureFlags: () => Promise.resolve({ messagePages: true }),
+    ports: portsOver(course, {
+      port,
+      clock,
+      ops: watched(records, course, { wrote, looks }),
       said: (words: Message) => {
         said.push(shownWords(JSON.stringify(words)));
       },
-      locking: (body) =>
-        holdLock(port, timedBy(clock), LOCK_FOLDER, () => body(HOLDING_PAGES), TEN_SECONDS),
-      clock,
-      sharing: SHARED_LOCK,
-      stillCurrent: () => {
-        if (course.held === null) course.broken.push(shownWords("it asked with no lock held"));
-        return course.movedOn === null ? Promise.resolve() : Promise.reject(course.movedOn.thrown);
-      },
-      ops: watched(records, course, { wrote, looks }),
-    },
+    }),
     said,
     wrote,
     course,

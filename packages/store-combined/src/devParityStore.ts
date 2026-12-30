@@ -13,8 +13,9 @@ import { type Looked, looksOver } from "#src/looks.ts";
 import { shortReadsOver } from "#src/shortReads.ts";
 import { saysTogether } from "#src/says.ts";
 import { ANYBODY, nameOf, type ParityParts } from "#src/parts.ts";
+import { onceCurrent } from "#src/stillCurrent.ts";
 import { type Told, writesOf } from "#src/writes.ts";
-import type { SaysOfItself } from "dalbo-store-interface";
+import type { SaysOfItself, StillCurrent } from "dalbo-store-interface";
 
 /** One of them as it's listed: its name, and who may copy into it. */
 interface Listed<S extends FactSchemas<S>> extends Omit<
@@ -69,6 +70,8 @@ export interface Combining<S extends FactSchemas<S>> extends Told<S> {
   readonly order: readonly HeldStore[];
   /** The store folder's lock, for a set with no store that takes it itself: every write of any set takes it first (slice-062f, Design 2). */
   readonly locked: Locked;
+  /** Asked once the lock is had, before a write or a look under it: whether the stores are still those that were opened (`stillCurrent.ts`). */
+  readonly stillCurrent: StillCurrent;
 }
 
 /**
@@ -90,10 +93,13 @@ export interface Combining<S extends FactSchemas<S>> extends Told<S> {
  */
 export const devParityStore = <S extends FactSchemas<S>>(
   parts: ParityParts<S>,
-  { order, locked, ...told }: Combining<S>,
+  { order, isNotTheStores, noting, locked, stillCurrent }: Combining<S>,
 ): FactStore<S> & Readings<S> & SaysOfItself => {
   const outer = parts.takenBack ?? { ...locked, writeUnderWayEnds: () => locked.locking(ended) };
-  const { write, keep, exclusive, looking } = writesOf(parts, told, outer);
+  const { hasMovedOn, ...current } = onceCurrent(outer, stillCurrent);
+  const isNobodys = (thrown: Error) => hasMovedOn(thrown) || isNotTheStores(thrown);
+  const told: Told<S> = { isNotTheStores: isNobodys, noting };
+  const { write, keep, exclusive, looking } = writesOf(parts, told, current);
   const says = saysInOrder(parts, order);
   const looks = looksOver<S>(lookAt(eachOf(parts)), { exclusive, looking }, says.writesTo.stores);
   return {

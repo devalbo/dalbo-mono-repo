@@ -9,11 +9,11 @@ import {
 } from "dalbo-facts";
 import { idOf, NO_RELAY, readOnly, sliceAddedFact } from "dalbo-facts/shared-test";
 import { failingCommitsIn } from "dalbo-store-sqlite/shared-test";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { factsGiven, UNHELD } from "#shared-test/opening.ts";
 import { factsOver } from "#src/adapters/facts.ts";
 import { parityOver } from "#src/adapters/opening/parity.ts";
-import { copiedOver, freshStores, sqliteAs } from "#tests/helpers/sets/parityStores.ts";
+import { copiedOver, freshStores, putAnew, sqliteAs } from "#tests/helpers/sets/parityStores.ts";
 import { judgedAt } from "#tests/helpers/storeFiles.ts";
 
 /** SQLite and Evolu on disk, SQLite's write held open: one refusing it, and `facts copy` after (slice-003a1, V10). */
@@ -120,6 +120,46 @@ describe.each(WAYS)(
       expect(copied.success).toBe(true);
       await using whole = await openAs(folder, AGENT_A);
       await expect(whole.list("sliceAdded")).resolves.toMatchObject([{ id: idOf(FACT, AGENT_A) }]);
+    });
+  },
+);
+
+/** Opened, and then moved on while its write waits: whoever has the folder's lock puts a new file in SQLite's place, as a rebuild does. */
+const movedWhileWaiting = async (put: Way["put"]) => {
+  const { folder, sqliteFile } = await made();
+  const judged = await judgedAt(folder);
+  const stillCurrent = vi.fn<() => Promise<void>>().mockResolvedValue();
+  const parity = await facts().open(judged, {
+    kind: "parity",
+    author: AGENT_A,
+    relay: NO_RELAY,
+    held: null,
+    stillCurrent,
+  });
+  const movedOn = new Error("moved on");
+  const { ended } = await facts().holdingLock(folder, async () => {
+    const waiting = Promise.allSettled([put(parity)]);
+    await putAnew(sqliteFile);
+    stillCurrent.mockRejectedValue(movedOn);
+    return { ended: waiting };
+  });
+  const [refused] = await ended;
+  await parity[Symbol.asyncDispose]();
+  return { folder, refused, movedOn };
+};
+
+describe.each(WAYS)(
+  "SQLite moved aside while a write waited for the lock, $how",
+  { tags: ["joins:its-stores+parity"] },
+  ({ put }) => {
+    it("is refused, and no store has it (cl-rp1/1009#1)", async () => {
+      // Act
+      const { folder, refused, movedOn } = await movedWhileWaiting(put);
+
+      // Assert
+      expect(refused).toStrictEqual({ status: "rejected", reason: movedOn });
+      await using next = await openAs(folder, AGENT_A);
+      await expect(next.list("sliceAdded")).resolves.toStrictEqual([]);
     });
   },
 );

@@ -1,3 +1,4 @@
+import { shownWords } from "dalbo-brands";
 import { type Agent, JSONL_FS } from "dalbo-facts";
 import { type Note, noteNameSchema, type NoteFound, noteSchema } from "dalbo-store-interface";
 import { describe, expect, it } from "vitest";
@@ -11,6 +12,7 @@ import {
   notedAs,
   PAIR,
   rowBy,
+  type Stopped,
   stoppedBy,
 } from "#tests/helpers/stopped.ts";
 import { ME } from "#tests/helpers/together.ts";
@@ -50,6 +52,26 @@ describe("a finishing that can't go on", () => {
 
     // Assert
     expect(now).toStrictEqual(NO_EVOLU);
+  });
+});
+
+describe("stores that have moved on since they were opened", () => {
+  it.each<readonly [ReturnType<typeof shownWords>, (stopped: Stopped) => Promise<void>]>([
+    [
+      shownWords("a write"),
+      async ({ parity }) => {
+        await parity.write([NEXT]);
+      },
+    ],
+    [shownWords("a body"), ({ parity }) => parity.exclusive(() => Promise.resolve())],
+  ])("have nothing finished in them, by %s", async (_way, asked) => {
+    // Arrange
+    const stopped = await stoppedBy(ME, [JSONL_FS], { ...ALL, stillCurrent: fails });
+
+    // Act, Assert
+    await expect(asked(stopped)).rejects.toThrow("disk full");
+    await expect(stopped.holders()).resolves.toStrictEqual([JSONL_FS]);
+    expect(stopped.notes.found()).toHaveLength(1);
   });
 });
 

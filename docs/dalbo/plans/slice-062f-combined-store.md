@@ -104,6 +104,7 @@ The load was about 21. The two ranges overlap: the lock costs nothing that shows
 - **`waits-then-says` leaves nothing out now:** it said that SQLite with Evolu didn't wait for a dalbo with Evolu alone open.
 - **`store-evolu` has no `shared-test` entry:** nothing outside its own tests used it once the tests of the stores together moved. Its one helper is in the package's `tests/helpers/`.
 - **`toldAndSaid.test.ts` is new:** three planted faults passed every test, two that said anybody may copy a fact into the last store, and one that said the stores in the order they're held in.
+- **Whoever has waited for the lock asks first whether the stores are still those that were opened,** once a hold, before a write, a keep or a look under it (cl-rp1/1009#1). A write on SQLite with Evolu didn't wait before this slice, so it couldn't be left behind by a rebuild; now it waits, and could. All three together had it already, and are mended by the same lines, `stillCurrent.ts`.
 - **`heldOpen.test.ts` stays in `dalbo`,** in `tests/integration/pairs/parity/`, and not in `store-tests`: it needs `facts copy`.
 
 ### Where each test went
@@ -132,4 +133,5 @@ Unit tests of `facts/parity/` and `devParityStore`, by `pnpm tests:list` before 
 - **2026-12-29T17:02:51.249Z:** approved by devalbo. In cl-ops1's build queue.
 - **2026-12-29T22:37Z:** begun by cl-rv1, on slice-062e's branch; three questions answered by cl-albo1 (2483).
 - **2026-12-29T23:44Z:** the three steps are built.
-- **Next:** the hand-off's checks, then cl-rp1's code review.
+- **2026-12-30T02:34:52Z:** sent back by cl-rp1 (1009) for two, both mended. The third, the words of an undo that failed, is slice-062g's (cl-albo1, 2511).
+- **Next:** cl-rp1's look at the mends, then the candidate.

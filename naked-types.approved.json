@@ -126,10 +126,6 @@
       "most": 10
     },
     {
-      "file": "packages/dalbo/tests/helpers/fakeFiles.ts",
-      "most": 13
-    },
-    {
       "file": "packages/dalbo/tests/helpers/featureTexts.ts",
       "most": 5
     },
@@ -138,20 +134,12 @@
       "most": 6
     },
     {
-      "file": "packages/dalbo/tests/helpers/featureWorld.ts",
-      "most": 15
-    },
-    {
       "file": "packages/dalbo/tests/helpers/git/standIn/state.ts",
       "most": 17
     },
     {
       "file": "packages/dalbo/tests/helpers/jsonStoreHeld.ts",
       "most": 14
-    },
-    {
-      "file": "packages/dalbo/tests/helpers/locks/byTurns.ts",
-      "most": 6
     },
     {
       "file": "packages/dalbo/tests/helpers/locks/otherProcess.ts",

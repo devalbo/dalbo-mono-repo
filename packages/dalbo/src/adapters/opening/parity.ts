@@ -19,7 +19,7 @@ interface Opened extends Omit<ParityParts<DalboFacts>, "last"> {
 /** They as one, said in the order `told`. Evolu keeps each author's facts in a database of their own, so only they can copy one into it. */
 const togetherOf = (
   { evolu, ...first }: Opened,
-  told: Pick<Combining<DalboFacts>, "order" | "locked">,
+  told: Omit<Combining<DalboFacts>, "isNotTheStores" | "noting">,
 ) =>
   devParityStore(
     { ...first, last: evolu && { store: evolu, copiedBy: "its-author" } },
@@ -48,7 +48,7 @@ export const parityOver = (facts: Facts): Facts => ({
     const sqlite = holds.includes("sqlite")
       ? opened.use(await facts.openSqlite(judged, choice.author))
       : null;
-    // Asked under the folder's lock, before a journal is replayed: the config, then the list of the file that's open (Design 4).
+    // Asked under the folder's lock, before a journal is replayed, and before each write: the config, then the list of the file that's open (Design 4).
     const stillCurrent = async (): Promise<void> => {
       await choice.stillCurrent();
       await sqlite?.stillItsList();
@@ -64,7 +64,7 @@ export const parityOver = (facts: Facts): Facts => ({
       : null;
     // All open: they're the parity store's to close now.
     opened.move();
-    const locked = facts.lockedIn(judged.folder, choice.held);
-    return togetherOf({ heldOpen: sqlite, takenBack: json, evolu }, { order: holds, locked });
+    const told = { order: holds, locked: facts.lockedIn(judged.folder, choice.held), stillCurrent };
+    return togetherOf({ heldOpen: sqlite, takenBack: json, evolu }, told);
   },
 });

@@ -1,20 +1,31 @@
 import { posix } from "node:path";
 import { type Files } from "#src/adapters/ports.ts";
-import { filePathSchema, fileTextSchema } from "dalbo-facts";
+import { type FilePath, filePathSchema, fileTextSchema } from "dalbo-facts";
+import type { z } from "zod";
+
+/** A path, and a file's text, as a test writes them: each parsed as it's given out. */
+type PathGiven = z.input<typeof filePathSchema>;
+type TextGiven = z.input<typeof fileTextSchema>;
+type TextsHeld = Map<PathGiven, TextGiven>;
+type BytesHeld = Map<PathGiven, Uint8Array>;
+/** Each link's path, to where it points. */
+type Links = Readonly<Record<PathGiven, PathGiven>>;
 
 /** `at` made absolute, each of `links` (a link's path to where it points) followed. */
-const followed = (at: string, links: Readonly<Record<string, string>>): string =>
-  Object.entries(links).reduce(
-    (path, [link, to]) =>
-      path === link || path.startsWith(`${link}/`) ? to + path.slice(link.length) : path,
-    posix.resolve(at),
+const followed = (at: FilePath, links: Links): FilePath =>
+  filePathSchema.parse(
+    Object.entries(links).reduce(
+      (path, [link, to]) =>
+        path === link || path.startsWith(`${link}/`) ? to + path.slice(link.length) : path,
+      posix.resolve(at),
+    ),
   );
 
 /** A file that isn't there, as Node says it. */
-const gone = (at: string): Error => Object.assign(new Error(`ENOENT: ${at}`), { code: "ENOENT" });
+const gone = (at: FilePath): Error => Object.assign(new Error(`ENOENT: ${at}`), { code: "ENOENT" });
 
 /** Renaming and removing, over the same map (slice-013a's pending file). */
-const changesOver = (files: Map<string, string>): Pick<Files, "rename" | "remove"> => ({
+const changesOver = (files: TextsHeld): Pick<Files, "rename" | "remove"> => ({
   rename: (from, to) => {
     const text = files.get(from);
     if (text === undefined) return Promise.reject(gone(from));
@@ -28,31 +39,48 @@ const changesOver = (files: Map<string, string>): Pick<Files, "rename" | "remove
   },
 });
 
-/**
- * A filesystem held in maps of path → text, and path → bytes for what's written as bytes; a folder
- * exists when it holds a file.
- */
-export const filesOver = (
-  files: Map<string, string>,
-  readOnly: readonly string[] = [],
-  links: Readonly<Record<string, string>> = {},
-  bytes: Map<string, Uint8Array> = new Map(),
-): Files => ({
-  realPath: (at) => Promise.resolve(filePathSchema.parse(followed(at, links))),
-  readText: (at) => {
-    const text = files.get(at);
-    return text === undefined
-      ? Promise.reject(gone(at))
-      : Promise.resolve(fileTextSchema.parse(text));
-  },
-  readBytes: (at) => {
-    const held = bytes.get(at);
-    return held === undefined ? Promise.reject(new Error(`ENOENT: ${at}`)) : Promise.resolve(held);
-  },
-  exists: (at) =>
-    Promise.resolve(
-      [...files.keys(), ...bytes.keys()].some((file) => file === at || file.startsWith(`${at}/`)),
-    ),
+/** Reading, over the same maps: what's there, and what a folder holds. */
+const readsOver = (
+  files: TextsHeld,
+  bytes: BytesHeld,
+): Pick<Files, "readText" | "readBytes" | "exists" | "list" | "isFolder"> => {
+  const every = () => [...files.keys(), ...bytes.keys()];
+  return {
+    readText: (at) => {
+      const text = files.get(at);
+      return text === undefined
+        ? Promise.reject(gone(at))
+        : Promise.resolve(fileTextSchema.parse(text));
+    },
+    readBytes: (at) => {
+      const held = bytes.get(at);
+      return held === undefined
+        ? Promise.reject(new Error(`ENOENT: ${at}`))
+        : Promise.resolve(held);
+    },
+    exists: (at) =>
+      Promise.resolve(every().some((file) => file === at || file.startsWith(`${at}/`))),
+    // as `readdir`: each file in the folder, and each folder in it once
+    list: (folder) =>
+      Promise.resolve(
+        [
+          ...new Set(
+            every()
+              .filter((file) => file.startsWith(`${folder}/`))
+              .map((file) => `${folder}/${file.slice(folder.length + 1).split("/")[0] ?? ""}`),
+          ),
+        ].map((file) => filePathSchema.parse(file)),
+      ),
+    isFolder: (at) => Promise.resolve(every().some((file) => file.startsWith(`${at}/`))),
+  };
+};
+
+/** Writing, over the same maps: text anywhere but under `readOnly`, bytes only where nothing is. */
+const writesOver = (
+  files: TextsHeld,
+  bytes: BytesHeld,
+  readOnly: readonly PathGiven[],
+): Pick<Files, "writeText" | "writeBytes"> => ({
   writeText: (at, text) => {
     if (readOnly.some((folder) => at.startsWith(`${folder}/`))) {
       return Promise.reject(new Error(`EACCES: permission denied, open '${at}'`));
@@ -60,20 +88,6 @@ export const filesOver = (
     files.set(at, text);
     return Promise.resolve();
   },
-  ...changesOver(files),
-  // as `readdir`: each file in the folder, and each folder in it once
-  list: (folder) =>
-    Promise.resolve(
-      [
-        ...new Set(
-          [...files.keys(), ...bytes.keys()]
-            .filter((file) => file.startsWith(`${folder}/`))
-            .map((file) => `${folder}/${file.slice(folder.length + 1).split("/")[0] ?? ""}`),
-        ),
-      ].map((file) => filePathSchema.parse(file)),
-    ),
-  isFolder: (at) =>
-    Promise.resolve([...files.keys(), ...bytes.keys()].some((file) => file.startsWith(`${at}/`))),
   writeBytes: (at, written) => {
     if (files.has(at) || bytes.has(at)) {
       return Promise.reject(new Error(`EEXIST: file already exists, open '${at}'`));
@@ -81,4 +95,20 @@ export const filesOver = (
     bytes.set(at, written);
     return Promise.resolve();
   },
+});
+
+/**
+ * A filesystem held in maps of path → text, and path → bytes for what's written as bytes; a folder
+ * exists when it holds a file.
+ */
+export const filesOver = (
+  files: TextsHeld,
+  readOnly: readonly PathGiven[] = [],
+  links: Links = {},
+  bytes: BytesHeld = new Map(),
+): Files => ({
+  realPath: (at) => Promise.resolve(followed(at, links)),
+  ...readsOver(files, bytes),
+  ...writesOver(files, bytes, readOnly),
+  ...changesOver(files),
 });

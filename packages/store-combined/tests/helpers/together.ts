@@ -132,6 +132,7 @@ export const combining = (): Combining<DalboFacts> => ({
   isNotTheStores: () => false,
   noting: null,
   locked: lockedInMemory(),
+  stillCurrent: () => Promise.resolve(),
 });
 
 /** All three. */

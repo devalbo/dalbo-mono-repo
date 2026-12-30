@@ -1,4 +1,4 @@
-import type { RowCount, StoreSet } from "./sets.contract.ts";
+import type { RowCount, StoreSet } from "#tests/helpers/sets/sets.contract.ts";
 
 /**
  * How a scenario that means its stores to end apart says so, by its step and never by its name in a
