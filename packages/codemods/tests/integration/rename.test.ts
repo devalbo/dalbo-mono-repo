@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type MovingAsked, renameAskedSchema } from "#src/moving.contract.ts";
+import { type MovingAsked, renameAskedSchema, renamedReportSchema } from "#src/moving.contract.ts";
 import type { Files } from "#tests/helpers/onFiles.ts";
 import { movedOn } from "#tests/helpers/onMoving.ts";
 import { FILE, RENAMED, type RenameCase } from "#tests/helpers/renameCases.ts";
@@ -28,17 +28,16 @@ describe("rename", () => {
   it.each(RENAMED)("tells of each file it changed, and of no other: $title", async (given) => {
     // Arrange
     const asked = askedOf(given);
-    const changed = Object.keys(given.after).toSorted((one, two) => one.localeCompare(two));
 
     // Act
     const { answer } = await movedOn(given.files, asked, { saving: "only-says" });
 
     // Assert
-    expect(answer).toMatchObject({
-      asked,
-      saving: "only-says",
-      changed: changed.map((file) => ({ file })),
-    });
+    const { changed, ...said } = renamedReportSchema.parse(answer);
+    expect(said).toMatchObject({ asked, saving: "only-says" });
+    expect(
+      changed.map(({ file }) => file).toSorted((one, two) => one.localeCompare(two)),
+    ).toStrictEqual(Object.keys(given.after).toSorted((one, two) => one.localeCompare(two)));
   });
 
   it("saves nothing without --write, and asks nothing of git or the formatter", async () => {

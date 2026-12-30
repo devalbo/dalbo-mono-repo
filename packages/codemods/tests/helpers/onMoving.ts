@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile, symlink, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, realpath, symlink, writeFile } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 import { folderPathSchema, type RepoPath, repoPathSchema } from "dalbo-limits";
 import { tempFolder } from "dalbo-vitest-preset";
@@ -43,7 +43,7 @@ const AROUND: Files = {
   "packages/c/tsconfig.json": CONFIG,
 };
 
-/** `a` where `b` and `c` find it by name, as pnpm links one of our own. */
+/** `a` where `b` and `c` find it by name, as pnpm links one of our own: the root is a real path, or TypeScript has each file of `a` twice. */
 const linked = async (root: CodemodAround["root"]): Promise<void> => {
   for (const user of ["packages/b/node_modules", "packages/c/node_modules"]) {
     await mkdir(join(root, user), { recursive: true });
@@ -98,7 +98,7 @@ const readAll = async (root: CodemodAround["root"]): Promise<Files> => {
 };
 
 export const movingWorkspace = async (files: Files): Promise<MovingWorkspace> => {
-  const root = folderPathSchema.parse(tempFolder("moving-"));
+  const root = folderPathSchema.parse(await realpath(tempFolder("moving-")));
   await writeAll(root, { ...AROUND, ...files });
   await linked(root);
   return {
