@@ -101,7 +101,8 @@ describe("Node's file operations, reading and syncing (Design 11)", () => {
     writeFileSync(at("slices", "slice-1", "slice.log.jsonl"), "");
 
     // Act, Assert
-    expect([...(await nodeFileOps.list(at()))].toSorted()).toEqual([
+    const rows = await nodeFileOps.list(at());
+    expect([...rows].toSorted()).toEqual([
       at("runs", "2026-12-14.log.jsonl"),
       at("slices", "slice-1", "slice.log.jsonl"),
     ]);

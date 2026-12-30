@@ -44,7 +44,8 @@ describe("nodeProcesses", () => {
     const killSelf = args("-e", "process.kill(process.pid, 'SIGTERM')");
 
     // Act, Assert
-    expect((await nodeProcesses.run(NODE, killSelf, HERE)).code).toBe(1);
+    const ran = await nodeProcesses.run(NODE, killSelf, HERE);
+    expect(ran.code).toBe(1);
   });
 
   it("rejects when the program doesn't exist", async () => {

@@ -101,7 +101,8 @@ describe("dalbo's own timings of a store folder's look (slice-003a2c)", () => {
     const facts: Facts = timing.facts(fakeContext().ctx.facts);
 
     // Act, Assert
-    expect((await facts.look(FOLDER)).evolu).toBe("there");
+    const look = await facts.look(FOLDER);
+    expect(look.evolu).toBe("there");
     expect(facts.known).toHaveLength(5);
 
     // Assert

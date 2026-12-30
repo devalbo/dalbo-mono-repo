@@ -19,10 +19,8 @@ describe("nodeContext, which dalbo is running (slice-045b)", () => {
     ];
 
     // Act
-    const said = [
-      await real.itself.running(real.env.dalboFolder),
-      await test.itself.running(test.env.dalboFolder),
-    ];
+    const running = await real.itself.running(real.env.dalboFolder);
+    const said = [running, await test.itself.running(test.env.dalboFolder)];
 
     // Assert
     expect(JSON.stringify(said)).toMatch(

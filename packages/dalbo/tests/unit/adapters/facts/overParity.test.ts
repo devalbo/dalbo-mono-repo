@@ -30,7 +30,8 @@ describe("factsOver, under parityOver (slice-002a2)", () => {
     // Arrange
     const folder = freshFolder();
     const facts = parityOver(realFacts());
-    const parity = await facts.open(await judgedAt(folder), { ...JSON_CHOICE, kind: "parity" });
+    const judged = await judgedAt(folder);
+    const parity = await facts.open(judged, { ...JSON_CHOICE, kind: "parity" });
 
     // Act, Assert
     await expect(parity.write([sliceAddedFact()])).resolves.toMatchObject({

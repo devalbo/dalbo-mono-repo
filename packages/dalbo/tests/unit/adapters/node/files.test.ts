@@ -32,9 +32,8 @@ describe("nodeFiles", () => {
 
     // Act, Assert
     await expect(nodeFiles.realPath(path(join(folder, "link", "..", "link")))).resolves.toBe(real);
-    expect(await nodeFiles.realPath(path(join(folder, "none", "..", "nor")))).toBe(
-      join(folder, "nor"),
-    );
+    const realPath = await nodeFiles.realPath(path(join(folder, "none", "..", "nor")));
+    expect(realPath).toBe(join(folder, "nor"));
   });
 });
 
@@ -65,7 +64,8 @@ describe("nodeFiles, writing", () => {
     // Act, Assert
     await expect(nodeFiles.writeBytes(file, new Uint8Array([1]))).rejects.toThrow(/EEXIST/u);
     expect(await readFile(file)).toEqual(Buffer.from([0x50, 0x4b]));
-    expect(await nodeFiles.readBytes(file)).toEqual(new Uint8Array([0x50, 0x4b]));
+    const bytes = await nodeFiles.readBytes(file);
+    expect(bytes).toEqual(new Uint8Array([0x50, 0x4b]));
   });
 });
 
@@ -102,7 +102,8 @@ describe("nodeFiles, for the pending file (slice-013a)", () => {
     await nodeFiles.writeText(path(join(pending, "a.jsonl")), fileTextSchema.parse("a\n"));
 
     // Act, Assert
-    expect(await nodeFiles.list(pending)).toEqual([join(pending, "a.jsonl")]);
+    const rows = await nodeFiles.list(pending);
+    expect(rows).toEqual([join(pending, "a.jsonl")]);
     await expect(nodeFiles.list(path(join(folder, "none")))).resolves.toEqual([]);
     await expect(nodeFiles.isFolder(pending)).resolves.toBe(true);
     await expect(nodeFiles.isFolder(path(join(pending, "a.jsonl")))).resolves.toBe(false);

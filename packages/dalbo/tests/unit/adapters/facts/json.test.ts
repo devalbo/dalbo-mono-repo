@@ -28,7 +28,8 @@ describe("factsOver, the JSON store (slice-003a3, chosen 9)", () => {
 
     // Assert
     const log = join(root, "store", "slices", fact.sliceId, "slice.log.jsonl");
-    expect(await readFile(log, "utf8")).toContain(`"sliceId":"${fact.sliceId}"`);
+    const file = await readFile(log, "utf8");
+    expect(file).toContain(`"sliceId":"${fact.sliceId}"`);
     await store[Symbol.asyncDispose]();
   });
 });
