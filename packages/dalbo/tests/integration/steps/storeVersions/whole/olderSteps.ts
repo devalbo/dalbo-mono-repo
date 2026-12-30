@@ -32,6 +32,14 @@ Given(
   }),
 );
 
+// SQLite's next tables have no place for an answer, so once it's brought up only what the run kept has this one.
+Given(`${EVERY}, but the answer D is in SQLite alone`, async (world: Scenario) => {
+  await everyOlder(world);
+  await olderEvolu(world, { ...EACH_ITS_OWN, lacks: ["D"] });
+  await olderJson(world, ["D"]);
+  await storesMade(world);
+});
+
 // cl-vk7 never ran dalbo on this computer.
 Given(`${EVERY}, but Evolu has cl-albo1's database alone`, async (world: Scenario) => {
   await everyOlder(world);

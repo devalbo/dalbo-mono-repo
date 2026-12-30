@@ -111,10 +111,11 @@ Feature: dalbo facts migrate, every store in one run
       Examples:
         | id          | when                                       |
         | MIGRATE-40a | once it had kept what they're all to hold  |
-        | MIGRATE-40b | once SQLite had its first change           |
+        | MIGRATE-40b | once SQLite had its first rows             |
         | MIGRATE-40c | once the JSON store had its rows           |
         | MIGRATE-40d | once the first version was written         |
         | MIGRATE-40e | before the last version was written        |
+        | MIGRATE-40f | once SQLite was only brought up            |
 
     @slice:062h @test-id:MIGRATE-41 @store-setup:sqlite-and-evolu
     Scenario Outline: SQLite and Evolu, killed <when>, then run again
@@ -131,8 +132,9 @@ Feature: dalbo facts migrate, every store in one run
       Examples:
         | id          | when                                      |
         | MIGRATE-41a | once it had kept what they're all to hold |
-        | MIGRATE-41b | once SQLite had its first change          |
+        | MIGRATE-41b | once SQLite had its first rows            |
         | MIGRATE-41c | before the last version was written       |
+        | MIGRATE-41d | once SQLite was only brought up           |
 
     # Nothing's left to do then but to take the file away, so it isn't said to have stopped.
     @slice:062h @test-id:MIGRATE-42 @store-setup:all-together
@@ -167,7 +169,7 @@ Feature: dalbo facts migrate, every store in one run
     @slice:062h @test-id:MIGRATE-44 @store-setup:all-together
     Scenario: killed twice, at two places
       Given every store is an older dalbo's, with its five old rows
-      And cl-b's facts migrate was killed once SQLite had its first change
+      And cl-b's facts migrate was killed once SQLite had its first rows
       And cl-c's facts migrate was killed before the last version was written
       When cl-d runs "pnpm dalbo facts migrate"
       Then it exits 0
@@ -187,6 +189,16 @@ Feature: dalbo facts migrate, every store in one run
       And the stores hold 1 sliceAdded facts
       And the old rows are brought up, each once
       And no row has an old id, or refers to one
+
+    @slice:062h @test-id:MIGRATE-46 @store-setup:all-together
+    Scenario: an answer that SQLite alone had, killed once its table was gone
+      Given every store is an older dalbo's, with its five old rows, but the answer D is in SQLite alone
+      And cl-b's facts migrate was killed once SQLite was only brought up
+      When cl-c runs "pnpm dalbo facts migrate"
+      Then it exits 0
+      And the old rows are brought up, each once
+      And no row has an old id, or refers to one
+      And no run's file is left
 
   Rule: A gap there was before is filled, and said
 
@@ -407,7 +419,7 @@ Feature: dalbo facts migrate, every store in one run
       Examples:
         | id          | on                       | before                                                            |
         | MIGRATE-70a | on an older store        | no run's file is there                                            |
-        | MIGRATE-70b | on one that was stopped  | cl-b's facts migrate was killed once SQLite had its first change   |
+        | MIGRATE-70b | on one that was stopped  | cl-b's facts migrate was killed once SQLite had its first rows     |
 
     # Migrating is what a waiting write has to notice: the store it opened isn't the one it writes to (cl-rp1/1009).
     @slice:062h @test-id:MIGRATE-71 @store-setup:all-together
