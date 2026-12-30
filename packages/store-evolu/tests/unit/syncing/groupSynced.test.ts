@@ -91,10 +91,25 @@ const askedOf = (first: SyncState | null) => {
     its.state = state;
     for (const listener of listeners) listener();
   };
-  return { ...group, becomes, clock };
+  return { ...group, becomes, clock, asked: app.evolu };
 };
 
 describe("a group asked to sync", () => {
+  it("is given to Evolu with the relay once, and asked for each time", () => {
+    // Arrange
+    const { synced, asked } = askedOf(SYNCED);
+
+    // Act
+    void synced();
+    void synced();
+
+    // Assert
+    expect(asked.useOwner).toHaveBeenCalledTimes(1);
+    expect(asked.useOwner).toHaveBeenCalledWith(GROUP, { transports: [expect.anything()] });
+    expect(asked.requestSync).toHaveBeenCalledTimes(2);
+    expect(asked.requestSync).toHaveBeenLastCalledWith(GROUP.id);
+  });
+
   it.each([
     ["it's synced after", SYNCING, [SYNCED], "done"],
     ["a synced from before is said again", SYNCED, [SYNCED], "done"],
