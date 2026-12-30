@@ -73,8 +73,16 @@ None is taken.
 
 ## Verification record
 
-| What | Command | Result | When |
-| ---- | ------- | ------ | ---- |
+| What                                                                                            | Command                                                                            | Result                                                                                                                                            | When                   |
+| ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| Every static check                                                                              | `static-checks.sh`                                                                 | 57 passed                                                                                                                                         | `21020e03`, 2026-12-30 |
+| What the change is likeliest to break                                                           | `pnpm quick --base candidate/main/2026-12-30-1-attempt-1`                          | passed, coverage 100%, the second time. The first, ten scenario runs each had a step past 60 s with a dalbo still starting, at a load of about 40 | `21020e03`, 2026-12-30 |
+| dalbo's own tests                                                                               | `npx moon run dalbo:coverage dalbo:property dalbo:integration`                     | 3335, 102 and 351 passed                                                                                                                          | `21020e03`, 2026-12-30 |
+| The three features, on every set of stores                                                      | `slice-start`, `slices` and `slice-start-in`, `DALBO_SCENARIOS=whole`              | 285 passed, 7 not meant for the set                                                                                                               | `21020e03`, 2026-12-30 |
+| No scenario reaches the computer's own git                                                      | the same three, in an ordinary run, with a git that fails first after the stand-in | 56 passed, and it was never asked                                                                                                                 | `83ccb8ae`, 2026-12-30 |
+| SLICES-14, the two machines                                                                     | by itself, five times                                                              | passed five times                                                                                                                                 | `83ccb8ae`, 2026-12-30 |
+| Planted faults, one at a time: three words dalbo prints; the last start holds and not the first | by hand, in a throwaway copy                                                       | each failed: START-01 and 04; SLICES-05, 08 and 14; START-11; SLICES-14                                                                           | `83ccb8ae`, 2026-12-30 |
+| And two in the stand-in: a merge goes by first parents alone; it isn't told of `rev-list`       | the same                                                                           | each failed: SLICES-10 and 11; SLICES-04, naming what was asked                                                                                   | `21020e03`, 2026-12-30 |
 
 ## What went differently from the plan, and why
 
