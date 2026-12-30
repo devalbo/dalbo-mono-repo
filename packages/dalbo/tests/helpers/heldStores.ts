@@ -60,7 +60,7 @@ export const init = (workspace: FilePath, kind: Kind) =>
 export const setUp = async (kind: Kind, migrations = VERSION_1.length): Promise<FilePath> => {
   const workspace = await freshWorkspace();
   await makeVersionOne(storeOf(workspace), kind, NO_RELAY, migrations);
-  expect(await init(workspace, kind)).toMatchObject({ code: 0 });
+  await expect(init(workspace, kind)).resolves.toMatchObject({ code: 0 });
   return workspace;
 };
 

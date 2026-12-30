@@ -141,7 +141,7 @@ export const rebuild = async (
   const before = await asItStands(workspace, store);
   const run = await reviewedRun(workspace, store, hash);
   expect(run.code, `${store}: ${run.stdout}${run.stderr}`).toBe(0);
-  expect(await asideOf(workspace, before), `${store}, aside whole`).not.toBeNull();
+  await expect(asideOf(workspace, before), `${store}, aside whole`).resolves.not.toBeNull();
 };
 
 /**
@@ -151,7 +151,7 @@ export const rebuild = async (
 export const migrateEach = async (workspace: FilePath, kind: Kind): Promise<string> => {
   const before = await storeFilesOf(workspace);
   const hash = await reviewHash(workspace);
-  expect(await changedSince(workspace, before)).toEqual([]);
+  await expect(changedSince(workspace, before)).resolves.toEqual([]);
   for (const store of storesOfKind(kind)) await rebuild(workspace, store, hash);
   return hash;
 };
