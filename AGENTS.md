@@ -66,6 +66,12 @@ wanted next is in [the backlog](docs/requirements.md).
    every dalbo command that touches the stores says who runs it.
 4. **[packages/dalbo/README.md](packages/dalbo/README.md)**: what dalbo does now, its commands,
    where its code lives.
+   **Then see what dalbo can do for you, before you plan your work** (devalbo, 2026-12-30T13:33:12.466Z, of clankers
+   looking at dalbo's commands when they start a session: "if it doesn't, it should"): run `pnpm dalbo help`, and read
+   `docs/guide/recipes.md` on `records`, whole. Where there's a command for what you're about to do by hand, use it. **Where
+   there's none, or it's awkward, say so then and there:** a wish,
+   `pnpm dalbo sliks tx "a wish: <what you'd ask dalbo, and what for>" --to nobody --label wish --about <slice>`, and a line in your
+   retro notes.
 5. **The archive's docs**, for what isn't promoted yet: [archive/dalbo/docs/](archive/dalbo/docs/README.md)
    (the design records in `design/`, read 001 first; 019 is the move into this repo), and
    [the hand-off from devalbo](archive/docs/handoff-from-devalbo.md), where the work stood at the
