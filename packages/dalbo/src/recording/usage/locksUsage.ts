@@ -151,8 +151,10 @@ export const readLocksUsage: ReadLocksUsage = (ctx, from, args, asked) =>
       ({ fact }) => fact.repoId === repoId,
     );
     const waiting = await Promise.all(pending.map((row) => measuresWaiting(row)));
-    const runs = await withPending(ofRepo(await store.list("commandRan"), repoId), pending);
-    const measures = [...ofRepo(await store.list("measured"), repoId), ...waiting.flat()];
+    const rows = await store.list("commandRan");
+    const runs = await withPending(ofRepo(rows, repoId), pending);
+    const list = await store.list("measured");
+    const measures = [...ofRepo(list, repoId), ...waiting.flat()];
     return succeeded(locksUsageOf(runs, measures, asked));
   });
 

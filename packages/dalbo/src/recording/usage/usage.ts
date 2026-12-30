@@ -202,6 +202,7 @@ export const readUsage = (
     const pending = (await runsWaiting(ctx, pendingFileOf(ctx.env, repoId))).filter(
       ({ fact }) => fact.repoId === repoId,
     );
-    const stored = ofRepo(await store.list("commandRan"), repoId);
+    const rows = await store.list("commandRan");
+    const stored = ofRepo(rows, repoId);
     return succeeded(usageOf(await withPending(stored, pending), asked));
   });
