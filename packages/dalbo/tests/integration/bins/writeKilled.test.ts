@@ -110,6 +110,22 @@ describe("two at once, after one was killed", () => {
   });
 });
 
+describe("a command killed as it was still to have the lock", () => {
+  it("isn't in `usage --trouble`, since it held up nobody", async () => {
+    // Arrange
+    const store = await storeWith("trio", viaRelay());
+    await killed(store, "before-its-lock", adding("second"));
+    await store.run("cl-b", ...adding("third"));
+
+    // Act
+    const { code, stdout } = await store.run("cl-b", "usage", "--trouble");
+
+    // Assert
+    expect(code).toBe(0);
+    expect(stdout).not.toContain("killed");
+  });
+});
+
 describe("a killed command, in `usage --trouble`", () => {
   it.each<KillPoint>(["in-all-but-one", "in-its-pages"])(
     "killed %s: is there once, under its own command",

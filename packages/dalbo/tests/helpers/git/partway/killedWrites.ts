@@ -20,6 +20,7 @@ const STORES: Readonly<Record<StoreSet, Words>> = {
 
 /** Where it's killed. SQLite's transaction is open round the others, so it's the last to have a write. */
 export type KillPoint =
+  | "before-its-lock"
   | "noted"
   | "in-the-first"
   | "in-all-but-one"
@@ -28,6 +29,7 @@ export type KillPoint =
   | "finishing-another";
 /** What it's about to do there, as the module says it. */
 const BEFORE: Readonly<Record<KillPoint, Word>> = {
+  "before-its-lock": "^exec BEGIN EXCLUSIVE",
   noted: "^exec SAVEPOINT dalbo_write",
   "in-the-first": String.raw`^rm journal\.jsonl$`,
   "in-all-but-one": "^exec RELEASE dalbo_write",
