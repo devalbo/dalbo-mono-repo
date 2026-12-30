@@ -1,6 +1,6 @@
 import { type HeldStore, JSONL_FS } from "dalbo-facts";
 import { noteSchema } from "dalbo-store-interface";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { OTHER } from "#tests/helpers/notes.ts";
 import {
   ALL,
@@ -39,8 +39,10 @@ describe("my own write, stopped", () => {
     expect(notes.met).toStrictEqual([{ is: "finished", note: goingBy(ME) }]);
     expect(notes.found()).toStrictEqual([]);
   });
+});
 
-  it("is there before the body of my next command reads", async () => {
+describe("my own write, stopped, as my next command's body begins", () => {
+  it("is there before the body reads", async () => {
     // Arrange
     const { parity, notes, alone } = await stoppedBy(ME, [JSONL_FS], ALL);
 
@@ -50,6 +52,22 @@ describe("my own write, stopped", () => {
     // Assert
     expect(read).toHaveLength(1);
     expect(notes.met).toHaveLength(1);
+  });
+
+  it("is finished before SQLite opens for the body, so it isn't undone with it", async () => {
+    // Arrange
+    const atSqlite = vi.fn<() => Promise<void>>();
+    const { parity, notes } = await stoppedBy(ME, [JSONL_FS], { ...ALL, steps: { atSqlite } });
+    atSqlite.mockImplementation(() => {
+      expect(notes.met).toHaveLength(1);
+      return Promise.resolve();
+    });
+
+    // Act
+    await parity.exclusive(() => Promise.resolve());
+
+    // Assert
+    expect(atSqlite).toHaveBeenCalledTimes(1);
   });
 
   it("stays finished though the command after it fails", async () => {

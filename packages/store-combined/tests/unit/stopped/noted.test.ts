@@ -164,3 +164,22 @@ describe("the notes of what a command writes in its body", () => {
     expect(inside).toStrictEqual({ begun: 1, there: 0 });
   });
 });
+
+describe("the note of the first of two writes in one body", () => {
+  it("is of no stopped write to the second, so nothing's finished", async () => {
+    // Arrange
+    const { notes, parity } = noted({}, TRIO, {});
+
+    // Act
+    const inside = await parity.exclusive(async () => {
+      await parity.write([FACT]);
+      await parity.write([sliceAddedFact({ sliceName: "second" })]);
+      return seenAt(notes);
+    });
+
+    // Assert
+    expect(inside).toStrictEqual({ begun: 2, there: 2 });
+    expect(notes.met).toStrictEqual([]);
+    expect(notes.found()).toStrictEqual([]);
+  });
+});
