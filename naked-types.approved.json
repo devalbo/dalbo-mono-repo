@@ -118,14 +118,6 @@
       "most": 1
     },
     {
-      "file": "packages/dalbo/tests/helpers/sliceCommands.ts",
-      "most": 2
-    },
-    {
-      "file": "packages/dalbo/tests/helpers/sliceStarting.ts",
-      "most": 9
-    },
-    {
       "file": "packages/dalbo/tests/helpers/storeCounts.ts",
       "most": 5
     }

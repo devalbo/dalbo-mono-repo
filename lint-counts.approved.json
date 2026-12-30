@@ -964,7 +964,7 @@
       "rule": "flow/calls-nest-three-deep",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 21
+      "most": 20
     },
     {
       "rule": "flow/no-await-in-condition",
@@ -1072,25 +1072,19 @@
       "rule": "parameters/no-defaults",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 2
+      "most": 1
     },
     {
       "rule": "parameters/no-defaults",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 50
-    },
-    {
-      "rule": "parameters/no-defaults",
-      "package": "packages/facts",
-      "part": "src",
-      "most": 3
+      "most": 25
     },
     {
       "rule": "parameters/no-defaults",
       "package": "packages/facts",
       "part": "tests",
-      "most": 10
+      "most": 2
     },
     {
       "rule": "parameters/no-defaults",
@@ -1125,32 +1119,20 @@
     {
       "rule": "parameters/no-defaults",
       "package": "packages/store-json",
-      "part": "src",
-      "most": 1
-    },
-    {
-      "rule": "parameters/no-defaults",
-      "package": "packages/store-json",
       "part": "tests",
-      "most": 8
+      "most": 2
     },
     {
       "rule": "parameters/no-defaults",
-      "package": "packages/store-sqlite",
+      "package": "packages/vitest-preset",
       "part": "src",
       "most": 1
     },
     {
       "rule": "parameters/no-defaults",
       "package": "packages/vitest-preset",
-      "part": "src",
-      "most": 4
-    },
-    {
-      "rule": "parameters/no-defaults",
-      "package": "packages/vitest-preset",
       "part": "tests",
-      "most": 7
+      "most": 6
     },
     {
       "rule": "processes/no-child-process",
