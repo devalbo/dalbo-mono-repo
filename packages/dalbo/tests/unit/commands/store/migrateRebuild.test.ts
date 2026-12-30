@@ -39,7 +39,7 @@ describe("the second run: one store rebuilt, the old one aside, the config's ver
     const sqlite = await migrating(fake, "sqlite", "--reviewed", hash);
 
     // Assert
-    expect({ code: sqlite.code, words: sqlite.words }).toEqual({
+    expect({ code: sqlite.code, words: sqlite.words }).toStrictEqual({
       code: 0,
       words: sqliteRebuilt(hash),
     });
@@ -67,7 +67,7 @@ describe("the second run: one store rebuilt, the old one aside, the config's ver
     expect(evolu.words).toMatch(
       /\ndalbo: the migration is done: dalbo-store-migrating is removed$/u,
     );
-    expect([rebuild.made, rebuild.removed, rebuild.moved.length]).toEqual([null, 1, 4]);
+    expect([rebuild.made, rebuild.removed, rebuild.moved.length]).toStrictEqual([null, 1, 4]);
 
     // Act, Assert
     const done = await migrating(fake, "sqlite", "--reviewed", hash);
@@ -117,7 +117,7 @@ describe("the second run refused, nothing moved", () => {
     expect((await migrating(fake, "sqlite", "--reviewed", ANOTHERS_HASH)).words).toBe(
       `dalbo: MIGRATE_NOT_REVIEWED: 0123456789ab isn't the review in ${FOLDER}, made at ${MADE_AT}\n  read ${FOLDER}/dalbo-store-migrating/review.md, which names its own hash, then run the command at its end`,
     );
-    expect([fake.layout.rebuild.moved, fake.layout.imported]).toEqual([[], []]);
+    expect([fake.layout.rebuild.moved, fake.layout.imported]).toStrictEqual([[], []]);
   });
 
   it("refuses a store written to since the review, MIGRATE_STORE_CHANGED, naming the other's backup once it's rebuilt", async () => {
@@ -132,7 +132,7 @@ describe("the second run refused, nothing moved", () => {
     expect(done.words).toBe(
       `dalbo: MIGRATE_STORE_CHANGED: sqlite was written to since the review made at ${MADE_AT}: 1 rows\n  make the review again: pnpm dalbo facts migrate`,
     );
-    expect(fake.layout.imported).toEqual([]);
+    expect(fake.layout.imported).toStrictEqual([]);
     expect((await migrating(fake, "evolu", "--reviewed", hash)).code).toBe(0);
     expect((await migrating(fake, "sqlite", "--reviewed", hash)).words).toBe(
       `dalbo: MIGRATE_STORE_CHANGED: sqlite was written to since the review made at ${MADE_AT}: 1 rows\n  evolu is rebuilt already: put its backup back, ${ASIDE}-evolu-${String(Date.parse(MADE_AT))}, then make the review again`,
@@ -154,8 +154,8 @@ describe("the second run refused as the new store is built", () => {
     expect(done.words).toMatch(
       /^dalbo: MIGRATE_STORE_CHANGED: sqlite was written to since the review made at .*: 1 rows\n/u,
     );
-    expect(fake.layout.imported).toEqual(["begun", "made sqlite", "dropped"]);
-    expect(fake.layout.rebuild.moved).toEqual([]);
+    expect(fake.layout.imported).toStrictEqual(["begun", "made sqlite", "dropped"]);
+    expect(fake.layout.rebuild.moved).toStrictEqual([]);
   });
 });
 
@@ -173,7 +173,7 @@ describe("the second run by an unreleased dalbo on the shared store", () => {
     // Act, Assert
     const done = await migrating(fake, "sqlite", "--reviewed", hash);
     expect(done.words).toMatch(/^dalbo: DALBO_UNRELEASED: /u);
-    expect(fake.layout.imported).toEqual([]);
+    expect(fake.layout.imported).toStrictEqual([]);
   });
 });
 

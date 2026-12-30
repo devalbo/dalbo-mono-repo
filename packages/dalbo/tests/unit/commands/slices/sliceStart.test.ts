@@ -58,14 +58,14 @@ describe("slice start", () => {
     const result = await startSlice(fake.ctx, IN_REPO, WRITE, start());
 
     // Assert
-    expect(dataOf(result).signed.map((each) => each.fact)).toEqual(STARTED);
-    expect([dataOf(result).branch, dataOf(result).onto, dataOf(result).plan]).toEqual([
+    expect(dataOf(result).signed.map((each) => each.fact)).toStrictEqual(STARTED);
+    expect([dataOf(result).branch, dataOf(result).onto, dataOf(result).plan]).toStrictEqual([
       BRANCH,
       "main",
       PLANNED.path,
     ]);
     expect(fake.files.get(`/repo/${PLANNED.path}`)).toBe(FILLED);
-    expect(fake.startsAsked).toEqual([
+    expect(fake.startsAsked).toStrictEqual([
       {
         slice: "slice-001",
         branch: BRANCH,
@@ -86,13 +86,13 @@ describe("slice start: the plan in the working copy", () => {
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
 
     // Act, Assert
-    await expect(refused(fake)).resolves.toEqual({
+    await expect(refused(fake)).resolves.toStrictEqual({
       code: "PLAN_EXISTS",
       message:
         "docs/dalbo/plans/slice-001-plan-the-start.md is in the working copy already, where slice start writes the plan\nmove it aside, or give --short for another branch and plan",
     });
     expect(fake.files.get(there)).toBe("someone's own\n");
-    expect(fake.startsAsked).toEqual([]);
+    expect(fake.startsAsked).toStrictEqual([]);
   });
 
   it("writes no plan and asks for no branch when a store refuses the facts", async () => {
@@ -103,7 +103,7 @@ describe("slice start: the plan in the working copy", () => {
     // Act, Assert
     await expect(refused(fake)).resolves.toMatchObject({ code: "STORE_WRITE_FAILED" });
     expect(fake.files.has("/repo/docs/dalbo/plans/slice-001-plan-the-start.md")).toBe(false);
-    expect(fake.startsAsked).toEqual([]);
+    expect(fake.startsAsked).toStrictEqual([]);
   });
 });
 
@@ -117,7 +117,7 @@ describe("slice start: a plan that can't be written", () => {
     const result = await startSlice(fake.ctx, IN_REPO, WRITE, start());
 
     // Assert
-    expect(plainError(errorOf(result))).toEqual({
+    expect(plainError(errorOf(result))).toStrictEqual({
       code: "PLAN_WRITE_FAILED",
       message:
         "slice-001 is started, but its plan couldn't be written to docs/dalbo/plans/slice-001-plan-the-start.md: Error: EACCES: permission denied, open '/repo/docs/dalbo/plans/slice-001-plan-the-start.md'\nits text is on stdout (this on stderr): make docs/dalbo/plans writable, then run this slice start again, which writes it and gives the git commands",
@@ -128,11 +128,11 @@ describe("slice start: a plan that can't be written", () => {
         "Branch `slice-001-plan-the-start`",
       ),
     );
-    expect(fake.printed).toEqual([]);
+    expect(fake.printed).toStrictEqual([]);
     expect([...fake.rows.sqlite.values()].map((row) => row.fact.type)).toContain(
       "sliceStartedOnBranch",
     );
-    expect(fake.startsAsked).toEqual([]);
+    expect(fake.startsAsked).toStrictEqual([]);
   });
 });
 
@@ -152,7 +152,9 @@ describe("slice start: a slice planned already", () => {
     );
 
     // Assert
-    expect(dataOf(result).signed.map((each) => each.fact.type)).toEqual(["sliceStartedOnBranch"]);
+    expect(dataOf(result).signed.map((each) => each.fact.type)).toStrictEqual([
+      "sliceStartedOnBranch",
+    ]);
   });
 });
 

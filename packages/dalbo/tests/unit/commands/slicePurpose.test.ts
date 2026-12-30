@@ -109,7 +109,7 @@ describe("slice add --purpose: refused", () => {
 
     // Act, Assert
     const added = await addPurpose(fake, fields);
-    expect(refusalOf(added)).toEqual({ code, message: words });
+    expect(refusalOf(added)).toStrictEqual({ code, message: words });
     expect(fake.rows.sqlite.size).toBe(rows);
   });
 });
@@ -121,7 +121,7 @@ describe("slice add with neither a purpose nor a name", () => {
 
     // Act, Assert
     const added = await addPurpose(fake, { purpose: null });
-    expect(refusalOf(added)).toEqual({
+    expect(refusalOf(added)).toStrictEqual({
       code: "VALUE_INVALID",
       message:
         "no name for the slice\ngive --name; only a purpose subslice, added with --purpose, is named from its parent",

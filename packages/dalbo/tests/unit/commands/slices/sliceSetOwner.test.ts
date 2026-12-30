@@ -48,7 +48,7 @@ describe("slice set: an owner alone, with a note", () => {
     );
 
     // Assert
-    expect(dataOf(owned).signed?.map(({ fact }) => fact)).toEqual([
+    expect(dataOf(owned).signed?.map(({ fact }) => fact)).toStrictEqual([
       {
         type: "sliceOwnerSet",
         repoId: REPO_ID,
@@ -80,7 +80,7 @@ describe("slice set: a state and an owner together (slice-003a2a)", () => {
     );
 
     // Assert
-    expect(dataOf(both).signed?.map(({ fact }) => fact)).toEqual([
+    expect(dataOf(both).signed?.map(({ fact }) => fact)).toStrictEqual([
       {
         type: "sliceStateSet",
         repoId: REPO_ID,
@@ -119,7 +119,7 @@ describe("slice set: a state and an owner a store refuses (slice-003a2a)", () =>
 
     // Assert
     expect(refused).toMatchObject({ success: false, error: { code: "STORE_WRITE_FAILED" } });
-    expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toEqual([1, 1]);
+    expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toStrictEqual([1, 1]);
   });
 });
 
@@ -130,7 +130,7 @@ describe("slice set: refused", () => {
 
     // Act, Assert
     const moved = await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE }));
-    expect(plainResult(moved)).toEqual({
+    expect(plainResult(moved)).toStrictEqual({
       success: false,
       error: {
         code: "NOTHING_TO_SET",
@@ -142,7 +142,7 @@ describe("slice set: refused", () => {
     const alone = set({ slice: SLICE, note: note("just this") });
 
     // Act, Assert
-    expect(plainResult(await updateSlice(fake.ctx, IN_REPO, WRITE, alone))).toEqual({
+    expect(plainResult(await updateSlice(fake.ctx, IN_REPO, WRITE, alone))).toStrictEqual({
       success: false,
       error: {
         code: "NOTHING_TO_SET",

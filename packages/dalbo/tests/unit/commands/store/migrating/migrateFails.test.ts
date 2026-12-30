@@ -48,7 +48,7 @@ describe("facts migrate, a lock held past its wait at a step (slice-033, C7)", (
         /^dalbo: STORE_LOCKED: .* for more than 10 s\n {2}who had it: a dalbo that left no note\n {2}run this again once it's done$/u,
       );
     }
-    expect(fake.layout.written).toEqual([]);
+    expect(fake.layout.written).toStrictEqual([]);
   });
 });
 
@@ -61,7 +61,7 @@ describe("facts migrate's failures, each step named, with the backup (MIGRATE_FA
     });
 
     // Assert
-    expect({ code, words }).toEqual({
+    expect({ code, words }).toStrictEqual({
       code: 2,
       words:
         "dalbo: MIGRATE_FAILED: backing up: no space left\n  nothing was changed: run it again",
@@ -93,7 +93,7 @@ describe("facts migrate's failures, each step named, with the backup (MIGRATE_FA
 
     // Assert
     expect(config.words).toMatch(/^dalbo: MIGRATE_FAILED: the config: disk full\n/u);
-    expect(config.fake.layout.written).toEqual([]);
+    expect(config.fake.layout.written).toStrictEqual([]);
   });
 });
 
@@ -178,7 +178,7 @@ describe("facts migrate refused before it brings anything up (Design 1, as every
     );
 
     // Assert
-    expect([unread.code, unread.words]).toEqual([
+    expect([unread.code, unread.words]).toStrictEqual([
       2,
       expect.stringMatching(/^dalbo: STORE_CONFIG_INVALID: /u),
     ]);
@@ -203,11 +203,15 @@ describe("facts migrate refused before it brings anything up (Design 1, as every
     // Act, Assert
     const told = await cli(fake, "facts", "migrate");
     expect(told.printed.join("\n")).toMatch(/^dalbo: AUTHOR_REQUIRED: /u);
-    expect([unread, unknown].map((each) => each.fake.layout.migrated)).toEqual([[], []]);
+    expect([unread, unknown].map((each) => each.fake.layout.migrated)).toStrictEqual([[], []]);
   });
 
   it("gives a size as a person reads it", () => {
     // Act, Assert
-    expect([sizeOf(1_300_000), sizeOf(12_400), sizeOf(512)]).toEqual(["1.3 MB", "12 kB", "512 B"]);
+    expect([sizeOf(1_300_000), sizeOf(12_400), sizeOf(512)]).toStrictEqual([
+      "1.3 MB",
+      "12 kB",
+      "512 B",
+    ]);
   });
 });

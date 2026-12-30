@@ -39,7 +39,7 @@ describe("facts import (slice-003a2d, Designs 3 to 5)", () => {
       const done = await cli(fake, "facts", "import", "facts.zip");
 
       // Assert
-      expect(done).toEqual({
+      expect(done).toStrictEqual({
         code: 0,
         printed: [
           `dalbo: imported 2 sliceAdded, 1 sliceStateSet, 1 sliceStartedOnBranch into /home/me/.local/share/dalbo/0123456789ab, as ${store}, for devalbo, clanker-d-albo-1`,
@@ -47,17 +47,17 @@ describe("facts import (slice-003a2d, Designs 3 to 5)", () => {
         ],
       });
       const made = over.map((one) => `made ${one}`);
-      expect(fake.layout.imported).toEqual(["begun", ...made, "done"]);
-      expect(fake.layout.written).toEqual([
+      expect(fake.layout.imported).toStrictEqual(["begun", ...made, "done"]);
+      expect(fake.layout.written).toStrictEqual([
         setUpFor([], { store }, fake.ctx.facts.known, {
           id: repoIdSchema.parse(FAKE_REPO.id),
           name: repoSchema.parse(FAKE_REPO.name),
         }).config,
       ]);
-      expect(new Set(fake.opened.map(({ choice }) => choice.author))).toEqual(
+      expect(new Set(fake.opened.map(({ choice }) => choice.author))).toStrictEqual(
         new Set([DEVALBO, CLANKER]),
       );
-      expect(over.map((one) => held(fake.rows[one]))).toEqual(over.map(() => new Set(FACTS)));
+      expect(over.map((one) => held(fake.rows[one]))).toStrictEqual(over.map(() => new Set(FACTS)));
     },
   );
 });
@@ -75,7 +75,7 @@ describe("facts import of a zip with no rows", () => {
     expect(done.printed[0]).toBe(
       "dalbo: imported no rows into /home/me/.local/share/dalbo/0123456789ab, as sqlite, for no one's",
     );
-    expect(fake.layout.imported).toEqual(["begun", "made sqlite", "done"]);
+    expect(fake.layout.imported).toStrictEqual(["begun", "made sqlite", "done"]);
   });
 });
 
@@ -98,7 +98,7 @@ describe("facts import's check (Design 5)", () => {
     await expect(refusal(fake)).resolves.toBe(
       `dalbo: IMPORT_CHECK_FAILED: the store built from ${ZIP} doesn't export as it: sqlite's sliceAdded.csv differs\n  nothing was kept: its rows aren't as dalbo writes them`,
     );
-    expect(fake.layout.imported).toEqual(["begun", "made sqlite", "dropped"]);
+    expect(fake.layout.imported).toStrictEqual(["begun", "made sqlite", "dropped"]);
   });
 
   it("is refused when the JSON store built doesn't export as the zip, its root left (item 166)", async () => {
@@ -117,7 +117,9 @@ describe("facts import's check (Design 5)", () => {
 
     // Assert
     expect(printed[0]).toContain("jsonl-fs's sliceAdded.csv differs");
-    expect([...fake.json.files.keys()].filter((at) => at.startsWith("/records/"))).toEqual([]);
+    expect([...fake.json.files.keys()].filter((at) => at.startsWith("/records/"))).toStrictEqual(
+      [],
+    );
   });
 });
 
@@ -141,7 +143,7 @@ describe("facts import's check, or a write, failing (Design 5)", () => {
     await expect(importFacts(fake.ctx, IN_REPO, IMPORT_ARGS, path(ZIP))).rejects.toThrow(
       "disk full",
     );
-    expect(fake.layout.imported).toEqual(["begun", "made sqlite", "dropped"]);
-    expect(fake.layout.written).toEqual([]);
+    expect(fake.layout.imported).toStrictEqual(["begun", "made sqlite", "dropped"]);
+    expect(fake.layout.written).toStrictEqual([]);
   });
 });

@@ -21,7 +21,7 @@ describe("the first run: every store read, the review made, no store changed", (
     // Assert
     const hash = hashIn(words);
     expect(hash).toMatch(/^[0-9a-f]{12}$/u);
-    expect({ code, words }).toEqual({
+    expect({ code, words }).toStrictEqual({
       code: 0,
       words: [
         "dalbo: read sqlite and evolu: 3 rows of version 1, made into 4; no store was changed",
@@ -32,7 +32,7 @@ describe("the first run: every store read, the review made, no store changed", (
       ].join("\n"),
     });
     const { made, moved } = fake.layout.rebuild;
-    expect(made?.steps).toEqual({
+    expect(made?.steps).toStrictEqual({
       madeAt: "2026-12-14T09:00:00.000Z",
       hash,
       stores: ["sqlite", "evolu"],
@@ -40,7 +40,7 @@ describe("the first run: every store read, the review made, no store changed", (
       moving: null,
     });
     expect(made?.review).toContain(`--reviewed ${hash}`);
-    expect([moved, fake.layout.written, fake.layout.migrated]).toEqual([[], [], []]);
+    expect([moved, fake.layout.written, fake.layout.migrated]).toStrictEqual([[], [], []]);
   });
 });
 
@@ -93,7 +93,7 @@ describe("the first run refused, nothing written", () => {
     const { code, words } = await migrating(fake, null);
 
     // Assert
-    expect({ code, words }).toEqual({
+    expect({ code, words }).toStrictEqual({
       code: 2,
       words: `dalbo: MIGRATE_STORES_DIFFER: sqlite and evolu don't hold the same rows: 0 only in sqlite, 1 only in evolu\n  bring them level with the dalbo that wrote them, at ${String(VERSION_1.at(-1)?.name)}: pnpm dalbo facts copy`,
     });
@@ -162,7 +162,7 @@ describe("the first run, once a store is rebuilt", () => {
     const { code, words } = await migrating(fake, null);
 
     // Assert
-    expect({ code, words }).toEqual({
+    expect({ code, words }).toStrictEqual({
       code: 2,
       words: `dalbo: MIGRATE_HALF_DONE: sqlite is rebuilt already, from the review made at 2026-12-14T09:00:00.000Z\n  finish with the other: DALBO_STORE=evolu pnpm dalbo facts migrate --reviewed ${hash}`,
     });

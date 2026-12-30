@@ -57,7 +57,7 @@ describe("node version", () => {
 describe("node version, an older one", () => {
   it("refuses an older Node, naming both, and saying nvm use", async () => {
     // Act, Assert
-    expect(plainResult(await nodeFits(on("24.12.0", "26\n").ctx, IN_REPO))).toEqual({
+    expect(plainResult(await nodeFits(on("24.12.0", "26\n").ctx, IN_REPO))).toStrictEqual({
       success: false,
       error: {
         code: "NODE_TOO_OLD",
@@ -72,13 +72,13 @@ describe("node version, an older one", () => {
     const old = on("24.12.0", "26\n");
 
     // Act, Assert
-    await expect(cli(old, "slices")).resolves.toEqual({
+    await expect(cli(old, "slices")).resolves.toStrictEqual({
       code: 2,
       printed: [
         "dalbo: NODE_TOO_OLD: this is Node 24.12.0, and the repo's .nvmrc asks for 26\n  run nvm use, then dalbo again",
       ],
     });
-    expect(old.opened).toEqual([]);
+    expect(old.opened).toStrictEqual([]);
     const told = await cli(old, "help");
     expect(told.code).toBe(0);
   });
@@ -98,7 +98,7 @@ describe('node version, compared whole (slice-029, Design 4; devalbo: "compare w
 
   it("refuses a Node below the pinned release, naming both, and saying nvm use", async () => {
     // Act, Assert
-    expect(plainResult(await nodeFits(on("26.14.0", "v26.15.1\n").ctx, IN_REPO))).toEqual({
+    expect(plainResult(await nodeFits(on("26.14.0", "v26.15.1\n").ctx, IN_REPO))).toStrictEqual({
       success: false,
       error: {
         code: "NODE_TOO_OLD",

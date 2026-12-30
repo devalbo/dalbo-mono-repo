@@ -24,7 +24,7 @@ describe("facts import, refused", () => {
     await expect(refusal(fake)).resolves.toBe(
       "dalbo: IMPORT_NOT_EMPTY: /home/me/.local/share/dalbo/0123456789ab holds a store already: a config, dalbo-db.sqlite, dalbo-db-evolu\n  import builds a new store only: name a folder with none in it, with DALBO_STORE_DIR",
     );
-    expect(fake.layout.imported).toEqual([]);
+    expect(fake.layout.imported).toStrictEqual([]);
   });
 
   it("is refused when a store was made there while it waited for the lock", async () => {
@@ -38,7 +38,7 @@ describe("facts import, refused", () => {
 
     // Act, Assert
     await expect(refusal(fake)).resolves.toContain("holds a store already: dalbo-db-evolu\n");
-    expect(fake.layout.imported).toEqual([]);
+    expect(fake.layout.imported).toStrictEqual([]);
   });
 
   it("is refused, STORE_LOCKED, while another dalbo holds the folder", async () => {

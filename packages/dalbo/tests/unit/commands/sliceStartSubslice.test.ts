@@ -25,7 +25,7 @@ describe("slice start: a subslice", () => {
     // Act, Assert
     await expect(
       refused(fake, { slice: id("slice-001a"), onto: branchNameSchema.parse("main") }),
-    ).resolves.toEqual({
+    ).resolves.toStrictEqual({
       code: "ONTO_INVALID",
       message: "slice-001a starts on slice-001-plan-the-start, not main\nleave out --onto",
     });
@@ -39,7 +39,7 @@ describe("slice start: a subslice", () => {
     );
 
     // Assert
-    expect([dataOf(result).branch, dataOf(result).onto]).toEqual([
+    expect([dataOf(result).branch, dataOf(result).onto]).toStrictEqual([
       "slice-001a-plan-the-start",
       "slice-001-plan-the-start",
     ]);
@@ -82,7 +82,7 @@ describe("slice start: a subslice whose parent was started by hand", () => {
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }));
 
     // Act, Assert
-    await expect(refused(fake, { slice: id("slice-001a") })).resolves.toEqual({
+    await expect(refused(fake, { slice: id("slice-001a") })).resolves.toStrictEqual({
       code: "ONTO_INVALID",
       message: "slice-001 has no start recorded\ngive --onto with the branch it's on",
     });
@@ -102,10 +102,12 @@ describe("slice start: a subslice whose parent was started by hand", () => {
     expect(dataOf(result).onto).toBe("slice-001-by-hand");
 
     // Act, Assert
-    await expect(refused(fake, { onto: branchNameSchema.parse("develop") })).resolves.toEqual({
-      code: "ONTO_INVALID",
-      message: "slice-001 starts on main, not develop\nleave out --onto",
-    });
+    await expect(refused(fake, { onto: branchNameSchema.parse("develop") })).resolves.toStrictEqual(
+      {
+        code: "ONTO_INVALID",
+        message: "slice-001 starts on main, not develop\nleave out --onto",
+      },
+    );
   });
 });
 

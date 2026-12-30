@@ -47,13 +47,15 @@ describe("slice set: a state only a subslice can hold", () => {
 
     // Act, Assert
     const moved = await updateSlice(fresh.ctx, IN_REPO, WRITE, top);
-    expect(plainResult(moved)).toEqual(refused);
+    expect(plainResult(moved)).toStrictEqual(refused);
 
     // Arrange
     const building = await sliceIn(SLICE, "building");
 
     // Act, Assert
-    expect(plainResult(await updateSlice(building.ctx, IN_REPO, WRITE, top))).toEqual(refused);
+    expect(plainResult(await updateSlice(building.ctx, IN_REPO, WRITE, top))).toStrictEqual(
+      refused,
+    );
     expect(holdsState("landed-on-main", false)).toBe(true);
   });
 });
@@ -70,7 +72,7 @@ describe("slice set: refusals and the rest", () => {
       WRITE,
       set({ slice: SLICE, state: "planned" }),
     );
-    expect(plainResult(moved)).toEqual({
+    expect(plainResult(moved)).toStrictEqual({
       success: false,
       error: {
         code: "SLICE_MOVE_INVALID",
@@ -96,7 +98,7 @@ describe("slice set: the state it's in already", () => {
     );
 
     // Assert
-    expect(again).toEqual({
+    expect(again).toStrictEqual({
       success: true,
       data: { signed: null, already: "building", warning: null },
     });
@@ -111,7 +113,7 @@ describe("slice set: the state it's in already", () => {
     );
 
     // Assert
-    expect(plainResult(noted)).toEqual({
+    expect(plainResult(noted)).toStrictEqual({
       success: false,
       error: {
         code: "NOTHING_TO_SET",

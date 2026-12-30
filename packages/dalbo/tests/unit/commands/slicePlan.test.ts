@@ -54,10 +54,12 @@ describe("slice start --title, refused", () => {
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
 
     // Act, Assert
-    await expect(refused(fake, { planFrom: null, title: title("two\nlines") })).resolves.toEqual({
+    await expect(
+      refused(fake, { planFrom: null, title: title("two\nlines") }),
+    ).resolves.toStrictEqual({
       code: "PLAN_INVALID",
       message: "a plan's title is one line\ngive --title a title with no line breaks",
     });
-    expect(fake.startsAsked).toEqual([]);
+    expect(fake.startsAsked).toStrictEqual([]);
   });
 });

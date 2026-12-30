@@ -27,7 +27,7 @@ const PLAN_LINE =
 const refusedStart = async (fake: ReturnType<typeof starting>) => {
   await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
   const result = await startSlice(fake.ctx, IN_REPO, WRITE, start());
-  expect(fake.startsAsked).toEqual([]);
+  expect(fake.startsAsked).toStrictEqual([]);
   return result.success ? null : { ...plainError(result.error), output: result.error.output };
 };
 
@@ -49,7 +49,9 @@ describe("slice start, a store refusing its second fact, keeps none of them", ()
 
     // Act, Assert
     const refusal = await refusedStart(fake);
-    expect(refusal).toEqual(nothingWritten(shownWords("sqlite didn't take them (disk full)")));
+    expect(refusal).toStrictEqual(
+      nothingWritten(shownWords("sqlite didn't take them (disk full)")),
+    );
     expect([typesIn(fake.rows.sqlite), typesIn(fake.rows.evolu)]).toStrictEqual([
       ["sliceAdded"],
       ["sliceAdded"],
@@ -70,8 +72,8 @@ describe("slice start, a store refusing its second fact, keeps none of them", ()
 
     // Act, Assert
     const refusal = await refusedStart(fake);
-    expect(refusal).toEqual(nothingWritten(shownWords("disk full")));
-    expect(typesIn(fake.rows.sqlite)).toEqual(["sliceAdded"]);
+    expect(refusal).toStrictEqual(nothingWritten(shownWords("disk full")));
+    expect(typesIn(fake.rows.sqlite)).toStrictEqual(["sliceAdded"]);
   });
 
   it("Evolu alone: none of them, run it again", async () => {
@@ -80,8 +82,8 @@ describe("slice start, a store refusing its second fact, keeps none of them", ()
 
     // Act, Assert
     const refusal = await refusedStart(fake);
-    expect(refusal).toEqual(nothingWritten(shownWords("disk full")));
-    expect(typesIn(fake.rows.evolu)).toEqual(["sliceAdded"]);
+    expect(refusal).toStrictEqual(nothingWritten(shownWords("disk full")));
+    expect(typesIn(fake.rows.evolu)).toStrictEqual(["sliceAdded"]);
   });
 });
 
@@ -92,9 +94,9 @@ describe("slice start, Evolu refusing in the pair, under the hold (slice-003a1, 
 
     // Act, Assert
     const refusal = await refusedStart(fake);
-    expect(refusal).toEqual(nothingWritten(shownWords("evolu didn't take them (disk full)")));
-    expect(typesIn(fake.rows.sqlite)).toEqual(["sliceAdded"]);
-    expect(typesIn(fake.rows.evolu)).toEqual(["sliceAdded"]);
+    expect(refusal).toStrictEqual(nothingWritten(shownWords("evolu didn't take them (disk full)")));
+    expect(typesIn(fake.rows.sqlite)).toStrictEqual(["sliceAdded"]);
+    expect(typesIn(fake.rows.evolu)).toStrictEqual(["sliceAdded"]);
   });
 });
 
@@ -131,8 +133,8 @@ describe("slice start, SQLite's COMMIT failing once, then finished as advised", 
     const copied = await copyFacts(fake.ctx, IN_REPO, WRITE);
 
     // Assert
-    expect([stopped.success, copied.success]).toEqual([false, true]);
-    expect(typesIn(fake.rows.sqlite)).toEqual([
+    expect([stopped.success, copied.success]).toStrictEqual([false, true]);
+    expect(typesIn(fake.rows.sqlite)).toStrictEqual([
       "sliceAdded",
       "sliceStartedOnBranch",
       "sliceStateSet",

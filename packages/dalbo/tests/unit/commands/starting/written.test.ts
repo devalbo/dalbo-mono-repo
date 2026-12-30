@@ -123,7 +123,7 @@ describe("a start by --in, the store refusing", () => {
     expect(refused?.code).toBe("STORE_WRITE_FAILED");
     expect(refused?.message).toContain("run this again as typed");
     expect(again.success).toBe(true);
-    expect(endOf(at)).toEqual(endOf(whole));
+    expect(endOf(at)).toStrictEqual(endOf(whole));
   });
 
   it("says the step it stopped at too, where that couldn't be kept", async () => {
@@ -175,7 +175,7 @@ describe("a start by --in, and the workspace's install", () => {
 
     // Assert
     expect(result.success).toBe(true);
-    expect(at.git.ran.filter(([program]) => program === "pnpm")).toEqual([]);
+    expect(at.git.ran.filter(([program]) => program === "pnpm")).toStrictEqual([]);
     expect(endOf(at).steps).toHaveLength(3);
   });
 

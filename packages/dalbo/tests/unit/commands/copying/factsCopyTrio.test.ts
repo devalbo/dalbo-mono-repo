@@ -53,11 +53,11 @@ describe("facts copy over the trio: what each store takes", () => {
 
     // Act, Assert
     const told = await copy(fake);
-    expect(told.printed).toEqual([
+    expect(told.printed).toStrictEqual([
       `dalbo: copied sliceStateSet slice-001 ${id} to jsonl-fs`,
       `dalbo: sliceStateSet slice-001 ${id} isn't in evolu, and it's cl-albo1's\n  cl-albo1 copies it: pnpm dalbo facts copy --author cl-albo1`,
     ]);
-    expect(await inJson(fake, "sliceStateSet")).toEqual([
+    expect(await inJson(fake, "sliceStateSet")).toStrictEqual([
       { id: idOf(stateSetFact(), OTHER), author: OTHER },
     ]);
     expect(fake.rows.evolu.size).toBe(1);
@@ -91,11 +91,11 @@ describe("facts copy over the JSON store and one other", () => {
 
     // Act, Assert
     const told = await copy(fake);
-    expect(told.printed).toEqual([
+    expect(told.printed).toStrictEqual([
       `dalbo: copied sliceAdded slice-002 ${theirs} to sqlite`,
       `dalbo: copied sliceAdded slice-001 ${mine} to jsonl-fs`,
     ]);
-    expect(new Set(fake.opened.map(({ choice }) => choice.kind))).toEqual(
+    expect(new Set(fake.opened.map(({ choice }) => choice.kind))).toStrictEqual(
       new Set(["sqlite", JSONL_FS]),
     );
   });
@@ -108,7 +108,7 @@ describe("facts copy over the JSON store and one other", () => {
 
     // Act, Assert
     const told = await copy(fake);
-    expect(told.printed).toEqual([
+    expect(told.printed).toStrictEqual([
       `dalbo: copied sliceAdded slice-001 ${mine} to evolu`,
       `dalbo: copied sliceAdded slice-002 ${theirs} to jsonl-fs`,
     ]);
@@ -122,7 +122,7 @@ describe("a JSON store added to the config by hand (Design 6; Done when 5)", () 
     const { code, printed } = await cli(trio(JUST_ADDED), "slices");
 
     // Assert
-    expect({ code, words: printed.join("\n") }).toEqual({
+    expect({ code, words: printed.join("\n") }).toStrictEqual({
       code: 2,
       words: `dalbo: STORE_MISSING: store isn't in ${JSON_ROOT}, and dalbo-store.json says it was made\n  fill it from the others: pnpm dalbo facts copy`,
     });
@@ -137,7 +137,7 @@ describe("a JSON store added to the config by hand (Design 6; Done when 5)", () 
 
     // Act, Assert
     const told = await copy(fake);
-    expect(told.printed).toEqual([
+    expect(told.printed).toStrictEqual([
       `dalbo: made ${STORE}, filled from the others`,
       `dalbo: copied sliceAdded slice-001 ${mine} to jsonl-fs`,
       `dalbo: copied sliceAdded slice-002 ${theirs} to jsonl-fs`,
@@ -147,7 +147,7 @@ describe("a JSON store added to the config by hand (Design 6; Done when 5)", () 
     // Once to write them, and once to read what their pages are made from.
     const journals = written.mock.calls.filter(([path]) => path.endsWith("journal.jsonl"));
     expect([fake.json.lock.tries(), journals.length]).toStrictEqual([2, 1]);
-    expect(await inJson(fake, "sliceAdded")).toEqual([
+    expect(await inJson(fake, "sliceAdded")).toStrictEqual([
       { id: idOf(FIRST, ME), author: ME },
       { id: idOf(SECOND, OTHER), author: OTHER },
     ]);
@@ -168,7 +168,7 @@ describe("a JSON store added by hand, with no fact to fill it or a lost file bes
 
     // Act, Assert
     const told = await copy(fake);
-    expect(told.printed).toEqual([`dalbo: made ${STORE}, filled from the others`]);
+    expect(told.printed).toStrictEqual([`dalbo: made ${STORE}, filled from the others`]);
     expect((await cli(fake, "slices")).code).toBe(0);
   });
 
@@ -179,7 +179,7 @@ describe("a JSON store added by hand, with no fact to fill it or a lost file bes
 
     // Act, Assert
     const told = await copy(fake);
-    expect(told.printed).toEqual([
+    expect(told.printed).toStrictEqual([
       "dalbo: made dalbo-db.sqlite again, filled from the others",
       `dalbo: made ${STORE}, filled from the others`,
       `dalbo: copied sliceAdded slice-001 ${id} to sqlite`,

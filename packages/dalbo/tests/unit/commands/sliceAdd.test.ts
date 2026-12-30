@@ -41,7 +41,7 @@ describe("slice add", () => {
     // Act, Assert
     const added = await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
     expect(sliceOf(added)).toBe("slice-002");
-    expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toEqual([2, 2]);
+    expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toStrictEqual([2, 2]);
   });
 
   it("takes the next id past the highest in the stores", async () => {
@@ -143,7 +143,7 @@ describe("slice add: --plan, taken out (slice-003a2a, implementation 1)", () => 
     const added = await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: null }));
 
     // Assert
-    expect(dataOf(added).fact).toEqual({
+    expect(dataOf(added).fact).toStrictEqual({
       type: "sliceAdded",
       repoId: REPO_ID,
       atTime: "2026-12-05T23:00:00.000Z",
@@ -160,7 +160,7 @@ describe("slice add: --plan, taken out (slice-003a2a, implementation 1)", () => 
 
     // Act, Assert
     const added = await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ plan }));
-    expect(plainResult(added)).toEqual({
+    expect(plainResult(added)).toStrictEqual({
       success: false,
       error: {
         code: "VALUE_INVALID",
@@ -186,7 +186,7 @@ describe("slice assign", () => {
     });
 
     // Assert
-    expect(dataOf(assigned).fact).toEqual({
+    expect(dataOf(assigned).fact).toStrictEqual({
       type: "sliceOwnerSet",
       repoId: REPO_ID,
       atTime: "2026-12-05T23:00:01.000Z",
@@ -199,7 +199,7 @@ describe("slice assign", () => {
     const listed = await listSlices(fake.ctx, IN_REPO, READ, ALL);
 
     // Assert
-    expect(dataOf(listed).map((view) => view.owner)).toEqual([CLANKER]);
+    expect(dataOf(listed).map((view) => view.owner)).toStrictEqual([CLANKER]);
   });
 });
 
@@ -233,7 +233,7 @@ describe("slice add --owner: added and assigned in one write (slice-012c, item 1
     const added = await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ owner: CLANKER }));
 
     // Assert
-    expect(dataOf(added).owned?.fact).toEqual({
+    expect(dataOf(added).owned?.fact).toStrictEqual({
       type: "sliceOwnerSet",
       repoId: REPO_ID,
       atTime: "2026-12-05T23:00:00.000Z",
@@ -241,13 +241,13 @@ describe("slice add --owner: added and assigned in one write (slice-012c, item 1
       sliceOwner: CLANKER,
       note: null,
     });
-    expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toEqual([2, 2]);
+    expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toStrictEqual([2, 2]);
 
     // Act
     const listed = await listSlices(fake.ctx, IN_REPO, READ, ALL);
 
     // Assert
-    expect(dataOf(listed).map((view) => view.owner)).toEqual([CLANKER]);
+    expect(dataOf(listed).map((view) => view.owner)).toStrictEqual([CLANKER]);
   });
 });
 
@@ -261,7 +261,7 @@ describe("slice add --owner, refused (slice-012c, item 160)", () => {
 
     // Assert
     expect(added.success).toBe(false);
-    expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toEqual([0, 0]);
+    expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toStrictEqual([0, 0]);
   });
 
   it("assigns none when the slice is refused", async () => {
@@ -274,6 +274,6 @@ describe("slice add --owner, refused (slice-012c, item 160)", () => {
 
     // Assert
     expect(sliceOf(added)).toBe("SLICE_NOT_FOUND");
-    expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toEqual([0, 0]);
+    expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toStrictEqual([0, 0]);
   });
 });

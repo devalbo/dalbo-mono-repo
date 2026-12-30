@@ -36,11 +36,11 @@ describe("facts copy with one store (choice 9)", () => {
     const { fake, code, words } = await copied(ONE);
 
     // Assert
-    expect({ code, words }).toEqual({
+    expect({ code, words }).toStrictEqual({
       code: 0,
       words: "dalbo: nothing to copy between: the store is one",
     });
-    expect(fake.opened).toEqual([]);
+    expect(fake.opened).toStrictEqual([]);
   });
 
   it("is refused, VALUE_INVALID, for DALBO_STORE naming no store of the config", async () => {
@@ -56,7 +56,7 @@ describe("facts copy with one store (choice 9)", () => {
 
     // Assert
     expect(words).toBe("dalbo: nothing to copy between: the store is one");
-    expect(fake.opened).toEqual([]);
+    expect(fake.opened).toStrictEqual([]);
   });
 });
 
@@ -78,10 +78,10 @@ describe("facts copy fills a lost store, where every other command is refused (c
 
     // Assert
     expect(code).toBe(0);
-    expect(fake.layout.filled).toEqual(["begun", "done"]);
-    expect(fake.opened.filter((o) => o.choice.kind === "sqlite").map((o) => o.folder)).toEqual([
-      `${FOLDER}/dalbo-store-filling`,
-    ]);
+    expect(fake.layout.filled).toStrictEqual(["begun", "done"]);
+    expect(
+      fake.opened.filter((o) => o.choice.kind === "sqlite").map((o) => o.folder),
+    ).toStrictEqual([`${FOLDER}/dalbo-store-filling`]);
     expect(words).toMatch(/^dalbo: made dalbo-db.sqlite again, filled from the others$/mu);
     expect(fake.layout.looks).toBe(2);
   });
@@ -92,7 +92,7 @@ describe("facts copy fills a lost store, where every other command is refused (c
 
     // Assert
     expect(code).toBe(0);
-    expect(fake.layout.filled).toEqual([]);
+    expect(fake.layout.filled).toStrictEqual([]);
     expect(fake.opened.map((o) => o.choice.kind)).toContain("evolu");
   });
 });
@@ -108,7 +108,7 @@ describe("facts copy's second look, once the lock is had (choice 9)", () => {
 
     // Assert
     expect(code).toBe(0);
-    expect(fake.layout.filled).toEqual([]);
+    expect(fake.layout.filled).toStrictEqual([]);
   });
 
   it("finds the config changed to one store once the lock is had: nothing to copy between", async () => {
@@ -132,7 +132,7 @@ describe("facts copy's second look, refused (choice 9)", () => {
     // Assert
     expect(code).toBe(2);
     expect(words).toMatch(/^dalbo: STORE_LOCKED: another dalbo has been using the store/u);
-    expect(fake.layout.filled).toEqual([]);
+    expect(fake.layout.filled).toStrictEqual([]);
   });
 
   it("is refused as every command is when there's worse beside the lost one", async () => {

@@ -38,8 +38,8 @@ describe("dalbo init on nothing (V46)", () => {
 
     // Assert
     expect(ran.code).toBe(0);
-    expect(fake.layout.made).toEqual(over);
-    expect(fake.layout.written).toEqual([configOf(store, REPO)]);
+    expect(fake.layout.made).toStrictEqual(over);
+    expect(fake.layout.written).toStrictEqual([configOf(store, REPO)]);
     expect([ran.printed[0], ran.printed.at(-2)]).toStrictEqual([
       `dalbo: ${FOLDER} holds no store yet`,
       `dalbo: wrote ${FOLDER}/dalbo-store.json: ${WROTE[store]}`,
@@ -54,7 +54,7 @@ describe("dalbo init on nothing (V46)", () => {
     // Act, Assert
     const told = await cli(fake, "init");
     expect(told.code).toBe(0);
-    expect(fake.layout.asked).toEqual([
+    expect(fake.layout.asked).toStrictEqual([
       {
         question: "which store should this repo keep?",
         choices: [
@@ -66,7 +66,7 @@ describe("dalbo init on nothing (V46)", () => {
         ],
       },
     ]);
-    expect(fake.layout.written).toEqual([configOf("evolu", REPO)]);
+    expect(fake.layout.written).toStrictEqual([configOf("evolu", REPO)]);
   });
 });
 
@@ -81,7 +81,7 @@ describe("dalbo init with no store named, and no terminal", () => {
     // Assert
     expect(ran.code).toBe(2);
     expect(ran.printed.join("\n")).toMatch(/STORE_REQUIRED: .*\n.*--store/u);
-    expect(fake.layout.written).toEqual([]);
+    expect(fake.layout.written).toStrictEqual([]);
   });
 });
 
@@ -94,7 +94,7 @@ describe("dalbo init on nothing, in a test's folder or after a making stopped (V
     await cli(fake, "init", "--store", "sqlite");
 
     // Assert
-    expect(fake.layout.written).toEqual([configOf("sqlite", null)]);
+    expect(fake.layout.written).toStrictEqual([configOf("sqlite", null)]);
   });
 
   it("makes again a SQLite file whose making was stopped, with no list", async () => {
@@ -105,7 +105,7 @@ describe("dalbo init on nothing, in a test's folder or after a making stopped (V
     await cli(fake, "init", "--store", "sqlite");
 
     // Assert
-    expect(fake.layout.made).toEqual(["sqlite"]);
+    expect(fake.layout.made).toStrictEqual(["sqlite"]);
   });
 });
 
@@ -119,7 +119,7 @@ describe("dalbo init on what an older dalbo made (V46; S15)", () => {
     const ran = await cli(fake, "init", "--store", "parity");
 
     // Assert
-    expect(fake.layout.made).toEqual([]);
+    expect(fake.layout.made).toStrictEqual([]);
     const [written] = fake.layout.written;
     expect(written?.stores).toMatchObject([
       { version: { name: older.at(-1)?.name } },
@@ -148,7 +148,7 @@ describe("dalbo init on what an older dalbo made (V46; S15)", () => {
     await cli(one, "init");
 
     // Assert
-    expect(one.layout.asked[0]?.choices).toEqual(["evolu: Evolu's databases, one an author"]);
+    expect(one.layout.asked[0]?.choices).toStrictEqual(["evolu: Evolu's databases, one an author"]);
   });
 });
 
@@ -161,7 +161,7 @@ describe("dalbo init on a store it isn't told to keep (V46; S15)", () => {
     const ran = await cli(fake, "init", "--store", "sqlite");
 
     // Assert
-    expect(fake.layout.written).toEqual([configOf("sqlite", REPO)]);
+    expect(fake.layout.written).toStrictEqual([configOf("sqlite", REPO)]);
     expect(ran.printed).toContain(
       `dalbo: left evolu as it is: the config doesn't name it, so commands refuse it until it's moved out of ${FOLDER}`,
     );

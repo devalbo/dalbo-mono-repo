@@ -59,7 +59,7 @@ describe("G11: a second run stopped partway, then finished", () => {
       // Act, Assert
       for (const words of [["slices"], ["init"], ["facts", "copy"]]) {
         const done = await cli(fake, ...words);
-        expect([done.code, done.printed.join("\n")]).toEqual([2, partwayWords(hash)]);
+        expect([done.code, done.printed.join("\n")]).toStrictEqual([2, partwayWords(hash)]);
       }
       for (const [store, more] of unfinishing(hash)) {
         expect((await migrating(fake, store, ...more)).words).toBe(partwayWords(hash));

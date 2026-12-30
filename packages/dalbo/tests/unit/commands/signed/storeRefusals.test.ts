@@ -58,7 +58,7 @@ describe("a gap in the trio (slice-003a3, Design 5)", () => {
     inThePair(fake, THEM);
 
     // Act, Assert
-    expect(plainResult(await listed(fake))).toEqual({
+    expect(plainResult(await listed(fake))).toStrictEqual({
       success: false,
       error: {
         code: "STORE_PARITY",
@@ -137,7 +137,7 @@ describe("a write the trio refuses", () => {
     const fake = onTrio({ failing: "evolu" });
 
     // Act, Assert
-    expect(plainResult(await written(fake))).toEqual({
+    expect(plainResult(await written(fake))).toStrictEqual({
       success: false,
       error: {
         code: "STORE_WRITE_FAILED",
@@ -149,7 +149,7 @@ describe("a write the trio refuses", () => {
 
   it("held by the JSON store and Evolu, says copying them to SQLite completes it", async () => {
     // Act, Assert
-    expect(plainResult(await written(onTrio({ failingCommit: true })))).toEqual({
+    expect(plainResult(await written(onTrio({ failingCommit: true })))).toStrictEqual({
       success: false,
       error: {
         code: "STORE_WRITE_FAILED",
@@ -195,7 +195,7 @@ describe("a write whose undo failed too (slice-003a3, chosen 1)", () => {
     );
 
     // Assert
-    expect(plainResult(refused)).toEqual({
+    expect(plainResult(refused)).toStrictEqual({
       success: false,
       error: {
         code: "STORE_WRITE_FAILED",

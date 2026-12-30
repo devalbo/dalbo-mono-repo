@@ -111,7 +111,7 @@ describe("a relay silent past the wait, refused RELAY_SLOW (slice-022a, A17)", (
     // Act, Assert
     for (const command of commands) {
       const ran = await refusedOver(SLOW, command);
-      expect([ran.code, ran.printed.join("\n")], command.join(" ")).toEqual([2, RELAY_SLOW]);
+      expect([ran.code, ran.printed.join("\n")], command.join(" ")).toStrictEqual([2, RELAY_SLOW]);
     }
   });
 
@@ -120,7 +120,7 @@ describe("a relay silent past the wait, refused RELAY_SLOW (slice-022a, A17)", (
     await expect(slowRefused(now, () => Promise.reject(SLOW))).resolves.toMatchObject({
       success: false,
     });
-    expect(await slowRefused(now, () => Promise.resolve(succeeded(1)))).toEqual(succeeded(1));
+    expect(await slowRefused(now, () => Promise.resolve(succeeded(1)))).toStrictEqual(succeeded(1));
     await expect(slowRefused(now, () => Promise.reject(new Error("other")))).rejects.toThrow(
       "other",
     );
@@ -217,6 +217,6 @@ describe("no config to read a setting from, under a command's lock: CONFIG_INVAL
     const refused = await slowRefused(now, () => Promise.reject(new ConfigInvalid(refusal)));
 
     // Assert
-    expect(refused).toEqual({ success: false, error: refusal });
+    expect(refused).toStrictEqual({ success: false, error: refusal });
   });
 });

@@ -68,15 +68,15 @@ const began = (...files: readonly ReturnType<typeof addedAs>[]): BranchStart => 
 describe("slices: a started slice's branch made, changed or merged", () => {
   it("is made when its first commit adds a file at the plan's path, changed or not (Design 8)", async () => {
     // Act, Assert
-    await expect(seen(began(addedAs("a.md", "3".repeat(40)), added(PLAN)))).resolves.toEqual({
+    await expect(seen(began(addedAs("a.md", "3".repeat(40)), added(PLAN)))).resolves.toStrictEqual({
       kind: "made",
       changed: false,
     });
-    await expect(seen(began(addedAs(PLAN, "3".repeat(40))))).resolves.toEqual({
+    await expect(seen(began(addedAs(PLAN, "3".repeat(40))))).resolves.toStrictEqual({
       kind: "made",
       changed: true,
     });
-    expect(await seen(began(added("a.md")))).toEqual({
+    expect(await seen(began(added("a.md")))).toStrictEqual({
       kind: "other-plan",
       commit: COMMIT,
       added: [added("a.md")],
@@ -87,12 +87,12 @@ describe("slices: a started slice's branch made, changed or merged", () => {
     // Act, Assert
     await expect(
       seenIn({ kind: "empty" }, "building", [planPathSchema.parse(PLAN)]),
-    ).resolves.toEqual({
+    ).resolves.toStrictEqual({
       kind: "merged",
     });
     await expect(
       seenIn({ kind: "empty" }, "building", [planPathSchema.parse("other.md")]),
-    ).resolves.toEqual({
+    ).resolves.toStrictEqual({
       kind: "no-commit",
     });
   });
@@ -101,15 +101,15 @@ describe("slices: a started slice's branch made, changed or merged", () => {
 describe("slices: a started slice's branch not as it should be", () => {
   it("says when it isn't made, has no commit, or the branch it starts on is gone", async () => {
     // Act, Assert
-    await expect(seen(null)).resolves.toEqual({ kind: "not-made" });
-    await expect(seen({ kind: "empty" })).resolves.toEqual({ kind: "no-commit" });
-    await expect(seen({ kind: "onto-missing" })).resolves.toEqual({ kind: "onto-missing" });
+    await expect(seen(null)).resolves.toStrictEqual({ kind: "not-made" });
+    await expect(seen({ kind: "empty" })).resolves.toStrictEqual({ kind: "no-commit" });
+    await expect(seen({ kind: "onto-missing" })).resolves.toStrictEqual({ kind: "onto-missing" });
   });
 
   it("isn't looked at once the slice has ended, and is for one with no state", async () => {
     // Act, Assert
     await expect(seenIn(null, "landed-on-main", [])).resolves.toBeNull();
     await expect(seenIn(null, "dropped", [])).resolves.toBeNull();
-    await expect(seenIn(null, null, [])).resolves.toEqual({ kind: "not-made" });
+    await expect(seenIn(null, null, [])).resolves.toStrictEqual({ kind: "not-made" });
   });
 });

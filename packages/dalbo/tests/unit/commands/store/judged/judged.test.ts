@@ -27,7 +27,7 @@ describe("a folder with no config (STORE_NOT_SET_UP; V19)", () => {
     expect(words).toBe(
       `dalbo: STORE_NOT_SET_UP: ${FOLDER} has no dalbo-store.json, and no store\n  set it up: pnpm dalbo init`,
     );
-    expect(fake.opened).toEqual([]);
+    expect(fake.opened).toStrictEqual([]);
   });
 
   it("says what an older dalbo made there", async () => {
@@ -203,6 +203,6 @@ describe("the opens take a judged store, and nothing else (choice 5)", () => {
 
     // Act, Assert
     const every = await ctx.facts.everyRow(judged, "evolu");
-    await expect(every.list("sliceAdded")).resolves.toEqual([]);
+    await expect(every.list("sliceAdded")).resolves.toStrictEqual([]);
   });
 });

@@ -9,14 +9,14 @@ const inWorkspace = (options: FakeOptions) => fakeContext({ files: workspaceFile
 describe("the store import builds (slice-002a2, Design 1; slice-003a3, part 4)", () => {
   it("is parity unless DALBO_STORE says sqlite or evolu", () => {
     // Act, Assert
-    expect(builtKindOf(inWorkspace({}).ctx)).toEqual(succeeded("parity"));
-    expect(builtKindOf(inWorkspace({ store: "sqlite" }).ctx)).toEqual(succeeded("sqlite"));
-    expect(builtKindOf(inWorkspace({ store: "evolu" }).ctx)).toEqual(succeeded("evolu"));
+    expect(builtKindOf(inWorkspace({}).ctx)).toStrictEqual(succeeded("parity"));
+    expect(builtKindOf(inWorkspace({ store: "sqlite" }).ctx)).toStrictEqual(succeeded("sqlite"));
+    expect(builtKindOf(inWorkspace({ store: "evolu" }).ctx)).toStrictEqual(succeeded("evolu"));
   });
 
   it("refuses a DALBO_STORE it can't read, naming the five", () => {
     // Act, Assert
-    expect(plainResult(builtKindOf(inWorkspace({ store: "postgres" }).ctx))).toEqual({
+    expect(plainResult(builtKindOf(inWorkspace({ store: "postgres" }).ctx))).toStrictEqual({
       success: false,
       error: {
         code: "VALUE_INVALID",

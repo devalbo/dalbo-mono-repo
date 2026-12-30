@@ -121,8 +121,8 @@ describe("a block stopped, or refused before it runs", () => {
 
     // Assert
     expect(ran.code).toBe(2);
-    await expect(rowsOf(fake, "sliceAdded")).resolves.toEqual([]);
-    await expect(rowsOf(fake, "runStarted")).resolves.toEqual([]);
+    await expect(rowsOf(fake, "sliceAdded")).resolves.toStrictEqual([]);
+    await expect(rowsOf(fake, "runStarted")).resolves.toStrictEqual([]);
   });
 });
 
@@ -167,7 +167,7 @@ describe("a block's other lines: cd and git's", () => {
     const git = rows.filter(({ commandTyped }) => commandTyped.startsWith("git"));
     expect(
       git.map(({ commandTyped, commandOutcome }) => `${commandTyped} ${commandOutcome}`),
-    ).toEqual(["git status done", "git diff --quiet failed"]);
+    ).toStrictEqual(["git status done", "git diff --quiet failed"]);
   });
 });
 

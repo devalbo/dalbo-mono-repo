@@ -151,7 +151,7 @@ describe("a start by --in, with something of another's in its way", () => {
 
     // Assert
     expect(refusal(result)?.code).toBe(code);
-    expect(allOf(at)).toEqual(was);
+    expect(allOf(at)).toStrictEqual(was);
   });
 
   it("never takes the main checkout, on this start's own branch too", async () => {
@@ -165,7 +165,10 @@ describe("a start by --in, with something of another's in its way", () => {
     const results = [by, await byIn(own, START, { folder: TOP })];
 
     // Assert
-    expect(results.map((each) => refusal(each)?.code)).toEqual(["FOLDER_TAKEN", "FOLDER_TAKEN"]);
+    expect(results.map((each) => refusal(each)?.code)).toStrictEqual([
+      "FOLDER_TAKEN",
+      "FOLDER_TAKEN",
+    ]);
   });
 });
 
@@ -203,7 +206,10 @@ describe("a start by --in, not as an earlier try was", () => {
     const results = [by, await byIn(committed)];
 
     // Assert
-    expect(results.map((each) => refusal(each)?.code)).toEqual(["PLAN_EXISTS", "BRANCH_EXISTS"]);
+    expect(results.map((each) => refusal(each)?.code)).toStrictEqual([
+      "PLAN_EXISTS",
+      "BRANCH_EXISTS",
+    ]);
   });
 });
 
@@ -237,7 +243,7 @@ describe("a start by --in, refused as one by hand is", () => {
     ];
 
     // Assert
-    expect(results.map((each) => refusal(each)?.code)).toEqual([
+    expect(results.map((each) => refusal(each)?.code)).toStrictEqual([
       "SLICE_NOT_FOUND",
       "PLAN_INVALID",
       "ONTO_INVALID",
@@ -262,6 +268,9 @@ describe("a part's start by --in", () => {
     const results = [await purposeIn(early, PART), await purposeIn(worked, PART, path("/w/part"))];
 
     // Assert
-    expect(results.map((each) => refusal(each)?.code)).toEqual(["ONTO_INVALID", "BRANCH_EXISTS"]);
+    expect(results.map((each) => refusal(each)?.code)).toStrictEqual([
+      "ONTO_INVALID",
+      "BRANCH_EXISTS",
+    ]);
   });
 });

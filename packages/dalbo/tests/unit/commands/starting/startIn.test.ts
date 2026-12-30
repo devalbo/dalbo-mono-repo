@@ -60,7 +60,7 @@ describe("a start by hand and by --in", () => {
     ok(by);
 
     // Assert
-    expect(endOf(into)).toEqual(endOf(hand));
+    expect(endOf(into)).toStrictEqual(endOf(hand));
     expect(endOf(into).steps).toHaveLength(3);
     expect(endOf(into).states).toMatchObject([
       { sliceState: "planned" },
@@ -80,7 +80,7 @@ describe("a start by hand and by --in", () => {
       ok(purpose);
 
       // Assert
-      expect(endOf(into)).toEqual(endOf(hand));
+      expect(endOf(into)).toStrictEqual(endOf(hand));
     }
   });
 });

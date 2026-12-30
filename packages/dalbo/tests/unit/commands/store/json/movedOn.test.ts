@@ -84,10 +84,10 @@ describe("facts copy with a store lost and a journal left", () => {
     const { code, printed } = await cli(fake, "facts", "copy");
 
     // Assert
-    expect([code, printed.join("\n")]).toEqual([
+    expect([code, printed.join("\n")]).toStrictEqual([
       0,
       expect.stringContaining("made dalbo-db.sqlite again, filled from the others"),
     ]);
-    expect([fake.json.files.has(FILES.journal), fake.rows.sqlite.size]).toEqual([false, 1]);
+    expect([fake.json.files.has(FILES.journal), fake.rows.sqlite.size]).toStrictEqual([false, 1]);
   });
 });

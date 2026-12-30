@@ -63,7 +63,7 @@ describe("slice start refused, nothing written, then run again (V12, item 56)", 
     const again = await startSlice(fake.ctx, IN_REPO, WRITE, start());
 
     // Assert
-    expect(writtenOf(again)).toEqual([
+    expect(writtenOf(again)).toStrictEqual([
       ["sliceStartedOnBranch", true],
       ["sliceStateSet", true],
     ]);
@@ -88,7 +88,7 @@ describe("slice start whose plan couldn't be written, run again (V13)", () => {
     const again = await startSlice(fake.ctx, IN_REPO, WRITE, start());
 
     // Assert
-    expect(writtenOf(again)).toEqual([
+    expect(writtenOf(again)).toStrictEqual([
       ["sliceStartedOnBranch", false],
       ["sliceStateSet", false],
     ]);
@@ -108,7 +108,7 @@ describe("slice start run again: the held start the run's own, or SLICE_STARTED 
     const result = await startSlice(fake.ctx, IN_REPO, { ...WRITE, author: CLANKER }, start());
 
     // Assert
-    expect(plainError(errorOf(result))).toEqual({
+    expect(plainError(errorOf(result))).toStrictEqual({
       code: "SLICE_STARTED",
       message: `${FIRST_LINE}\nthis run's author is clanker-d-albo-1, not devalbo\n${ADVICE}`,
     });
@@ -211,7 +211,7 @@ describe("slice start run again: its own plan file and branch, there already (B6
     const again = await startSlice(fake.ctx, IN_REPO, WRITE, start());
 
     // Assert
-    expect(writtenOf(again)).toEqual([
+    expect(writtenOf(again)).toStrictEqual([
       ["sliceStartedOnBranch", false],
       ["sliceStateSet", true],
     ]);
@@ -226,7 +226,7 @@ describe("slice start run again: its own plan file and branch, there already (B6
     fake.files.set(PLAN_FILE, "someone's own\n");
 
     // Act, Assert
-    await expect(refused(fake)).resolves.toEqual({
+    await expect(refused(fake)).resolves.toStrictEqual({
       code: "PLAN_EXISTS",
       message: `docs/dalbo/plans/${BRANCH}.md is in the working copy already, not slice-001's plan as it started\nmove it aside, then run it again`,
     });
