@@ -110,3 +110,20 @@ describe("an entry that's built, and isn't among the sources", () => {
     );
   });
 });
+
+describe("a folder whose name only begins as src does", () => {
+  it("isn't given by the package's index, so what's there can't be imported from outside", async () => {
+    // Act
+    const { answer } = await movedIn(
+      [
+        ["packages/a/src/one.ts", "export const one = 1;\n"],
+        ["packages/a/src/uses.ts", 'import { one } from "./one.ts";\nexport const two = one;\n'],
+      ],
+      [{ from: "packages/a/src/one.ts", to: "packages/c/src-old/one.ts" }],
+    );
+
+    // Assert
+    const places = [{ file: "packages/a/src/uses.ts", line: 1, why: "in-tests-or-bin" }];
+    expect(answer).toStrictEqual({ refused: "cant-be-given", places });
+  });
+});
