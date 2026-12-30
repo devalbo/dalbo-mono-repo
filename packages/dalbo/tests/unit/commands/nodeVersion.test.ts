@@ -41,16 +41,16 @@ const NEW_ENOUGH: readonly Pair[] = [
 describe("node version", () => {
   it("lets a Node as new as .nvmrc asks run, or newer, in each way .nvmrc writes it", async () => {
     // Act, Assert
-    expect(await fits("26.14.0", "26\n")).toBe(true);
-    expect(await fits("27.0.0", "v26")).toBe(true);
-    expect(await fits("26.14.0", "26.1.0")).toBe(true);
+    await expect(fits("26.14.0", "26\n")).resolves.toBe(true);
+    await expect(fits("27.0.0", "v26")).resolves.toBe(true);
+    await expect(fits("26.14.0", "26.1.0")).resolves.toBe(true);
   });
 
   it("lets anything run outside a repo, without .nvmrc, or with one that isn't a number", async () => {
     // Act, Assert
     expect((await nodeFits(fakeContext({ node: "20.0.0" }).ctx, IN_REPO)).success).toBe(true);
-    expect(await fits("20.0.0", null)).toBe(true);
-    expect(await fits("20.0.0", "lts/*")).toBe(true);
+    await expect(fits("20.0.0", null)).resolves.toBe(true);
+    await expect(fits("20.0.0", "lts/*")).resolves.toBe(true);
   });
 });
 
@@ -72,7 +72,7 @@ describe("node version, an older one", () => {
     const old = on("24.12.0", "26\n");
 
     // Act, Assert
-    expect(await cli(old, "slices")).toEqual({
+    await expect(cli(old, "slices")).resolves.toEqual({
       code: 2,
       printed: [
         "dalbo: NODE_TOO_OLD: this is Node 24.12.0, and the repo's .nvmrc asks for 26\n  run nvm use, then dalbo again",

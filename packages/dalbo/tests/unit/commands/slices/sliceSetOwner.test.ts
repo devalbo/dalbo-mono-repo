@@ -60,9 +60,9 @@ describe("slice set: an owner alone, with a note", () => {
     ]);
 
     // Act, Assert
-    expect(
-      await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE, state: "landed-on-main" })),
-    ).toMatchObject({ success: true });
+    await expect(
+      updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE, state: "landed-on-main" })),
+    ).resolves.toMatchObject({ success: true });
   });
 });
 

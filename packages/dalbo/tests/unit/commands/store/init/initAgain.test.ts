@@ -49,7 +49,7 @@ describe("dalbo init on a folder set up (V46; S16; V9)", () => {
     expect(first.printed[1]).toMatch(NAMED);
 
     // Act, Assert
-    expect(await cli(fake, "init", "--store", "evolu")).toEqual({
+    await expect(cli(fake, "init", "--store", "evolu")).resolves.toEqual({
       code: 0,
       printed: [setUp, "dalbo: nothing changed"],
     });

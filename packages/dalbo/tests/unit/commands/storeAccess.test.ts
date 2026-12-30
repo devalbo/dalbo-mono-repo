@@ -19,7 +19,7 @@ const inWorkspace = (options: FakeOptions) => fakeContext({ files: workspaceFile
 describe("storeWhereOf", () => {
   it("puts the stores under the home folder, by the repo's id", async () => {
     // Act, Assert
-    expect(await storeWhereOf(inWorkspace({}).ctx, path("/repo"))).toEqual({
+    await expect(storeWhereOf(inWorkspace({}).ctx, path("/repo"))).resolves.toEqual({
       folder: "/home/me/.local/share/dalbo/0123456789ab",
       repoId: "0123456789ab",
     });
@@ -38,7 +38,7 @@ describe("storeWhereOf", () => {
     const { ctx } = inWorkspace({ testStoreDir: "/test-store" });
 
     // Act, Assert
-    expect(await storeWhereOf(ctx, path("/repo"))).toEqual({
+    await expect(storeWhereOf(ctx, path("/repo"))).resolves.toEqual({
       folder: "/test-store",
       repoId: null,
     });
@@ -89,19 +89,19 @@ describe("withStore (slice-002a2, Design 1)", () => {
 describe("withStore, refused before a store is opened", () => {
   it("refuses outside a workspace, without an author, and with a DALBO_STORE it can't read", async () => {
     // Act, Assert
-    expect(await withStore(fakeContext().ctx, IN_REPO, WRITE, nothing)).toMatchObject({
+    await expect(withStore(fakeContext().ctx, IN_REPO, WRITE, nothing)).resolves.toMatchObject({
       success: false,
       error: { code: "ROOT_NOT_FOUND" },
     });
-    expect(
-      await withStore(inWorkspace({}).ctx, IN_REPO, { author: null, relay: null }, nothing),
-    ).toMatchObject({ success: false, error: { code: "AUTHOR_REQUIRED" } });
-    expect(await withStore(inWorkspace({ store: "x" }).ctx, IN_REPO, WRITE, nothing)).toMatchObject(
-      {
-        success: false,
-        error: { code: "VALUE_INVALID" },
-      },
-    );
+    await expect(
+      withStore(inWorkspace({}).ctx, IN_REPO, { author: null, relay: null }, nothing),
+    ).resolves.toMatchObject({ success: false, error: { code: "AUTHOR_REQUIRED" } });
+    await expect(
+      withStore(inWorkspace({ store: "x" }).ctx, IN_REPO, WRITE, nothing),
+    ).resolves.toMatchObject({
+      success: false,
+      error: { code: "VALUE_INVALID" },
+    });
   });
 });
 
@@ -256,7 +256,7 @@ describe("serveRelay", () => {
 
   it("refuses outside a workspace", async () => {
     // Act, Assert
-    expect(await serveRelay(fakeContext().ctx, IN_REPO, 4398, () => {})).toMatchObject({
+    await expect(serveRelay(fakeContext().ctx, IN_REPO, 4398, () => {})).resolves.toMatchObject({
       success: false,
       error: { code: "ROOT_NOT_FOUND" },
     });

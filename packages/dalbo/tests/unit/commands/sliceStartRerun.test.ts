@@ -56,7 +56,7 @@ describe("slice start refused, nothing written, then run again (V12, item 56)", 
     const fake = starting({ ...setup, failAtFact: 2, failTimes: 1 });
 
     // Act, Assert
-    expect(await startedOn(fake)).toMatchObject({ error: { code: "STORE_WRITE_FAILED" } });
+    await expect(startedOn(fake)).resolves.toMatchObject({ error: { code: "STORE_WRITE_FAILED" } });
     expect(fake.files.has(PLAN_FILE)).toBe(false);
 
     // Act
@@ -79,7 +79,7 @@ describe("slice start whose plan couldn't be written, run again (V13)", () => {
     const fake = starting({ readOnly });
 
     // Act, Assert
-    expect(await startedOn(fake)).toMatchObject({ error: { code: "PLAN_WRITE_FAILED" } });
+    await expect(startedOn(fake)).resolves.toMatchObject({ error: { code: "PLAN_WRITE_FAILED" } });
 
     // Arrange
     readOnly.splice(0);
@@ -224,7 +224,7 @@ describe("slice start run again: its own plan file and branch, there already (B6
     fake.files.set(PLAN_FILE, "someone's own\n");
 
     // Act, Assert
-    expect(await refused(fake)).toEqual({
+    await expect(refused(fake)).resolves.toEqual({
       code: "PLAN_EXISTS",
       message: `docs/dalbo/plans/${BRANCH}.md is in the working copy already, not slice-001's plan as it started\nmove it aside, then run it again`,
     });

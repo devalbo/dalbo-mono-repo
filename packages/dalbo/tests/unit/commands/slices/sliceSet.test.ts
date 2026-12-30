@@ -13,9 +13,9 @@ describe("slice set", () => {
     // Act, Assert
     for (const state of SLICE_STATES) {
       const fake = await withSlices();
-      expect(
-        await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: PART, state })),
-      ).toMatchObject({ success: true });
+      await expect(
+        updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: PART, state })),
+      ).resolves.toMatchObject({ success: true });
     }
   });
 
@@ -141,20 +141,20 @@ const PLAIN_MOVES = SLICE_STATES.flatMap((from) =>
 describe("slice set: smelly moves (Design 15)", () => {
   it("makes each smelly move, and warns about it, saying what would have kept the record", async () => {
     // Act, Assert
-    expect(await warnedOf("planned", "landed-on-parent")).toBe(
+    await expect(warnedOf("planned", "landed-on-parent")).resolves.toBe(
       "slice-001a moved from planned to landed-on-parent without being building: allowed, and a smell\nnext time, when its work starts: pnpm dalbo slice set slice-001a --state building --author devalbo",
     );
     for (const [from, to] of SMELLY_MOVES) {
-      expect(await warnedOf(from, to)).toContain(`moved from ${from} to ${to}`);
+      await expect(warnedOf(from, to)).resolves.toContain(`moved from ${from} to ${to}`);
     }
   });
 
   it("warns about no other move, nor a first state", async () => {
     // Act, Assert
     for (const { from, to } of PLAIN_MOVES) {
-      expect(await warnedOf(from, to)).toBeNull();
+      await expect(warnedOf(from, to)).resolves.toBeNull();
     }
-    expect(await warnedOf(null, "landed-on-main")).toBeNull();
+    await expect(warnedOf(null, "landed-on-main")).resolves.toBeNull();
 
     // Act
     const owner = await updateSlice(

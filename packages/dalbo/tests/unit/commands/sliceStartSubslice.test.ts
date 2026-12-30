@@ -23,9 +23,9 @@ describe("slice start: a subslice", () => {
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }));
 
     // Act, Assert
-    expect(
-      await refused(fake, { slice: id("slice-001a"), onto: branchNameSchema.parse("main") }),
-    ).toEqual({
+    await expect(
+      refused(fake, { slice: id("slice-001a"), onto: branchNameSchema.parse("main") }),
+    ).resolves.toEqual({
       code: "ONTO_INVALID",
       message: "slice-001a starts on slice-001-plan-the-start, not main\nleave out --onto",
     });
@@ -82,7 +82,7 @@ describe("slice start: a subslice whose parent was started by hand", () => {
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }));
 
     // Act, Assert
-    expect(await refused(fake, { slice: id("slice-001a") })).toEqual({
+    await expect(refused(fake, { slice: id("slice-001a") })).resolves.toEqual({
       code: "ONTO_INVALID",
       message: "slice-001 has no start recorded\ngive --onto with the branch it's on",
     });
@@ -102,7 +102,7 @@ describe("slice start: a subslice whose parent was started by hand", () => {
     expect(dataOf(result).onto).toBe("slice-001-by-hand");
 
     // Act, Assert
-    expect(await refused(fake, { onto: branchNameSchema.parse("develop") })).toEqual({
+    await expect(refused(fake, { onto: branchNameSchema.parse("develop") })).resolves.toEqual({
       code: "ONTO_INVALID",
       message: "slice-001 starts on main, not develop\nleave out --onto",
     });
@@ -131,16 +131,16 @@ const warned = async (state: "building" | "dropped" | "landed-on-main") => {
 describe("slice start: a subslice whose parent has ended (Design 10)", () => {
   it("goes ahead and warns, naming the parent and its state", async () => {
     // Act, Assert
-    expect(await warned("dropped")).toBe(
+    await expect(warned("dropped")).resolves.toBe(
       "slice-001, which slice-001a is part of, is dropped\nstarted all the same; if its work isn't over: pnpm dalbo slice set slice-001 --state planned --author devalbo",
     );
-    expect(await warned("landed-on-main")).toBe(
+    await expect(warned("landed-on-main")).resolves.toBe(
       "slice-001, which slice-001a is part of, is landed-on-main\nstarted all the same: its work has landed, and a landed slice stays so",
     );
   });
 
   it("says nothing more under a parent still open", async () => {
     // Act, Assert
-    expect(await warned("building")).toBeNull();
+    await expect(warned("building")).resolves.toBeNull();
   });
 });

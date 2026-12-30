@@ -24,7 +24,7 @@ describe("slice add --purpose", () => {
     const fake = await withParent({});
 
     // Act, Assert
-    expect(await addPurpose(fake, {})).toMatchObject({
+    await expect(addPurpose(fake, {})).resolves.toMatchObject({
       success: true,
       data: { slice: "slice-001.verification" },
     });
@@ -36,8 +36,8 @@ describe("slice add --purpose", () => {
     await addPurpose(fake, { purpose: "implementation", name: named });
 
     // Assert
-    expect(await nameOf(fake, id("slice-001.verification"))).toBe("verification: first");
-    expect(await nameOf(fake, id("slice-001.implementation"))).toBe("the build");
+    await expect(nameOf(fake, id("slice-001.verification"))).resolves.toBe("verification: first");
+    await expect(nameOf(fake, id("slice-001.implementation"))).resolves.toBe("the build");
   });
 
   it("names it by its parent's id when its parent's name would make one over the maximum", async () => {
@@ -50,7 +50,9 @@ describe("slice add --purpose", () => {
     await addPurpose(fake, { purpose: "reconciliation" });
 
     // Assert
-    expect(await nameOf(fake, id("slice-001.reconciliation"))).toBe("reconciliation of slice-001");
+    await expect(nameOf(fake, id("slice-001.reconciliation"))).resolves.toBe(
+      "reconciliation of slice-001",
+    );
   });
 });
 

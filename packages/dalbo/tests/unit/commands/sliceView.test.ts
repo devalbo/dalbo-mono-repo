@@ -27,7 +27,7 @@ import {
 describe("slices", () => {
   it("is empty before any slice is added", async () => {
     // Act, Assert
-    expect(await listSlices(workspace().ctx, IN_REPO, READ, ALL)).toEqual({
+    await expect(listSlices(workspace().ctx, IN_REPO, READ, ALL)).resolves.toEqual({
       success: true,
       data: [],
     });
@@ -223,9 +223,9 @@ describe("slices: filters and stores", () => {
     };
 
     // Act, Assert
-    expect(await ids({ state: "building", owner: null })).toEqual(["slice-001"]);
-    expect(await ids({ state: null, owner: CLANKER })).toEqual(["slice-002"]);
-    expect(await ids({ state: "building", owner: CLANKER })).toEqual([]);
+    await expect(ids({ state: "building", owner: null })).resolves.toEqual(["slice-001"]);
+    await expect(ids({ state: null, owner: CLANKER })).resolves.toEqual(["slice-002"]);
+    await expect(ids({ state: "building", owner: CLANKER })).resolves.toEqual([]);
   });
 
   it("reads the store DALBO_STORE picks, and says why it can't", async () => {
@@ -244,7 +244,7 @@ describe("slices: filters and stores", () => {
     const unnamed = fakeContext({ files: workspaceFiles() });
 
     // Act, Assert
-    expect(await listSlices(unnamed.ctx, IN_REPO, READ, ALL)).toMatchObject({
+    await expect(listSlices(unnamed.ctx, IN_REPO, READ, ALL)).resolves.toMatchObject({
       success: false,
       error: { code: "AUTHOR_REQUIRED" },
     });

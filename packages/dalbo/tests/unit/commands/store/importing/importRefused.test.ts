@@ -20,7 +20,7 @@ describe("facts import, refused", () => {
     const fake = intoWith(await exportedOf(FACTS), { seen: SET_UP });
 
     // Act, Assert
-    expect(await refusal(fake)).toBe(
+    await expect(refusal(fake)).resolves.toBe(
       "dalbo: IMPORT_NOT_EMPTY: /home/me/.local/share/dalbo/0123456789ab holds a store already: a config, dalbo-db.sqlite, dalbo-db-evolu\n  import builds a new store only: name a folder with none in it, with DALBO_STORE_DIR",
     );
     expect(fake.layout.imported).toEqual([]);
@@ -35,7 +35,7 @@ describe("facts import, refused", () => {
     });
 
     // Act, Assert
-    expect(await refusal(fake)).toContain("holds a store already: dalbo-db-evolu\n");
+    await expect(refusal(fake)).resolves.toContain("holds a store already: dalbo-db-evolu\n");
     expect(fake.layout.imported).toEqual([]);
   });
 
@@ -44,7 +44,7 @@ describe("facts import, refused", () => {
     const fake = intoWith(await exportedOf(FACTS), { locked: true });
 
     // Act, Assert
-    expect(await refusal(fake)).toMatch(/^dalbo: STORE_LOCKED: /u);
+    await expect(refusal(fake)).resolves.toMatch(/^dalbo: STORE_LOCKED: /u);
   });
 });
 
@@ -59,7 +59,7 @@ describe("facts import, refused for its zip", () => {
     fake.bytes.delete(ZIP);
 
     // Act, Assert
-    expect(await refusal(fake)).toBe(
+    await expect(refusal(fake)).resolves.toBe(
       `dalbo: IMPORT_INVALID: ${ZIP} can't be imported: it isn't there${INVALID_TODO}`,
     );
   });
@@ -88,7 +88,7 @@ describe("facts import, refused for what its zip holds", () => {
     const zip = await exportedOf(FACTS);
 
     // Act, Assert
-    expect(await refusal(into(renamedIn(zip)))).toMatch(
+    await expect(refusal(into(renamedIn(zip)))).resolves.toMatch(
       /can't be imported: sliceAdded\.csv isn't the one its manifest names\n {2}import takes a zip/u,
     );
   });
@@ -99,7 +99,7 @@ describe("facts import, refused for what its zip holds", () => {
     const zip = await zipWith(textsOf(await exportedOf(FACTS)), { version });
 
     // Act, Assert
-    expect(await refusal(into(zip))).toMatch(
+    await expect(refusal(into(zip))).resolves.toMatch(
       /can't be imported: it's from a dalbo this one doesn't know: 20991231000000_later\n {2}import takes a zip/u,
     );
   });
@@ -123,7 +123,7 @@ describe("facts import, refused for a zip or a row this dalbo can't take", () =>
     const zip = await zipWith({ ...texts, "sliceAdded.csv": "id\r\n" });
 
     // Act, Assert
-    expect(await refusal(into(zip))).toMatch(
+    await expect(refusal(into(zip))).resolves.toMatch(
       /can't be imported: sliceAdded\.csv: its columns aren't /u,
     );
   });
@@ -136,7 +136,7 @@ describe("facts import, refused for another repo's zip", () => {
     const zip = await zipWith(textsOf(await exportedOf(FACTS)), { repo });
 
     // Act, Assert
-    expect(await refusal(into(zip))).toBe(
+    await expect(refusal(into(zip))).resolves.toBe(
       `dalbo: IMPORT_WRONG_REPO: ${ZIP} is other-repo's store, fedcba987654, and this repo is 0123456789ab\n  import it in its own repo`,
     );
   });
@@ -167,7 +167,7 @@ describe("facts import, refused for who runs it, or the store it names", () => {
     const fake = intoWith(await exportedOf(FACTS), { author: undefined });
 
     // Act, Assert
-    expect(await refusal(fake)).toMatch(/^dalbo: AUTHOR_REQUIRED: /u);
+    await expect(refusal(fake)).resolves.toMatch(/^dalbo: AUTHOR_REQUIRED: /u);
   });
 
   it("reads DALBO_STORE as the store to build, there being no config to name it (slice-003a3)", async () => {
@@ -175,7 +175,7 @@ describe("facts import, refused for who runs it, or the store it names", () => {
     const fake = intoWith(await exportedOf(FACTS), { store: "main" });
 
     // Act, Assert
-    expect(await refusal(fake)).toBe(
+    await expect(refusal(fake)).resolves.toBe(
       "dalbo: VALUE_INVALID: DALBO_STORE: main can't be read as STORE\n  give jsonl-fs, sqlite, evolu, parity, or trio, or leave it unset for parity",
     );
   });

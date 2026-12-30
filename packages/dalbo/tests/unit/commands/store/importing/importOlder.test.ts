@@ -64,14 +64,14 @@ describe("a zip from the version before slice-012c's, its rows rewritten (R8; ro
     const odd = { ...answer, fields: { ...answer.fields, answersSlikId: "nine" } };
 
     // Act, Assert
-    expect(await whyRefused(olderFiles([odd], {}))).toMatch(
+    await expect(whyRefused(olderFiles([odd], {}))).resolves.toMatch(
       /^slikAnswers\.csv's row 1: not a valid slikAnswers as an older dalbo wrote it/u,
     );
   });
 
   it("refuses its files as this dalbo's are refused: its kinds' files, each read", async () => {
     // Act, Assert
-    expect(await whyRefused(olderFiles([], { "slikAnswers.csv": "id\r\n" }))).toMatch(
+    await expect(whyRefused(olderFiles([], { "slikAnswers.csv": "id\r\n" }))).resolves.toMatch(
       /^slikAnswers\.csv: its columns/u,
     );
   });
@@ -182,7 +182,7 @@ describe("a zip from before slice-012c's, its rowLabelled its label's rules refu
     const declined = { ...labelled, fields: { ...labelled.fields, label: "declined" } };
 
     // Act, Assert
-    expect(await whyRefused(olderFiles([declined], {}))).toMatch(
+    await expect(whyRefused(olderFiles([declined], {}))).resolves.toMatch(
       /^rowLabelled\.csv's row 1: declined: it needs a reason/u,
     );
   });

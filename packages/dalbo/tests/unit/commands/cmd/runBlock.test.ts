@@ -119,8 +119,8 @@ describe("a block stopped, or refused before it runs", () => {
 
     // Assert
     expect(ran.code).toBe(2);
-    expect(await rowsOf(fake, "sliceAdded")).toEqual([]);
-    expect(await rowsOf(fake, "runStarted")).toEqual([]);
+    await expect(rowsOf(fake, "sliceAdded")).resolves.toEqual([]);
+    await expect(rowsOf(fake, "runStarted")).resolves.toEqual([]);
   });
 });
 

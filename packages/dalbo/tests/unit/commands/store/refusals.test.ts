@@ -114,7 +114,9 @@ describe("a relay silent past the wait, refused RELAY_SLOW (slice-022a, A17)", (
 
   it("refuses a command under its lock the same, and lets anything else through", async () => {
     // Act, Assert
-    expect(await slowRefused(now, () => Promise.reject(SLOW))).toMatchObject({ success: false });
+    await expect(slowRefused(now, () => Promise.reject(SLOW))).resolves.toMatchObject({
+      success: false,
+    });
     expect(await slowRefused(now, () => Promise.resolve(succeeded(1)))).toEqual(succeeded(1));
     await expect(slowRefused(now, () => Promise.reject(new Error("other")))).rejects.toThrow(
       "other",

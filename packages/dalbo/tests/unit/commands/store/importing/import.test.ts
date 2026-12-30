@@ -91,7 +91,7 @@ describe("facts import's check (Design 5)", () => {
     const fake = intoWith(await zipWith(swapped(texts)), { store: "sqlite" });
 
     // Act, Assert
-    expect(await refusal(fake)).toBe(
+    await expect(refusal(fake)).resolves.toBe(
       `dalbo: IMPORT_CHECK_FAILED: the store built from ${ZIP} doesn't export as it: sqlite's sliceAdded.csv differs\n  nothing was kept: its rows aren't as dalbo writes them`,
     );
     expect(fake.layout.imported).toEqual(["begun", "made sqlite", "dropped"]);
@@ -123,7 +123,7 @@ describe("facts import's check, or a write, failing (Design 5)", () => {
     const fake = intoWith(await exportedOf(FACTS), { store: "evolu", rowsLostOf: "evolu" });
 
     // Act, Assert
-    expect(await refusal(fake)).toContain("evolu's sliceAdded.csv differs");
+    await expect(refusal(fake)).resolves.toContain("evolu's sliceAdded.csv differs");
     expect(fake.layout.imported.at(-1)).toBe("dropped");
   });
 
