@@ -4,7 +4,13 @@ import type { CallExpression } from "ts-morph";
 import { codeLineSchema, type Left } from "#src/codemod.contract.ts";
 import { type Edit, edited, pieceOf } from "#src/sweeps/edits.ts";
 import type { Sweep, Sweeping } from "#src/sweeps/sweep.ts";
-import { type Default, type Defaulted, defaultedIn, isUndefined } from "./defaults.ts";
+import {
+  type Default,
+  type Defaulted,
+  defaultedIn,
+  isUndefined,
+  takesUndefined,
+} from "./defaults.ts";
 
 /**
  * required-parameter: a parameter's default is dropped, and given at each call that left it out or gave `undefined`, so each does what it did (slice-064a, Design 9). It's left where a
@@ -31,6 +37,12 @@ const isNeeded = (call: CallExpression, { index }: Default): boolean => {
   return given === undefined || isUndefined(given);
 };
 
+/** Whether `call` may have the default, by a value that's undefined only at times: whoever wrote it knows what's meant then. */
+const mayBeNeeded = (call: CallExpression, { index }: Default): boolean => {
+  const given = call.getArguments()[index];
+  return given !== undefined && !isUndefined(given) && takesUndefined(given.getType());
+};
+
 const whyStays = (
   each: Default,
   { named, calls }: Defaulted,
@@ -40,6 +52,12 @@ const whyStays = (
   const why = calls.kind === "unseen" ? calls.why : each.why;
   if (calls.kind === "unseen" || why !== null) {
     return { why: "not-every-call", because: becauseSchema.parse(`${whole}: ${String(why)}`) };
+  }
+  const unsure = calls.calls.find((call) => mayBeNeeded(call, each));
+  if (unsure !== undefined) {
+    const at = `${pathOf(unsure.getSourceFile())}:${unsure.getStartLineNumber()}`;
+    const because = `${whole}: a call gives it what may be undefined, and so its default, at ${at}`;
+    return { why: "not-every-call", because: becauseSchema.parse(because) };
   }
   const outside = calls.calls
     .filter((call) => isNeeded(call, each))
@@ -76,7 +94,7 @@ const droppedFrom = ({ parameter, value }: Default): Edit => {
   };
 };
 
-/** What a call that left some out is given: each default where it goes, and `undefined` for one between that had none. */
+/** What a call that left some out is given: each default where it goes. None between had none: what's after an optional one stays. */
 const givenTo = (call: CallExpression, going: readonly Default[]): readonly Edit[] => {
   const given = call.getArguments();
   const valueAt = new Map(going.map(({ index, value }) => [index, value.getText()]));
@@ -84,11 +102,9 @@ const givenTo = (call: CallExpression, going: readonly Default[]): readonly Edit
     const text = valueAt.get(at);
     return text === undefined || !isUndefined(each) ? [] : [{ ...pieceOf(each), text }];
   });
-  const missing = Math.max(0, ...going.map(({ index }) => index + 1 - given.length));
-  const added = Array.from(
-    { length: missing },
-    (_none, at) => valueAt.get(given.length + at) ?? "undefined",
-  );
+  const added = going
+    .filter(({ index }) => index >= given.length)
+    .map(({ value }) => value.getText());
   const at = given.at(-1)?.getEnd() ?? call.getEnd() - 1;
   const text = [...(given.length > 0 ? [""] : []), ...added].join(", ");
   return added.length === 0 ? replaced : [...replaced, { from: at, to: at, text }];
