@@ -84,5 +84,5 @@ Given("a slice has been added to the store that's brought up, alone", async (wor
   const up = versions.filter(({ version }) => version.name === NEWEST).map(({ type }) => type);
   expect(up, "one of them is brought up").not.toHaveLength(0);
   const [store] = up;
-  await world.setUp(`DALBO_STORE=${store} pnpm dalbo slice add --name second --author devalbo`);
+  await world.setUp(`DALBO_STORE=${store} pnpm dalbo slice add --name second --author cl-vk7`);
 });

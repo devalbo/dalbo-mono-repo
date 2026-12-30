@@ -40,7 +40,10 @@ export const broughtUpIn = async (
   await writeFile(join(folder, STORE_FILES.config), "", { flag: "a" });
   const left = await RUN_FILE.left(folder);
   const kept = left.is === "left" ? left.kept : null;
-  const [one] = storesToMigrate({ folder, holds: [store], recordsFolder: null }, { ...making, jsonAt });
+  const [one] = storesToMigrate(
+    { folder, holds: [store], recordsFolder: null },
+    { ...making, jsonAt },
+  );
   if (one === undefined) throw new Error("the store asked for is given");
   const rows = await rowsAt(rowsFrom, making);
   const as = kept ?? by;

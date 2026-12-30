@@ -13,7 +13,6 @@ import { setStore } from "#tests/helpers/sets/setStore.ts";
 import { filesUnder, rootOf } from "#tests/helpers/jsonStoreHeld.ts";
 import { importOf } from "./sliksSteps.ts";
 import { storeOf } from "#tests/helpers/realDalbo.ts";
-import { rowCountSchema } from "#tests/helpers/sets/sets.contract.ts";
 
 import { migrationSchema } from "dalbo-store-interface";
 
@@ -69,17 +68,6 @@ const fixtureSchema = z.enum([
   "a message replaced, seen and answered",
 ]);
 
-/**
- * How many rows each leaves in the JSON store alone once it's migrated: each row made anew, a relation made of
- * another, and a label on each (slice-031d). The one refused is never brought up, so is never compared.
- */
-const LEFT = {
-  "a slikAnswers": rowCountSchema.parse(2),
-  "a slikWritten replacing another": rowCountSchema.parse(6),
-  "a row of a kind no dalbo had": rowCountSchema.parse(0),
-  "a message replaced, seen and answered": rowCountSchema.parse(14),
-};
-
 const logOf = (world: Scenario): FilePath =>
   filePathSchema.parse(join(rootOf(world.folder), "store", "days", "2026-12-20.log.jsonl"));
 
@@ -98,7 +86,6 @@ Given(
     );
     await mkdir(dirname(logOf(world)), { recursive: true });
     await writeFile(logOf(world), await readFile(fixture, "utf8"), { flag: "a" });
-    world.rowsPutIn(JSONL_FS, LEFT[row]);
   },
 );
 

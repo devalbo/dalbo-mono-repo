@@ -75,7 +75,7 @@ Feature: dalbo facts migrate, every store in one run
     Scenario Outline: any other command on an older store names the one line, which works: <command>
       Given every store is an older dalbo's, with its five old rows
       When cl-b runs "pnpm dalbo <command>"
-      Then what it prints names STORE_OLDER and pnpm dalbo facts migrate --author cl-b
+      Then what it prints names STORE_OLDER and pnpm dalbo facts migrate
       And it doesn't say "DALBO_STORE="
       And it exits 2
       And no store was changed
@@ -153,7 +153,7 @@ Feature: dalbo facts migrate, every store in one run
       Given every store is an older dalbo's, with its five old rows
       And cl-b's facts migrate was killed <when>
       When cl-c runs "pnpm dalbo slice add --name second"
-      Then what it prints names STORE_OLDER and pnpm dalbo facts migrate --author cl-c
+      Then what it prints names STORE_OLDER and pnpm dalbo facts migrate
       And it exits 2
       And no store was changed
       When cl-c runs "pnpm dalbo facts migrate"
@@ -226,11 +226,11 @@ Feature: dalbo facts migrate, every store in one run
         | MIGRATE-51b | before the last version was written       |
 
     # A current store may hold a label by an old id: it was copied there from one that was older.
+    # Each author of an old row has written before, so that Evolu has a database it can go in.
     @slice:062h @test-id:MIGRATE-52 @store-setup:all-together
     Scenario: SQLite alone is older, and the others are current
-      Given these slices have been added:
-        | slice     | name  |
-        | slice-001 | first |
+      Given cl-vk7 has run "pnpm dalbo slice add --name first"
+      And cl-albo1 has run "pnpm dalbo slice add --name second"
       And SQLite alone is an older dalbo's, with its five old rows
       When cl-b runs "pnpm dalbo facts migrate"
       Then it exits 0
@@ -240,6 +240,7 @@ Feature: dalbo facts migrate, every store in one run
       And slices lists:
         """
         slice-001  -  -  first
+        slice-002  -  -  second
         """
 
   Rule: A store that was lost is made again
@@ -297,12 +298,12 @@ Feature: dalbo facts migrate, every store in one run
       And what it prints names isn't in evolu, and it's cl-vk7's
       And it exits 0
       And every store's version is this dalbo's
-      When cl-b runs "pnpm dalbo slices"
+      When cl-b runs "pnpm dalbo sliks"
       Then what it prints names STORE_PARITY and facts copy
       And it exits 2
       When cl-vk7 runs "pnpm dalbo facts copy"
       Then it exits 0
-      When cl-b runs "pnpm dalbo slices"
+      When cl-b runs "pnpm dalbo sliks"
       Then it exits 0
       And the old rows are brought up, each once
       And no row has an old id, or refers to one
@@ -313,7 +314,7 @@ Feature: dalbo facts migrate, every store in one run
       When cl-b runs "pnpm dalbo facts migrate"
       Then it prints these lines together:
         """
-        dalbo: evolu holds … as an older dalbo wrote it, and it's cl-vk7's, who has no database on this computer
+        dalbo: MIGRATE_FAILED: evolu holds … as an older dalbo wrote it, and it's cl-vk7's, who has no database on this computer
           evolu holds … as an older dalbo wrote it, and it's cl-vk7's, who has no database on this computer
           nothing was changed, and dalbo has no way on for this yet
         """

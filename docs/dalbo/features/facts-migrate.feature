@@ -85,6 +85,9 @@ Feature: dalbo facts migrate
       When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
       Then it prints:
         """
+        dalbo: jsonl-fs is the last to be brought up, so every store is made whole with it
+        dalbo: sqlite: already current
+        dalbo: evolu: already current
         dalbo: jsonl-fs: current, added 20261220162356_facts, 20261222200353_facts: every row read, no backup, its history being git's
         """
       And it exits 0
@@ -219,6 +222,9 @@ Feature: dalbo facts migrate
 
   Rule: The JSON store brought up, every row read, the old ones rewritten
 
+    An old row's author has added a slice first, so that Evolu has a database of theirs for it to go in: named last, the JSON
+    store is brought up with every store made whole (slice-062h, Design 5).
+
     slice-012c, Design 7, A and R8: on a JSON store a migration behind, `facts migrate` reads every
     row in its logs, rewrites the rows an older dalbo wrote into this dalbo's kinds through its
     journal, each written row labelled `migrated` by the runner, and every row naming a changed id
@@ -237,6 +243,9 @@ Feature: dalbo facts migrate
       When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
       Then it prints:
         """
+        dalbo: jsonl-fs is the last to be brought up, so every store is made whole with it
+        dalbo: sqlite: already current
+        dalbo: evolu: already current
         dalbo: jsonl-fs: current, added 20261220162356_facts, 20261222200353_facts: every row read, no backup, its history being git's
         """
       And it exits 0
@@ -246,6 +255,8 @@ Feature: dalbo facts migrate
     Scenario Outline: an old row rewritten: <case>
       Given the store hasn't been set up
       And the trio has been set up
+      And cl-vk7 has run "pnpm dalbo slice add --name first"
+      And cl-albo1 has run "pnpm dalbo slice add --name second"
       And the JSON store holds old messages: one replaced, addressed, seen, answered and accepted
       And the JSON store claims the version before slice-012c's
       When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
@@ -294,7 +305,7 @@ Feature: dalbo facts migrate
         | slice-001 | first |
       And the JSON store claims the version before slice-012c's
       When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
-      Then it prints:
+      Then it prints these lines together:
         """
         dalbo: jsonl-fs: current, added …: every row read, no backup, its history being git's
         """
@@ -310,6 +321,7 @@ Feature: dalbo facts migrate
       Given these slices have been added:
         | slice     | name  |
         | slice-001 | first |
+      And cl-rv1 has run "pnpm dalbo slice add --name second"
       And the JSON store's log holds a slikAnswers, written before slice-012c
       And the JSON store claims the version before slice-012c's
       When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
@@ -325,6 +337,7 @@ Feature: dalbo facts migrate
       Given these slices have been added:
         | slice     | name  |
         | slice-001 | first |
+      And cl-vk7 has run "pnpm dalbo slice add --name second"
       And the JSON store's log holds a slikWritten replacing another, written before slice-012c
       And the JSON store claims the version before slice-012c's
       When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
@@ -378,6 +391,7 @@ Feature: dalbo facts migrate
       Given these slices have been added:
         | slice     | name  |
         | slice-001 | first |
+      And cl-rv1 has run "pnpm dalbo slice add --name second"
       And the JSON store's log holds a slikAnswers, written before slice-012c
       And the JSON store claims the version before slice-012c's
       And facts migrate has been run

@@ -49,10 +49,14 @@ Given(
   },
 );
 
-Given(`${EVERY}, but in SQLite A is cl-albo1's`, async (world: Scenario) => {
-  await everyOlder(world);
+/** Closed as it ends: SQLite moves what it wrote into its file only then, and the file is what's compared. */
+const takenByAlbo1 = (world: Scenario): void => {
   using db = new DatabaseSync(fileOf(world));
   db.prepare('UPDATE "slik_written" SET author = ? WHERE id = ?').run(ALBO1, oldIdOf("A"));
+};
+Given(`${EVERY}, but in SQLite A is cl-albo1's`, async (world: Scenario) => {
+  await everyOlder(world);
+  takenByAlbo1(world);
   await storesMade(world);
 });
 
