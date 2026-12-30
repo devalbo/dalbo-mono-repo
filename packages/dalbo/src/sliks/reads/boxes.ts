@@ -32,26 +32,32 @@ interface Box {
 const nameOf = (path: FilePath) => path.slice(path.lastIndexOf("/") + 1);
 
 /** Each `by-<agent>` folder in the boxes' folder, by agent in byte order. */
-const boxesIn = async (ctx: Context, folder: FilePath): Promise<readonly Box[]> =>
-  (await ctx.files.list(folder))
-    .flatMap((path) => {
-      const agent = agentSchema.safeParse(
-        /^by-(?<agent>.+)$/u.exec(nameOf(path))?.groups?.["agent"],
-      );
-      return agent.success ? [{ agent: agent.data, folder: path }] : [];
-    })
-    // two boxes never share an agent, so never equal
-    .toSorted((a, b) => (a.agent < b.agent ? -1 : 1));
+const boxesIn = async (ctx: Context, folder: FilePath): Promise<readonly Box[]> => {
+  const rows = await ctx.files.list(folder);
+  return (
+    rows
+      .flatMap((path) => {
+        const agent = agentSchema.safeParse(
+          /^by-(?<agent>.+)$/u.exec(nameOf(path))?.groups?.["agent"],
+        );
+        return agent.success ? [{ agent: agent.data, folder: path }] : [];
+      })
+      // two boxes never share an agent, so never equal
+      .toSorted((a, b) => (a.agent < b.agent ? -1 : 1))
+  );
+};
 
 /** The numbers of a box's `msg-<N>.md`, lowest first; nothing else in it counts. */
-const numbersIn = async (ctx: Context, box: Box): Promise<readonly SlikNumber[]> =>
-  (await ctx.files.list(box.folder))
+const numbersIn = async (ctx: Context, box: Box): Promise<readonly SlikNumber[]> => {
+  const rows = await ctx.files.list(box.folder);
+  return rows
     .flatMap((path) => {
       const found = /^msg-(?<n>\d+)\.md$/u.exec(nameOf(path))?.groups?.["n"];
       const number = slikNumberSchema.safeParse(Number(found));
       return number.success ? [number.data] : [];
     })
     .toSorted((a, b) => a - b);
+};
 
 /** The messages with a file in a box: asked before the rows, never after (slice-033, C20). */
 export const boxFiles: BoxFiles = async (ctx, root) => {
@@ -61,11 +67,10 @@ export const boxFiles: BoxFiles = async (ctx, root) => {
   if (records === null) return [];
   const boxes = await boxesIn(ctx, filePathSchema.parse(`${records}/${BOXES_FOLDER}`));
   const files = await Promise.all(
-    boxes.map(async (box) =>
-      (await numbersIn(ctx, box)).map((number) =>
-        slikNamedSchema.parse({ writer: box.agent, number }),
-      ),
-    ),
+    boxes.map(async (box) => {
+      const numbers = await numbersIn(ctx, box);
+      return numbers.map((number) => slikNamedSchema.parse({ writer: box.agent, number }));
+    }),
   );
   return files.flat();
 };

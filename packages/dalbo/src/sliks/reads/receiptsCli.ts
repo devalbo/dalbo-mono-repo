@@ -61,10 +61,14 @@ export const RECEIPTS = recorded(
       if (mismatch !== null) return mismatch;
       const { rows, first } = await store.readOnly({
         begins: "after-the-write-under-way",
-        first: async () => ({
-          files: await boxFiles(ctx, root),
-          waiting: await runsWaiting(ctx, repoId),
-        }),
+        first: async () => {
+          const files = await boxFiles(ctx, root);
+          const waiting = await runsWaiting(ctx, repoId);
+          return {
+            files,
+            waiting,
+          };
+        },
         kinds: [...SLIK_KINDS, "commandRan"],
       });
       const imported = importedOf(rows, first.files);
