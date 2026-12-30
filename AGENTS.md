@@ -121,7 +121,7 @@ wanted next is in [the backlog](docs/requirements.md).
   put their questions in that directory for me, one by one"): an ask of kind decide in your own
   `backlogs/for-devalbo/from-<you>.md` on `records`, framed so it can be answered from there alone (how it came up, the
   options and their costs, your recommendation) and naming what waits on it; closed with the answer, quoted. The form is
-  `backlogs/README.md`; the view to come, `dalbo view questions` (backlog item 109).
+  `backlogs/README.md`; `dalbo view questions` shows them.
 - **At a session's start, catch up before saying what's next:** the end of your last session's
   transcript (`~/.claude/projects/<project>/<session>.jsonl`, the one that names you, and only
   yours: another clanker's is read only when devalbo says), `git log` on `main` and `records`, and what's uncommitted. On
