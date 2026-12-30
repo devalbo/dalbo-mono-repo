@@ -24,7 +24,9 @@ type Opens = (kind: DatabaseStore, author: Agent) => Held;
 export const openerOver = (options: FakeOptions, rows: Fake["rows"]): Opens => {
   const refused = { sqlite: 0, evolu: 0 };
   return (kind, author) => {
-    const store = memoryStore(FACTS, rows[kind], author, { ownRowsOnly: kind === "evolu" });
+    const store = memoryStore({ facts: FACTS, rows: rows[kind] }, author, {
+      ownRowsOnly: kind === "evolu",
+    });
     // A write or a keep of `failAtFact` or more refused, `failTimes` times, or every time.
     const failingOr = <R extends readonly unknown[]>(
       given: R,
@@ -56,7 +58,7 @@ export const everyRowOver =
   ({ rowsLostOf }: FakeOptions, rows: Fake["rows"]): Facts["everyRow"] =>
   (_judged, of) =>
     Promise.resolve(
-      memoryStore(FACTS, rowsLostOf === of ? inMemory() : rows[of], WHOEVER, {
+      memoryStore({ facts: FACTS, rows: rowsLostOf === of ? inMemory() : rows[of] }, WHOEVER, {
         ownRowsOnly: false,
       }),
     );

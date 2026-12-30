@@ -56,7 +56,9 @@ export const bothLocks = ({ held, ...given }: LocksGiven): BothLocks => {
     holdingPages: (body) =>
       inHand()
         ? Promise.reject(new PagesAfterStoreError())
-        : holdLock(pagesLock, timing, folder, () => body({ of: STORE_FILES.pagesLock }), lockWait),
+        : holdLock({ lock: pagesLock, timing, folder, lockWait }, () =>
+            body({ of: STORE_FILES.pagesLock }),
+          ),
   };
 };
 

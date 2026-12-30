@@ -1,6 +1,6 @@
 import type { StoreFolder } from "./storeWhere.ts";
-import { type LockWait, type LockWaitMs, msSince } from "./lockWait.ts";
-import type { FolderLock, HoldLockTimed, LockTiming } from "#src/basics/lockTiming.ts";
+import { type LockWaitMs, msSince } from "./lockWait.ts";
+import type { FolderLock, HoldLockTimed, LockTiming, TakingLock } from "#src/basics/lockTiming.ts";
 import type { WaitSeen } from "#src/stores/holder.contract.ts";
 import { noted, type Watching, watching } from "#src/stores/holding/watching.ts";
 import { Inside } from "#src/stores/holding/inside.ts";
@@ -92,24 +92,20 @@ const taken = async (
  * that forgets its hold fails loudly, and never deadlocks unseen (chosen 2). The hold is told once
  * it's let go (slice-033a).
  */
-export const holdLock: HoldLockTimed = async (port, timing, folder, body, lockWait) => {
-  const release = await taken(port, timing, { folder, waitMs: lockWait.ms() });
+export const holdLock: HoldLockTimed = async ({ folder, lock, timing, lockWait }, body) => {
+  const release = await taken(lock, timing, { folder, waitMs: lockWait.ms() });
   const from = timing.clock.now();
   try {
-    return await noted(timing, { folder, lock: port.of }, () => body(new LockHold(folder)));
+    return await noted(timing, { folder, lock: lock.of }, () => body(new LockHold(folder)));
   } finally {
     await release();
-    timing.times.held(port.of, msSince(timing.clock, from));
+    timing.times.held(lock.of, msSince(timing.clock, from));
   }
 };
 
 /** What a store takes its folder's lock by: the ports, the wait, and the hold it was opened under, if any. */
-export interface Locking {
-  readonly folder: StoreFolder;
+export interface Locking extends TakingLock {
   readonly held: LockHold | null;
-  readonly lock: LockPort;
-  readonly timing: LockTiming;
-  readonly lockWait: LockWait;
 }
 
 /** A store's writes under its folder's lock, and its `exclusive`. */
@@ -121,11 +117,11 @@ export interface Locked {
 }
 
 /** The one rule for a store that takes the folder's lock itself: the JSON store, and Evolu alone (slice-033). */
-export const lockedOver = ({ folder, held, lock, timing, lockWait }: Locking): Locked => {
+export const lockedOver = ({ held, ...taking }: Locking): Locked => {
   const inside = new Inside();
   const locking: Locked["locking"] = (body) => {
     const hold = held ?? inside.hold;
-    return hold === null ? holdLock(lock, timing, folder, body, lockWait) : body(hold);
+    return hold === null ? holdLock(taking, body) : body(hold);
   };
   return {
     locking,

@@ -22,11 +22,11 @@ export const saidAs = <T>(store: HeldStore, inMemory: T): T & Said => ({
 
 /** SQLite's rows in memory, opened for `author`: a write held as the real one holds it, `failing` at its COMMIT. */
 export const sqliteInMemory = (
-  rows: Parameters<typeof memoryStore<DalboFacts>>[1],
+  rows: Parameters<typeof memoryStore<DalboFacts>>[0]["rows"],
   author: Agent,
   failing?: () => boolean,
 ): HeldInMemory<DalboFacts> & Said => {
-  const store = memoryStore(FACTS, rows, author);
+  const store = memoryStore({ facts: FACTS, rows }, author);
   return saidAs("sqlite", heldOver(store, rows, failing));
 };
 

@@ -109,7 +109,9 @@ const labelled = (
     );
   }
   const labelling: Labelling = { label, aboutKind: "slikWritten", labelledBecause: reason };
-  const why = labelRefusal(labelling) ?? writerRefusal(labelling, me, slik.to, slik.said);
+  const why =
+    labelRefusal(labelling) ??
+    writerRefusal(labelling, { agent: me, addressees: slik.to, said: slik.said });
   return why === null ? succeeded(slik.id) : refused(why, reference);
 };
 

@@ -20,7 +20,11 @@ const underLock = (
   storage: JsonStorage,
   folder: StoreFolder,
   body: (hold: LockHold) => Promise<void>,
-): Promise<void> => holdLock(storage.lock.port, timedBy(steppedClock()), folder, body, TEN_SECONDS);
+): Promise<void> =>
+  holdLock(
+    { lock: storage.lock.port, timing: timedBy(steppedClock()), folder, lockWait: TEN_SECONDS },
+    body,
+  );
 
 describe("the hold it's given (chosen 2)", () => {
   it("writes under a hold it was given, never taking the lock", async () => {

@@ -54,11 +54,8 @@ export const renderingOf =
         if (taken.times > 0) options.whileFree?.(taken.times);
         taken.times += 1;
         return holdLock(
-          lock.port,
-          timedBy(clock),
-          LOCK_FOLDER,
+          { lock: lock.port, timing: timedBy(clock), folder: LOCK_FOLDER, lockWait: TEN_SECONDS },
           () => body(HOLDING_PAGES),
-          TEN_SECONDS,
         );
       },
     };

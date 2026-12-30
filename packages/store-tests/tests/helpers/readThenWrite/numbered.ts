@@ -55,8 +55,7 @@ export const addNumbered = (store: Opened, meets: Meets): Promise<Added> =>
       await meets.beforeTheLock();
       return { is: "hold", found: countOf(rows.list("sliceAdded")) };
     },
-    decide: async (...given) => {
-      const { 0: rows, 3: before } = given;
+    decide: async (rows, { found: before }) => {
       await meets.underTheLock();
       const decidedBy = countOf(rows.list("sliceAdded"));
       const answer: Read = { before, decidedBy };

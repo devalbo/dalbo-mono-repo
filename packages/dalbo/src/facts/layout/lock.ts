@@ -11,4 +11,4 @@ import type { HoldingFolderLockTimed } from "#src/recording/usage/lockTimings.co
 export const holdingLockBy =
   (lock: LockPort): HoldingFolderLockTimed =>
   (folder, body, lockWait, timing) =>
-    holdLock(lock, timing, folder, body, lockWait);
+    holdLock({ lock, timing, folder, lockWait }, body);

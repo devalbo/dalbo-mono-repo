@@ -63,7 +63,7 @@ const checkListed = <S extends FactSchemas<S>>(schemas: S, fact: FactOf<S>, list
     const list = kind.type === "string" ? listOfBrand(kind.brand) : undefined;
     const value = Object.entries<FieldValue>(fields).find(([name]) => name === field)?.[1];
     if (list !== undefined && typeof value === "string" && !isKnown(value, lists[list], list)) {
-      throw new ValueUnknown(field, value, list, lists[list]);
+      throw new ValueUnknown({ field, value, list, known: lists[list] });
     }
   }
 };

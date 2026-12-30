@@ -100,7 +100,12 @@ describe("a write through the stores together that failed", () => {
 
   it("is every store's, and nowhere, for a word off the repo's list", () => {
     // Arrange
-    const unknown = new ValueUnknown("sliceState", "frob", "states", []);
+    const unknown = new ValueUnknown({
+      field: "sliceState",
+      value: "frob",
+      list: "states",
+      known: [],
+    });
 
     // Act
     const said = failed(unknown);

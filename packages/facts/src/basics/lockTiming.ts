@@ -41,11 +41,16 @@ export interface LockTiming {
   readonly naming: HolderNaming;
 }
 
+/** What a folder's lock is taken by: which folder's, through which port, what times it, and how long it's waited for. */
+export interface TakingLock {
+  readonly folder: StoreFolder;
+  readonly lock: LockPort;
+  readonly timing: LockTiming;
+  readonly lockWait: LockWait;
+}
+
 /** `holdLock`, given a `LockTiming`: slice-033a's. */
 export type HoldLockTimed = <R>(
-  port: LockPort,
-  timing: LockTiming,
-  folder: StoreFolder,
+  taking: TakingLock,
   body: (hold: LockHold) => Promise<R>,
-  lockWait: LockWait,
 ) => Promise<R>;

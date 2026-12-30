@@ -67,7 +67,7 @@ describe.each(REAL_STORES)("%s: a row's time", (kind) => {
           worked.push(Date.now());
           return { is: "hold", found: null };
         },
-        decide: (...[, at]) => Promise.resolve({ facts: null, answer: Date.parse(at) }),
+        decide: (...[, { at }]) => Promise.resolve({ facts: null, answer: Date.parse(at) }),
       });
 
       // Assert
@@ -103,7 +103,7 @@ describe.each(REAL_STORES)("%s: a row's time, where it had to wait for the lock"
         first: () => Promise.resolve(null),
         kinds: ["sliceAdded"],
         before: () => Promise.resolve({ is: "hold", found: null }),
-        decide: (...[, at]) => Promise.resolve({ facts: null, answer: Date.parse(at) }),
+        decide: (...[, { at }]) => Promise.resolve({ facts: null, answer: Date.parse(at) }),
       });
 
       // Assert

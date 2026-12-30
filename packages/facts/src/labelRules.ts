@@ -127,6 +127,13 @@ const respondedAlready = (agent: Agent, { label, labelledBecause }: Said): Shown
     `${agent} has responded already, ${labelledBecause === null ? label : `${label}: ${labelledBecause}`}; a change of mind is a new message re it`,
   );
 
+/** Who gives a label, and what it's judged by: whom the message is to, and the labels already on it, in the order written. */
+interface LabelWriter {
+  readonly agent: Agent;
+  readonly addressees: readonly Agent[];
+  readonly said: readonly Said[];
+}
+
 /**
  * `by` and `ALREADY_SAID`, before a writer writes: refused if only an addressee may give it and
  * `agent` isn't one; or if it's said already: any of its group (`once-per-agent`, R11: a change of
@@ -135,9 +142,7 @@ const respondedAlready = (agent: Agent, { label, labelledBecause }: Said): Shown
  */
 export const writerRefusal = (
   labelling: Labelling,
-  agent: Agent,
-  addressees: readonly Agent[],
-  said: readonly Said[],
+  { agent, addressees, said }: LabelWriter,
 ): LabelRefused | null => {
   const { label } = labelling;
   const rules = rulesOf(label);

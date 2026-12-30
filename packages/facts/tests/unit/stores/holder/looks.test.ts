@@ -36,7 +36,7 @@ const doneWith = (body: () => Promise<void>) => {
   };
   const naming = { notesIn: () => notes, me: () => holderAt(1) };
   const timing = { clock: steppedClock(), times: UNTOLD, naming };
-  const holding = holdLock(told, timing, FOLDER, body, TEN_SECONDS);
+  const holding = holdLock({ lock: told, timing, folder: FOLDER, lockWait: TEN_SECONDS }, body);
   return { done, holding };
 };
 
@@ -56,7 +56,7 @@ const waited = async (ms: Parameters<typeof waitOf>[0], answers: readonly (NoteF
   };
   const naming = { notesIn: () => notes, me: () => holderAt(9) };
   const timing: LockTiming = { clock, times: UNTOLD, naming };
-  const waiting = holdLock(lock.port, timing, FOLDER, ran, waitOf(ms));
+  const waiting = holdLock({ lock: lock.port, timing, folder: FOLDER, lockWait: waitOf(ms) }, ran);
   return { waiting, notes, looks };
 };
 
