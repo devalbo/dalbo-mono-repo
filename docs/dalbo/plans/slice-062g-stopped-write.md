@@ -89,6 +89,12 @@ This is one. A builder, a reviewer who isn't the builder, and somebody else for 
    | it waits for its author, in `poll`, `status` and the author's own commands alone, and only where the reading met the gap | `dalbo: cl-b's slice add, stopped at 16:21, isn't in evolu yet: cl-b's next write finishes it, or: pnpm dalbo facts copy --author cl-b`                     |
    | a read met one, under the lock                                                                                           | `dalbo: cl-b's slice add, stopped at 16:21, isn't in every store yet: the next write finishes it`                                                           |
    | a commit failed, or an undo did                                                                                          | `it's kept, and the next write puts it in sqlite too: don't run it again`, in place of today's advice                                                       |
+   - **Five more words on it,** asked by cl-rv1 (1093) and said by cl-albo1 (2513):
+     - `WRITE_FINISHED` is on stdout, as every refusal is. "On stderr" above is of the lines that let a command go on.
+     - A row is named as `facts copy` names it, by the same function, so with the start of its id: `sliceAdded slice-014 q1ZhQ92x`. The table left the id out by mistake.
+     - Its author's waiting runs are counted, and not their rows. For one, ` and 1 of its runs`.
+     - Every row of a message is named, on the one line, `slikWritten` first.
+     - A note that can't be read is named on stdout, in `STORE_PARITY`'s own words, by its path in the store's folder.
 
 10. **A command that was killed is logged, by the next one that finds what it left** (devalbo, 2026-12-29T17:09:48.164Z: "if we kill a slice add or sliks tx or anything like that, log it for later analysis"). A killed command can write nothing itself, so today it leaves nothing. Its contract is `killed.contract.ts`.
     - **What makes a report is the lock's own `holder` note, and nothing else** (cl-rv1/1049): whoever has just had a lock, a write, or a read that needed one, and finds there a note whose process is gone, files it. A write's note only adds to it, since one is left too by a write that was refused and said so. Today that note is written over, or for SQLite's lock taken away, unread: it's read first.
@@ -186,4 +192,7 @@ A note costs 9 ms, the middle of 200, by a trial on this computer at a load of 9
 - **2026-12-29:** cl-vk7 agreed 10 with three put in (913). The one before is `../reviews/design/second.sixth.md`.
 - **2026-12-29T17:40:31.718Z:** devalbo approved it, if two alike can be found afterwards. Tried by cl-albo1 on this repo's records: of 272 slices and 6,695 messages, none is there twice. Seven texts were sent more than once, each to somebody else; and two planted in a copy were both found.
 - **2026-12-29T17:45:05Z:** added as slice-062g, by devalbo's word (17:44:56.262Z: "yes... do we need it built soon?"), and queued. When it's built is ask 282.
-- **Next:** its place in the queue, then its build.
+- **2026-12-30T02:16:24.520Z:** devalbo's "yes" to starting it. Built by cl-vk7, on slice-062f's `8e638f1f`; its scenarios by cl-rv1, on a branch of their own.
+- **2026-12-30T02:44:25.920Z:** devalbo: "can't we keep the 62's with the current candidate?" So it's in the open one (cl-ops1/1509).
+- **2026-12-30:** cl-albo1's five answers on what's printed are in 9 (2513).
+- **Next:** finishing a stopped write under the lock, step 2.
