@@ -28,7 +28,7 @@ Run these four in this order: the first clears awaits that would otherwise need 
 ```sh
 pnpm codemod move --from packages/dalbo/src/facts/export/csv.ts --to packages/facts/src/basics/csv.ts
 pnpm codemod rename --file packages/facts/src/stores/store.ts --name KeptOf --to StoredRowOf
-pnpm codemod rename --file packages/facts/src/stores/store.ts --name KeptOf.author --to by
+pnpm codemod rename --file packages/facts/src/stores/store.ts --name KeptOf.author --to writtenBy
 ```
 
 `--to` is the whole new path, a folder's too, and `--from` and `--to` are given once each for every one that moves. Both do all of it or none, and like the rest only say what they'd do without `--write`.
