@@ -44,15 +44,9 @@ const NOTHING_CHANGED = message`nothing was changed: run it again`;
 const asItWas = (backup: BackupPath): Message =>
   message`nothing was lost: run it again; as it was before: ${value(backup)}`;
 
-/**
- * A step of the migration failed, named, with the backup that holds the store as it was: the next run names the backup this one leaves (slice-033, C7).
- */
-export const migrateFailed = (
-  step: MigrateStep,
-  error: Thrown,
-  backup: BackupPath | null,
-): CommandResult<never> =>
-  stepRefused(step, error, backup === null ? NOTHING_CHANGED : asItWas(backup));
+/** A step that failed before anything was changed, named. */
+export const migrateFailed = (step: MigrateStep, error: Thrown): CommandResult<never> =>
+  stepRefused(step, error, NOTHING_CHANGED);
 
 /** How far a run over every store had got: whether what it's bringing them to is kept, and the backups it has made. */
 export interface RunReached {

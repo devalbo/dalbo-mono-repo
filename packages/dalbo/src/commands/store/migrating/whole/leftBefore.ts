@@ -36,7 +36,7 @@ const byOf = (
   [older]: readonly OlderKept[],
 ): Promise<Rewriter> => {
   const stopped = own !== null && isToThis(under, own) ? own : older?.kept;
-  if (stopped === undefined) return rewriterOf(under.place, null);
+  if (stopped === undefined) return rewriterOf(under.place);
   const { runner, migration, labelsBlob } = stopped;
   return Promise.resolve({ runner, migration, labelsBlob });
 };

@@ -40,6 +40,9 @@ export interface MigratePlan {
   readonly lost: readonly LostPlan[];
 }
 
+/** What's done to the stores: those that are there, and those that are lost. */
+export type ToDo = Pick<MigratePlan, "each" | "lost">;
+
 /** A row that two stores have as two authors': one of them has gone wrong, and nothing says which. */
 export interface TwoAuthors {
   readonly row: OldRow;

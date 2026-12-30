@@ -70,23 +70,24 @@ const stoppedRun = (
     .at(-1)?.path ?? null;
 
 type InPlace = ReturnType<typeof inPlaceOf>[number];
-type Of = Pick<StoreToMigrate, "store" | "copiedBy">;
 
 /** One that was older, and is backed up; null for one that isn't. */
 const upFrom = async (
   { ctx, place, where }: UnderAll,
   { all, left: { rowsFrom }, brought, backups: made }: RunDone,
-  { store, copiedBy }: Of,
+  { store, copiedBy }: StoreToMigrate,
 ): Promise<UpFromBackup | null> => {
   const backup = made.get(store);
-  const one = inPlaceOf(all).find(({ entry }) => entry.type === store);
+  const [one] = inPlaceOf(all).flatMap(({ entry, bringUp }) =>
+    entry.type === store && bringUp !== null ? [{ entry, added: bringUp.missing }] : [],
+  );
   if (backup === undefined || one === undefined) return null;
   const of = { repo: place.repo, id: where.repo, store: one.entry.type };
   const backups = await ctx.facts.backups(where.folder, of);
   return {
     is: "brought-up",
     backup,
-    added: one.bringUp?.missing ?? [],
+    added: one.added,
     authors: copiedBy === "its-author" ? [...new Set(brought?.get(store))] : null,
     backups,
     before: stoppedRun(backups, [backup, rowsFrom?.path], one.entry),

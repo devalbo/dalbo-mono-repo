@@ -1,6 +1,5 @@
 import { shownWords } from "dalbo-brands";
 import { StoreUnreadableError } from "dalbo-store-interface";
-import type { BackupPath } from "#src/facts/layout/backup.ts";
 import { type CommandResult, succeeded } from "#src/commands/result.ts";
 import { migrateFailed } from "#src/commands/store/refusing/migrateRefusals.ts";
 
@@ -14,17 +13,13 @@ export const whoseOf = ({ store, failed }: StoreUnreadableError): Step | null =>
     ? null
     : shownWords(`${store}, for ${failed.author}`);
 
-/** What `run` gives, or `step` refused as failed, naming the author whose Evolu database it was; `backup` holds the store as it was. */
-export const tried = async <T>(
-  step: Step,
-  backup: BackupPath | null,
-  run: () => Promise<T>,
-): Promise<CommandResult<T>> => {
+/** What `run` gives, or `step` refused as failed, naming the author whose Evolu database it was. */
+export const tried = async <T>(step: Step, run: () => Promise<T>): Promise<CommandResult<T>> => {
   try {
     const done = await run();
     return succeeded(done);
   } catch (error) {
     const whose = error instanceof StoreUnreadableError ? whoseOf(error) : null;
-    return migrateFailed(whose ?? step, error, backup);
+    return migrateFailed(whose ?? step, error);
   }
 };

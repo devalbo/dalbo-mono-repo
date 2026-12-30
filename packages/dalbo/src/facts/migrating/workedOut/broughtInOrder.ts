@@ -1,6 +1,6 @@
 import type { Agent, HeldStore } from "dalbo-facts";
 import type { StoreToMigrate } from "#src/facts/layout/keeping.ts";
-import type { MigratePlan, StorePlan } from "./migratePlan.ts";
+import type { StorePlan, ToDo } from "./migratePlan.ts";
 
 /** A run of `facts migrate` done, in the one order that lets it be stopped anywhere and only run again (slice-062h, Design 3, its steps 4 to 7). */
 
@@ -79,7 +79,7 @@ const thereBrought = async (
  * command is refused and told to run this again; and what was kept goes after that.
  */
 export const broughtInOrder = async (
-  { each, lost }: Pick<MigratePlan, "each" | "lost">,
+  { each, lost }: ToDo,
   by: RunBy,
   does: RunDoes,
 ): Promise<Brought> => {

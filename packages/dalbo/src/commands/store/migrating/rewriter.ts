@@ -8,9 +8,8 @@ import type { KeptRewrite } from "#src/facts/migrating/rewriteKept.ts";
 import { REWRITES } from "#src/facts/migrating/steps.ts";
 import type { OneStore, Under } from "./under.ts";
 
-/** Who rewrites an older dalbo's rows, for which migration, its labels naming dalbo's (R8): the run that stopped's, where one did, so its rows are the same ones (slice-062b, Design 6). */
-export const rewriterOf = async (place: Place, kept: KeptRewrite | null): Promise<Rewriter> => {
-  if (kept !== null) return kept;
+/** Who rewrites an older dalbo's rows, for which migration, its labels naming dalbo's (R8): one that goes on from a run that stopped has that run's instead (slice-062b, Design 6). */
+export const rewriterOf = async (place: Place): Promise<Rewriter> => {
   const labelsBlob = await defaultLabelsBlob();
   return { runner: place.me, migration: REWRITES, labelsBlob };
 };
@@ -24,9 +23,12 @@ export const unusable = ({ file, why }: Unusable): Refused => {
   return failed("MIGRATE_FAILED", message`${found}${lineBreak()}${advice}`);
 };
 
+/** The folder that a run is over, and what it's asked by. */
+export type InAFolder = Pick<Under, "ctx" | "where">;
+
 /** What a run that stopped kept of its rewrite, null where none did. */
 export const keptIn = async (
-  { ctx, where }: Pick<Under, "ctx" | "where">,
+  { ctx, where }: InAFolder,
   { type }: OneStore,
 ): Promise<CommandResult<KeptRewrite | null>> => {
   const left = await ctx.facts.rewriteFiles.left(where.folder, type);

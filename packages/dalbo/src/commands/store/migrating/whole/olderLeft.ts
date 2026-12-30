@@ -83,7 +83,7 @@ const backupOfOne = async (
   if (!found.success) return found;
   const { data: rowsFrom } = found;
   if (rowsFrom === null) return succeeded(NO_BACKUP);
-  return tried("the backup a stopped run left", null, async () => {
+  return tried("the backup a stopped run left", async () => {
     const rows = await rowsIn(under, store, rowsFrom);
     return { rows, rowsFrom };
   });

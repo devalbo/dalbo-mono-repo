@@ -38,7 +38,7 @@ export const oldRowsIn = async (
   if (kept !== null || todo.rowsFrom === "the-file") return succeeded(null);
   const { ctx, where } = under;
   const { backupAt: at } = todo.rowsFrom;
-  const found = await tried("the backup a stopped run left", null, () =>
+  const found = await tried("the backup a stopped run left", () =>
     ctx.facts.stoppedBackup(where.folder, { ...by, at }),
   );
   return found.success && found.data === null ? rowsLost(under, todo, at) : found;

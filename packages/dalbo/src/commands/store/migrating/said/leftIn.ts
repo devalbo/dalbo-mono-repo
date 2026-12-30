@@ -1,5 +1,5 @@
 import type { FactId, HeldStore } from "dalbo-facts";
-import type { UnderAll } from "#src/commands/store/migrating/under.ts";
+import type { InAFolder } from "#src/commands/store/migrating/rewriter.ts";
 import type { NotTaken } from "#src/facts/migrating/workedOut/eachGets.ts";
 import type { LostPlan } from "#src/facts/migrating/workedOut/migratePlan.ts";
 
@@ -13,7 +13,7 @@ export interface LeftRow extends NotTaken {
 
 /** Each row that's left, asked of the notes once the run has seen to them. */
 export const leftIn = async (
-  { ctx, where }: Pick<UnderAll, "ctx" | "where">,
+  { ctx, where }: InAFolder,
   plans: readonly LostPlan[],
 ): Promise<readonly LeftRow[]> => {
   if (plans.every(({ left }) => left.length === 0)) return [];
