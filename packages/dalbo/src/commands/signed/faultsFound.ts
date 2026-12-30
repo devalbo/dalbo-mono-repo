@@ -1,6 +1,6 @@
 import { lineBreak, type Message, message } from "@optique/core/message";
 import { type ShownWords, shownWords } from "dalbo-brands";
-import type { HeldStore } from "dalbo-facts";
+import type { HeldStore, OldRow } from "dalbo-facts";
 import { z } from "zod";
 import { noteFileOf } from "#src/adapters/node/kept/unfinishedNotes.ts";
 import { type FaultFound, storesAtFault } from "#src/recording/trouble/problems.ts";
@@ -10,11 +10,11 @@ import { storeProblemSchema, type ParityGap, type StoreParityError } from "dalbo
 
 /**
  * A row as a refusal names it: its kind, its slice where it has one, and its id's start
- * (slice-003a2a, V22: a row with no slice is named by its kind and id, never `undefined`).
+ * (slice-003a2a, V22: a row with no slice is named by its kind and id, never `undefined`). An older dalbo's row is named as it was written.
  */
 export const rowWords = (
   type: ParityGap["type"],
-  fact: ParityGap["fact"],
+  fact: ParityGap["fact"] | OldRow["fields"],
   id: ParityGap["id"],
 ): ShownWords => {
   const ofSlice = OF_A_SLICE.safeParse(fact);
