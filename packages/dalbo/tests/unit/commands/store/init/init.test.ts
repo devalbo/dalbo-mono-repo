@@ -52,7 +52,8 @@ describe("dalbo init on nothing (V46)", () => {
     const fake = fakeWith(NOTHING, { answers: ["evolu"] });
 
     // Act, Assert
-    expect((await cli(fake, "init")).code).toBe(0);
+    const told = await cli(fake, "init");
+    expect(told.code).toBe(0);
     expect(fake.layout.asked).toEqual([
       {
         question: "which store should this repo keep?",

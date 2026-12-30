@@ -57,7 +57,8 @@ describe("dalbo init --store jsonl-fs or trio, at --root (Done when 6)", () => {
     expect(printed[3]).toMatch(/^dalbo: repo named dalbo-mono-repo: [\w-]{8} to jsonl-fs$/u);
 
     // Act, Assert
-    expect((await cli(fake, "slices")).code).toBe(0);
+    const told = await cli(fake, "slices");
+    expect(told.code).toBe(0);
   });
 
   it("makes the three for the trio, its parity entry naming them", async () => {
@@ -123,7 +124,8 @@ describe("dalbo init's root, read from where dalbo is run, as a shell would", ()
     const fake = fakeOn({ answers: ["jsonl-fs", "docs/record"] });
 
     // Act, Assert
-    expect((await cli(fake, "init")).code).toBe(0);
+    const told = await cli(fake, "init");
+    expect(told.code).toBe(0);
     expect(fake.layout.asked.map(({ question }) => question)).toEqual([
       "which store should this repo keep?",
       "which folder is this repo's system of record? the JSON store goes in its store/:",

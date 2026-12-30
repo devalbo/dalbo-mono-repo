@@ -74,7 +74,8 @@ describe("slice start on a purpose subslice begun already", () => {
     const fake = await withPurpose(withParent({ "slice-001.verification": PARENT_HEAD }));
 
     // Act, Assert
-    expect((await startIt(fake, {})).success).toBe(true);
+    const started = await startIt(fake, {});
+    expect(started.success).toBe(true);
     expect(fake.startsAsked.at(-1)?.made).toBe(true);
   });
 
@@ -126,7 +127,8 @@ describe("slice start on a purpose subslice, run again", () => {
     seedBoth(fake.rows, held, DEVALBO);
 
     // Act
-    const { message } = refusalOf(await startIt(fake, {}));
+    const started = await startIt(fake, {});
+    const { message } = refusalOf(started);
 
     // Assert
     expect(message).toMatch(/this run's plan's path is none, not /u);
@@ -143,7 +145,8 @@ describe("slice start on a purpose subslice: refused", () => {
     const fake = await readyToStart();
 
     // Act, Assert
-    expect(refusalOf(await startIt(fake, fields))).toEqual({
+    const started = await startIt(fake, fields);
+    expect(refusalOf(started)).toEqual({
       code: "VALUE_INVALID",
       message: `slice-001.verification is a verification subslice: it writes one part of its parent's plan, so its start takes no plan\nleave out ${option}`,
     });
@@ -154,7 +157,8 @@ describe("slice start on a purpose subslice: refused", () => {
     const fake = await withPurpose(parentAdded({}));
 
     // Act, Assert
-    expect(refusalOf(await startIt(fake, {}))).toEqual({
+    const started = await startIt(fake, {});
+    expect(refusalOf(started)).toEqual({
       code: "ONTO_INVALID",
       message:
         "slice-001, which slice-001.verification is part of, isn't started: there's no branch to start from\nstart it first: pnpm dalbo slice start slice-001 --plan-from <plan> --author devalbo",
@@ -166,7 +170,8 @@ describe("slice start on a purpose subslice: refused", () => {
     const fake = await readyToStart();
 
     // Act, Assert
-    expect(refusalOf(await startIt(fake, { onto: branchNameSchema.parse("main") }))).toEqual({
+    const started = await startIt(fake, { onto: branchNameSchema.parse("main") });
+    expect(refusalOf(started)).toEqual({
       code: "ONTO_INVALID",
       message: "slice-001.verification starts on slice-001-first, not main\nleave out --onto",
     });
@@ -186,7 +191,8 @@ describe("slice start on a purpose subslice: refused, its parent's branch or its
     await addPurpose(noBranch, {});
 
     // Act, Assert
-    expect(refusalOf(await startIt(noBranch, {}))).toMatchObject({ code: "BRANCH_NOT_FOUND" });
+    const started = await startIt(noBranch, {});
+    expect(refusalOf(started)).toMatchObject({ code: "BRANCH_NOT_FOUND" });
 
     // Arrange
     const fake = await withParent({});
@@ -203,7 +209,8 @@ describe("slice start on a purpose subslice: refused, its parent's branch or its
     });
 
     // Act, Assert
-    expect((await startIt(fake, {})).success).toBe(false);
+    const started = await startIt(fake, {});
+    expect(started.success).toBe(false);
     expect(fake.startsAsked).toEqual([]);
   });
 });

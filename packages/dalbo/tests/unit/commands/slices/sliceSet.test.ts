@@ -46,7 +46,8 @@ describe("slice set: a state only a subslice can hold", () => {
     const top = set({ slice: SLICE, state: "landed-on-parent" });
 
     // Act, Assert
-    expect(plainResult(await updateSlice(fresh.ctx, IN_REPO, WRITE, top))).toEqual(refused);
+    const moved = await updateSlice(fresh.ctx, IN_REPO, WRITE, top);
+    expect(plainResult(moved)).toEqual(refused);
 
     // Arrange
     const building = await sliceIn(SLICE, "building");
@@ -63,11 +64,13 @@ describe("slice set: refusals and the rest", () => {
     const fake = await sliceIn(SLICE, "landed-on-main");
 
     // Act, Assert
-    expect(
-      plainResult(
-        await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE, state: "planned" })),
-      ),
-    ).toEqual({
+    const moved = await updateSlice(
+      fake.ctx,
+      IN_REPO,
+      WRITE,
+      set({ slice: SLICE, state: "planned" }),
+    );
+    expect(plainResult(moved)).toEqual({
       success: false,
       error: {
         code: "SLICE_MOVE_INVALID",

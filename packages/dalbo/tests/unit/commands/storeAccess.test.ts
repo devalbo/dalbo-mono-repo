@@ -30,7 +30,8 @@ describe("storeWhereOf", () => {
     const { ctx } = inWorkspace({ storeDir: "/shared" });
 
     // Act, Assert
-    expect((await storeWhereOf(ctx, path("/repo"))).folder).toBe("/shared/0123456789ab");
+    const storeWhere = await storeWhereOf(ctx, path("/repo"));
+    expect(storeWhere.folder).toBe("/shared/0123456789ab");
   });
 
   it("takes TEST_DALBO_STORE_DIR as the folder itself, with no repo id", async () => {
@@ -113,9 +114,10 @@ describe("withStore: stores that differ", () => {
     fake.rows.evolu.clear();
 
     // Act
-    const listed = await withStore(fake.ctx, IN_REPO, WRITE, async (store) =>
-      succeeded(await store.list("sliceAdded")),
-    );
+    const listed = await withStore(fake.ctx, IN_REPO, WRITE, async (store) => {
+      const rows = await store.list("sliceAdded");
+      return succeeded(rows);
+    });
 
     // Assert
     expect(plainResult(listed)).toEqual({
@@ -142,7 +144,10 @@ describe("withStore: what it says of a gap, or of any other failure", () => {
       fake.ctx,
       IN_REPO,
       { author: null, relay: null },
-      async (store) => succeeded(await store.list("sliceAdded")),
+      async (store) => {
+        const rows = await store.list("sliceAdded");
+        return succeeded(rows);
+      },
     );
 
     // Assert
@@ -180,7 +185,10 @@ describe("withStore: one fact under two authors (cl-rp1's finding 8 on slice-002
       fake.ctx,
       IN_REPO,
       { author: null, relay: null },
-      async (store) => succeeded(await store.list("sliceAdded")),
+      async (store) => {
+        const rows = await store.list("sliceAdded");
+        return succeeded(rows);
+      },
     );
 
     // Assert

@@ -143,7 +143,8 @@ describe("facts migrate's backups, one left by a stopped run (V32)", () => {
     };
 
     // Act, Assert
-    expect((await migrated(SQLITE_OLDER, stopped)).words).toMatch(
+    const outcome = await migrated(SQLITE_OLDER, stopped);
+    expect(outcome.words).toMatch(
       new RegExp(
         `^dalbo: ${BACKUP}-sqlite-2026-12-12T08-00-00Z was left by a run that stopped: it's the store as it was before, the one to keep$`,
         "mu",
@@ -200,9 +201,8 @@ describe("facts migrate refused before it brings anything up (Design 1, as every
     const fake = fakeContext({ files: workspaceFiles(), seen: SQLITE_OLDER, store: "sqlite" });
 
     // Act, Assert
-    expect((await cli(fake, "facts", "migrate")).printed.join("\n")).toMatch(
-      /^dalbo: AUTHOR_REQUIRED: /u,
-    );
+    const told = await cli(fake, "facts", "migrate");
+    expect(told.printed.join("\n")).toMatch(/^dalbo: AUTHOR_REQUIRED: /u);
     expect([unread, unknown].map((each) => each.fake.layout.migrated)).toEqual([[], []]);
   });
 

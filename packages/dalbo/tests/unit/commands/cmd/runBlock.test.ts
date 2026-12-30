@@ -68,7 +68,8 @@ describe("a block run, a line at a time", () => {
         `line-${String(at)} stage-passed`,
       ]),
     );
-    expect((await rowsOf(fake, "runEnded"))[0]).toMatchObject({
+    const rows = await rowsOf(fake, "runEnded");
+    expect(rows[0]).toMatchObject({
       runOutcome: "every-stage-passed",
       failedAtStage: null,
     });
@@ -104,7 +105,8 @@ describe("a block stopped, or refused before it runs", () => {
     expect(fake.printedError.at(-1)).toBe(
       "dalbo: blk-2 stopped at line 1, which exited 2: dalbo slice set slice-404 --state building",
     );
-    expect((await rowsOf(fake, "runEnded"))[0]).toMatchObject({
+    const rows = await rowsOf(fake, "runEnded");
+    expect(rows[0]).toMatchObject({
       runOutcome: "failed-at-a-stage",
       failedAtStage: "line-1",
     });
@@ -161,9 +163,8 @@ describe("a block's other lines: cd and git's", () => {
     expect(ran.code).toBe(1);
     expect(ran.printed).toContain("on main");
     expect(fake.printedError).toContain("a note");
-    const git = (await rowsOf(fake, "commandRan")).filter(({ commandTyped }) =>
-      commandTyped.startsWith("git"),
-    );
+    const rows = await rowsOf(fake, "commandRan");
+    const git = rows.filter(({ commandTyped }) => commandTyped.startsWith("git"));
     expect(
       git.map(({ commandTyped, commandOutcome }) => `${commandTyped} ${commandOutcome}`),
     ).toEqual(["git status done", "git diff --quiet failed"]);
@@ -179,7 +180,8 @@ describe("a block's line that couldn't run", () => {
     await expect(cli(fake, "cmd", "blk-7", "git status")).rejects.toThrow(
       "the fake runs no processes",
     );
-    expect((await rowsOf(fake, "runEnded"))[0]).toMatchObject({
+    const rows = await rowsOf(fake, "runEnded");
+    expect(rows[0]).toMatchObject({
       runOutcome: "unable-to-run",
       failedAtStage: null,
       errorMessage: "Error: the fake runs no processes",
@@ -193,8 +195,10 @@ describe("where a block's run is kept, and when it can't be", () => {
     const fake = workspace({ testStoreDir: "/scratch/store" });
 
     // Act, Assert
-    expect((await cli(fake, "cmd", "blk-8", "echo hi")).code).toBe(0);
-    expect((await rowsOf(fake, "runStarted"))[0]?.atCommit).toBe("0".repeat(40));
+    const told = await cli(fake, "cmd", "blk-8", "echo hi");
+    expect(told.code).toBe(0);
+    const rows = await rowsOf(fake, "runStarted");
+    expect(rows[0]?.atCommit).toBe("0".repeat(40));
   });
 
   it("is refused with no author, and when its write is", async () => {
@@ -202,7 +206,8 @@ describe("where a block's run is kept, and when it can't be", () => {
     const none = fakeContext({ files: workspaceFiles() });
 
     // Act, Assert
-    expect((await cli(none, "cmd", "blk-9", "echo hi")).code).toBe(2);
+    const told = await cli(none, "cmd", "blk-9", "echo hi");
+    expect(told.code).toBe(2);
 
     // Arrange
     const failing = workspace({ failing: "sqlite" });

@@ -31,7 +31,8 @@ const sqliteRebuilt = (hash: Awaited<ReturnType<typeof reviewed>>) =>
 describe("the second run: one store rebuilt, the old one aside, the config's version last", () => {
   it("rebuilds the pair a store a run, then removes the rebuild's folder", async () => {
     // Arrange
-    const fake = rebuildFake(await oldRows());
+    const old = await oldRows();
+    const fake = rebuildFake(old);
     const hash = await reviewed(fake);
 
     // Act
@@ -69,20 +70,21 @@ describe("the second run: one store rebuilt, the old one aside, the config's ver
     expect([rebuild.made, rebuild.removed, rebuild.moved.length]).toEqual([null, 1, 4]);
 
     // Act, Assert
-    expect((await migrating(fake, "sqlite", "--reviewed", hash)).words).toBe(
-      "dalbo: sqlite: already current",
-    );
+    const done = await migrating(fake, "sqlite", "--reviewed", hash);
+    expect(done.words).toBe("dalbo: sqlite: already current");
   });
 });
 
 describe("the second run on the pair, no store named", () => {
   it("refuses --reviewed on the pair, naming each store's second run", async () => {
     // Arrange
-    const fake = rebuildFake(await oldRows());
+    const old = await oldRows();
+    const fake = rebuildFake(old);
     const hash = await reviewed(fake);
 
     // Act, Assert
-    expect((await migrating(fake, null, "--reviewed", hash)).words).toBe(
+    const done = await migrating(fake, null, "--reviewed", hash);
+    expect(done.words).toBe(
       `dalbo: STORE_REQUIRED: facts migrate brings one store up a run, and this folder's config has more than one store\n  run it for each: DALBO_STORE=sqlite pnpm dalbo facts migrate --reviewed ${hash}, then DALBO_STORE=evolu pnpm dalbo facts migrate --reviewed ${hash}`,
     );
   });
@@ -99,10 +101,12 @@ const changedOnceBuilt =
 describe("the second run refused, nothing moved", () => {
   it("refuses with no review, MIGRATE_NOT_STARTED; and a hash not new.zip's, MIGRATE_NOT_REVIEWED", async () => {
     // Arrange
-    const fake = rebuildFake(await oldRows());
+    const old = await oldRows();
+    const fake = rebuildFake(old);
 
     // Act, Assert
-    expect((await migrating(fake, "sqlite", "--reviewed", NO_HASH)).words).toBe(
+    const done = await migrating(fake, "sqlite", "--reviewed", NO_HASH);
+    expect(done.words).toBe(
       `dalbo: MIGRATE_NOT_STARTED: there's nothing reviewed to build from in ${FOLDER}\n  make the review first: pnpm dalbo facts migrate`,
     );
 
@@ -124,7 +128,8 @@ describe("the second run refused, nothing moved", () => {
     fake.layout.rebuild.old.sqlite = { ...old, slice: old.slice.slice(1) };
 
     // Act, Assert
-    expect((await migrating(fake, "sqlite", "--reviewed", hash)).words).toBe(
+    const done = await migrating(fake, "sqlite", "--reviewed", hash);
+    expect(done.words).toBe(
       `dalbo: MIGRATE_STORE_CHANGED: sqlite was written to since the review made at ${MADE_AT}: 1 rows\n  make the review again: pnpm dalbo facts migrate`,
     );
     expect(fake.layout.imported).toEqual([]);
@@ -145,7 +150,8 @@ describe("the second run refused as the new store is built", () => {
     const hash = await reviewed(fake);
 
     // Act, Assert
-    expect((await migrating(fake, "sqlite", "--reviewed", hash)).words).toMatch(
+    const done = await migrating(fake, "sqlite", "--reviewed", hash);
+    expect(done.words).toMatch(
       /^dalbo: MIGRATE_STORE_CHANGED: sqlite was written to since the review made at .*: 1 rows\n/u,
     );
     expect(fake.layout.imported).toEqual(["begun", "made sqlite", "dropped"]);
@@ -156,7 +162,8 @@ describe("the second run refused as the new store is built", () => {
 describe("the second run by an unreleased dalbo on the shared store", () => {
   it("refuses it DALBO_UNRELEASED, building nothing", async () => {
     // Arrange
-    const reviewing = rebuildFake(await oldRows());
+    const old = await oldRows();
+    const reviewing = rebuildFake(old);
     const hash = await reviewed(reviewing);
     const fake = rebuildFake(await oldRows(), "parity", {
       code: { landed: { is: "not-landed", why: "commit" } },
@@ -164,9 +171,8 @@ describe("the second run by an unreleased dalbo on the shared store", () => {
     fake.layout.rebuild.made = reviewing.layout.rebuild.made;
 
     // Act, Assert
-    expect((await migrating(fake, "sqlite", "--reviewed", hash)).words).toMatch(
-      /^dalbo: DALBO_UNRELEASED: /u,
-    );
+    const done = await migrating(fake, "sqlite", "--reviewed", hash);
+    expect(done.words).toMatch(/^dalbo: DALBO_UNRELEASED: /u);
     expect(fake.layout.imported).toEqual([]);
   });
 });
@@ -183,12 +189,14 @@ const replaceNewZip = (
 describe("the second run: the store built from new.zip refused, nothing moved", () => {
   it("refuses a store that doesn't export as new.zip, dropping it", async () => {
     // Arrange
-    const fake = rebuildFake(await oldRows());
+    const old = await oldRows();
+    const fake = rebuildFake(old);
     const hash = await reviewed(fake);
     seedBoth(fake.rows, sliceAddedFact({ sliceId: "slice-009" }), BUILDER);
 
     // Act, Assert
-    expect((await migrating(fake, "sqlite", "--reviewed", hash)).words).toBe(
+    const done = await migrating(fake, "sqlite", "--reviewed", hash);
+    expect(done.words).toBe(
       "dalbo: MIGRATE_FAILED: the store built from new.zip doesn't export as it: sqlite's sliceAdded.csv differs\n  nothing was changed: its rows aren't as dalbo writes them",
     );
     expect(fake.layout.imported.at(-1)).toBe("dropped");
@@ -196,7 +204,8 @@ describe("the second run: the store built from new.zip refused, nothing moved", 
 
   it("drops the build when a write to it fails, and says why", async () => {
     // Arrange
-    const fake = rebuildFake(await oldRows(), "parity", { failing: "sqlite" });
+    const old = await oldRows();
+    const fake = rebuildFake(old, "parity", { failing: "sqlite" });
     const hash = await reviewed(fake);
 
     // Act, Assert
@@ -208,7 +217,8 @@ describe("the second run: the store built from new.zip refused, nothing moved", 
 describe("the second run: a new.zip that can't be read", () => {
   it("refuses a new.zip that isn't a zip, or whose rows can't be read", async () => {
     // Arrange
-    const fake = rebuildFake(await oldRows());
+    const old = await oldRows();
+    const fake = rebuildFake(old);
     await reviewed(fake);
     const odd = [
       {
@@ -226,7 +236,8 @@ describe("the second run: a new.zip that can't be read", () => {
     ]) {
       replaceNewZip(fake, newZip);
       const hash = await reviewHashOf(newZip);
-      expect((await migrating(fake, "sqlite", "--reviewed", hash)).words).toMatch(
+      const done = await migrating(fake, "sqlite", "--reviewed", hash);
+      expect(done.words).toMatch(
         /^dalbo: MIGRATE_FAILED: new.zip in .*dalbo-store-migrating can't be read: .*\n {2}nothing was changed: make the review again$/u,
       );
     }

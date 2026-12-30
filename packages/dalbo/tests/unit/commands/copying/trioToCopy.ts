@@ -73,8 +73,11 @@ interface Whose {
 export const inJson = async (
   fake: Fake,
   type: "sliceAdded" | "sliceStateSet",
-): Promise<readonly Whose[]> =>
-  (await (await fake.json.open(ME)).list(type)).map(({ id, author }) => ({ id, author }));
+): Promise<readonly Whose[]> => {
+  const opened = await fake.json.open(ME);
+  const rows = await opened.list(type);
+  return rows.map(({ id, author }) => ({ id, author }));
+};
 
 export const FIRST = sliceAddedFact();
 export const SECOND = sliceAddedFact({ sliceId: "slice-002" });

@@ -39,7 +39,8 @@ describe("slice add", () => {
     });
 
     // Act, Assert
-    expect(sliceOf(await defineSlice(fake.ctx, IN_REPO, WRITE, asked()))).toBe("slice-002");
+    const added = await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    expect(sliceOf(added)).toBe("slice-002");
     expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toEqual([2, 2]);
   });
 
@@ -50,7 +51,8 @@ describe("slice add", () => {
     seedBoth(fake.rows, elsewhere, CLANKER);
 
     // Act, Assert
-    expect(sliceOf(await defineSlice(fake.ctx, IN_REPO, WRITE, asked()))).toBe("slice-008");
+    const added = await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    expect(sliceOf(added)).toBe("slice-008");
   });
 });
 
@@ -64,7 +66,8 @@ describe("slice add, its id by what's there", () => {
     seedBoth(fake.rows, otherRepo, CLANKER);
 
     // Act, Assert
-    expect(sliceOf(await defineSlice(fake.ctx, IN_REPO, WRITE, asked()))).toBe("slice-006");
+    const added = await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    expect(sliceOf(added)).toBe("slice-006");
   });
 
   it("takes a parent's next child: a letter under a number, a number under a letter", async () => {
@@ -97,9 +100,8 @@ describe("slice add: refusals", () => {
     const fake = workspace();
 
     // Act, Assert
-    expect(
-      plainResult(await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-009") }))),
-    ).toMatchObject({
+    const added = await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-009") }));
+    expect(plainResult(added)).toMatchObject({
       success: false,
       error: {
         code: "SLICE_NOT_FOUND",
@@ -116,9 +118,8 @@ describe("slice add: refusals", () => {
 
     // Act, Assert
     for (const letter of LETTERS) {
-      expect(
-        sliceOf(await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }))),
-      ).toBe(`slice-001${letter}`);
+      const added = await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }));
+      expect(sliceOf(added)).toBe(`slice-001${letter}`);
     }
     expect(
       plainResult(await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }))),
@@ -158,7 +159,8 @@ describe("slice add: --plan, taken out (slice-003a2a, implementation 1)", () => 
     const plan = planPathSchema.parse("docs/dalbo/plans/x.md");
 
     // Act, Assert
-    expect(plainResult(await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ plan })))).toEqual({
+    const added = await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ plan }));
+    expect(plainResult(added)).toEqual({
       success: false,
       error: {
         code: "VALUE_INVALID",

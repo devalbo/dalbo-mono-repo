@@ -39,7 +39,10 @@ const onTrio = (options: FakeOptions) =>
 const written = (fake: ReturnType<typeof onTrio>) =>
   writeSigned(fake.ctx, { from: IN_REPO, args: WRITE }, [FACT]);
 const listed = (fake: ReturnType<typeof onTrio>) =>
-  withStore(fake.ctx, IN_REPO, WRITE, async (store) => succeeded(await store.list("sliceAdded")));
+  withStore(fake.ctx, IN_REPO, WRITE, async (store) => {
+    const rows = await store.list("sliceAdded");
+    return succeeded(rows);
+  });
 
 /** The fact put in SQLite and Evolu, as `author`'s, and not in the JSON store. */
 const inThePair = (fake: ReturnType<typeof onTrio>, author: Agent) => {

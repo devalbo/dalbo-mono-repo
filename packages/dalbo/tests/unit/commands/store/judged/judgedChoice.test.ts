@@ -13,7 +13,8 @@ const TRIO: StoreSeen = { ...SET_UP, config: setUpAs("trio"), [JSONL_FS]: "there
 describe("DALBO_STORE, an id of the config (V20, V43)", () => {
   it("unset, opens the parity entry, or the one store", async () => {
     // Act, Assert
-    expect((await said(SET_UP)).fake.opened.map((o) => o.choice.kind)).toEqual(["sqlite", "evolu"]);
+    const outcome = await said(SET_UP);
+    expect(outcome.fake.opened.map((o) => o.choice.kind)).toEqual(["sqlite", "evolu"]);
 
     // Act
     const one = await said({ ...SET_UP, config: setUpAs("evolu"), sqlite: "absent" });

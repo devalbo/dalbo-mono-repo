@@ -40,7 +40,8 @@ describe("facts copy over the trio: what each store takes", () => {
     expect(printed).toContain(`dalbo: copied sliceAdded slice-001 ${id} to ${lacking}`);
 
     // Act, Assert
-    expect((await copy(fake)).printed.at(-1)).toBe("dalbo: nothing to copy");
+    const told = await copy(fake);
+    expect(told.printed.at(-1)).toBe("dalbo: nothing to copy");
     expect((await cli(fake, "slices")).code).toBe(0);
   });
 
@@ -51,7 +52,8 @@ describe("facts copy over the trio: what each store takes", () => {
     const id = await putIn(fake, ["sqlite"], stateSetFact(), OTHER);
 
     // Act, Assert
-    expect((await copy(fake)).printed).toEqual([
+    const told = await copy(fake);
+    expect(told.printed).toEqual([
       `dalbo: copied sliceStateSet slice-001 ${id} to jsonl-fs`,
       `dalbo: sliceStateSet slice-001 ${id} isn't in evolu, and it's cl-albo1's\n  cl-albo1 copies it: pnpm dalbo facts copy --author cl-albo1`,
     ]);
@@ -88,7 +90,8 @@ describe("facts copy over the JSON store and one other", () => {
     const theirs = await putIn(fake, [JSONL_FS], SECOND, OTHER);
 
     // Act, Assert
-    expect((await copy(fake)).printed).toEqual([
+    const told = await copy(fake);
+    expect(told.printed).toEqual([
       `dalbo: copied sliceAdded slice-002 ${theirs} to sqlite`,
       `dalbo: copied sliceAdded slice-001 ${mine} to jsonl-fs`,
     ]);
@@ -104,7 +107,8 @@ describe("facts copy over the JSON store and one other", () => {
     const theirs = await putIn(fake, ["evolu"], SECOND, OTHER);
 
     // Act, Assert
-    expect((await copy(fake)).printed).toEqual([
+    const told = await copy(fake);
+    expect(told.printed).toEqual([
       `dalbo: copied sliceAdded slice-001 ${mine} to evolu`,
       `dalbo: copied sliceAdded slice-002 ${theirs} to jsonl-fs`,
     ]);
@@ -132,7 +136,8 @@ describe("a JSON store added to the config by hand (Design 6; Done when 5)", () 
     const written = vi.spyOn(fake.json.files, "set");
 
     // Act, Assert
-    expect((await copy(fake)).printed).toEqual([
+    const told = await copy(fake);
+    expect(told.printed).toEqual([
       `dalbo: made ${STORE}, filled from the others`,
       `dalbo: copied sliceAdded slice-001 ${mine} to jsonl-fs`,
       `dalbo: copied sliceAdded slice-002 ${theirs} to jsonl-fs`,
@@ -162,7 +167,8 @@ describe("a JSON store added by hand, with no fact to fill it or a lost file bes
     const fake = trio(JUST_ADDED);
 
     // Act, Assert
-    expect((await copy(fake)).printed).toEqual([`dalbo: made ${STORE}, filled from the others`]);
+    const told = await copy(fake);
+    expect(told.printed).toEqual([`dalbo: made ${STORE}, filled from the others`]);
     expect((await cli(fake, "slices")).code).toBe(0);
   });
 
@@ -172,7 +178,8 @@ describe("a JSON store added by hand, with no fact to fill it or a lost file bes
     const id = await putIn(fake, ["evolu"], FIRST, ME);
 
     // Act, Assert
-    expect((await copy(fake)).printed).toEqual([
+    const told = await copy(fake);
+    expect(told.printed).toEqual([
       "dalbo: made dalbo-db.sqlite again, filled from the others",
       `dalbo: made ${STORE}, filled from the others`,
       `dalbo: copied sliceAdded slice-001 ${id} to sqlite`,

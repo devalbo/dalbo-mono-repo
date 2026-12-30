@@ -12,7 +12,8 @@ const FOLDER = "/home/me/.local/share/dalbo/0123456789ab";
 describe("the first run: every store read, the review made, no store changed", () => {
   it("reads the pair, writes the four files, and prints each store's second run", async () => {
     // Arrange
-    const fake = rebuildFake(await oldRows());
+    const old = await oldRows();
+    const fake = rebuildFake(old);
 
     // Act
     const { code, words } = await migrating(fake, null);
@@ -46,7 +47,8 @@ describe("the first run: every store read, the review made, no store changed", (
 describe("the first run again, a store named", () => {
   it("reads every store whatever DALBO_STORE names, and says the review before is replaced", async () => {
     // Arrange
-    const fake = rebuildFake(await oldRows(), "sqlite", { author: undefined });
+    const old = await oldRows();
+    const fake = rebuildFake(old, "sqlite", { author: undefined });
 
     // Act
     await migrating(fake, null, "--author", "devalbo");
@@ -70,10 +72,12 @@ describe("the first run, a note it can't read", () => {
   it("counts a note nothing was read in", async () => {
     // Arrange
     const unread = await stored(v1SliceUpdateFact({ note: "devalbo's own" }));
-    const fake = rebuildFake({ ...(await oldRows()), sliceUpdate: [unread] });
+    const old = await oldRows();
+    const fake = rebuildFake({ ...old, sliceUpdate: [unread] });
 
     // Act, Assert
-    expect((await migrating(fake, null)).words).toContain(": 1 note nothing was read in");
+    const done = await migrating(fake, null);
+    expect(done.words).toContain(": 1 note nothing was read in");
   });
 });
 
@@ -116,18 +120,21 @@ describe("the first run refused, nothing written", () => {
 describe("the first run refused by release, or once a store is rebuilt", () => {
   it("refuses an unreleased dalbo on the shared store, DALBO_UNRELEASED", async () => {
     // Arrange
-    const fake = rebuildFake(await oldRows(), "parity", {
+    const old = await oldRows();
+    const fake = rebuildFake(old, "parity", {
       code: { landed: { is: "not-landed", why: "commit" } },
     });
 
     // Act, Assert
-    expect((await migrating(fake, null)).words).toMatch(/^dalbo: DALBO_UNRELEASED: /u);
+    const done = await migrating(fake, null);
+    expect(done.words).toMatch(/^dalbo: DALBO_UNRELEASED: /u);
     expect(fake.layout.rebuild.made).toBeNull();
   });
 
   it("gives an older store's STORE_OLDER the first run alone", async () => {
     // Arrange
-    const fake = rebuildFake(await oldRows());
+    const old = await oldRows();
+    const fake = rebuildFake(old);
 
     // Act
     const { code, printed } = await cli(fake, "slices");
@@ -143,11 +150,13 @@ describe("the first run refused by release, or once a store is rebuilt", () => {
 describe("the first run, once a store is rebuilt", () => {
   it("refuses a first run once a store is rebuilt, MIGRATE_HALF_DONE", async () => {
     // Arrange
-    const fake = rebuildFake(await oldRows());
+    const old = await oldRows();
+    const fake = rebuildFake(old);
     const hash = await reviewed(fake);
 
     // Act, Assert
-    expect((await migrating(fake, "sqlite", "--reviewed", hash)).code).toBe(0);
+    const done = await migrating(fake, "sqlite", "--reviewed", hash);
+    expect(done.code).toBe(0);
 
     // Act
     const { code, words } = await migrating(fake, null);

@@ -125,7 +125,8 @@ describe("slice start run again: the held start the run's own, or SLICE_STARTED 
     }
 
     // Act, Assert
-    expect((await refused(fake))?.message).toContain("this run's author is devalbo, not none");
+    const refusal = await refused(fake);
+    expect(refusal?.message).toContain("this run's author is devalbo, not none");
   });
 });
 
@@ -192,7 +193,8 @@ describe("slice start run again over a held start with no plan, as dalbo doesn't
     seedBoth(fake.rows, held, DEVALBO);
 
     // Act, Assert
-    expect((await refused(fake))?.message).toBe(
+    const refusal = await refused(fake);
+    expect(refusal?.message).toBe(
       `slice-001 started already, at 2026-12-05T23:00:01.000Z, with no plan on ${BRANCH}\nthis run's plan's path is docs/dalbo/plans/${BRANCH}.md, not none\n${ADVICE}`,
     );
   });
@@ -241,7 +243,8 @@ describe("slice start run again: its branch there already (B6)", () => {
     for (const [key, row] of first.rows.evolu) fake.rows.evolu.set(key, row);
 
     // Act, Assert
-    expect((await startSlice(fake.ctx, IN_REPO, WRITE, start())).success).toBe(true);
+    const started = await startSlice(fake.ctx, IN_REPO, WRITE, start());
+    expect(started.success).toBe(true);
     expect(fake.startsAsked).toMatchObject([{ branch: BRANCH, made: true }]);
   });
 });

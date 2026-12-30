@@ -48,9 +48,8 @@ describe("slice start, a store refusing its second fact, keeps none of them", ()
     const fake = starting({ failAtFact: 2, failTimes: 1 });
 
     // Act, Assert
-    expect(await refusedStart(fake)).toEqual(
-      nothingWritten(shownWords("sqlite didn't take them (disk full)")),
-    );
+    const refusal = await refusedStart(fake);
+    expect(refusal).toEqual(nothingWritten(shownWords("sqlite didn't take them (disk full)")));
     expect([typesIn(fake.rows.sqlite), typesIn(fake.rows.evolu)]).toStrictEqual([
       ["sliceAdded"],
       ["sliceAdded"],
@@ -70,7 +69,8 @@ describe("slice start, a store refusing its second fact, keeps none of them", ()
     const fake = starting({ failAtFact: 2, store: "sqlite" });
 
     // Act, Assert
-    expect(await refusedStart(fake)).toEqual(nothingWritten(shownWords("disk full")));
+    const refusal = await refusedStart(fake);
+    expect(refusal).toEqual(nothingWritten(shownWords("disk full")));
     expect(typesIn(fake.rows.sqlite)).toEqual(["sliceAdded"]);
   });
 
@@ -79,7 +79,8 @@ describe("slice start, a store refusing its second fact, keeps none of them", ()
     const fake = starting({ failAtFact: 2, failing: "evolu", store: "evolu" });
 
     // Act, Assert
-    expect(await refusedStart(fake)).toEqual(nothingWritten(shownWords("disk full")));
+    const refusal = await refusedStart(fake);
+    expect(refusal).toEqual(nothingWritten(shownWords("disk full")));
     expect(typesIn(fake.rows.evolu)).toEqual(["sliceAdded"]);
   });
 });
@@ -90,9 +91,8 @@ describe("slice start, Evolu refusing in the pair, under the hold (slice-003a1, 
     const fake = starting({ failAtFact: 2, failing: "evolu" });
 
     // Act, Assert
-    expect(await refusedStart(fake)).toEqual(
-      nothingWritten(shownWords("evolu didn't take them (disk full)")),
-    );
+    const refusal = await refusedStart(fake);
+    expect(refusal).toEqual(nothingWritten(shownWords("evolu didn't take them (disk full)")));
     expect(typesIn(fake.rows.sqlite)).toEqual(["sliceAdded"]);
     expect(typesIn(fake.rows.evolu)).toEqual(["sliceAdded"]);
   });

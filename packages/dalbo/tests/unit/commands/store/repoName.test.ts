@@ -62,7 +62,8 @@ describe("the config's repo (V38)", () => {
   it("renamed, has the name it has now once a store is rebuilt", async () => {
     // Arrange
     const seen = { ...versionOneSeen("sqlite"), config: olderFor(RENAMED).config };
-    const fake = rebuildFake(await oldRows(), "sqlite", { seen });
+    const old = await oldRows();
+    const fake = rebuildFake(old, "sqlite", { seen });
 
     // Act
     const { code, words } = await migrating(fake, null, "--reviewed", await reviewed(fake));

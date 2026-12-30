@@ -191,7 +191,8 @@ describe("facts migrate refuses the JSON store before it's read", () => {
 
   it("refuses it missing as any command does, and names a run for each store, its own too (slice-030)", async () => {
     // Act, Assert
-    expect((await migrated({ ...TRIO, [JSONL_FS]: "absent" }, JSON_ALONE)).words).toMatch(
+    const outcome = await migrated({ ...TRIO, [JSONL_FS]: "absent" }, JSON_ALONE);
+    expect(outcome.words).toMatch(
       /^dalbo: STORE_MISSING: store isn't in .*, and dalbo-store.json says it was made/u,
     );
     expect((await migrated(TRIO, {})).words).toMatch(

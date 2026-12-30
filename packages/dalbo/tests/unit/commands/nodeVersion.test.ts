@@ -79,7 +79,8 @@ describe("node version, an older one", () => {
       ],
     });
     expect(old.opened).toEqual([]);
-    expect((await cli(old, "help")).code).toBe(0);
+    const told = await cli(old, "help");
+    expect(told.code).toBe(0);
   });
 });
 

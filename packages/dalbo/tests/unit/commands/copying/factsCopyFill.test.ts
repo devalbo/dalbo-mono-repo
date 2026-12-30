@@ -165,14 +165,14 @@ describe("no store left to fill from (Design 1's words, no backup yet)", () => {
 
     // Act, Assert
     expect((await copied(gone)).words).toBe(none);
-    expect((await slicesOn(gone)).words).toBe(none);
+    const slices = await slicesOn(gone);
+    expect(slices.words).toBe(none);
   });
 
   it("says so for a config of one store, its store lost", async () => {
     // Act, Assert
-    expect((await slicesOn({ ...ONE, sqlite: "absent" })).words).toMatch(
-      /\n {2}there's no backup\n/u,
-    );
+    const slices = await slicesOn({ ...ONE, sqlite: "absent" });
+    expect(slices.words).toMatch(/\n {2}there's no backup\n/u);
   });
 });
 
@@ -192,8 +192,7 @@ describe("STORE_UNREADABLE's words (Design 1)", () => {
 
   it("with one store: there's nothing to fill it from, and no backup", async () => {
     // Act, Assert
-    expect((await slicesOn({ ...ONE, list: UNREADABLE })).words).toMatch(
-      /\n {2}there's no backup\n {2}or start with an empty store/u,
-    );
+    const slices = await slicesOn({ ...ONE, list: UNREADABLE });
+    expect(slices.words).toMatch(/\n {2}there's no backup\n {2}or start with an empty store/u);
   });
 });

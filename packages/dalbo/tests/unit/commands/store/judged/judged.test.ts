@@ -56,7 +56,8 @@ describe("each store judged, and only those opened (V3, V44; Done when 9)", () =
 
     // Act, Assert
     expect((await saidWith(seen, { store: "sqlite" })).code).toBe(0);
-    expect((await said(seen)).words).toMatch(
+    const outcome = await said(seen);
+    expect(outcome.words).toMatch(
       /STORE_MISSING: dalbo-db-evolu isn't in .*, and dalbo-store.json says it was made\n {2}its secrets went with it, and no backup has them\n {2}or fill it from the others under new secrets, what a relay holds under the old ones lost: pnpm dalbo facts copy/u,
     );
   });
@@ -65,9 +66,8 @@ describe("each store judged, and only those opened (V3, V44; Done when 9)", () =
 describe("a store judged past use", () => {
   it("refuses a store diverged, unlisted or unreadable", async () => {
     // Act, Assert
-    expect((await said({ ...SET_UP, list: listOf([...VERSION_1, DRAFT]) })).words).toMatch(
-      /STORE_DIVERGED: .*its migration 20261213000000_draft/u,
-    );
+    const outcome = await said({ ...SET_UP, list: listOf([...VERSION_1, DRAFT]) });
+    expect(outcome.words).toMatch(/STORE_DIVERGED: .*its migration 20261213000000_draft/u);
     expect((await said({ ...SET_UP, config: setUpAs("sqlite") })).words).toMatch(
       /STORE_UNLISTED: dalbo-db-evolu is in .*, and dalbo-store.json doesn't name it/u,
     );
@@ -90,7 +90,8 @@ describe("a config that isn't this dalbo's to read (Design 1)", () => {
     const other = readConfig(JSON.stringify(configOf("parity")));
 
     // Act, Assert
-    expect((await said({ ...SET_UP, config: other })).words).toMatch(
+    const outcome = await said({ ...SET_UP, config: other });
+    expect(outcome.words).toMatch(
       /STORE_WRONG_REPO: .*is dalbo-mono-repo's \(a5e9d7879587\), and this repo's id is 0123456789ab/u,
     );
     expect((await said({ ...SET_UP, config: readConfig("{") })).words).toMatch(
@@ -124,7 +125,8 @@ describe("a config and the stores beside it, judged (Design 1)", () => {
     const evolu = { ...SET_UP, config: setUpAs("evolu") };
 
     // Act, Assert
-    expect((await said(evolu)).words).toMatch(
+    const outcome = await said(evolu);
+    expect(outcome.words).toMatch(
       /STORE_UNLISTED: dalbo-db.sqlite is in .*, and dalbo-store.json doesn't name it/u,
     );
   });

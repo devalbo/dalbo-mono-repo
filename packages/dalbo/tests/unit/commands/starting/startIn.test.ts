@@ -51,11 +51,13 @@ describe("a start by hand and by --in", () => {
   ])("end the same, from %s", async (_from, given) => {
     // Arrange
     const files = { "/repo/plans/new.md": PLAN };
-    const [hand, into] = [await world({ files }), await world({ files })];
+    const hand = await world({ files });
+    const into = await world({ files });
 
     // Act
     ok(await byHand(hand, given));
-    ok(await byIn(into, given));
+    const by = await byIn(into, given);
+    ok(by);
 
     // Assert
     expect(endOf(into)).toEqual(endOf(hand));
@@ -69,11 +71,13 @@ describe("a start by hand and by --in", () => {
   it("end the same for a part, from its parent's branch, its own made already or not", async () => {
     // Arrange
     for (const made of [false, true]) {
-      const [hand, into] = [await partIn(made), await partIn(made)];
+      const hand = await partIn(made);
+      const into = await partIn(made);
 
       // Act
       ok(await purposeByHand(hand, PART, BRANCH));
-      ok(await purposeIn(into, PART));
+      const purpose = await purposeIn(into, PART);
+      ok(purpose);
 
       // Assert
       expect(endOf(into)).toEqual(endOf(hand));
@@ -84,9 +88,11 @@ describe("a start by hand and by --in", () => {
 describe("the two ways compared", () => {
   it("is seen to differ, by a step left out and by a row changed", async () => {
     // Arrange
-    const [hand, into] = [await world(), await world()];
+    const hand = await world();
+    const into = await world();
     ok(await byHand(hand));
-    ok(await byIn(into));
+    const by = await byIn(into);
+    ok(by);
 
     // Act
     const end = endOf(into);
@@ -111,8 +117,11 @@ describe("a start by --in, stopped and run again as typed", () => {
     ["unmark-folder", ["git", "worktree", "unlock"], [grown]],
   ])("ends the same, stopped at %s, main moved on or not", async (at, words, since) => {
     // Arrange
-    const [whole, still, moved] = [await world(), await world(), await world()];
-    ok(await byIn(whole));
+    const whole = await world();
+    const still = await world();
+    const moved = await world();
+    const by = await byIn(whole);
+    ok(by);
     still.git.failAt(...words);
     moved.git.failAt(...words);
 
@@ -153,7 +162,8 @@ describe("a start by --in, gone on with", () => {
   it("finishes one started by hand that isn't being built yet, and leaves one that is", async () => {
     // Arrange
     const at = await world();
-    ok(await startSlice(at.ctx, IN_REPO, WRITE, START));
+    const started = await startSlice(at.ctx, IN_REPO, WRITE, START);
+    ok(started);
 
     // Act
     const finished = await byIn(at);

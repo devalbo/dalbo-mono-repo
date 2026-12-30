@@ -61,11 +61,14 @@ describe("facts export", () => {
       repo: { id: "0123456789ab", name: "dalbo-mono-repo" },
       version: fake.ctx.facts.known.at(-1),
       files: await Promise.all(
-        FACT_TYPES.map(async (type) => ({
-          name: `${type}.csv`,
-          rows: 0,
-          sha256: await sha256Of(text(kinds[`${type}.csv`])),
-        })),
+        FACT_TYPES.map(async (type) => {
+          const hash = await sha256Of(text(kinds[`${type}.csv`]));
+          return {
+            name: `${type}.csv`,
+            rows: 0,
+            sha256: hash,
+          };
+        }),
       ),
     });
   });

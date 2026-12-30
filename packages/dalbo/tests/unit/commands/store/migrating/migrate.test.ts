@@ -42,9 +42,8 @@ describe("facts migrate, one store a run (Design 2; devalbo: one store at a time
 
   it("refuses a folder not set up, saying init, and one diverged or missing as any command is", async () => {
     // Act, Assert
-    expect((await migrated(NOTHING, { store: "sqlite" })).words).toMatch(
-      /^dalbo: STORE_NOT_SET_UP/u,
-    );
+    const outcome = await migrated(NOTHING, { store: "sqlite" });
+    expect(outcome.words).toMatch(/^dalbo: STORE_NOT_SET_UP/u);
 
     // Arrange
     const missing: StoreSeen = { ...SQLITE_OLDER, sqlite: "absent" };
@@ -126,9 +125,8 @@ describe("facts migrate, another dalbo at the store (Design 2)", () => {
 
   it("is refused, STORE_LOCKED, with the lock held past the wait", async () => {
     // Act, Assert
-    expect((await migrated(EVOLU_OLDER, { store: "evolu", locked: true })).words).toMatch(
-      /^dalbo: STORE_LOCKED/u,
-    );
+    const outcome = await migrated(EVOLU_OLDER, { store: "evolu", locked: true });
+    expect(outcome.words).toMatch(/^dalbo: STORE_LOCKED/u);
   });
 });
 

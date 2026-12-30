@@ -129,15 +129,14 @@ describe("slice set: refused", () => {
     const fake = workspace();
 
     // Act, Assert
-    expect(plainResult(await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE })))).toEqual(
-      {
-        success: false,
-        error: {
-          code: "NOTHING_TO_SET",
-          message: "nothing to set\ngive --state or --owner, with --note if there's more to say",
-        },
+    const moved = await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE }));
+    expect(plainResult(moved)).toEqual({
+      success: false,
+      error: {
+        code: "NOTHING_TO_SET",
+        message: "nothing to set\ngive --state or --owner, with --note if there's more to say",
       },
-    );
+    });
 
     // Arrange
     const alone = set({ slice: SLICE, note: note("just this") });

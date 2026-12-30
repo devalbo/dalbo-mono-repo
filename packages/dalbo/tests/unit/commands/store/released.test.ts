@@ -75,7 +75,8 @@ describe("an unreleased dalbo never migrates the shared store (V36)", () => {
     expect([byCommit.landedAsked, byCommit.migrated]).toEqual([["/repo/packages/dalbo"], []]);
 
     // Act, Assert
-    expect((await ran(OLDER, BY_CHANGES, MIGRATE)).words).toMatch(
+    const outcome = await ran(OLDER, BY_CHANGES, MIGRATE);
+    expect(outcome.words).toMatch(
       /^dalbo: DALBO_UNRELEASED: this dalbo isn't released: it has changes not committed in packages\/facts$/mu,
     );
     expect((await ran(OLDER, "fails", MIGRATE)).words).toMatch(
@@ -134,7 +135,8 @@ describe("a released dalbo, another folder, and a store that isn't older (V36)",
 
   it("migrates the shared store released, and not from a source in no checkout (slice-045b)", async () => {
     // Act, Assert
-    expect((await ran(OLDER, { is: "landed" }, MIGRATE)).migrated.at(-1)).toBe("brought up sqlite");
+    const outcome = await ran(OLDER, { is: "landed" }, MIGRATE);
+    expect(outcome.migrated.at(-1)).toBe("brought up sqlite");
 
     // Act
     const nowhere = await ran(OLDER, { is: "not-a-checkout" }, MIGRATE);

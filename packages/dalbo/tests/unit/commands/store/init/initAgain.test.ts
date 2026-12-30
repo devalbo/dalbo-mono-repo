@@ -106,9 +106,8 @@ describe("dalbo init naming the repo (slice-003a2a, V30, G7)", () => {
     expect(namesIn(fake).toSorted()).toEqual(["dalbo-mono-repo", "renamed"]);
 
     // Act, Assert
-    expect((await cli(fake, "init", "--store", "sqlite")).printed.at(-1)).toBe(
-      "dalbo: nothing changed",
-    );
+    const told = await cli(fake, "init", "--store", "sqlite");
+    expect(told.printed.at(-1)).toBe("dalbo: nothing changed");
   });
 });
 
@@ -214,8 +213,7 @@ describe("dalbo init's refusals, as any command's (V46)", () => {
     const fake = fakeContext({ files: workspaceFiles(), seen: NOTHING });
 
     // Act, Assert
-    expect((await cli(fake, "init", "--store", "sqlite")).printed.join("\n")).toMatch(
-      /AUTHOR_REQUIRED/u,
-    );
+    const told = await cli(fake, "init", "--store", "sqlite");
+    expect(told.printed.join("\n")).toMatch(/AUTHOR_REQUIRED/u);
   });
 });
