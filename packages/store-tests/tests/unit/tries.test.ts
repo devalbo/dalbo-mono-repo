@@ -75,7 +75,7 @@ const rowsThere = () =>
     .toSorted((one, other) => one.of.localeCompare(other.of));
 
 /** The first try's row is called by its store alone. */
-const titleOf = ({ keptIn, words }: ReturnType<typeof rowsThere>[number]) =>
+const titleOf = ({ keptIn, words }: Readonly<Record<"keptIn" | "words", StepWord>>): StepWord =>
   words === "1" ? keptIn : `${keptIn}, tries ${words}`;
 
 describe("the rows of each store in an outline that's tried more often", () => {
