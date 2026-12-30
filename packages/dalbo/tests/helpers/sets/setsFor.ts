@@ -31,6 +31,8 @@ const TABLE: Readonly<Record<StoreSetup, Row>> = {
   "with-json": andAlone("jsonl-fs"),
   "folder-lock": andAlone("evolu", "jsonl-fs"),
   "without-json": same("sqlite", "evolu"),
+  // About a store that version 1 made, and it had no JSON store: so never where that's the only one.
+  "not-json-alone": andAlone("sqlite", "evolu"),
   single: same("sqlite", "evolu", "jsonl-fs"),
   "sqlite-only": same("sqlite"),
   "evolu-only": same("evolu"),

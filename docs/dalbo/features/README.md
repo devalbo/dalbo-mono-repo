@@ -109,6 +109,7 @@ times over, by `pnpm stress` and each daily.
   | `with-sqlite`, `with-evolu`, `with-json` | all together          | that store's, and all together    |
   | `folder-lock`                            | all together          | Evolu's, JSON's, and all together |
   | `without-json`                           | SQLite's and Evolu's  | the same                          |
+  | `not-json-alone`: a store version 1 made | all together          | SQLite's, Evolu's, all together   |
   | `single`                                 | each store's alone    | the same                          |
   | `sqlite-only`, `evolu-only`, `json-only` | that store's          | the same                          |
   | `all-together`                           | all together          | the same                          |

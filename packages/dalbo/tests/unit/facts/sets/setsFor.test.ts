@@ -14,6 +14,7 @@ const TABLE: readonly (readonly [StoreSetup, readonly StoreSet[], readonly Store
   ["with-json", ["all-together"], ["jsonl-fs", "all-together"]],
   ["folder-lock", ["all-together"], ["evolu", "jsonl-fs", "all-together"]],
   ["without-json", ["sqlite", "evolu"], ["sqlite", "evolu"]],
+  ["not-json-alone", ["all-together"], ["sqlite", "evolu", "all-together"]],
   ["single", ["sqlite", "evolu", "jsonl-fs"], ["sqlite", "evolu", "jsonl-fs"]],
   ["sqlite-only", ["sqlite"], ["sqlite"]],
   ["evolu-only", ["evolu"], ["evolu"]],
