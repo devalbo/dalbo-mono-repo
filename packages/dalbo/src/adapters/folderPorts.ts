@@ -30,7 +30,8 @@ import type {
   StillCurrent,
 } from "dalbo-store-interface";
 import type { StoreConfig } from "#src/facts/layout/config.ts";
-import type { PagesKeeping, PagesStore } from "#src/facts/layout/keeping.ts";
+import type { PagesKeeping, PagesStore, StoreToMigrate } from "#src/facts/layout/keeping.ts";
+import type { MigrateFile } from "#src/facts/migrating/migrateKept.ts";
 import type { RewriteFiles } from "#src/facts/migrating/rewriteKept.ts";
 import type { Stopped } from "#src/facts/migrating/stoppedBackup.ts";
 import type { Filling, Importing, JsonMade } from "#src/facts/layout/make.ts";
@@ -110,6 +111,15 @@ export interface FolderPorts {
    * rows rewritten before its config's claim is moved (slice-012c, Design 7, A and R8).
    */
   readonly jsonIn: (folder: StoreFolder, root: JsonRoot, held: LockHold) => PagesKeeping;
+  /** Each store the folder holds as `facts migrate` goes over it, whatever its version (slice-062h, Design 3). */
+  readonly storesToMigrate: (asked: MigrateAsked) => readonly StoreToMigrate[];
+  /** What a run of `facts migrate` brings them all to, kept while it's done (slice-062h, Design 3). */
+  readonly migrateFile: MigrateFile;
+}
+
+/** The stores a folder holds, in the config's order, where the JSON store's files are, and the hold of the folder's lock. */
+export interface MigrateAsked extends Pick<JudgedStore, "folder" | "holds" | "jsonRoot"> {
+  readonly held: LockHold;
 }
 
 /**

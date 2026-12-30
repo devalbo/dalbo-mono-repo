@@ -36,6 +36,7 @@ import { FEATURE_FLAGS } from "#src/workspace/sections/featureFlags.ts";
 import { nodeConfigFiles } from "#src/adapters/node/configFiles.ts";
 import { evoluKeepingsBy } from "#src/adapters/node/kept/evoluIn.ts";
 import { relayCopiedWithin } from "#src/adapters/node/kept/relayCopied.ts";
+import { wholeRunBy } from "#src/adapters/node/migrating/storesToMigrate.ts";
 import { rewriteFilesFor } from "#src/adapters/node/migrating/rewriteFiles.ts";
 import { takersOver } from "#src/adapters/node/storeTakers.ts";
 import { timingOf } from "#src/recording/usage/timingOf.ts";
@@ -105,6 +106,12 @@ const jsonAt = (
     { root, held },
   )(folder);
 };
+
+/** The JSON store looked after under a hold: nothing else can have moved it on. */
+const jsonInBy =
+  (given: JsonGiven): Facts["jsonIn"] =>
+  (folder, root, held) =>
+    jsonAt({ folder, root }, { held, stillCurrent: () => Promise.resolve() }, given);
 
 /** The JSON store opened at the root the judged config names. */
 const openJson = (
@@ -198,8 +205,7 @@ export const factsOver = (asGiven: FactsTimed): FactsApart => {
     isThere: isThereIn,
     importing: importingInto,
     backups: backupsOf,
-    jsonIn: (folder, root, held) =>
-      jsonAt({ folder, root }, { held, stillCurrent: () => Promise.resolve() }, given),
+    ...wholeRunBy({ ...making, jsonIn: jsonInBy(given) }, known),
     writeConfig,
     openSqlite: openSqliteOver(lockWait, timing),
     openJson: openTheJson,

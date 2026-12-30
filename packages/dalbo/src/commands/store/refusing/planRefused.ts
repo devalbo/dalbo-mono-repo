@@ -8,7 +8,7 @@ import {
   type Refused,
   succeeded,
 } from "#src/commands/result.ts";
-import { firstOfThem, oldRowWords } from "#src/commands/store/migrating/filledWords.ts";
+import { firstOfThem, oldRowWords } from "#src/commands/store/migrating/whole/filledWords.ts";
 import type { NotTaken } from "#src/facts/migrating/workedOut/eachGets.ts";
 import type { NoPlan, StorePlan, TwoAuthors } from "#src/facts/migrating/workedOut/migratePlan.ts";
 import { storeProblemSchema } from "dalbo-store-interface";

@@ -1,16 +1,12 @@
-import {
-  type HeldStore,
-  type JsonRoot,
-  jsonRootSchema,
-  JSONL_FS,
-  type StoreFolder,
-} from "dalbo-facts";
+import { type JsonRoot, jsonRootSchema, JSONL_FS } from "dalbo-facts";
+import type { FolderPorts, MigrateAsked } from "#src/adapters/folderPorts.ts";
 import type {
   EvoluKeepings,
   ListKeepingIn,
   PagesKeeping,
   StoreToMigrate,
 } from "#src/facts/layout/keeping.ts";
+import { migrateFileFor } from "./migrateFile.ts";
 import { checkedLinesIn, checkedRowsIn, withColumnsLeft } from "#src/facts/migrating/readOld.ts";
 
 /** Each store of a folder as `facts migrate` goes over it, whatever its version (slice-062h, Design 3), so that the run never asks which it is. */
@@ -20,13 +16,6 @@ interface Migrating extends Pick<EvoluKeepings, "olderEvoluIn"> {
   readonly sqliteIn: ListKeepingIn;
   /** The JSON store at that root, under the hold the run has. */
   readonly jsonAt: (root: JsonRoot) => PagesKeeping;
-}
-
-/** The stores there are, in the config's order, and where the JSON store's files are; null where there's none. */
-interface Holds {
-  readonly folder: StoreFolder;
-  readonly holds: readonly HeldStore[];
-  readonly jsonRoot: JsonRoot | null;
 }
 
 const jsonToMigrate = (root: JsonRoot, jsonAt: Migrating["jsonAt"]): StoreToMigrate => {
@@ -40,7 +29,7 @@ const jsonToMigrate = (root: JsonRoot, jsonAt: Migrating["jsonAt"]): StoreToMigr
 };
 
 export const storesToMigrate = (
-  { folder, holds, jsonRoot }: Holds,
+  { folder, holds, jsonRoot }: Omit<MigrateAsked, "held">,
   { sqliteIn, olderEvoluIn, jsonAt }: Migrating,
 ): readonly StoreToMigrate[] =>
   holds.map((store) => {
@@ -54,3 +43,14 @@ export const storesToMigrate = (
       rowsFound: () => checkedRowsIn(keeping),
     };
   });
+
+/** What a run over every store is given: the JSON store at its root, the stores, and the file that says what they're brought to. */
+export const wholeRunBy = (
+  { jsonIn, ...by }: Omit<Migrating, "jsonAt"> & Pick<FolderPorts, "jsonIn">,
+  known: Parameters<typeof migrateFileFor>[0],
+): Pick<FolderPorts, "jsonIn" | "storesToMigrate" | "migrateFile"> => ({
+  jsonIn,
+  storesToMigrate: ({ held, ...asked }) =>
+    storesToMigrate(asked, { ...by, jsonAt: (root) => jsonIn(asked.folder, root, held) }),
+  migrateFile: migrateFileFor(known),
+});

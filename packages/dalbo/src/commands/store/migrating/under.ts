@@ -44,6 +44,9 @@ export interface MigrateSaid {
 /** A store that's brought up in place, backed up first: SQLite's or Evolu's. */
 export type OneStore = Extract<StoreEntry, { readonly type: "sqlite" | "evolu" }>;
 
+/** A store of the folder's, each kept by itself: any entry but the one that puts them together. */
+export type HeldEntry = Exclude<StoreEntry, { readonly type: "parity" }>;
+
 /** What every run is given: who, where, the folder as seen, its config, and the store named. */
 export interface Under {
   readonly ctx: Context;

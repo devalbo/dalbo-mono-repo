@@ -21,12 +21,7 @@ const over = <T>(
   const facts = realFacts();
   const jsonRoot = jsonRootSchema.parse(join(folder, "records"));
   return facts.holdingLock(folder, (hold) =>
-    run(
-      storesToMigrate(
-        { folder, holds: HOLDS, jsonRoot },
-        { ...MAKING, jsonAt: (root) => facts.jsonIn(folder, root, hold) },
-      ),
-    ),
+    run(facts.storesToMigrate({ folder, holds: HOLDS, jsonRoot, held: hold })),
   );
 };
 const named = (stores: readonly StoreToMigrate[], name: (typeof HOLDS)[number]) =>

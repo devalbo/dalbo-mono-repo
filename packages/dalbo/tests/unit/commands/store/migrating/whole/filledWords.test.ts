@@ -1,7 +1,7 @@
 import { heldStoreSchema, type OldRow } from "dalbo-facts";
 import { rawRowOf } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
-import { filledWords } from "#src/commands/store/migrating/filledWords.ts";
+import { filledWords } from "#src/commands/store/migrating/whole/filledWords.ts";
 import { oldIdOf, VK7 } from "#tests/helpers/older/oldMessages.ts";
 
 /** What's said of the rows a store lacked (slice-062h, Design 9). */
