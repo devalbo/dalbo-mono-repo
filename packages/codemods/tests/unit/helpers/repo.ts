@@ -46,6 +46,7 @@ export const madeRepo = (files: readonly Written[], dirty: readonly RepoPath[]):
     },
     files: () => Promise.resolve(all.map(([path]) => repoPathSchema.parse(path))),
     keeps: (path) => Promise.resolve(all.some(([each]) => each === path)),
+    alone: (run) => run(),
     format: (paths) => {
       formatted.push(paths);
       return Promise.resolve();

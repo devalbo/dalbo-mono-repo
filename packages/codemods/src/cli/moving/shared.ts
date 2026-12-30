@@ -12,11 +12,18 @@ const WHERE: Readonly<Record<Mention["in"], Text>> = {
   string: "in a string",
   key: "a key of an object with no type written, whose value may be lost",
   "by-place": "a path worked out from where the file is",
+  "own-index":
+    "from its own package's index, which gives this file in turn: take it from the file that has it",
   comment: "in a comment",
   text: "in its text",
 };
 /** What compiles as it's left, and may mean something else. */
-const COMPILES: ReadonlySet<Mention["in"]> = new Set<Mention["in"]>(["string", "key", "by-place"]);
+const COMPILES: ReadonlySet<Mention["in"]> = new Set<Mention["in"]>([
+  "string",
+  "key",
+  "by-place",
+  "own-index",
+]);
 
 const mentionSaid = ({ file, line, in: where }: Mention): ShownWords =>
   shownWords(`  ${file}:${line}: ${WHERE[where]}`);

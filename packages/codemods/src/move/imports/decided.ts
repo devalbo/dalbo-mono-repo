@@ -3,11 +3,13 @@ import type { CodeName } from "#src/codemod.contract.ts";
 import type { Among } from "#src/move/among.ts";
 import { type ModuleName, moduleNameSchema, type PackageAt } from "#src/move/packages/packageAt.ts";
 import type { Text } from "#src/sweeps/code.ts";
+import type { Edit } from "#src/sweeps/edits.ts";
 import { type Entry, entryFor } from "./entry.ts";
-import type { Import, Why } from "./given.ts";
+import { type Import, reworded, type Why } from "./given.ts";
+import { fromFiles, isIndex } from "./ownIndex.ts";
 import { reachedFrom, wayTo, wordsFor } from "./reached.ts";
 
-/** What becomes of one import once everything's moved: its new words, and what a package must have for it; or why it can't be (slice-064b, Designs 4 to 7). */
+/** What becomes of one import once everything's moved: how it's written, and what a package must have for it; or why it can't be (slice-064b, Designs 4 to 7). */
 
 /** A package that has to depend on another. */
 export interface Need {
@@ -34,8 +36,10 @@ export interface Give {
 
 export interface Decided {
   readonly import: Import;
-  /** Its new words; null where they stay. */
-  readonly words: Text | null;
+  /** How it's written now; null where it stays. */
+  readonly edit: Edit | null;
+  /** Whether it comes to be of its own package's index, and the file that has a name can't be told. */
+  readonly ownIndex: boolean;
   readonly needs: readonly Need[];
   readonly gives: readonly Give[];
   /** What it reaches back to; null where it doesn't. */
@@ -63,7 +67,8 @@ const decided = (
   made: Partial<Omit<Decided, "import">>,
 ): Decided => ({
   import: each,
-  words: null,
+  edit: null,
+  ownIndex: false,
   needs: [],
   gives: [],
   reaches: null,
@@ -93,17 +98,18 @@ const oursAs = ({ folder, manifest: { name } }: PackageAt): Wanted => ({
 const throughEntry = (ends: Ends, { was, file }: Goal, by: PackageAt): Decided => {
   const { entry, isItself, words } = entryFor(by, file);
   const needs = needOf(ends, oursAs(by));
-  if (isItself) return decided(ends, { words, needs });
+  const edit = reworded(ends.each, words);
+  if (isItself) return decided(ends, { edit, needs });
   if (entry === null) return decided(ends, { cant: "in-tests-or-bin" });
   const { taken } = ends.each;
   if (taken.is === "not-names") return decided(ends, { cant: taken.why });
-  const { names } = taken;
+  const names = taken.names.map(({ name }) => name);
   const { inCode } = ends;
-  return decided(ends, { words, needs, gives: [{ by, entry, file, was, names, inCode }] });
+  return decided(ends, { edit, needs, gives: [{ by, entry, file, was, names, inCode }] });
 };
 
 const rewritten = (ends: Ends, words: Text): Decided =>
-  decided(ends, { words: words === ends.each.words ? null : words });
+  decided(ends, { edit: reworded(ends.each, words) });
 
 /** One between two packages: what's moved is had through an entry, and what stays behind can't be. */
 const acrossTo = (ends: Ends, goal: Goal, home: PackageAt): Decided =>
@@ -118,11 +124,21 @@ const byPath = (ends: Ends, goal: Goal): Decided => {
   return home === now ? rewritten(ends, wordsFor(at, file, home)) : acrossTo(ends, goal, home);
 };
 
-/** An import of one of our packages by its name. One that's come to live there takes it by its path, and one that's left it reaches back. */
-const byEntry = (ends: Ends, goal: Goal): Decided => {
+/** One that's come to live in the package it's of. A test keeps the package's name, as `boundaries/entry-exported-in-tests` has it, and no index gives a test. */
+const cameHome = (ends: Ends, goal: Goal, home: PackageAt, among: Among): Decided => {
+  const { each, at } = ends;
+  if (at.startsWith(`${home.folder}/tests/`)) return decided(ends, {});
+  return isIndex(among.sources.get(goal.was))
+    ? decided(ends, fromFiles({ each, at, home, index: goal.file }, among))
+    : byPath(ends, goal);
+};
+
+/** An import of one of our packages by its name. One that's left it reaches back. */
+const byEntry = (ends: Ends, goal: Goal, among: Among): Decided => {
   const { home } = goal;
   if (ends.was === ends.now || home === undefined) return decided(ends, {});
-  return home === ends.now || home === ends.was ? byPath(ends, goal) : byName(ends, oursAs(home));
+  if (home === ends.now) return cameHome(ends, goal, home, among);
+  return home === ends.was ? byPath(ends, goal) : byName(ends, oursAs(home));
 };
 
 export const decidedOf = (each: Import, among: Among): Decided => {
@@ -141,7 +157,7 @@ export const decidedOf = (each: Import, among: Among): Decided => {
     case "package":
       return byName(ends, { on: reached.name, ours: false });
     case "entry":
-      return byEntry(ends, goalOf(reached.file));
+      return byEntry(ends, goalOf(reached.file), among);
     case "path":
       return byPath(ends, goalOf(reached.file));
   }

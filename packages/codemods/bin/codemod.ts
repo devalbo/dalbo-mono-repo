@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { filePathSchema } from "dalbo-facts";
 import { folderPathSchema, type RepoPath, repoPathSchema } from "dalbo-limits";
 import { codemodCommand } from "#src/cli/command.ts";
+import { aloneIn } from "#src/run/alone.ts";
 import { folder } from "./versions.ts";
 
 /** `pnpm codemod <name> --under <folder> [--write]` (slice-064a, src/cli/), and `move` and `rename` (slice-064b). */
@@ -41,6 +42,7 @@ try {
     format,
     files: allFiles,
     keeps,
+    alone: aloneIn(ROOT),
   });
   const say = exit === 0 ? console.log : console.error;
   for (const line of lines) say(line);

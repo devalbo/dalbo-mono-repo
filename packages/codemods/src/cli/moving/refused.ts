@@ -89,6 +89,20 @@ const noSuchPackage = ({ to }: Of<"no-such-package">): readonly ShownWords[] => 
   shownWords(`codemod: ${to} is in no package: make the package first, by hand`),
 ];
 
+const anotherRunning = ({ note, running }: Of<"another-is-running">): readonly ShownWords[] =>
+  running
+    ? [
+        shownWords("codemod: nothing's changed, since another move or rename is running here"),
+        shownWords(`run this again once it's ended: ${note} has its process's number`),
+      ]
+    : [
+        shownWords(
+          `codemod: nothing's changed, since a move or rename here was stopped before it ended: its note is ${note}`,
+        ),
+        shownWords("first have git put back what it changed, and take away by hand what it made"),
+        shownWords("then take the note away, and run this again"),
+      ];
+
 const ownSaid = (refusal: Exclude<OwnRefused, Of<"a-schemas-key">>): readonly ShownWords[] => {
   switch (refusal.refused) {
     case "no-such-name":
@@ -105,6 +119,8 @@ const ownSaid = (refusal: Exclude<OwnRefused, Of<"a-schemas-key">>): readonly Sh
       return cantBeGiven(refusal);
     case "is-an-entry":
       return isAnEntry(refusal);
+    case "another-is-running":
+      return anotherRunning(refusal);
   }
 };
 

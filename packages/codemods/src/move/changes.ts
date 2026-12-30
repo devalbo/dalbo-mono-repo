@@ -24,15 +24,13 @@ const withWords = (text: Text, decided: readonly Decided[]): Text =>
   pieceWith(
     text,
     { from: 0, to: text.length },
-    decided.flatMap(({ import: { piece }, words }) =>
-      words === null ? [] : [{ ...piece, text: JSON.stringify(words) }],
-    ),
+    decided.flatMap(({ edit }) => (edit === null ? [] : [edit])),
   );
 
 /** What's rewritten in the code: imports, and what an entry gives now. */
 const codeWritten = ({ decided, given }: Worked, { sources }: Among): readonly Written[] => {
   const changing = Map.groupBy(
-    decided.filter(({ words }) => words !== null),
+    decided.filter(({ edit }) => edit !== null),
     (each) => each.import.file,
   );
   const giving = Map.groupBy(given, ({ entry }) => entry.file);

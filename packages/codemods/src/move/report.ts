@@ -30,13 +30,18 @@ const placedBy =
 
 const changedIn = ({ decided }: Worked, placeOf: PlaceOf): MovingReport["changed"] => {
   const files = decided
-    .filter(({ words }) => words !== null)
+    .filter(({ edit }) => edit !== null)
     .map(({ import: { file } }) => placeOf(file));
   return [...Map.groupBy(files, (file) => file)].map(([file, each]) => ({
     file,
     places: placeCountSchema.parse(each.length),
   }));
 };
+
+const ofOwnIndex = ({ decided }: Worked): MovingReport["mentions"] =>
+  decided
+    .filter(({ ownIndex }) => ownIndex)
+    .map(({ import: { file, line } }) => ({ file, line, in: "own-index" }));
 
 export const reportFor = async (
   asked: Asked,
@@ -52,6 +57,9 @@ export const reportFor = async (
     packages: changes.packages.map(({ told }) => told),
     rows: changes.lists.flatMap(({ rows }) => rows),
     rules: rulesLeft(among),
-    mentions: mentions.map((each) => ({ ...each, file: placeOf(each.file) })),
+    mentions: [...ofOwnIndex(worked), ...mentions].map((each) => ({
+      ...each,
+      file: placeOf(each.file),
+    })),
   };
 };

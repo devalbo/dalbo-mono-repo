@@ -42,9 +42,10 @@ pnpm codemod rename --file packages/facts/src/stores/store.ts --name KeptOf.auth
 
 - `move` lists an old path in a string or a comment, a line that works a path out by `import.meta`, and each folder or pattern of a config or a rule that covers the old place and not the new one, or the other way.
 - It can't see a path that's put together, as `join("src", "facts")`, nor that a test reads every file of a folder one has left. So run the tests of each package it changed, as well as the types.
+- An import that comes to be of its own package's index is written as the file that has each name, since the index gives that file in turn. Where that can't be told, as for `* as`, it's listed. A test keeps the package's name.
 - Two imports of one package that come of it are left as two.
 
-**A run that's stopped partway is put back by git,** and what it made at a new path is taken away by hand; run again before that, it's refused, and names the files. Two runs at once aren't kept apart: one of them ends 2, and `git status` says what's there.
+**A run that's stopped partway is put back by git,** and what it made at a new path is taken away by hand; run again before that, it's refused, and names the files. **One `move` or `rename` with `--write` runs at a time in a checkout:** a second is refused, and changes nothing. It's by a note, `node_modules/.codemod-running`; a run that was killed leaves it, and the next says so, and what to do.
 
 ## `codemods.json`, at the root
 
