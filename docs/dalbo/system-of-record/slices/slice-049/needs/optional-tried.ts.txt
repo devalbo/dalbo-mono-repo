@@ -1,0 +1,17 @@
+// In memory: the parts of Context that may be left out must be given, as undefined where there's none. What stops compiling?
+import { createRequire } from "node:module";
+const root = "/Users/ajb/Projects/devalbo.com/dalbo-mono-repo";
+const { Project } = createRequire(`${root}/packages/codemods/package.json`)("ts-morph");
+const project = new Project({ tsConfigFilePath: `${root}/packages/dalbo/tsconfig.json` });
+const names = new Set(["recording", "inRun", "trouble", "troubleReports", "storeFault"]);
+const ctx = project.getSourceFileOrThrow(`${root}/packages/dalbo/src/adapters/ports.ts`).getInterfaceOrThrow("Context");
+const all = [ctx, ...ctx.getBaseDeclarations()];
+const done: string[] = [];
+for (const i of all) for (const p of i.getProperties?.() ?? []) if (p.hasQuestionToken()) {
+  const t = p.getTypeNodeOrThrow().getText(); done.push(`${i.getName()}.${p.getName()}${names.has(p.getName()) ? "" : " (not in the five)"}`);
+  p.setHasQuestionToken(false); p.setType(`${t.includes("=>") ? `(${t})` : t} | undefined`);
+}
+console.log("changed:", done.join(", "));
+const ds = project.getPreEmitDiagnostics().filter((d: any) => d.getCategory() === 1);
+const at = ds.map((d: any) => `${d.getSourceFile()?.getFilePath().split("/packages/")[1]}:${d.getLineNumber()}`);
+console.log(ds.length, "errors, in", new Set(at.map((a: string) => a.split(":")[0])).size, "files\n  " + at.slice(0, 20).join("\n  "));

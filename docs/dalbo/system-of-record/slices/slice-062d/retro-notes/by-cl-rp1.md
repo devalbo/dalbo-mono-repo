@@ -26,6 +26,8 @@ Template: retro-note, version 6, 2026-12-29T18:39Z. I read its plan, and built i
 
 - **2026-12-29, `main` merged in:** one clash, in a list of exports, which cl-ops1 had named. It crossed with the sign-off, which came some minutes after for the head before, so there's one more read for cl-vk7. Would have been saved by asking for the merge before the review, or after the sign-off, and never beside it.
 
+- **The merge plan, 2026-12-29:** the order suited it, first of the two. It said which list would clash, and it did. Merged once.
+
 ## My own mistakes
 
 | What I did                                                                                                                   | Who caught it, and when           | What it cost                    | What would have prevented it                                                                                |
@@ -45,8 +47,8 @@ Each of `test-tags`' new faults, and the test of who needs a store, passed on th
 
 ## Once it's landed
 
-- **Went well:**
-- **Didn't:**
-- **Differently:**
+- **Went well:** the one suite for every store found a real fault before it was handed off, SQLite's file made by two at once. The review came in halves, so the first two mends were under way while the rest was read.
+- **Didn't:** I planted the faults at the end, and four scenarios that let one by had been written well before.
+- **Differently:** plant a fault for each scenario as its steps are written, and merge `main` in before the review is asked for.
 
-Done: not yet.
+Done: 2026-12-29T21:34Z.

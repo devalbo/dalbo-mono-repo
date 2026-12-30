@@ -1,0 +1,21 @@
+# python3 -I ports-by-part.py <commit> <groupings.py.txt> <ports-used.txt>: each of dalbo's outside things, by the parts whose files use it, the parts as proposal.py.txt has them.
+import sys, collections, io, contextlib
+src = open(sys.argv[2]).read(); head = src.split("for name, rules in", 1)[0]
+with contextlib.redirect_stdout(io.StringIO()): exec(head)
+prop = open(sys.argv[2].replace("groupings", "proposal")).read(); s = prop.index("UNDER ="); e = prop.index('exec("for name')
+exec(prop[s:e])
+used = collections.defaultdict(lambda: collections.defaultdict(set)); at = {}
+for l in open(sys.argv[3]):
+    k = l.rstrip("\n").split("\t")
+    if k[0] == "AT": at[k[1]] = k[2]; used[k[1]]
+    if k[0] == "USE":
+        f = k[2]; name = next((x for x in (f, "packages/dalbo/src/" + f, "src/" + f) if x in txt), f)
+        part = first(NEW, name if name in txt else f)
+        if not f.startswith("adapters/"): used[k[1]][part].add(f)
+one = many = none = 0
+for m in used:
+    parts = {a: len(b) for a, b in used[m].items() if a != "program"}
+    kind = "none" if not parts else "one" if len(parts) == 1 else "many"
+    one += kind == "one"; many += kind == "many"; none += kind == "none"
+    print(f"{kind:5}{m:28}{at.get(m,''):52}", ", ".join(f"{a} {b}" for a, b in sorted(parts.items(), key=lambda x: -x[1])))
+print("one part:", one, "| more:", many, "| none but the program:", none)

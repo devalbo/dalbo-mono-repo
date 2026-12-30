@@ -1,0 +1,40 @@
+pnpm codemod move --from packages/dalbo/src/facts/parity --to packages/dalbo/src/facts/layout/parity --write
+moved 6 files
+  packages/dalbo/src/facts/parity/bodyError.ts to packages/dalbo/src/facts/layout/parity/bodyError.ts
+  packages/dalbo/src/facts/parity/gaps.ts to packages/dalbo/src/facts/layout/parity/gaps.ts
+  packages/dalbo/src/facts/parity/looks.ts to packages/dalbo/src/facts/layout/parity/looks.ts
+  packages/dalbo/src/facts/parity/says.ts to packages/dalbo/src/facts/layout/parity/says.ts
+  packages/dalbo/src/facts/parity/shortReads.ts to packages/dalbo/src/facts/layout/parity/shortReads.ts
+  packages/dalbo/src/facts/parity/writes.ts to packages/dalbo/src/facts/layout/parity/writes.ts
+changed 32 places in 24 files
+  packages/dalbo/shared-test/saidAs.ts: 1
+  packages/dalbo/shared-test/slicesLacking.ts: 1
+  packages/dalbo/src/commands/storeAccess.ts: 3
+  packages/dalbo/src/facts/devParityStore.ts: 5
+  packages/dalbo/src/recording/run.ts: 1
+  packages/dalbo/tests/property/parityLooks.test.ts: 1
+  packages/dalbo/src/commands/signed/faultsFound.ts: 1
+  packages/dalbo/src/commands/signed/storeRefusals.ts: 1
+  packages/dalbo/src/commands/store/refusals.ts: 1
+  packages/dalbo/tests/helpers/across/partsInMemory.ts: 1
+  packages/dalbo/src/commands/store/refusing/listRefused.ts: 1
+  packages/dalbo/src/commands/store/refusing/rebuildRefusals.ts: 1
+  packages/dalbo/src/recording/trouble/watch/watching.ts: 1
+  packages/dalbo/tests/integration/pairs/parity/listsAtOnce.test.ts: 1
+  packages/dalbo/tests/integration/pairs/parity/looks.test.ts: 1
+  packages/dalbo/tests/unit/commands/signed/refusedRows.test.ts: 1
+  packages/dalbo/tests/unit/facts/parity/bodyError.test.ts: 1
+  packages/dalbo/tests/unit/facts/parity/gaps.test.ts: 1
+  packages/dalbo/tests/unit/facts/parity/looks.test.ts: 1
+  packages/dalbo/tests/unit/facts/parity/opened.ts: 1
+  packages/dalbo/tests/unit/facts/parity/says.test.ts: 1
+  packages/dalbo/tests/unit/facts/parity/shortReads.test.ts: 3
+  packages/dalbo/tests/unit/facts/parity/trio.test.ts: 1
+  packages/dalbo/tests/unit/facts/parity/undoes.test.ts: 1
+rows of approved lists that went too: each is new to lists-held, so devalbo's to approve:
+  naked-types.approved.json: packages/dalbo/src/facts/parity/bodyError.ts is packages/dalbo/src/facts/layout/parity/bodyError.ts, at 1
+left as they are, and all compiles, so look at each of these:
+  packages/dalbo/tests/unit/commands/signed/errorsMet.test.ts:18: in a string
+left as they are, in words:
+  packages/dalbo/README.md:691: in its text
+  packages/dalbo/README.md:811: in its text

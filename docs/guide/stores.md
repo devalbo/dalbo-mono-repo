@@ -130,8 +130,9 @@ The same for every command (slice-033):
   any store. A SQLite file that's past its config was left by a `facts migrate` that stopped, and the next one takes its old
   rows from the backup that run made.
 - **Held past the wait, `STORE_LOCKED`,** whichever lock it was, the store folder's or SQLite's: exit 2, run it again.
-  A write refused so is in no store; a command that wrote and then lists can meet it after its write. On SQLite alone or the pair, only SQLite's own lock is taken; with a JSON store, or Evolu alone, the
-  folder's.
+  A write refused so is in no store; a command that wrote and then lists can meet it after its write. On SQLite alone, only SQLite's own lock is taken; with a JSON store, or Evolu alone, the
+  folder's. SQLite with Evolu takes the folder's first and then SQLite's (slice-062f, from its landing; SQLite's alone till then), so any set of stores
+  waits for any other.
 - **One that's refused says who had it,** by a note the holder leaves beside the lock (slice-033d1): the clanker and its command,
   or how many dalbos there were and the longest. It's a note and never the lock, `<the lock's file>.holder.json`, taken away before
   the lock's let go. One that left none, as a dalbo from before it, is said to be one.
@@ -167,6 +168,12 @@ The same for every command (slice-033):
 A store that's wrong is **restarted, never patched**: moved aside, and refilled from another store
 (`dalbo facts copy`, slice-002a2), never fixed with facts written by hand.
 
+**A write that was stopped between two stores is finished by the next one, and you're told** (slice-062g, from its landing). If it
+was your own command that was stopped, look at what's there before you run it again. Each write leaves a note in `unfinished/`, in the
+store's folder, before any store has it, and takes it away once every store has. Whoever writes next finds one that's left, gives each
+store what it lacks, and says so. Where Evolu lacks another author's row, it waits for that author's next write. A write that no
+store had is nothing to finish, and nothing's said. A note that can't be read is named by `STORE_PARITY`, and then it's `facts copy`.
+
 **Each author's Evolu database has a platform of its own in the process,** so one that's spoilt ends no other
 (slice-033d2). **`facts copy` fills its stores one after another:** where one won't take what it lacks, it says which had
 theirs, and running it again goes on from there.
@@ -181,6 +188,39 @@ of a store to one zip, a CSV a kind, the same bytes from any store; `dalbo facts
 builds a new store from it, in a folder holding none, each author's rows written as theirs, and
 keeps it only when it exports as the zip. The rows go back as they were, each with its id and its
 author; Evolu's own row times, and every secret, are new.
+
+## A store from before 2026-12-14
+
+A store last written by a dalbo from before slice-003a2, which came to `main` on 2026-12-14 at 05:49 UTC, has rows of another shape, version 1. A dalbo with slice-062h in it can't bring one up, and says `STORE_TOO_OLD`. The dalbo at commit `fb5da3f1d1239750d10ac333ed9410150c78fbe6` can, and any later one goes on from there.
+
+1. **Copy the store's folder somewhere safe,** the whole of it. The refusal names it.
+2. **Get that dalbo,** in a folder of its own beside the main checkout, from the main checkout:
+
+   ```sh
+   git worktree add --detach ../dalbo-mono-repo-older fb5da3f1d1239750d10ac333ed9410150c78fbe6
+   cd ../dalbo-mono-repo-older
+   pnpm install
+   ```
+
+3. **Have it make the review.** It changes no store, and prints where the review is and its hash:
+
+   ```sh
+   node packages/dalbo/bin/dalbo.ts facts migrate --author <you>
+   ```
+
+4. **Read the review.** It has each old row beside what it becomes, and each note that nothing was read in; those stay whole on their rows.
+5. **Rebuild each store from it, one a run,** by the commands it printed, with `node packages/dalbo/bin/dalbo.ts` in place of `pnpm dalbo`:
+
+   ```sh
+   DALBO_STORE=sqlite node packages/dalbo/bin/dalbo.ts facts migrate --reviewed <hash> --author <you>
+   DALBO_STORE=evolu node packages/dalbo/bin/dalbo.ts facts migrate --reviewed <hash> --author <you>
+   ```
+
+   Each says where the old store was put aside. The last says `the migration is done`.
+
+6. **Go on with today's dalbo:** `pnpm dalbo facts migrate --author <you>`, if it says that the store is older, and then as ever. The older one's folder can go once you've looked at your slices.
+
+Done once by hand, by cl-rv1, 2026-12-30, on a throwaway store of SQLite and Evolu made by the dalbo of `9cd6459c8db2bb4ec1594ae98e2e70a9cf26f12c`: four rows, all there after, and today's dalbo read them and added a fifth. **Not tried:** step 2's worktree, since the older dalbo was copied out of git for it, and a store that isn't a throwaway one.
 
 ## Trying something on the shared store's facts
 

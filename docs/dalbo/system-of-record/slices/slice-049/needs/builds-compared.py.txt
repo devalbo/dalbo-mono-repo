@@ -1,0 +1,33 @@
+# By cl-rv1, 2026-12-30: which changes a comparison of two builds shows. Throwaway; the paths are this computer's. The changes are below, and changes.py has only them.
+import subprocess,os,re,filecmp,shutil
+W="/Users/ajb/Projects/devalbo.com/dalbo-mono-repo-rv1-047d"; T="/private/tmp/claude-501/s/973098486321/scratchpad/t049d"
+D=W+"/packages/dalbo/"
+code='import {bundled} from "%spackages/dalbo/bin/building/bundled.ts"; await bundled(process.argv[1]);'%(W+"/")
+def build(n):
+    out=f"{T}/{n}"
+    r=subprocess.run(["node","--input-type=module","-e",code,out],cwd=D,capture_output=True,text=True)
+    if r.returncode: print(n,"BUILD FAILED",r.stderr[-400:]); return None
+    return {re.sub(r"-[\w-]{8}\.mjs$",".mjs",f)+("#"+str(i) if False else ""):re.sub(r"(-)[\w-]{8}(\.mjs)",r"\1H\2",open(f"{out}/{f}").read()) for i,f in enumerate(sorted(os.listdir(out))) if f.endswith(".mjs")}
+def diff(a,b):
+    A="\n".join(sorted(a.values())).split("\n"); B="\n".join(sorted(b.values())).split("\n")
+    import difflib; return [l for l in difflib.unified_diff(A,B,n=0,lineterm="") if l[:1] in "+-" and l[:3] not in("+++","---")]
+base=build("base"); again=build("again"); print("same source twice:",len(diff(base,again)))
+def change(name,f,a,b):
+    p=D+f; was=open(p).read(); assert was.count(a)>=1,(name,was.count(a))
+    try:
+        open(p,"w").write(was.replace(a,b,1)); got=build(name)
+    finally: open(p,"w").write(was)
+    if got: d=diff(base,got); print(f"{name}: {len(d)} lines differ"); [print("    ",l[:130]) for l in d[:6]]
+import sys
+exec(open(T+"/changes.py").read())
+
+# --- changes.py
+# import re
+# L="src/sliks/label.ts"; s=open(D+L).read()
+# change("type only: ctx: Context narrowed",L,"ctx: Context",'ctx: Pick<Context, "now" | "facts">')
+# change("import { type Context } made import type","src/cli/factsCli.ts","import { type Context } from","import type { Context } from")
+# change("a parameter renamed only","src/sliks/marks.ts","shown: readonly FactId[],\n): CommandError","shownNow: readonly FactId[],\n): CommandError") if False else None
+# change("an unused parameter added","src/sliks/marks.ts","  shown: readonly FactId[],\n","  shown: readonly FactId[],\n  _more?: number,\n")
+# change("a number that runs","src/sliks/marks.ts","shown.length === 1","shown.length === 2")
+# change("a file no build has","bin/dev.ts","import ","import \"node:os\";\nimport ")
+# change("a comment only","src/sliks/marks.ts","/** The seen marks a poll","/** Seen marks a poll")

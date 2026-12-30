@@ -211,6 +211,8 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
   - [slice-048a](slices/slice-048a/slice.md): branches in flight tried on each other too; dropped; cl-albo1
 - [slice-049](slices/slice-049/slice.md): a top level that registers and routes every command, what they do in libraries under it (item 328); no state; no owner
   - [slice-049a](slices/slice-049a/slice.md): every refusal of messages is held by a scenario, word for word; landed-on-main; no owner
+  - [slice-049b](slices/slice-049b/slice.md): messages has its own edge: one folder, one way in, usable from anywhere in dalbo, its refusals as data; no state; no owner
+  - [slice-049c](slices/slice-049c/slice.md): what dalbo's parts use of each other is counted, and only goes down; no state; no owner
 - [slice-050](slices/slice-050/slice.md): asks and skeins: a question kept with all that was said, and where it stands (item 312); no state; no owner
   - [slice-050a](slices/slice-050a/slice.md): dalbo view questions reads each ask's mark, and never guesses from its words; no state; no owner
   - [slice-050b](slices/slice-050b/slice.md): skeins: a question's back-and-forth kept together (item 25); no state; no owner
@@ -238,9 +240,9 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
   - [slice-057d](slices/slice-057d/slice.md): the shared folder's package is cleaned of all but what a script clears; landed-on-main; no owner
   - [slice-057e](slices/slice-057e/slice.md): the facts and brands packages are cleaned of all but what a script clears; landed-on-main; no owner
   - [slice-057f](slices/slice-057f/slice.md): the three stores' packages are cleaned of all but what a script clears; no state; no owner
-  - [slice-057g](slices/slice-057g/slice.md): the codemods are run over every package but dalbo's; no state; no owner
-  - [slice-057h](slices/slice-057h/slice.md): the codemods are run over dalbo's unit tests; no state; no owner
-  - [slice-057i](slices/slice-057i/slice.md): the codemods are run over dalbo's source and its other tests; no state; no owner
+  - [slice-057g](slices/slice-057g/slice.md): the codemods are run over every package but dalbo's; building; no owner
+  - [slice-057h](slices/slice-057h/slice.md): the codemods are run over dalbo's unit tests; building; no owner
+  - [slice-057i](slices/slice-057i/slice.md): the codemods are run over dalbo's source and its other tests; building; no owner
   - [slice-057j](slices/slice-057j/slice.md): dalbo's stress tests are cleaned of all but what a script clears; landed-on-main; no owner
   - [slice-057k](slices/slice-057k/slice.md): dalbo's test helpers in folders are cleaned of all but what a script clears; no state; no owner
   - [slice-057l](slices/slice-057l/slice.md): dalbo's test helpers outside folders are cleaned of all but what a script clears; no state; no owner
@@ -260,16 +262,17 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
   - [slice-062c](slices/slice-062c/slice.md): all of the JSON store's code is behind an interface to a store; landed-on-main; no owner
   - [slice-062d](slices/slice-062d/slice.md): what every store owes is one scenario outline, run on each through the interface; landed-on-main; no owner
   - [slice-062e](slices/slice-062e/slice.md): no ordinary command, page, message or setting knows which store it has, and a check holds it; building; no owner
-  - [slice-062f](slices/slice-062f/slice.md): the combined store is a package of its own, made, brought up and copied as any store, and finishes a write that was killed; no state; no owner
-  - [slice-062g](slices/slice-062g/slice.md): a write that was killed between two stores is finished by the next one, a repeated slice add or sliks tx is stopped once, and killed commands are logged; no state; no owner
-  - [slice-062h](slices/slice-062h/slice.md): facts migrate brings every store up in one run, which can be stopped and run again, and leaves no store lacking a row another has; no state; no owner
+  - [slice-062f](slices/slice-062f/slice.md): the combined store is a package of its own, made, brought up and copied as any store, and finishes a write that was killed; building; no owner
+  - [slice-062g](slices/slice-062g/slice.md): a write that was killed between two stores is finished by the next one, a repeated slice add or sliks tx is stopped once, and killed commands are logged; building; no owner
+  - [slice-062h](slices/slice-062h/slice.md): facts migrate brings every store up in one run, which can be stopped and run again, and leaves no store lacking a row another has; building; no owner
   - [slice-062i](slices/slice-062i/slice.md): init takes the stores by their own names, in any order, in place of trio and parity; no state; no owner
 - [slice-063](slices/slice-063/slice.md): a check holds each part of dalbo to the packages it may use; landed-on-main; no owner
 - [slice-064](slices/slice-064/slice.md): renames, moves and clean-ups across the code are made by a command; no state; no owner
   - [slice-064a](slices/slice-064a/slice.md): clean-ups across the code are made by a command; landed-on-main; no owner
-  - [slice-064b](slices/slice-064b/slice.md): renames and moves across the code are made by a command; no state; no owner
+  - [slice-064b](slices/slice-064b/slice.md): renames and moves across the code are made by a command; building; no owner
 - [slice-065](slices/slice-065/slice.md): no file reaches into the inside of another folder, and a new one that does fails; dropped; no owner
 - [slice-066](slices/slice-066/slice.md): version control is asked through an interface, and git is behind it; building; no owner
+  - [slice-066a](slices/slice-066a/slice.md): the checks ask version control through the same interface, and a list's row that nobody approved is refused; building; no owner
 - [slice-067](slices/slice-067/slice.md): one migration adds the rows for check runs, a slice's parents, paused slices and clankers' queues; no state; no owner
 - [slice-068](slices/slice-068/slice.md): a hand-off's checklist is run by one command, which says what's missing; no state; no owner
 - [slice-069](slices/slice-069/slice.md): builders can run StrykerJS on what they changed; no state; no owner
@@ -280,3 +283,4 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
 - [slice-073](slices/slice-073/slice.md): spike: the parts of what dalbo keeps and what's expected of each, then whether fossil could be the centre of its stores, version control and records (item 407); no state; no owner
 - [slice-074](slices/slice-074/slice.md): spike: one tool, for any repo, that checks documents and the diagrams in them: what a program can find, and what takes a reader (item 411); no state; no owner
 - [slice-075](slices/slice-075/slice.md): spike, after slice-042d: the clankers at work watched as a game, moving between slices, workers and desks, live and replayed (item 419); no state; no owner
+- [slice-076](slices/slice-076/slice.md): spike: what dalbo decides by and what it only reasons over, told apart, and whether each wants a store of its own; no state; no owner

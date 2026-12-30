@@ -1,0 +1,15 @@
+# Of the last 60 landings on main, which would have let messages' scenarios be taken from the cache, or the rest's: by what each run is kept by. Reads git alone.
+import subprocess
+def git(*a): return subprocess.run(["git", "--no-pager", *a], capture_output=True, text=True, check=True).stdout
+heads = git("log", "--first-parent", "--format=%H", "-61", "main").split()
+MSG = ("sliks", "label", "inbox", "poll", "status")
+def is_msg_feature(f): return f.startswith("docs/dalbo/features/") and f.rsplit("/", 1)[1].startswith(MSG)
+def source(f): return (f.startswith("packages/") and "/src/" in f) or f.startswith(("packages/dalbo/bin/", "packages/dalbo/schemas/", "packages/dalbo/defaults/", "packages/dalbo/tests/helpers/", "packages/dalbo/tests/integration/steps/")) or f in ("pnpm-lock.yaml", ".nvmrc") or f.endswith("/package.json")
+OUT = ("packages/lint/", "packages/limits/", "packages/codemods/", "packages/vitest-preset/", "packages/store-tests/")
+n = {"both run": 0, "neither run": 0, "messages' alone run": 0, "the rest's alone run": 0}
+for new, old in zip(heads, heads[1:]):
+    files = [f for f in git("diff", "--name-only", old, new).split("\n") if f]
+    if any(source(f) and not f.startswith(OUT) for f in files): n["both run"] += 1; continue
+    m = any(is_msg_feature(f) for f in files); r = any(f.startswith("docs/dalbo/features/") and not is_msg_feature(f) for f in files)
+    n["both run" if m and r else "messages' alone run" if m else "the rest's alone run" if r else "neither run"] += 1
+print(len(heads) - 1, "changes on main:", n)

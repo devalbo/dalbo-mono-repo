@@ -157,8 +157,8 @@ Put in the day's page as it lands.
 
 **The slices landed:**
 
-- **slice-062d, what every store owes is one scenario outline, run on each** ([landing](../dalbo/system-of-record/slices/slice-062d/landing.md)): merged at `787f957e`, and landed with the next.
-- **slice-041, a test of what isn't built yet is let by, until it passes** ([landing](../dalbo/system-of-record/slices/slice-062d/landing.md)): merged at `52581b40`.
+- **slice-062d, what every store owes is one scenario outline, run on each** ([landing](landing.md)): merged at `787f957e`, and landed with the next.
+- **slice-041, a test of what isn't built yet is let by, until it passes** ([landing](landing.md)): merged at `52581b40`.
 
 **For anyone running dalbo:**
 
@@ -169,3 +169,13 @@ Put in the day's page as it lands.
 
 - **What a store owes is in the features of `packages/store-tests`,** a scenario outline for each guarantee, run on every store and every set of them through the interface alone. (slice-062d)
 - **A test tagged `not-built:` with a slice or a backlog item is let by only while it fails because that isn't built,** and fails the run the day it passes, so the tag comes off. (slice-041)
+
+## After the land
+
+- **Landed 2026-12-29T21:29:11Z,** by devalbo's word at 21:29:06.076Z, "land it". States: `iKrifKZs` (slice-062d), `dNRZzQYM` (slice-041). `records` pushed at `da6e2bc8187c67e68c90623201046f5c76cb2ad2` by 21:30:23, and `main` by 21:30:37, 87 seconds after block 4 began.
+- **From the check's end to the commands shown:** some 4 minutes, 21:23:50 to about 21:28. **From shown to go:** about a minute, with a poll between.
+- **The build:** `fb5da3f1d123-20261229T212918546Z`, in use, and on for everyone.
+- **`dalbo view conflicts` after it:** slices 062e, 066, 056 and 060 have none; slice-031h1, on hold, 36 files.
+- **The tests' record:** exit 0. 280 added, 30 gone, 35 moved, 2 weaker, where `quick` said 250 and 17: it counts a test tried on each store as one. **Two of the 30 weren't in `quick`'s list:** both in `listHeldTo.test.ts`, whose refusal names its store now, so their titles do too. They're there, and ask one thing more.
+- **Beside the blocks:** outputs cut or kept in a file; `pnpm dalbo --version` read after the build; the script that looks for keys and tokens, 266 files, with its one known hit, a heading's link in `principles.md`; the changelog written between blocks 7 and 8.
+- **dalbo said "trouble" three times,** each a lock held longer than it likes: a poll at 21:28:15, the pages' for 5.6 s, with others' suites beside it, and the two states, 2.2 and 2.1 s. Each went through.

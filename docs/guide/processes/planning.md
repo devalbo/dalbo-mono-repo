@@ -164,6 +164,7 @@ A design found wrong as it's built comes back in at `drafting`.
 1. **Taken up,** once the user has agreed what done means (0). It's in dalbo with no owner (`slice add`, and no `--owner`), since nothing is assigned until its design is complete
    (devalbo, 2026-12-26: "we shouldn't be assigning ANYTHING until design is complete"); its owner there is set once it is. Its draft is made from the
    template in its folder on `records`, `docs/dalbo/system-of-record/slices/<slice>/`. No branch yet: that's the build's start, 6.
+   - **A subslice for work found on the way is added by the planner, unasked** (devalbo, 2026-12-29T22:33:11.915Z: "if you need to create subslices because of discovered work, do so, just link it back to the source slice and reference/decision docs and messages"). Its page in its folder links the slice it came from, the documents and asks that decided it, and the messages, by number; the user is told. New work that isn't part of a slice already agreed is an idea still, and theirs (0).
 2. **Interviewed and designed** by the planner, in that draft: every answer that decides it
    a row in its Interview, quoted and dated; the concept sweep run
    ([reviews](reviews.md#before-its-asked)). **A word that counts says per what** (devalbo, 2026-12-15, taking
@@ -271,6 +272,7 @@ A design found wrong as it's built comes back in at `drafting`.
    planner takes the plan's phases and ties each to what it's verified and signed off by (devalbo, 2026-12-23: "maybe post planning of a slice, it should be to take phases and tie them out to subslices for verificatoin/sign off"):
    - **A subslice,** where somebody would verify and sign it by itself. It's added to dalbo then, so it has its id before the user approves, and is
      started, signed and landed by it.
+   - **A part that lands by itself is a subslice from the day it's split off,** and not only when it lands (cl-rp1, the retro of slices 062d and 041, 2026-12-29).
    - **A step of a subslice,** where it means nothing until the rest is there. It's a commit, and signed with the rest.
    - **How it's verified decides.** Two phases verified the same way, by the same people, at the same time, are one subslice. With one phase
      to sign, the slice stays whole, and the plan says so.

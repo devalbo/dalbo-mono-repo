@@ -22,6 +22,8 @@ Template: retro-note, version 6, 2026-12-29T18:39Z. I finished its build. **Begu
 
 - **2026-12-29T20:27Z, slice-062d merged in, once it was signed off:** three clashes, all of them lists that each slice had added a line to. Settled in minutes, since the merge plan had named each beforehand.
 
+- **The merge plan, 2026-12-29:** second of the two was right, as slice-062d is the larger. I waited for its sign-off, and wrote other things meanwhile; how long is not kept. Merged once, and nothing settled twice.
+
 ## My own mistakes
 
 | What I did                                                                                                    | Who caught it, and when     | What it cost                     | What would have prevented it                                                         |
@@ -40,8 +42,8 @@ Template: retro-note, version 6, 2026-12-29T18:39Z. I finished its build. **Begu
 
 ## Once it's landed
 
-- **Went well:**
-- **Didn't:**
-- **Differently:**
+- **Went well:** two halves written apart met with every one of cl-rv1's checks passing, and slice-062d went in with three clashes that the merge plan had named.
+- **Didn't:** the slice changed hands minutes after it was given out. And I began the last runs before `pnpm dead-code`, which then asked for a commit.
+- **Differently:** run what may ask for a commit first, and the long runs after it.
 
-Done: not yet.
+Done: 2026-12-29T21:34Z.

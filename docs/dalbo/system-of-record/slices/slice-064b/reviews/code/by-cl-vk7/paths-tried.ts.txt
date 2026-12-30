@@ -1,0 +1,28 @@
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { codemodCommand } from "#src/cli/command.ts";
+import { aloneIn } from "#src/run/alone.ts";
+const all = (at: string, under = ""): string[] => readdirSync(join(at, under), { withFileTypes: true }).flatMap((e) => e.name === "node_modules" ? [] : e.isDirectory() ? all(at, join(under, e.name)) : [join(under, e.name)]);
+const tried = async (title: string, files: Record<string, string>, argv: string[]) => {
+  const root = mkdtempSync("/private/tmp/claude-501/s/887509805237/scratchpad/m064b-");
+  const given: Record<string, string> = { "pnpm-workspace.yaml": "packages:\n  - packages/*\n", ...files };
+  for (const [path, text] of Object.entries(given)) { mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), text); }
+  const kept = all(root);
+  console.log(`\n######## ${title}\n$ codemod ${argv.join(" ")}`);
+  try {
+    const { lines, exit } = await codemodCommand(argv, { root, notCommitted: async () => [], format: async () => {}, files: async () => kept, keeps: async (f: string) => kept.includes(f), alone: aloneIn(root as never) } as never);
+    console.log("exit", exit); for (const l of lines) console.log("|", l);
+  } catch (e) { console.log("THREW", (e as Error).message); }
+  for (const f of all(root)) if (existsSync(join(root, f)) && readFileSync(join(root, f), "utf8") !== given[f]) console.log(`--- ${f}\n${readFileSync(join(root, f), "utf8")}`);
+};
+const pkg = (name: string, more = {}) => JSON.stringify({ name, exports: { ".": "./src/index.ts" }, ...more });
+const A = { "packages/a/package.json": pkg("a"), "packages/a/src/index.ts": 'export { x } from "./x.ts";\nexport { y } from "./y.ts";\n', "packages/a/src/x.ts": "export const x = 1;\n", "packages/a/src/y.ts": "export const y = 2;\n" };
+const MOVE = ["move", "--from", "packages/a/src/x.ts", "--to", "packages/b/src/x.ts", "--write"];
+await tried("1. x goes to b, whose own file takes it from a's index", { ...A, "packages/b/package.json": pkg("b", { dependencies: { a: "workspace:*" } }), "packages/b/src/index.ts": "export {};\n", "packages/b/src/uses.ts": 'import { x, y } from "a";\nexport const z = x + y;\n' }, MOVE);
+await tried("2. the same, and b's index gives x on from a", { ...A, "packages/b/package.json": pkg("b", { dependencies: { a: "workspace:*" } }), "packages/b/src/index.ts": 'export { x } from "a";\n' }, MOVE);
+await tried("3. a third package takes x from a", { ...A, "packages/b/package.json": pkg("b"), "packages/b/src/index.ts": "export {};\n", "packages/c/package.json": pkg("c", { dependencies: { a: "workspace:*" } }), "packages/c/src/index.ts": 'import { x } from "a";\nexport const c = x;\n' }, MOVE);
+await tried("4. only the letters' case changes", { ...A }, ["move", "--from", "packages/a/src/x.ts", "--to", "packages/a/src/X.ts", "--write"]);
+await tried("5. a folder with a slash at its end, as a shell's tab key writes it", { ...A, "packages/a/src/in/p.ts": "export const p = 1;\n" }, ["move", "--from", "packages/a/src/in/", "--to", "packages/a/src/out", "--write"]);
+await tried("6. a slash at the end of both", { ...A, "packages/a/src/in/p.ts": "export const p = 1;\n" }, ["move", "--from", "packages/a/src/in/", "--to", "packages/a/src/out/", "--write"]);
+await tried("7. ./ before the path", { ...A, "packages/a/src/in/p.ts": 'export const p = 1;\n', "packages/a/src/q.ts": 'import { p } from "./in/p.ts";\nexport const q = p;\n' }, ["move", "--from", "./packages/a/src/in", "--to", "packages/a/src/out", "--write"]);
+await tried("8. a file's asked for by the folder it's to go in", { ...A, "packages/a/src/in/p.ts": "export const p = 1;\n" }, ["move", "--from", "packages/a/src/x.ts", "--to", "packages/a/src/in", "--write"]);

@@ -1,0 +1,17 @@
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readdirSync, writeFileSync, mkdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { setTimeout as wait } from "node:timers/promises";
+import { aloneIn } from "/Users/ajb/Projects/devalbo.com/dalbo-mono-repo-064b/packages/codemods/src/run/alone.ts";
+const fresh = () => mkdtempSync("/private/tmp/claude-501/s/944564419176/scratchpad/t064b/al-");
+const say = (what: string, of: unknown) => console.log(what, JSON.stringify(of));
+{ const root = fresh(); let inside = 0, most = 0;
+  const one = async () => { inside += 1; most = Math.max(most, inside); await wait(50); inside -= 1; return "ran"; };
+  const came = await Promise.all(Array.from({ length: 8 }, () => aloneIn(root as never)(one)));
+  say("8 at once: ran", came.filter((c) => c === "ran").length); say("  most inside", most); say("  refused as", came.find((c) => c !== "ran")); say("  left", readdirSync(join(root, "node_modules")));
+  say("  after", await aloneIn(root as never)(one)); }
+{ const root = fresh(); await aloneIn(root as never)(async () => { throw new Error("planted"); }).catch((e: Error) => say("one that throws", e.message)); say("  left", readdirSync(join(root, "node_modules"))); }
+{ const root = fresh(); mkdirSync(join(root, "node_modules")); const { pid } = spawnSync("true"); const note = join(root, "node_modules/.codemod-running");
+  writeFileSync(note, String(pid)); say("a killed run's note", await aloneIn(root as never)(async () => "ran")); say("  kept", existsSync(note) && readFileSync(note, "utf8") === String(pid));
+  writeFileSync(note, ""); say("an empty note", await aloneIn(root as never)(async () => "ran"));
+  writeFileSync(note, String(process.ppid)); say("a live one's", await aloneIn(root as never)(async () => "ran")); }

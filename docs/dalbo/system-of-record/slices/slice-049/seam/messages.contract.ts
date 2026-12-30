@@ -99,7 +99,7 @@ export interface Messages<P extends WhoRuns, K extends Kind> {
   >;
 }
 
-/** `made.ts`'s one function. */
+/** What `made.ts` has beside `messageReads`. */
 export type MessagesOf = <P extends WhoRuns, K extends Kind>(
   given: MessagesGiven<P, K>,
 ) => Messages<P, K>;

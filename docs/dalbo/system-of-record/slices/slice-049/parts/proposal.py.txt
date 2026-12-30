@@ -1,0 +1,15 @@
+# Run beside groupings.py.txt: python3 -I proposal.py.txt <commit> <groupings.py.txt>. ONE as its four readers left it, counted by the same script.
+import sys
+src = open(sys.argv[2]).read(); head, tail = src.split("for name, rules in", 1)
+exec(head)
+UNDER = r"cli/(words|args|sliceCli|told)\.ts|catalog/(ids|parsers|said|common|options|read|refine|schema)\.ts"
+OVER = r"cli/|catalog/|adapters/(node|facts)\.ts|pages/(kinds|renderCli)\.ts|pages/views/viewCli\.ts"
+NEW = [("ground: a command line's words", UNDER), ("program", OVER), A[1],
+       ("stores' care", r"commits/checkpoint"), ("runs", dict(A)["checks"] + r"|commands/cmd/|recording/usage/"), A[2], A[4],
+       ("workspace", r"workspace/"), ("ground", r".")]
+exec("for name, rules in" + tail.replace('(("ONE, by subject", A), ("TWO, by layer", B), ("THREE, looking and doing", L))', '(("ONE, before", A), ("ONE, as its readers left it", NEW))'))
+p = {f: first(NEW, f) for f in txt}; g0 = {f for f in p if p[f].startswith("ground")}
+q = {f: first(A, f) for f in txt}
+for label, m, inside in (("before", q, {f for f in q if q[f] == "ground"}), ("after", p, g0)):
+    out = [(a, b) for a, b in E if a in inside and b not in inside]
+    print(label, "the ground's imports of other parts:", len(out), "running", sum(E[e] for e in out), "of", sum(txt[f].count(chr(10)) for f in inside), "lines")

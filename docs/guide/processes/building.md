@@ -77,6 +77,8 @@ stateDiagram-v2
 
 **Then your retro notes, begun as you begin** (devalbo, 2026-12-29T18:38:55.032Z: "do we tell clankrs at the start of working on a slice to keep a doc for retro notes that they can update if something doesn't work as they expected or hoped it would?"; then "because we should"). Whoever starts a part of a slice, its design, build, checks or review, copies [the template](../../dalbo/system-of-record/templates/retro-note.md) to `slices/<slice>/retro-notes/by-<you>.md` on `records` before anything else of it. **Whenever something doesn't work as you expected or hoped,** a tool, a command, a page, a plan or a step, add a line then: what you expected, what happened, and what you'd have wanted. It needn't be a fault, or anyone's, and one line is enough. How it's finished: [merging](merging.md#5-close-out-the-closeout-and-the-retro) 5.1.
 
+**What goes in a retro note is told at once, too, to whoever it touches** (devalbo, 2026-12-29, to cl-vk7, 951: "if stuff is going to become a retro note, that doesn't mean withhold it"). The note keeps it for the retro, which is where the clankers see whether they agree on it; it's never a reason to wait.
+
 **Look back over them before each hand-off, and before you send each review** (devalbo, 2026-12-29T18:43:07.800Z: "you can add rule to guide now, but i don't want it to be mechanical yet"): was there anything since the last time that didn't go as you expected or hoped? Write it down while you still have it. **It's a habit, and nothing checks it:** no command asks, no hand-off or review waits for it, and "nothing this time" needn't be written.
 
 **The builder ticks each box of the plan's Done when as they hand off, with its proof beside it,** in a slice with no halves too, which has no reconciler to do it: [merging](merging.md#1-hand-off-slice-003b-dalbo-handoff) 1.1 (slice-023b's were missed).
@@ -84,6 +86,8 @@ stateDiagram-v2
 **A file in `naked-types.approved.json` that you edit at all is cleared of naked types, and its row taken off,** before the hand-off.
 
 **A file, a function or a block that would pass its size limit is split, and nobody is asked** (devalbo, 2026-12-27: "why do you need approval to split files up? as long as the functionality is the same and code doesn't get too long, i think clankers should be able to clank"). What it does stays the same, no limit is raised, and what moved is named at the hand-off.
+
+**A slice that changes hands is committed first:** whoever has it commits what's there and names the hash, and the other starts from that (cl-rp1, slice-062d's retro, 2026-12-29).
 
 **Each step starts by reading the slice's row in the store** (devalbo, 2026-12-15, slice-003a3's retro proposal 2): `pnpm
 dalbo slices`, its state and owners, as a hand-off does ([merging](merging.md#1-hand-off-slice-003b-dalbo-handoff) 1, step 0);
@@ -105,6 +109,10 @@ as they were at its own start.
 are generally good"): a check a slice adds over the repo or a push is run over everything it will meet, its result in the
 design before approval and again in the record at the build, so its exclusions are measured, not listed from memory, and
 its first stop isn't at a land (slice-022c's scan stopped its own land on its plan's prose).
+
+**Whoever writes a scenario tries it on a stand-in that's wrong in just the way it's meant to catch, and its builder plants that fault as its steps are written** (cl-rp1, slice-062d's retro, 2026-12-29): six of that slice's let a fault by, and were found only at the end.
+
+**New tests go through `static-checks.sh` before they're handed over,** the checks of their tags with them (the same retro).
 
 **A check is trusted once it's been seen to fail on the fault it's there for** (devalbo, 2026-12-20, slice-016a's retro
 proposals 1, 2, 3 and 8 as one: "is it fair to summarize those as a check should first be run against a failing test case

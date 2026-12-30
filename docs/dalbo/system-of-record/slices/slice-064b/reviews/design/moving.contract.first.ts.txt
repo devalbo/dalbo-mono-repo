@@ -1,0 +1,120 @@
+import { counted, type Inferred, nonEmptyFreeText } from "dalbo-brands";
+import { repoPathSchema } from "dalbo-limits";
+import { z } from "zod";
+import {
+  type CodemodAround,
+  type codemodRefusedSchema,
+  codeLineSchema,
+  codeNameSchema,
+  placeCountSchema,
+  type Saving,
+  savingSchema,
+} from "./codemod.contract.ts";
+
+/**
+ * slice-064b: `pnpm codemod move` and `pnpm codemod rename`. By cl-albo1, 2026-12-30. In `packages/codemods/src/`, beside slice-064a's, whose four are as they were.
+ * What each is asked, what it says back, and why it won't.
+ */
+
+/** A file, or a folder with all that's in it, and where it goes: its whole new path, in the same package or another that's there. */
+export const moveSchema = z
+  .strictObject({ from: repoPathSchema, to: repoPathSchema })
+  .refine(({ from, to }) => from !== to && !to.startsWith(`${from}/`), {
+    error: "it goes somewhere else, and not into itself",
+  });
+export type Move = Inferred<typeof moveSchema>;
+
+/** **All that moves together is asked in one run,** since files that use each other can't go to another package one by one. */
+export const moveAskedSchema = z.strictObject({
+  codemod: z.literal("move"),
+  moves: z.array(moveSchema).min(1),
+});
+/** `--name StoreKeeping.opened` is a member of an interface or a type, `of` it; `--name broughtUp` is what the file declares at its top, exported or not. */
+export const renameAskedSchema = z
+  .strictObject({
+    codemod: z.literal("rename"),
+    file: repoPathSchema,
+    of: codeNameSchema.nullable(),
+    name: codeNameSchema,
+    to: codeNameSchema,
+  })
+  .refine(({ name, to }) => name !== to, { error: "it's called that already" });
+
+const placeSchema = z.strictObject({ file: repoPathSchema, line: codeLineSchema });
+
+/**
+ * A place that has the old name or path and isn't changed, for a person. `string`: the code's own, as in `Pick<StoreKeeping, "opened">` or `vi.mock`. **The compiler finds a stale `Pick` and not a stale `Omit`,** so these are said first.
+ * `comment`, and `text` for any other file git has, but the archive's and the records'.
+ */
+export const mentionSchema = placeSchema.extend({ in: z.enum(["string", "comment", "text"]) });
+
+const changed = z.array(z.strictObject({ file: repoPathSchema, places: placeCountSchema }));
+
+/** What a move did in a package's `package.json` and its entry, `src/index.ts`. Each is a decision somebody reads: a new thing it depends on, a new name it gives. */
+export const packageChangedSchema = z.strictObject({
+  package: repoPathSchema,
+  /** At the version the package it came from has it; `workspace:*` for one of ours. After it, `pnpm install`. */
+  dependsOn: z.array(nonEmptyFreeText("a package's name")),
+  /** The names its entry gives now, since a file outside it uses them. */
+  gives: z.array(codeNameSchema),
+});
+
+/** A row of a list that's kept by file, given its new path at the same count. `lists-held` holds it as a new row, so it's devalbo's to approve, or it's taken to none before the move. */
+export const rowMovedSchema = z.strictObject({
+  list: repoPathSchema,
+  file: repoPathSchema,
+  to: repoPathSchema,
+  most: counted("how many the row lets by", z.number().int().positive()).nullable(),
+});
+
+export const movedReportSchema = z.strictObject({
+  asked: moveAskedSchema,
+  saving: savingSchema,
+  /** File by file, a folder's each. */
+  moved: z.array(moveSchema).min(1),
+  /** Every file with an import rewritten, moved or not. */
+  changed,
+  packages: z.array(packageChangedSchema),
+  rows: z.array(rowMovedSchema),
+  mentions: z.array(mentionSchema),
+});
+export const renamedReportSchema = z.strictObject({
+  asked: renameAskedSchema,
+  saving: savingSchema,
+  changed: changed.min(1),
+  mentions: z.array(mentionSchema),
+});
+
+/** Why nothing was done, beside slice-064a's own. **Everything that's in the way is said at once,** in a dry run too: it's the list of what to do first. */
+export const movingRefusedSchema = z.discriminatedUnion("refused", [
+  /** The file has no such name at its top, or `of` has no such member. */
+  z.strictObject({ refused: z.literal("no-such-name"), file: repoPathSchema }),
+  /** A file is there already, or two would go to one place. */
+  z.strictObject({ refused: z.literal("already-there"), files: z.array(repoPathSchema).min(1) }),
+  /** `to` is in no package: a package is made by hand, first. */
+  z.strictObject({ refused: z.literal("no-such-package"), to: repoPathSchema }),
+  /** What moves to another package imports what stays behind. */
+  z.strictObject({
+    refused: z.literal("reaches-back"),
+    imports: z.array(placeSchema.extend({ reaches: repoPathSchema })).min(1),
+  }),
+  /** The new name means something else in a file that would have it, or in an entry that would give it. */
+  z.strictObject({ refused: z.literal("name-taken"), places: z.array(placeSchema).min(1) }),
+  /** Whoever imports it from outside takes it whole, by `* as` or `import()`, or by default, so an entry can't give it by name. */
+  z.strictObject({ refused: z.literal("taken-whole"), places: z.array(placeSchema).min(1) }),
+]);
+
+export type MovingAsked = Inferred<typeof moveAskedSchema> | Inferred<typeof renameAskedSchema>;
+export type MovingReport =
+  | Inferred<typeof movedReportSchema>
+  | Inferred<typeof renamedReportSchema>;
+export type MovingRefused =
+  | Inferred<typeof movingRefusedSchema>
+  | Inferred<typeof codemodRefusedSchema>;
+
+/** One run, in `src/run/runMoving.ts`. Every file it would change is looked at, and git asked of them all, before the first is saved. A report ends 0 and a refusal 2, as slice-064a's. */
+export type RunMoving = (
+  asked: MovingAsked,
+  saving: Saving,
+  around: CodemodAround,
+) => Promise<MovingReport | MovingRefused>;

@@ -1,0 +1,57 @@
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, writeFileSync, mkdirSync, realpathSync, rmSync, symlinkSync, renameSync, utimesSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+const R = join(import.meta.dirname, "head/packages/version-control-git/");
+const g: any = await import(R + "src/index.ts"); const n: any = await import(R + "bin/node.ts");
+const base = realpathSync(mkdtempSync(join(import.meta.dirname, "r-")));
+const conf = join(base, "conf"); const PERSON = "[user]\nname=a\nemail=a@b\n[init]\ndefaultBranch=main\n[gc]\nauto=0\n";
+const set = (t: string) => writeFileSync(conf, PERSON + t); set("");
+const env: any = { PATH: process.env.PATH, HOME: base, GIT_CONFIG_GLOBAL: conf, GIT_CONFIG_NOSYSTEM: "1", GIT_CEILING_DIRECTORIES: base, LC_ALL: "C" };
+const r = g.runnerOver(n.startsPrograms(env));
+const since = g.gitChangedSince(r), ever = g.everHeld(r), W = g.gitWorkingFolder(r), H = g.gitHistory(r), K = n.gitConflicts(r);
+const git = (cwd: string, ...a: string[]) => execFileSync("git", a, { cwd, env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+const tryGit = (cwd: string, ...a: string[]) => { try { git(cwd, ...a); } catch {} };
+const put = (d: string, f: string, t: any) => { mkdirSync(join(d, f, ".."), { recursive: true }); writeFileSync(join(d, f), t); };
+const say = async (what: string, p: () => Promise<any>) => { try { console.log(what, "=>", JSON.stringify(await p())); } catch (e: any) { console.log(what, "=> THROWS", e?.name, "|", String(e?.message).replaceAll(base, "").slice(0, 260)); } };
+const repo = (name: string) => { const d = join(base, name); mkdirSync(d); git(d, "init", "-q"); return d; };
+const all = (d: string, m: string) => { git(d, "add", "-A"); git(d, "commit", "-qm", m, "--allow-empty"); return git(d, "rev-parse", "HEAD"); };
+
+// 1: names git has to write otherwise, and lines like a heading
+const a = repo("a"); const odd = ["tab\there", 'q"uote', "back\\slash", "new\nline", "a b/a b", "x b/x", "été", "del\x7f", "bell\x07", "c1\u0085", "-dash", " lead", "trail "];
+for (const f of odd) put(a, f, "1\n2\n3\n4\n"); put(a, "heads", "one\ntwo\n"); put(a, "crlf", "1\r\n2\r\n"); put(a, "mode", "1\n"); put(a, "same", "1\n"); put(a, "kind", "1\n"); put(a, "noeol", "1\n2"); const a1 = all(a, "a1");
+for (const f of odd) put(a, f, "1\n2\nX\n4\n"); put(a, "heads", "one\ndiff --git a/same b/same\n@@ -1 +9 @@\ntwo\n"); put(a, "crlf", "1\r\nX\r\n"); put(a, "noeol", "1\n2\n"); git(a, "update-index", "--chmod=+x", "mode"); execFileSync("chmod", ["+x", join(a, "mode")]); rmSync(join(a, "kind")); symlinkSync("same", join(a, "kind")); utimesSync(join(a, "same"), 1, 1);
+const plain = async () => { const c: any[] = await since(a, a1); return c.map((x) => [x.path, x.lines]).sort((p, q) => (p[0] < q[0] ? -1 : 1)); };
+await say("1 changed since", plain); const before = JSON.stringify(await plain());
+set("[diff]\nnoprefix=true\nmnemonicPrefix=true\nrelative=true\ncontext=5\ninterHunkContext=9\nexternal=false\nrenames=copies\nignoreSubmodules=all\nsuppressBlankEmpty=true\nwsErrorHighlight=all\ncolorMoved=zebra\n[color]\nui=always\n[core]\nquotepath=true\n");
+console.log("1 the same under a person's settings:", JSON.stringify(await plain()) === before); set("");
+await say("1 a commit not here", async () => since(a, "0123456789012345678901234567890123456789"));
+
+// 2: nothing changed; unborn; from inside a folder
+const b = repo("b"); await say("2 unborn: unsettled, onBranch, inConflict", async () => [await W.unsettled(b), await W.onBranch(b), await K.inConflict(b)]); put(b, "in/f", "1\n"); const b1 = all(b, "b1"); await say("2 nothing", async () => since(b, b1)); put(b, "in/f", "2\n"); put(b, "top", "t\n"); await say("2 from inside", async () => since(join(b, "in"), b1));
+
+// 3: conflicts of each kind, asked from inside a folder of a worktree
+const c = repo("c"); const ten = "1\n2\n3\n4\n5\n6\n7\n8\n9\n"; for (const f of ["in/mod", "in/both-moved", "ours-moved", "theirs-moved", "gone", "sp ace"]) put(c, f, ten + f); symlinkSync("x", join(c, "link")); const c1 = all(c, "c1");
+git(c, "switch", "-qc", "theirs"); for (const f of ["in/mod", "in/both-moved", "ours-moved", "theirs-moved", "gone", "sp ace"]) put(c, f, "T\n" + ten.slice(2) + f); put(c, "added", "theirs\n"); renameSync(join(c, "in/both-moved"), join(c, "in/t-moved")); renameSync(join(c, "theirs-moved"), join(c, "t2")); rmSync(join(c, "link")); symlinkSync("t", join(c, "link")); all(c, "t");
+git(c, "worktree", "add", "-q", "-b", "ours", join(base, "c2"), c1); const d = join(base, "c2"); for (const f of ["in/mod", "in/both-moved", "ours-moved", "theirs-moved", "sp ace"]) put(d, f, "O\n" + ten.slice(2) + f); rmSync(join(d, "gone")); put(d, "added", "ours\n"); renameSync(join(d, "in/both-moved"), join(d, "in/o-moved")); renameSync(join(d, "ours-moved"), join(d, "o2")); rmSync(join(d, "link")); symlinkSync("o", join(d, "link")); all(d, "o"); tryGit(d, "merge", "theirs");
+const kinds = async () => (await K.inConflict(join(d, "in"))).map((x: any) => [x.file, x.versions && [x.versions.base, x.versions.ours, x.versions.theirs].map((v: any) => v.path + ":" + v.text.slice(0, 1))]);
+await say("3 in conflict", kinds);
+await say("3 changedSince while stopped", async () => (await since(d, c1)).map((x: any) => [x.path, Array.isArray(x.lines) ? x.lines.length : x.lines]));
+await say("3 settled from inside", async () => { put(d, "in/mod", "S\n"); await K.settled(join(d, "in"), "in/mod"); return (await kinds()).map((x: any) => x[0]); });
+await say("3 the main folder has none stopped", async () => K.inConflict(c));
+await say("3 merged by line keeps CRLF and no last line end", async () => K.mergedByLine(d, { base: "1\r\n2\r\n3", ours: "O\r\n2\r\n3", theirs: "1\r\n2\r\nT" }));
+await say("3 many conflicts", async () => { const m = (w: string) => Array.from({ length: 400 }, (_, i) => (i % 2 ? "same\n" : w + i + "\n")).join(""); const x = await K.mergedByLine(d, { base: m("b"), ours: m("o"), theirs: m("t") }); return [x.is, x.text.split("<<<<<<<").length - 1]; });
+
+// 4: ever held
+const e = repo("e"); put(e, "l", "root-words\n"); all(e, "e1"); put(e, "l", "-dash $(x) \"q\"\n"); all(e, "e2"); put(e, "l", "x\n"); const e3 = all(e, "e3");
+for (const w of ["root-words", "-dash", '$(x) "q"', "never", "x"]) await say("4 held " + w, async () => ever(e, { upTo: e3, path: "l", words: w }));
+set("[log]\nshowRoot=false\nfollow=true\ndiffMerges=off\n[diff]\nrenames=copies\n"); await say("4 root's, under settings", async () => ever(e, { upTo: e3, path: "l", words: "root-words" })); set("");
+await say("4 of a commit not here", async () => ever(e, { upTo: "0123456789012345678901234567890123456789", path: "l", words: "x" }));
+
+// 5: a branch whose commit is gone, asked each way; a packed one; a branch file that's rubbish
+const f = repo("f"); put(f, "a", "1"); all(f, "f1"); git(f, "switch", "-qc", "s"); put(f, "a", "2"); const f2 = all(f, "f2"); git(f, "switch", "-q", "main"); rmSync(join(f, ".git/objects", f2.slice(0, 2), f2.slice(2)));
+await say("5 head of a branch whose commit is gone", async () => H.headOf(f, "s")); await say("5 has", async () => H.has(f, "s", "a")); await say("5 beenAt", async () => H.beenAt(f, "s", f2)); await say("5 texts at it", async () => H.textsAt(f, f2, ["a"]));
+const L = g.startLooks(r), B = g.gitBranches(r, null), T = g.gitTriedMerges(r); await say("5 branchHas", async () => L.branchHas(f, "s", "main")); await say("5 sliceStart", async () => B.sliceStart(f, "s", "main")); await say("5 tried", async () => T.between(f, await T.headOf(f, "main"), await T.headOf(f, "s")));
+writeFileSync(join(f, ".git/refs/heads/bad"), "rubbish\n"); await say("5 a branch's file is rubbish", async () => H.headOf(f, "bad")); await say("5 no such", async () => H.headOf(f, "nope"));
+writeFileSync(join(f, ".git/MERGE_HEAD"), f2 + "\n"); await say("5 stopped on a commit that's gone: unsettled, inConflict", async () => [await W.unsettled(f)]); await say("5 its conflicts", async () => K.inConflict(f));
+// 6: letters that come in two parts, and what's printed being long
+await say("6 long text", async () => { const t = "🐿️é".repeat(200000); put(f, "long", t); rmSync(join(f, ".git/MERGE_HEAD")); const x = all(f, "long"); return (await H.textsAt(f, x, ["long"]))[0] === t; });

@@ -3,6 +3,7 @@ import {
   agentSchema,
   commandNameSchema,
   type Agent,
+  type FactId,
   type FactOf,
   type FactSchemas,
   factIdSchema,
@@ -14,7 +15,7 @@ import {
 } from "dalbo-facts";
 import { z } from "zod";
 
-/** slice-062f's second part: a write that was stopped between two stores is finished by the next one. By cl-albo1, 2026-12-29. In `packages/store-combined/src/`. */
+/** slice-062f's second part: a write that was stopped between two stores is finished by the next one. By cl-albo1, 2026-12-29. In `packages/store-interface/src/`: `dalbo`'s adapters keep the notes on the disk, and `store-combined` has no zod (cl-vk7/968). */
 
 /** One note's name, its file's too: a new one for each write. */
 export const noteNameSchema = defaultBranded(
@@ -90,7 +91,12 @@ export interface NotesUnderTheLock {
 /** Asked of each store before a write is noted: what it would refuse for good, whoever asked and whenever. The error it would throw; null where it would take them all. Evolu refuses a row over its size. */
 export interface SaysWhatItNeverTakes<S extends FactSchemas<S>> {
   readonly neverTakes: (
-    rows: readonly { readonly author: Agent | null; readonly fact: FactOf<S> }[],
+    rows: readonly {
+      /** So that what it throws names the row. */
+      readonly id: FactId;
+      readonly author: Agent | null;
+      readonly fact: FactOf<S>;
+    }[],
   ) => Error | null;
 }
 

@@ -19,7 +19,7 @@ None.
 
 ## Joining the candidate
 
-Nothing asked of me yet.
+Nothing was asked of me. I built slice-062e on its head before it had landed, which saved the wait. What it cost: my comparison of old and new dalbo has to be beside that head, and not beside `main`.
 
 ## My own mistakes
 
@@ -37,8 +37,8 @@ Not kept by me: the scenarios had no steps when I wrote them. I ran each row thr
 
 ## Once it's landed
 
-- **Went well:** <not landed yet>
-- **Didn't:** <not landed yet>
-- **Differently:** <not landed yet>
+- **Went well:** one outline run on every store. slice-062e rests on it, and its rows found a real fault.
+- **Didn't:** two of my scenarios would have let a wrong store by, till cl-rp1 planted one.
+- **Differently:** whoever writes a scenario tries it on a store that's wrong in just that way, before it's handed over.
 
-Done: not yet.
+Done: 2026-12-29.

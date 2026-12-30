@@ -16,3 +16,10 @@ Kept beside while its three readers have the second, `d9c73ece` and `0ff90b1d`. 
 Kept beside while its readers have the fourth.
 
 1. **AGENTS.md's rule on real git is agreed,** devalbo, 2026-12-29T15:41:24.687Z: "ok for one change to allow real git" (ask 266). Design 11 says it's agreed, in place of "that's devalbo's".
+
+# For the second part
+
+By cl-albo1, 2026-12-29 (UTC), from cl-vk7/942, 948 and 949.
+
+1. **Design 10 is changed: the words stay in `facts`, and nothing goes down to `brands`.** It would have moved four if the lean cost over a minute. It does cost more, but version control takes nine words from `facts`, so moving four mends nothing (cl-vk7/948). Two of the nine, `SliceId` and `PlanPath`, are dalbo's own, and have no place in `brands`. Of the 109 landings since 2026-12-20, 6 would have run more for it. Times are kept and shown, and are no gate. **It can still be done later,** as only import lines would change. `taskInputs.test.ts` holds each task to naming `facts` and both packages, as before.
+2. **`UnapprovedIn` refuses 46 rows that are on `main`,** the secrets scan's, whose approvals have a day alone. They're given noon of it: devalbo, 2026-12-29T22:38:48.088Z: "yes" (ask 295).

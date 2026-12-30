@@ -525,7 +525,9 @@ whoever imports.
   still connecting goes on), naming the relay and
   the wait, nothing written (slice-022a, A17, landed 2026-12-16). `STORE_LOCKED`, another dalbo using the store for more than 10 seconds, its folder's lock or SQLite's, naming who had it: the clanker, the command, and for how long it was seen (slice-033d1), the write it met it at in no store,
   "run this again once it's done" (every kind of store since slice-033; before it, a write to a JSON store alone). **A write besides:** `STORE_WRITE_FAILED`, the store that refused and why, written in none of them, or, when one kept
-  it all the same, saying which and to run `facts copy`. **Whose version it is** (slice-062): a store's version is its config's
+  it all the same, saying which and to run `facts copy`; from slice-062g's landing, that the next write puts it in the others, and not to run it again. **`slice add` and `sliks tx` besides** (slice-062g): `WRITE_FINISHED`,
+  your own last one was stopped partway and asked for the same thing, and it's in every store now: nothing more was written, exit 2, once; run it
+  again if you want another. **Whose version it is** (slice-062): a store's version is its config's
   before it's opened, and SQLite's own list is asked as it's opened, and at each read and write: a dalbo that doesn't know it is refused before
   it writes to any store. By that list, `STORE_OLDER`, an old file put back, `facts migrate` first; `STORE_DIVERGED`, a newer dalbo's;
   `STORE_MISSING`, an empty file or somebody else's, as well as one that's gone; and `STORE_UNREADABLE`, one that's no database, its file
@@ -699,6 +701,12 @@ slices        1     1        0       0    7 ms     7 ms
   ```
 
   With none, `dalbo: no trouble reported`.
+
+  **A command that was killed is there too, as `killed`** (slice-062g, from its landing), under its own name, after the others: how many, and
+  the latest's file; how long and who held the lock aren't known, and show as `-`. The next command to have the lock it left files it, so
+  it's there once somebody has. It means "it ended with a lock": a kill, Ctrl-C, a crash and a power cut look the same. One that was killed with
+  no lock, as most reads are, leaves nothing to find. The file says which locks, what it was writing by kind and how many, and which stores
+  had it once a later write has dealt with it. `--json` has them apart, in `killed`.
 
 **When something's wrong dalbo leaves a report** on this computer, and says so on a last line begun `dalbo: trouble:`. A
 command past its longest time, which its entry gives, is reported and goes on. A report says whose database or which

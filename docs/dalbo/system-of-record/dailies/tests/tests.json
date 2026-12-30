@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "commit": "41ee85dcd0307c281852fdd5197e5f51c21ae2a3",
+  "commit": "fb5da3f1d1239750d10ac333ed9410150c78fbe6",
   "kinds": [
     {
       "kind": "unit",
@@ -4077,6 +4077,41 @@
           ]
         },
         {
+          "file": "packages/dalbo/tests/unit/catalog/storeNeeds/storeNeeds.test.ts",
+          "tests": [
+            {
+              "name": "who needs a store is said the same by the catalog, each command's scenarios and the guarantees",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "who needs a store isn't, where a command's scenario has a store and its line in the catalog is gone, or the other way",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "who needs a store isn't, where a line has the word store in it and nobody has said which it is",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "who needs a guarantee is every read, every write or a command, and any other name is said",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a scenario's set-up says a command opens a store by its Feature's tags or its own, and says nothing as none or any",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/dalbo/tests/unit/catalog/withheld.test.ts",
           "tests": [
             {
@@ -6872,6 +6907,12 @@
             },
             {
               "name": "the reports of runs are let be where there are none yet",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a run's id never starts with a dash, which a command line reads as an option",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -41663,7 +41704,7 @@
               "setup": "any"
             },
             {
-              "name": "a store of Evolu's copied beside another dalbo's process takes a killed one's -journal at the first try, what it had committed alone in the copy",
+              "name": "a store of Evolu's copied beside another dalbo that was killed takes a killed one's -journal at the first try, what it had committed alone in the copy",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -41710,7 +41751,7 @@
               "setup": "any"
             },
             {
-              "name": "a store of Evolu's copied as others write has every database of one moment, and the secret of each, where another's is made meanwhile",
+              "name": "a store of Evolu's copied as another author's is made has every database of one moment, and the secret of each, where another's is made meanwhile",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -41745,7 +41786,13 @@
               "setup": "any"
             },
             {
-              "name": "Evolu's rows, each author's in their own database are all in what an export reads, and in what one author has open",
+              "name": "Evolu's rows as they were written, and as an export has them have a yes or no as one, and not as the number it's kept as",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Evolu's rows as they were written, and as an export has them are all in what an export reads, and in what one author has open",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -41849,7 +41896,7 @@
               "setup": "any"
             },
             {
-              "name": "an author's database, made whole is written in the same process, another author's open beside it as it's made",
+              "name": "an author's database, made whole beside another author's is written in the same process, another author's open beside it as it's made",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -41879,7 +41926,7 @@
               "setup": "any"
             },
             {
-              "name": "a making folder left is left when its maker runs, it's another author's, or its name isn't one",
+              "name": "a making folder that isn't left over is left when its maker runs, it's another author's, or its name isn't one",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -42325,13 +42372,13 @@
               "setup": "any"
             },
             {
-              "name": "a store that isn't this dalbo's to use is thrown with why, and says the store's list of migrations isn't th…",
+              "name": "a store that isn't this dalbo's to use is thrown with why, and says sqlite's list of migrations isn't this …",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "a store that isn't this dalbo's to use is thrown with why, and says the store can't be read: malformed",
+              "name": "a store that isn't this dalbo's to use is thrown with why, and says sqlite can't be read: malformed",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -42791,59 +42838,6 @@
           ]
         },
         {
-          "file": "packages/store-json/tests/unit/jsonStoreStops.test.ts",
-          "tests": [
-            {
-              "name": "a write stopped after each operation (Design 11) holds all of its facts or none after the next open, the journal gone, the fact before kept",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a write stopped after each operation (Design 11) leaves its pages for the next write, which writes them as the facts held render them (Design 7)",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a replay stopped after each operation (Design 11) holds all or none when the replay, too, is stopped after each of its operations (G1)",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a write failing at a step, nothing stopped (chosen 1) is undone before the lock goes, at every step of its facts: the logs as before it, no journal",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a write failing at a step, nothing stopped (chosen 1) says, when its undo fails too, that the store may hold them after its next open, and it does",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "every page rendered over a write stopped with its journal left (slice-012c, part 8) replays the journal first, so the pages show the stopped write's facts",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a write undone once it's done, as the pair undoes one another store refused leaves every log as it was, and one it made gone",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a write undone once it's done, as the pair undoes one another store refused stopped partway, is finished by the next open: all of the write is there, never some",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            }
-          ]
-        },
-        {
           "file": "packages/store-json/tests/unit/keeping/jsonKeeping.test.ts",
           "tests": [
             {
@@ -42978,13 +42972,13 @@
               "setup": "any"
             },
             {
-              "name": "a store's old rows rewritten puts no row in twice: one there already is left",
+              "name": "a store's old rows rewritten, some of it done already puts no row in twice: one there already is left",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "a store's old rows rewritten is finished by the next, wherever it was stopped",
+              "name": "a store's old rows rewritten, some of it done already is finished by the next, wherever it was stopped",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -45670,6 +45664,94 @@
           ]
         },
         {
+          "file": "packages/store-json/tests/unit/writing/jsonStoreStops.test.ts",
+          "tests": [
+            {
+              "name": "a write stopped after each operation (Design 11) holds all of its facts or none after the next open, the journal gone, the fact before kept",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a write stopped after each operation (Design 11) leaves its pages for the next write, which writes them as the facts held render them (Design 7)",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a replay stopped after each operation (Design 11) holds all or none when the replay, too, is stopped after each of its operations (G1)",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a write failing at a step, nothing stopped (chosen 1) is undone before the lock goes, at every step of its facts: the logs as before it, no journal",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a write failing at a step, nothing stopped (chosen 1) says, when its undo fails too, that the store may hold them after its next open, and it does",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "every page rendered over a write stopped with its journal left (slice-012c, part 8) replays the journal first, so the pages show the stopped write's facts",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a write undone once it's done, as the pair undoes one another store refused leaves every log as it was, and one it made gone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a write undone once it's done, as the pair undoes one another store refused stopped partway, is finished by the next open: all of the write is there, never some",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-json/tests/unit/writing/refusedWrite.test.ts",
+          "tests": [
+            {
+              "name": "a write that the computer refuses the JSON store, before any of it is kept is the JSON store's at the note of its pages, in the computer's words",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a write that the computer refuses the JSON store, before any of it is kept is the JSON store's at its journal, which is written after the note",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a write that the computer refuses the JSON store at a log is the JSON store's, and none of it is kept",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a write that the computer refuses the JSON store at a log is as it was thrown where it wasn't the computer that refused it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a write that the computer refuses the JSON store at a log is a failed undo's where that was refused as well",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/store-sqlite/tests/unit/allOrNone.test.ts",
           "tests": [
             {
@@ -45791,6 +45873,23 @@
           ]
         },
         {
+          "file": "packages/store-sqlite/tests/unit/keeping/migrations/givenUp.test.ts",
+          "tests": [
+            {
+              "name": "a connection that's waited its whole time for another is refused, and not waited for again, and is closed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a connection that's waited its whole time for another is had, and left open, where there's time left as the other lets go",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/store-sqlite/tests/unit/keeping/migrations/heldAgain.test.ts",
           "tests": [
             {
@@ -45901,6 +46000,47 @@
           ]
         },
         {
+          "file": "packages/store-sqlite/tests/unit/keeping/migrations/madeAtOnce.test.ts",
+          "tests": [
+            {
+              "name": "a store made while another has begun a write on its new file is refused at once by one that waits for nothing",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a store made while another has begun a write on its new file waits for the other, and is made",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a store made while another has begun a write on its new file is refused once its wait is over, and not before, where the other doesn't let go",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a store another makes once this one has read which migrations are done is found made, each migration there once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a store another makes once this one has read which migrations are done is refused, and not tried again, where the other only holds it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a store another makes once this one has read which migrations are done changes nothing where it's made already",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/store-sqlite/tests/unit/keeping/migrations/notHad.test.ts",
           "tests": [
             {
@@ -46002,13 +46142,13 @@
               "setup": "any"
             },
             {
-              "name": "SQLite's rows as they were written are none where a file has no table of dalbo's",
+              "name": "SQLite's rows as they were written, where there are none to give are none where a file has no table of dalbo's",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "SQLite's rows as they were written are refused while another holds the whole file, once the wait's out",
+              "name": "SQLite's rows as they were written, where there are none to give are refused while another holds the whole file, once the wait's out",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -46025,13 +46165,13 @@
               "setup": "any"
             },
             {
-              "name": "what a folder's store is found to be is none for an empty file, and why for one that's no database",
+              "name": "what a folder's store is found to be from the file there is none for an empty file, and why for one that's no database",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "what a folder's store is found to be is this dalbo's list, and there, once it's made for somebody to write",
+              "name": "what a folder's store is found to be once it's made is this dalbo's list, and there, once it's made for somebody to write",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -46043,7 +46183,7 @@
               "setup": "any"
             },
             {
-              "name": "a folder's store, written, copied and written again takes out the rows that are gone and keeps those given, whoever wrote them",
+              "name": "a folder's store, its old rows written again takes out the rows that are gone and keeps those given, whoever wrote them",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -47215,7 +47355,7 @@
               "setup": "any"
             },
             {
-              "name": "test-tags' counts are each fault by its code, a place that gave nothing, and each command without one scenario for quick",
+              "name": "test-tags' counts are each fault by its code, a place that gave nothing, each command without one scenario for quick, and each guarantee not tried",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -48752,6 +48892,12 @@
               "setup": "any"
             },
             {
+              "name": "the names and the parse of what's written are said to have no title where one alone has none, as any call of something named `it` has",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
               "name": "the names and the parse of what's written are named by the code that gives a title, where it isn't written whole",
               "type": "unit",
               "runs": "check+",
@@ -48942,6 +49088,291 @@
             },
             {
               "name": "the refusal is said on stderr, the run's exit 1",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/vitest-preset/tests/unit/expected/letByJudged.test.ts",
+          "tests": [
+            {
+              "name": "endOf no error",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "endOf the error as thrown",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "endOf a step's words before it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "endOf another beside it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "endOf another before it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "endOf the same twice",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "endOf its words alone",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "endOf words added after it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "endOf a field that isn't one",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "letBy what the tag names",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "letBy what another item brings",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "letBy another fault",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "letBy none",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "atTheRunsEnd counts by the mark, in the order of what's waited for",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "atTheRunsEnd gives each that passed or skipped itself, and never one that failed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/vitest-preset/tests/unit/expected/notBuiltTag.test.ts",
+          "tests": [
+            {
+              "name": "not-built:, where it may be is right on a scenario",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "not-built:, where it may be is right on an Examples",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "not-built:, where it may be is right on a slice as well as an item",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "not-built:, where it may be is right on two Examples of one scenario, each its own",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "not-built:, refused where it names no slice or item: not-built:020",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "not-built:, refused where it names no slice or item: not-built:",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "not-built:, refused where it names no slice or item: not-built:item-0",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "not-built:, refused where it names no slice or item: not-built:jujutsu",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "not-built:, refused two on a scenario",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "not-built:, refused one on a scenario and one on its Examples",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "not-built:, refused on what isn't a scenario on a feature, whose every scenario would have it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "not-built:, refused on what isn't a scenario on an it of a TypeScript test",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "not-built:, refused on what isn't a scenario on a describe of a TypeScript test",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "not-built: beside a blocked-by:, which is never run is refused: the tag first",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "not-built: beside a blocked-by:, which is never run is refused: the tag second",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "not-built: beside a blocked-by:, which is never run is refused: the tag on the Examples",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "not-built: beside a blocked-by:, which is never run is refused: the tag on the scenario",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "not-built:, as Vitest is told of it isn't skipped, in a quick",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "not-built:, as Vitest is told of it isn't skipped, in a check",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "not-built:, as Vitest is told of it isn't skipped, in a whole",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "not-built:, as Vitest is told of it isn't skipped, in a daily",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/vitest-preset/tests/unit/expected/whatWaits.test.ts",
+          "tests": [
+            {
+              "name": "what a run's end says of what isn't built yet counts those let by over every file, by what they wait for",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "what a run's end says of what isn't built yet refuses the run by each that passed or skipped itself, named, and says no count",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a test that a run's end has nothing to say of is one that failed",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a test that a run's end has nothing to say of is one with no such tag",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a test that a run's end has nothing to say of is one whose tag names nothing that could bring it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a test that a run's end has nothing to say of is one left out by the run",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a test that a run's end has nothing to say of is one still to do",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a test that a run's end has nothing to say of is one that a stopped run never came to",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the line itself goes on the run's own stdout",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -52490,177 +52921,76 @@
           ]
         },
         {
-          "file": "packages/vitest-preset/tests/unit/tags/inFeature.test.ts",
+          "file": "packages/vitest-preset/tests/unit/tags/guarantees.test.ts",
           "tests": [
             {
-              "name": "a feature's tags are read on it, a rule, a scenario and its examples, each with what it's under",
+              "name": "a file's faults are said in the order of their lines, whichever each is",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "a feature's tags are none in a file with no feature",
+              "name": "a scenario that tries a guarantee is right with its words after its store's, tagged itself or by its Rule",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "a feature's tags aren't read where it doesn't parse, and the line is said where the parser says it",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            }
-          ]
-        },
-        {
-          "file": "packages/vitest-preset/tests/unit/tags/inTypeScript.test.ts",
-          "tests": [
-            {
-              "name": "a TypeScript file's tags are read on a test, and on each describe it's under",
+              "name": "a scenario that tries a guarantee isn't in full: It's whole",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "a TypeScript file's tags are read on describe.each([1]), once",
+              "name": "a scenario that tries a guarantee isn't in full: <store>: It's  whole",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "a TypeScript file's tags are read on suite, once",
+              "name": "a scenario that tries a guarantee isn't in full: <store>: It's whole.",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "a TypeScript file's tags are read on it.each<number>([1]), once",
+              "name": "a scenario that tries a guarantee isn't in full: json: It's whole",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "a TypeScript file's tags are read on it.for([1]), once",
+              "name": "a scenario that tries a guarantee isn't in full with no title at all",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "a TypeScript file's tags are read on it.each`a`, once",
+              "name": "a scenario that tries two isn't alone with another beside it, on its Feature, or on its Examples",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "a TypeScript file's tags are read on it.skip, once",
+              "name": "a tag that names what there isn't is a guarantee in no list, and an ID that no test has, in the order of their lines",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "a TypeScript file's tags are read on test.concurrent.each([1]), once",
+              "name": "a tag that names what there isn't isn't one that's no tag of its group's form, nor one in a file that doesn't parse",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "a TypeScript file's tags are read on it.skipIf(slow), once",
+              "name": "a TypeScript test's tags of guarantees are let by, several of each on one test",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "a TypeScript file's tags are read on it.runIf(linked).each([1]), once",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a TypeScript file's text is read past code only TypeScript has, and words that are two bytes or four",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a TypeScript file's text gives nothing that only looks like a test",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a test's options aren't read where they aren't plain strings, and its file's others are: it(\"a\", { tags: TAGS }, () => {});",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a test's options aren't read where they aren't plain strings, and its file's others are: it(\"a\", { tags: [\"slice:012d\", tag] }, () => {});",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a test's options aren't read where they aren't plain strings, and its file's others are: it(\"a\", { tags: [`slice:${one}`] }, () => {});",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a test's options aren't read where they aren't plain strings, and its file's others are: it(\"a\", { tags: [7] }, () => {});",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a test's options aren't read where they aren't plain strings, and its file's others are: it(\"a\", { tags: [\"\"] }, () => {});",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a test's options aren't read where they aren't plain strings, and its file's others are: it(\"a\", { tags: \"slice:012d\" }, () => {});",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a test's options aren't read where they aren't plain strings, and its file's others are: it(\"a\", { ...shared }, () => {});",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a test's options aren't read where they aren't plain strings, and its file's others are: it(\"a\", options, () => {});",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a test's options aren't read where they aren't plain strings, and its file's others are: it(\"a\", OPTIONS, run);",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a test's options aren't read where they aren't plain strings, and its file's others are: it(\"a\", OPTIONS, runs(1));",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a test's options give no tags where they say none, or there are none",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a test's options are read past a place in the list with nothing in it",
-              "type": "unit",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "a test's options isn't read where it doesn't parse, and it says at which line",
+              "name": "a guarantee that nothing tries is one no scenario that runs has, whatever a TypeScript test says",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -52868,6 +53198,18 @@
               "setup": "any"
             },
             {
+              "name": "a tag is taken: not-built:slice-020",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a tag is taken: not-built:item-404",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
               "name": "a tag is taken: flaky:unknown",
               "type": "unit",
               "runs": "check+",
@@ -52989,6 +53331,30 @@
             },
             {
               "name": "a tag is taken: joins:dalbo+store-sqlite",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a tag is taken: guarantee:store/kept-whole",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a tag is taken: guarantee:worker-pool/one-worker-each",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a tag is taken: also-in:STORE-01",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a tag is taken: also-in:I-STORE",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -53156,6 +53522,36 @@
               "setup": "any"
             },
             {
+              "name": "a tag is refused: not-built:jujutsu",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a tag is refused: not-built:item-0",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a tag is refused: not-built:item-012",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a tag is refused: not-built:slice-",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a tag is refused: not-built:",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
               "name": "a tag is refused: flaky:yes",
               "type": "unit",
               "runs": "check+",
@@ -53205,6 +53601,42 @@
             },
             {
               "name": "a tag is refused: joins:a+b+c",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a tag is refused: guarantee:kept-whole",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a tag is refused: guarantee:store/",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a tag is refused: guarantee:Store/kept",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a tag is refused: guarantee:store/kept/whole",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a tag is refused: also-in:store-01",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a tag is refused: also-in:",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -53353,6 +53785,184 @@
             },
             {
               "name": "a feature's tests, kept on disk are kept by Vitest from run to run by this plugin's code too, and no other file is",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/vitest-preset/tests/unit/tags/read/inFeature.test.ts",
+          "tests": [
+            {
+              "name": "a feature's tags are read on it, a rule, a scenario and its examples, each with its title and what it's under",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a feature's tags are none in a file with no feature",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a feature's tags aren't read where it doesn't parse, and the line is said where the parser says it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/vitest-preset/tests/unit/tags/read/inTypeScript.test.ts",
+          "tests": [
+            {
+              "name": "a TypeScript file's tags are read on a test, and on each describe it's under",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a TypeScript file's tags are read on describe.each([1]), once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a TypeScript file's tags are read on suite, once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a TypeScript file's tags are read on it.each<number>([1]), once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a TypeScript file's tags are read on it.for([1]), once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a TypeScript file's tags are read on it.each`a`, once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a TypeScript file's tags are read on it.skip, once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a TypeScript file's tags are read on test.concurrent.each([1]), once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a TypeScript file's tags are read on it.skipIf(slow), once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a TypeScript file's tags are read on it.runIf(linked).each([1]), once",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a TypeScript file's text is read past code only TypeScript has, and words that are two bytes or four",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a TypeScript file's text gives nothing that only looks like a test",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a test's options aren't read where they aren't plain strings, and its file's others are: it(\"a\", { tags: TAGS }, () => {});",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a test's options aren't read where they aren't plain strings, and its file's others are: it(\"a\", { tags: [\"slice:012d\", tag] }, () => {});",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a test's options aren't read where they aren't plain strings, and its file's others are: it(\"a\", { tags: [`slice:${one}`] }, () => {});",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a test's options aren't read where they aren't plain strings, and its file's others are: it(\"a\", { tags: [7] }, () => {});",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a test's options aren't read where they aren't plain strings, and its file's others are: it(\"a\", { tags: [\"\"] }, () => {});",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a test's options aren't read where they aren't plain strings, and its file's others are: it(\"a\", { tags: \"slice:012d\" }, () => {});",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a test's options aren't read where they aren't plain strings, and its file's others are: it(\"a\", { ...shared }, () => {});",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a test's options aren't read where they aren't plain strings, and its file's others are: it(\"a\", options, () => {});",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a test's options aren't read where they aren't plain strings, and its file's others are: it(\"a\", OPTIONS, run);",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a test's options aren't read where they aren't plain strings, and its file's others are: it(\"a\", OPTIONS, runs(1));",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a test's options give no tags where they say none, or there are none",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a test's options are read past a place in the list with nothing in it",
+              "type": "unit",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a test's options isn't read where it doesn't parse, and it says at which line",
               "type": "unit",
               "runs": "check+",
               "setup": "any"
@@ -57906,6 +58516,65 @@
           ]
         },
         {
+          "file": "packages/lint/tests/integration/notBuilt/letBy.test.ts",
+          "tests": [
+            {
+              "name": "a tagged row that fails because its thing isn't built is let by at any step, its last too, and counted there",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a tagged row that fails because its thing isn't built is counted by what it waits for, once in each project, and never with the blocked",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a tagged row that fails for anything else fails, each way, and none is counted",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a tagged row that passes fails, saying to take the tag off",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "an Outline's Examples have the tag for their own rows alone",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the run's end fails the run, by name, for a tagged row that skipped itself",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the run's end fails the run, by name, for one that passed where the package has no judge",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the run's end, of what it has nothing to hold holds none that Vitest was told to leave out, by a name",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "the run's end, of what it has nothing to hold says nothing of it where no row is tagged",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/shared-dalbo-folder/tests/integration/cases/commands.test.ts",
           "tests": [
             {
@@ -58455,6 +59124,883 @@
           ]
         },
         {
+          "file": "packages/store-tests/tests/features/every-store.feature",
+          "tests": [
+            {
+              "name": "Feature: What every store owes Scenario Outline: sqlite: A fact of any kind comes back with every field as it was written",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: evolu: A fact of any kind comes back with every field as it was written",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: json: A fact of any kind comes back with every field as it was written",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: memory: A fact of any kind comes back with every field as it was written",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: sqlite: The same fact written twice is there once",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: evolu: The same fact written twice is there once",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: json: The same fact written twice is there once",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: memory: The same fact written twice is there once",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: sqlite: The same fact by the same author has the same id in whichever store",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: evolu: The same fact by the same author has the same id in whichever store",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: json: The same fact by the same author has the same id in whichever store",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: memory: The same fact by the same author has the same id in whichever store",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: sqlite: A fact brought from another store, given to its author's own store, keeps its id, its author and its time, and one that's there already is left alone",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: evolu: A fact brought from another store, given to its author's own store, keeps its id, its author and its time, and one that's there already is left alone",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: json: A fact brought from another store, given to its author's own store, keeps its id, its author and its time, and one that's there already is left alone",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: memory: A fact brought from another store, given to its author's own store, keeps its id, its author and its time, and one that's there already is left alone",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: sqlite: The same words by two authors are two facts, each its author's",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: evolu: The same words by two authors are two facts, each its author's",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: json: The same words by two authors are two facts, each its author's",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: memory: The same words by two authors are two facts, each its author's",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: sqlite: A write that's refused leaves the store as it was",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: evolu: A write that's refused leaves the store as it was",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: json: A write that's refused leaves the store as it was",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: memory: A write that's refused leaves the store as it was",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: sqlite: What's read together is as it was at one moment, never half of a write",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: evolu: What's read together is as it was at one moment, never half of a write",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: json: What's read together is as it was at one moment, never half of a write",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: memory: What's read together is as it was at one moment, never half of a write",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: sqlite: Every fact the store holds is given once, whoever wrote it",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: evolu: Every fact the store holds is given once, whoever wrote it",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: json: Every fact the store holds is given once, whoever wrote it",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store owes Scenario Outline: memory: Every fact the store holds is given once, whoever wrote it",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-tests/tests/features/stores-on-disk.feature",
+          "tests": [
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: sqlite: A write is kept whole or not at all, even if dalbo is killed partway",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: evolu: A write is kept whole or not at all, even if dalbo is killed partway",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: json: A write is kept whole or not at all, even if dalbo is killed partway",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: sqlite: What was written is there when the store is opened again",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: evolu: What was written is there when the store is opened again",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: json: What was written is there when the store is opened again",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: sqlite: What one dalbo has written, another sees the next time it reads",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: evolu: What one dalbo has written, another sees the next time it reads",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: json: What one dalbo has written, another sees the next time it reads",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: sqlite: Two dalbos that each read and then write never decide by the same reading",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: evolu: Two dalbos that each read and then write never decide by the same reading",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: json: Two dalbos that each read and then write never decide by the same reading",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: sqlite: A dalbo that can't have the store waits, and then says so and has written nothing",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: evolu: A dalbo that can't have the store waits, and then says so and has written nothing",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: json: A dalbo that can't have the store waits, and then says so and has written nothing",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: sqlite: Two dalbos making the same store at once end with one, and neither fails",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: evolu: Two dalbos making the same store at once end with one, and neither fails",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: json: Two dalbos making the same store at once end with one, and neither fails",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: sqlite: A store whose making was stopped partway is made whole by the next dalbo that asks",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: evolu: A store whose making was stopped partway is made whole by the next dalbo that asks",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: json: A store whose making was stopped partway is made whole by the next dalbo that asks",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: sqlite: Asking whether a store is there makes and changes nothing",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: evolu: Asking whether a store is there makes and changes nothing",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: json: Asking whether a store is there makes and changes nothing",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: sqlite: A store brought up to a newer dalbo still has every fact it had",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: evolu: A store brought up to a newer dalbo still has every fact it had",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: json: A store brought up to a newer dalbo still has every fact it had",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: sqlite: An older dalbo's rows are given as they were written, before anything is changed",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: evolu: An older dalbo's rows are given as they were written, before anything is changed",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: json: An older dalbo's rows are given as they were written, before anything is changed",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: sqlite: Old rows are written again whole, and where that was stopped, the same asked again ends the same",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: evolu: Old rows are written again whole, and where that was stopped, the same asked again ends the same",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: json: Old rows are written again whole, and where that was stopped, the same asked again ends the same",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: sqlite, unreadable: A store that can't be read or written says which store it is and why, and is unchanged",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: evolu, unreadable: A store that can't be read or written says which store it is and why, and is unchanged",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: json, unreadable: A store that can't be read or written says which store it is and why, and is unchanged",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: sqlite, unwritable: A store that can't be read or written says which store it is and why, and is unchanged",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: evolu, unwritable: A store that can't be read or written says which store it is and why, and is unchanged",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What every store on disk owes Scenario Outline: json, unwritable: A store that can't be read or written says which store it is and why, and is unchanged",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-tests/tests/features/stores-together-on-disk.feature",
+          "tests": [
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: sqlite and evolu: What was written is there when the store is opened again",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: sqlite and json: What was written is there when the store is opened again",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: evolu and json: What was written is there when the store is opened again",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: all three: What was written is there when the store is opened again",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: sqlite and evolu: What one dalbo has written, another sees the next time it reads",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: sqlite and json: What one dalbo has written, another sees the next time it reads",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: evolu and json: What one dalbo has written, another sees the next time it reads",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: all three: What one dalbo has written, another sees the next time it reads",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: sqlite and evolu: Two dalbos that each read and then write never decide by the same reading",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: sqlite and json: Two dalbos that each read and then write never decide by the same reading",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: evolu and json: Two dalbos that each read and then write never decide by the same reading",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: all three: Two dalbos that each read and then write never decide by the same reading",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: sqlite and evolu, sqlite held: A dalbo that can't have the store waits, and then says so and has written nothing",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: sqlite and json, sqlite held: A dalbo that can't have the store waits, and then says so and has written nothing",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: sqlite and json, json held: A dalbo that can't have the store waits, and then says so and has written nothing",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: evolu and json, evolu held: A dalbo that can't have the store waits, and then says so and has written nothing",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: evolu and json, json held: A dalbo that can't have the store waits, and then says so and has written nothing",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: all three, sqlite held: A dalbo that can't have the store waits, and then says so and has written nothing",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: all three, evolu held: A dalbo that can't have the store waits, and then says so and has written nothing",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: all three, json held: A dalbo that can't have the store waits, and then says so and has written nothing",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: sqlite and evolu, sqlite broken: A store that can't be read or written says which store it is and why, and is unchanged",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: sqlite and evolu, evolu broken: A store that can't be read or written says which store it is and why, and is unchanged",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: sqlite and json, sqlite broken: A store that can't be read or written says which store it is and why, and is unchanged",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: sqlite and json, json broken: A store that can't be read or written says which store it is and why, and is unchanged",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: evolu and json, evolu broken: A store that can't be read or written says which store it is and why, and is unchanged",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: evolu and json, json broken: A store that can't be read or written says which store it is and why, and is unchanged",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: all three, sqlite broken: A store that can't be read or written says which store it is and why, and is unchanged",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: all three, evolu broken: A store that can't be read or written says which store it is and why, and is unchanged",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: all three, json broken: A store that can't be read or written says which store it is and why, and is unchanged",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: sqlite and evolu, killed: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, and where they differ, the next to read those facts is told which lacks it",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: sqlite and json, killed: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, and where they differ, the next to read those facts is told which lacks it",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: evolu and json, killed: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, and where they differ, the next to read those facts is told which lacks it",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: all three, killed early: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, and where they differ, the next to read those facts is told which lacks it",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: all three, killed late: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, and where they differ, the next to read those facts is told which lacks it",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: sqlite and evolu, failed: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, and where they differ, the next to read those facts is told which lacks it",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: sqlite and json, failed: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, and where they differ, the next to read those facts is told which lacks it",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe on the disk Scenario Outline: all three, failed: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, and where they differ, the next to read those facts is told which lacks it",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-tests/tests/features/stores-together.feature",
+          "tests": [
+            {
+              "name": "Feature: What stores kept together owe Scenario Outline: sqlite and evolu: A fact of any kind comes back with every field as it was written",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe Scenario Outline: sqlite and json: A fact of any kind comes back with every field as it was written",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe Scenario Outline: evolu and json: A fact of any kind comes back with every field as it was written",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe Scenario Outline: all three: A fact of any kind comes back with every field as it was written",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe Scenario Outline: sqlite and evolu: The same fact written twice is there once",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe Scenario Outline: sqlite and json: The same fact written twice is there once",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe Scenario Outline: evolu and json: The same fact written twice is there once",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe Scenario Outline: all three: The same fact written twice is there once",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe Scenario Outline: sqlite and evolu: The same fact by the same author has the same id in whichever store",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe Scenario Outline: sqlite and json: The same fact by the same author has the same id in whichever store",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe Scenario Outline: evolu and json: The same fact by the same author has the same id in whichever store",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe Scenario Outline: all three: The same fact by the same author has the same id in whichever store",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe Scenario Outline: sqlite and evolu: A fact brought from another store, given to its author's own store, keeps its id, its author and its time, and one that's there already is left alone",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe Scenario Outline: sqlite and json: A fact brought from another store, given to its author's own store, keeps its id, its author and its time, and one that's there already is left alone",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe Scenario Outline: evolu and json: A fact brought from another store, given to its author's own store, keeps its id, its author and its time, and one that's there already is left alone",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe Scenario Outline: all three: A fact brought from another store, given to its author's own store, keeps its id, its author and its time, and one that's there already is left alone",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe Scenario Outline: sqlite and evolu: The same words by two authors are two facts, each its author's",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe Scenario Outline: sqlite and json: The same words by two authors are two facts, each its author's",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe Scenario Outline: evolu and json: The same words by two authors are two facts, each its author's",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe Scenario Outline: all three: The same words by two authors are two facts, each its author's",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe Scenario Outline: sqlite and evolu: A write that's refused leaves the store as it was",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe Scenario Outline: evolu and json: A write that's refused leaves the store as it was",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe Scenario Outline: all three: A write that's refused leaves the store as it was",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe Scenario Outline: sqlite and evolu: What's read together is as it was at one moment, never half of a write",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe Scenario Outline: sqlite and json: What's read together is as it was at one moment, never half of a write",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe Scenario Outline: evolu and json: What's read together is as it was at one moment, never half of a write",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What stores kept together owe Scenario Outline: all three: What's read together is as it was at one moment, never half of a write",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-tests/tests/features/what-some-offer.feature",
+          "tests": [
+            {
+              "name": "Feature: What only some stores offer Scenario Outline: sqlite: A copy made while others write opens, and has whole writes only",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What only some stores offer Scenario Outline: evolu: A copy made while others write opens, and has whole writes only",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What only some stores offer Scenario Outline: sqlite: A store that keeps a list of its migrations says which it has had",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What only some stores offer Scenario Outline: sqlite: A write held open is undone if what's done meanwhile fails",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What only some stores offer Scenario Outline: json: A finished write can be taken back, and leaves the store as it was",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What only some stores offer Scenario Outline: json, page written: Once a write is done, each page it touches says what the facts say, or is said to be behind and put right by the next write",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "Feature: What only some stores offer Scenario Outline: json, page behind: Once a write is done, each page it touches says what the facts say, or is said to be behind and put right by the next write",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
           "file": "packages/store-tests/tests/integration/kindsStores.test.ts",
           "tests": [
             {
@@ -58520,16 +60066,39 @@
           ]
         },
         {
-          "file": "packages/store-tests/tests/integration/read-then-write/apart.test.ts",
+          "file": "packages/store-tests/tests/integration/offers.test.ts",
           "tests": [
             {
-              "name": "sqlite and jsonl-fs, a row in sqlite alone there before the read: it's said, to a command that only reads too, and nothing is written",
+              "name": "the stores in each guarantee's table are those that offer it, and each guarantee in the list has one",
               "type": "integration",
               "runs": "check+",
               "setup": "any"
             },
             {
-              "name": "sqlite and jsonl-fs, a row in sqlite alone come between the read and the lock: it's said, and nothing is written",
+              "name": "the stores in each guarantee's table are named where one that offers it has no row, in each outline it's missing from",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a guarantee that's asked of the wrong stores, or of none are named where one has a row and doesn't offer it",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "a guarantee that's asked of the wrong stores, or of none are named where a guarantee has no outline, and where it's in no list",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            }
+          ]
+        },
+        {
+          "file": "packages/store-tests/tests/integration/read-then-write/apart.test.ts",
+          "tests": [
+            {
+              "name": "sqlite and jsonl-fs, a row in sqlite alone there before the read: it's said, to a command that only reads too, and nothing is written",
               "type": "integration",
               "runs": "check+",
               "setup": "any"
@@ -58541,19 +60110,7 @@
               "setup": "any"
             },
             {
-              "name": "sqlite and jsonl-fs, a row in jsonl-fs alone come between the read and the lock: it's said, and nothing is written",
-              "type": "integration",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
               "name": "sqlite and evolu, a row in sqlite alone there before the read: it's said, to a command that only reads too, and nothing is written",
-              "type": "integration",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "sqlite and evolu, a row in sqlite alone come between the read and the lock: it's said, and nothing is written",
               "type": "integration",
               "runs": "check+",
               "setup": "any"
@@ -58565,19 +60122,7 @@
               "setup": "any"
             },
             {
-              "name": "evolu and jsonl-fs, a row in jsonl-fs alone come between the read and the lock: it's said, and nothing is written",
-              "type": "integration",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
               "name": "all three, a row in sqlite alone there before the read: it's said, to a command that only reads too, and nothing is written",
-              "type": "integration",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "all three, a row in sqlite alone come between the read and the lock: it's said, and nothing is written",
               "type": "integration",
               "runs": "check+",
               "setup": "any"
@@ -58589,7 +60134,37 @@
               "setup": "any"
             },
             {
-              "name": "all three, a row in jsonl-fs alone come between the read and the lock: it's said, and nothing is written",
+              "name": "sqlite and jsonl-fs, a row in sqlite alone by the time it has the lock come between the read and the lock: it's said, and nothing is written",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "sqlite and jsonl-fs, a row in jsonl-fs alone by the time it has the lock come between the read and the lock: it's said, and nothing is written",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "sqlite and evolu, a row in sqlite alone by the time it has the lock come between the read and the lock: it's said, and nothing is written",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "evolu and jsonl-fs, a row in jsonl-fs alone by the time it has the lock come between the read and the lock: it's said, and nothing is written",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "all three, a row in sqlite alone by the time it has the lock come between the read and the lock: it's said, and nothing is written",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "all three, a row in jsonl-fs alone by the time it has the lock come between the read and the lock: it's said, and nothing is written",
               "type": "integration",
               "runs": "check+",
               "setup": "any"
@@ -59036,12 +60611,6 @@
               "setup": "any"
             },
             {
-              "name": "sqlite: what came once it had read, and before it had the lock is what it decides by though its date is old, as an imported row's is",
-              "type": "integration",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
               "name": "jsonl-fs: what came once it had read, and before it had the lock is what it decides by, begun now, so no number is given twice",
               "type": "integration",
               "runs": "check+",
@@ -59049,12 +60618,6 @@
             },
             {
               "name": "jsonl-fs: what came once it had read, and before it had the lock is what it decides by, begun after-the-write-under-way, so no number is given twice",
-              "type": "integration",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "jsonl-fs: what came once it had read, and before it had the lock is what it decides by though its date is old, as an imported row's is",
               "type": "integration",
               "runs": "check+",
               "setup": "any"
@@ -59072,12 +60635,6 @@
               "setup": "any"
             },
             {
-              "name": "evolu: what came once it had read, and before it had the lock is what it decides by though its date is old, as an imported row's is",
-              "type": "integration",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
               "name": "sqlite and jsonl-fs: what came once it had read, and before it had the lock is what it decides by, begun now, so no number is given twice",
               "type": "integration",
               "runs": "check+",
@@ -59085,12 +60642,6 @@
             },
             {
               "name": "sqlite and jsonl-fs: what came once it had read, and before it had the lock is what it decides by, begun after-the-write-under-way, so no number is given twice",
-              "type": "integration",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "sqlite and jsonl-fs: what came once it had read, and before it had the lock is what it decides by though its date is old, as an imported row's is",
               "type": "integration",
               "runs": "check+",
               "setup": "any"
@@ -59108,12 +60659,6 @@
               "setup": "any"
             },
             {
-              "name": "sqlite and evolu: what came once it had read, and before it had the lock is what it decides by though its date is old, as an imported row's is",
-              "type": "integration",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
               "name": "evolu and jsonl-fs: what came once it had read, and before it had the lock is what it decides by, begun now, so no number is given twice",
               "type": "integration",
               "runs": "check+",
@@ -59121,12 +60666,6 @@
             },
             {
               "name": "evolu and jsonl-fs: what came once it had read, and before it had the lock is what it decides by, begun after-the-write-under-way, so no number is given twice",
-              "type": "integration",
-              "runs": "check+",
-              "setup": "any"
-            },
-            {
-              "name": "evolu and jsonl-fs: what came once it had read, and before it had the lock is what it decides by though its date is old, as an imported row's is",
               "type": "integration",
               "runs": "check+",
               "setup": "any"
@@ -59144,7 +60683,43 @@
               "setup": "any"
             },
             {
-              "name": "all three: what came once it had read, and before it had the lock is what it decides by though its date is old, as an imported row's is",
+              "name": "sqlite: what came with an old date once it had read, and before it had the lock is what it decides by though its date is old, as an imported row's is",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "jsonl-fs: what came with an old date once it had read, and before it had the lock is what it decides by though its date is old, as an imported row's is",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "evolu: what came with an old date once it had read, and before it had the lock is what it decides by though its date is old, as an imported row's is",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "sqlite and jsonl-fs: what came with an old date once it had read, and before it had the lock is what it decides by though its date is old, as an imported row's is",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "sqlite and evolu: what came with an old date once it had read, and before it had the lock is what it decides by though its date is old, as an imported row's is",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "evolu and jsonl-fs: what came with an old date once it had read, and before it had the lock is what it decides by though its date is old, as an imported row's is",
+              "type": "integration",
+              "runs": "check+",
+              "setup": "any"
+            },
+            {
+              "name": "all three: what came with an old date once it had read, and before it had the lock is what it decides by though its date is old, as an imported row's is",
               "type": "integration",
               "runs": "check+",
               "setup": "any"
@@ -59203,7 +60778,7 @@
               "setup": "any"
             },
             {
-              "name": "all three, a write that Evolu refuses once the JSON store has it isn't decided by, by a command that read it there: its number is given",
+              "name": "all three, a write that Evolu refused, the JSON store having had it isn't decided by, by a command that read it there: its number is given",
               "type": "integration",
               "runs": "check+",
               "setup": "any"
@@ -66195,7 +67770,7 @@
               "name": "Feature: dalbo view conflicts Rule: Which slices are tried Scenario: Asking when nothing is being built",
               "type": "integration",
               "runs": "check+",
-              "setup": "any"
+              "setup": "each"
             },
             {
               "name": "Feature: dalbo view conflicts Rule: A branch that couldn't be tried says so, and is never shown as having no conflict Scenario: A branch that isn't in my clone",
@@ -66313,7 +67888,7 @@
               "name": "Feature: dalbo view Rule: The open slices, in an order to read in Scenario: each with its state, its owner, its open parts and its name",
               "type": "integration",
               "runs": "check+",
-              "setup": "any"
+              "setup": "each"
             },
             {
               "name": "Feature: dalbo view Rule: The open slices, in an order to read in Scenario: one that has ended isn't there, and a slice says when all its parts have",

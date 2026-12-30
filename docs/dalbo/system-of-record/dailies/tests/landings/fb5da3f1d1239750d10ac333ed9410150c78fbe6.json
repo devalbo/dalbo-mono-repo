@@ -1,0 +1,439 @@
+{
+  "format": 1,
+  "commit": "fb5da3f1d1239750d10ac333ed9410150c78fbe6",
+  "before": "41ee85dcd0307c281852fdd5197e5f51c21ae2a3",
+  "counts": [
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "quick+",
+      "many": 36
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "check+",
+      "many": 868
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "blocked",
+      "many": 28
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "stress",
+      "runs": "daily+",
+      "many": 8
+    },
+    {
+      "place": "packages/brands",
+      "type": "unit",
+      "runs": "check+",
+      "many": 83
+    },
+    {
+      "place": "packages/codemods",
+      "type": "unit",
+      "runs": "check+",
+      "many": 236
+    },
+    {
+      "place": "packages/codemods",
+      "type": "integration",
+      "runs": "check+",
+      "many": 89
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "unit",
+      "runs": "check+",
+      "many": 3342
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "property",
+      "runs": "check+",
+      "many": 103
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "integration",
+      "runs": "check+",
+      "many": 344
+    },
+    {
+      "place": "packages/facts",
+      "type": "unit",
+      "runs": "check+",
+      "many": 274
+    },
+    {
+      "place": "packages/limits",
+      "type": "unit",
+      "runs": "check+",
+      "many": 559
+    },
+    {
+      "place": "packages/lint",
+      "type": "unit",
+      "runs": "check+",
+      "many": 1409
+    },
+    {
+      "place": "packages/lint",
+      "type": "integration",
+      "runs": "check+",
+      "many": 111
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "unit",
+      "runs": "check+",
+      "many": 410
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "integration",
+      "runs": "check+",
+      "many": 79
+    },
+    {
+      "place": "packages/store-evolu",
+      "type": "unit",
+      "runs": "check+",
+      "many": 185
+    },
+    {
+      "place": "packages/store-interface",
+      "type": "unit",
+      "runs": "check+",
+      "many": 56
+    },
+    {
+      "place": "packages/store-json",
+      "type": "unit",
+      "runs": "check+",
+      "many": 487
+    },
+    {
+      "place": "packages/store-sqlite",
+      "type": "unit",
+      "runs": "check+",
+      "many": 236
+    },
+    {
+      "place": "packages/store-tests",
+      "type": "unit",
+      "runs": "check+",
+      "many": 2
+    },
+    {
+      "place": "packages/store-tests",
+      "type": "integration",
+      "runs": "check+",
+      "many": 503
+    },
+    {
+      "place": "packages/vitest-preset",
+      "type": "unit",
+      "runs": "check+",
+      "many": 1078
+    }
+  ],
+  "compared": {
+    "gone": [
+      {
+        "file": "packages/store-evolu/tests/unit/ownFolder/copiedBesideOthers.test.ts",
+        "tests": [
+          {
+            "name": "a store of Evolu's copied beside another dalbo's process takes a killed one's -journal at the first try, what it had committed alone in the copy",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-evolu/tests/unit/ownFolder/evoluCopied.test.ts",
+        "tests": [
+          {
+            "name": "a store of Evolu's copied as others write has every database of one moment, and the secret of each, where another's is made meanwhile",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-evolu/tests/unit/ownFolder/evoluKeeping.test.ts",
+        "tests": [
+          {
+            "name": "Evolu's rows, each author's in their own database are all in what an export reads, and in what one author has open",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-evolu/tests/unit/ownFolder/madeWhole.test.ts",
+        "tests": [
+          {
+            "name": "an author's database, made whole is written in the same process, another author's open beside it as it's made",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a making folder left is left when its maker runs, it's another author's, or its name isn't one",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-interface/tests/unit/listHeldTo.test.ts",
+        "tests": [
+          {
+            "name": "a store that isn't this dalbo's to use is thrown with why, and says the store's list of migrations isn't th…",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a store that isn't this dalbo's to use is thrown with why, and says the store can't be read: malformed",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-json/tests/unit/keeping/jsonRewrite.test.ts",
+        "tests": [
+          {
+            "name": "a store's old rows rewritten puts no row in twice: one there already is left",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a store's old rows rewritten is finished by the next, wherever it was stopped",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-sqlite/tests/unit/keeping/rowsAsWritten.test.ts",
+        "tests": [
+          {
+            "name": "SQLite's rows as they were written are none where a file has no table of dalbo's",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "SQLite's rows as they were written are refused while another holds the whole file, once the wait's out",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-sqlite/tests/unit/keeping/sqliteKeeping.test.ts",
+        "tests": [
+          {
+            "name": "what a folder's store is found to be is none for an empty file, and why for one that's no database",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "what a folder's store is found to be is this dalbo's list, and there, once it's made for somebody to write",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a folder's store, written, copied and written again takes out the rows that are gone and keeps those given, whoever wrote them",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-tests/tests/integration/read-then-write/apart.test.ts",
+        "tests": [
+          {
+            "name": "sqlite and jsonl-fs, a row in sqlite alone come between the read and the lock: it's said, and nothing is written",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "sqlite and jsonl-fs, a row in jsonl-fs alone come between the read and the lock: it's said, and nothing is written",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "sqlite and evolu, a row in sqlite alone come between the read and the lock: it's said, and nothing is written",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "evolu and jsonl-fs, a row in jsonl-fs alone come between the read and the lock: it's said, and nothing is written",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "all three, a row in sqlite alone come between the read and the lock: it's said, and nothing is written",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "all three, a row in jsonl-fs alone come between the read and the lock: it's said, and nothing is written",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-tests/tests/integration/read-then-write/meeting.test.ts",
+        "tests": [
+          {
+            "name": "sqlite: what came once it had read, and before it had the lock is what it decides by though its date is old, as an imported row's is",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "jsonl-fs: what came once it had read, and before it had the lock is what it decides by though its date is old, as an imported row's is",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "evolu: what came once it had read, and before it had the lock is what it decides by though its date is old, as an imported row's is",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "sqlite and jsonl-fs: what came once it had read, and before it had the lock is what it decides by though its date is old, as an imported row's is",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "sqlite and evolu: what came once it had read, and before it had the lock is what it decides by though its date is old, as an imported row's is",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "evolu and jsonl-fs: what came once it had read, and before it had the lock is what it decides by though its date is old, as an imported row's is",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "all three: what came once it had read, and before it had the lock is what it decides by though its date is old, as an imported row's is",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/store-tests/tests/integration/read-then-write/refused.test.ts",
+        "tests": [
+          {
+            "name": "all three, a write that Evolu refuses once the JSON store has it isn't decided by, by a command that read it there: its number is given",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/checks/checkCounts.test.ts",
+        "tests": [
+          {
+            "name": "test-tags' counts are each fault by its code, a place that gave nothing, and each command without one scenario for quick",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/tags/inFeature.test.ts",
+        "tests": [
+          {
+            "name": "a feature's tags are read on it, a rule, a scenario and its examples, each with what it's under",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      }
+    ],
+    "moved": 35,
+    "added": 280,
+    "weaker": [
+      {
+        "was": {
+          "file": "docs/dalbo/features/view-conflicts.feature",
+          "test": {
+            "name": "Feature: dalbo view conflicts Rule: Which slices are tried Scenario: Asking when nothing is being built",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        },
+        "now": {
+          "file": "docs/dalbo/features/view-conflicts.feature",
+          "test": {
+            "name": "Feature: dalbo view conflicts Rule: Which slices are tried Scenario: Asking when nothing is being built",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "each"
+          }
+        }
+      },
+      {
+        "was": {
+          "file": "docs/dalbo/features/view.feature",
+          "test": {
+            "name": "Feature: dalbo view Rule: The open slices, in an order to read in Scenario: each with its state, its owner, its open parts and its name",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        },
+        "now": {
+          "file": "docs/dalbo/features/view.feature",
+          "test": {
+            "name": "Feature: dalbo view Rule: The open slices, in an order to read in Scenario: each with its state, its owner, its open parts and its name",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "each"
+          }
+        }
+      }
+    ],
+    "fewer": []
+  }
+}

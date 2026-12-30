@@ -186,4 +186,5 @@ A note costs 9 ms, the middle of 200, by a trial on this computer at a load of 9
 - **2026-12-29:** cl-vk7 agreed 10 with three put in (913). The one before is `../reviews/design/second.sixth.md`.
 - **2026-12-29T17:40:31.718Z:** devalbo approved it, if two alike can be found afterwards. Tried by cl-albo1 on this repo's records: of 272 slices and 6,695 messages, none is there twice. Seven texts were sent more than once, each to somebody else; and two planted in a copy were both found.
 - **2026-12-29T17:45:05Z:** added as slice-062g, by devalbo's word (17:44:56.262Z: "yes... do we need it built soon?"), and queued. When it's built is ask 282.
+- **2026-12-30 (UTC):** `neverTakes` is given each row's id, so that its refusal names the row as today; found by cl-vk7 as it was built (964), and approved (devalbo, 2026-12-30T02:39:03.616Z: "yes", ask 301).
 - **Next:** its place in the queue, then its build.

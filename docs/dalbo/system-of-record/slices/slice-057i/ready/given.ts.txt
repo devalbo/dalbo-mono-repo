@@ -1,0 +1,102 @@
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { type CallExpression, type Identifier, Node, type ParameterDeclaration, type SourceFile, SyntaxKind, VariableDeclarationKind } from "ts-morph";
+import { projectAt } from "#src/workspace/project.ts";
+/** Gives each default `required-parameter` leaves to its calls, by what it names; what it can't, it says. node given.ts <list of files to leave> [--write] */
+const root = process.cwd(); const [, , list = "", write] = process.argv;
+const leave = new Set(readFileSync(list, "utf8").split("\n"));
+const project = projectAt(root as never);
+const rel = (p: string) => p.slice(root.length + 1);
+const at = (n: Node) => `${rel(n.getSourceFile().getFilePath())}:${n.getStartLineNumber()}`;
+const pkg = (p: string) => p.split("/").slice(0, 2).join("/");
+const said: string[] = []; const by = (n: Node, why: string) => said.push(`HAND ${at(n)} ${why}`);
+interface Edit { from: number; to: number; text: string }
+const edits = new Map<SourceFile, Edit[]>(); const imports = new Map<SourceFile, Map<string, Set<string>>>(); const exported = new Set<Node>();
+const edit = (f: SourceFile, e: Edit) => edits.set(f, [...(edits.get(f) ?? []), e]);
+const own = (d: Node) => { const p = d.getSourceFile().getFilePath(); return p.startsWith(root) && !p.includes("/node_modules/"); };
+const namesIn = (v: Node): Identifier[] => (Node.isIdentifier(v) ? [v] : v.getDescendantsOfKind(SyntaxKind.Identifier)).filter((i) => {
+  const p = i.getParent(); if (Node.isPropertyAccessExpression(p) && p.getNameNode() === i) return false; if (Node.isPropertyAssignment(p) && p.getNameNode() === i) return false;
+  return (i.getSymbol()?.getDeclarations() ?? []).some((d) => own(d) && !(d.getSourceFile() === v.getSourceFile() && d.getPos() >= v.getPos() && d.getEnd() <= v.getEnd()));
+});
+const byHash = (from: SourceFile, to: string) => { const p = rel(to); return pkg(p) === pkg(rel(from.getFilePath())) ? `#${p.split("/").slice(2).join("/")}` : null; };
+/** One whose type is this function's own parameter's, by `Parameters<typeof f>`, isn't undefined once the default has gone. */
+const typedAs = (a: Node): string | null => { const d = a.getSymbol()?.getDeclarations()[0]; return Node.isParameterDeclaration(d) && !d.hasQuestionToken() && /Parameters<\s*typeof/.test(d.getTypeNode()?.getText() ?? "") ? a.getText() : null; };
+let done = 0;
+for (const file of project.getSourceFiles()) {
+  const path = rel(file.getFilePath()); if (leave.has(path) || path.startsWith("packages/store-")) continue;
+  const fns = new Map<Node, ParameterDeclaration[]>();
+  for (const p of file.getDescendantsOfKind(SyntaxKind.Parameter)) if (p.getInitializer() !== undefined) fns.set(p.getParentOrThrow(), [...(fns.get(p.getParentOrThrow()) ?? []), p]);
+  for (const [fn, defaults] of fns) {
+    const v = fn.getParent(); const name = Node.isVariableDeclaration(v) ? v.getNameNode() : null; const [firstP] = defaults;
+    if (firstP === undefined) continue;
+    if (name === null || !Node.isIdentifier(name)) { by(firstP, `no name: ${firstP.getText().slice(0, 60)}`); continue; }
+    const params = (fn as unknown as { getParameters: () => ParameterDeclaration[] }).getParameters();
+    const optional = params.findIndex((p) => p.hasQuestionToken()); if (optional !== -1 && optional < params.indexOf(firstP)) { by(firstP, `${name.getText()}: an optional one before it`); continue; }
+    const inner = defaults.flatMap((p) => namesIn(p.getInitializerOrThrow())).find((i) => (i.getSymbolOrThrow().getDeclarations()).some((d) => Node.isVariableDeclaration(d) && (d.getInitializer()?.asKind(SyntaxKind.ArrowFunction)?.getParameters() ?? []).some((q) => q.getInitializer() !== undefined)));
+    if (inner !== undefined) { said.push(`SECOND ${at(firstP)} ${name.getText()}: ${inner.getText()} goes first`); continue; }
+    if (name.getText() === "testRunOf") { by(firstP, "testRunOf: read from the environment"); continue; }
+    const uses = name.findReferencesAsNodes().filter((r) => { const q = r.getParent(); return !(Node.isImportSpecifier(q) || Node.isExportSpecifier(q) || q === v || Node.isTypeQuery(q) || Node.isExpressionWithTypeArguments(q)); });
+    const calls = uses.flatMap((r) => { const q = r.getParent(); return Node.isCallExpression(q) && q.getExpression() === r ? [q] : []; });
+    if (calls.length !== uses.length) { by(firstP, `${name.getText()} is used as a value: ${uses.filter((r) => { const q = r.getParent(); return !(Node.isCallExpression(q) && q.getExpression() === r); }).map(at).join(" ")}`); continue; }
+    const needing = (call: CallExpression) => defaults.some((p) => { const a = call.getArguments()[params.indexOf(p)]; return a === undefined || a.getType().isUndefined() || a.getType().getUnionTypes().some((t) => t.isUndefined()); });
+    const waits = calls.filter((c) => needing(c) && (leave.has(rel(c.getSourceFile().getFilePath())))); if (waits.length > 0) { said.push(`WAITS ${at(firstP)} ${name.getText()}: ${waits.length} of ${calls.length} calls`); continue; }
+    if (calls.some((c) => c.getArguments().some((a) => Node.isSpreadElement(a)))) { by(firstP, `${name.getText()}: a call spreads`); continue; }
+    const mine: [SourceFile, Edit][] = []; const wants: [SourceFile, string, string][] = []; const exports: Node[] = []; let bad = "";
+    const textAt = (p: ParameterDeclaration, call: CallExpression, laid: readonly string[]): string => {
+      const value = p.getInitializerOrThrow(); let text = value.getText(); if (/^Array\.of<.*>\(\)$/.test(text)) return "[]"; const start = value.getStart(); const swaps: Edit[] = [];
+      for (const i of namesIn(value)) {
+        const d = i.getSymbolOrThrow().getDeclarations()[0]; if (d === undefined) continue;
+        const param = d.getFirstAncestorByKind(SyntaxKind.Parameter) ?? (Node.isParameterDeclaration(d) ? d : undefined);
+        if (param !== undefined && params.includes(param)) {
+          if (param !== d) { bad = `${i.getText()} is taken apart`; continue; }
+          const given = laid[params.indexOf(param)] ?? ""; if (!/^[\w.]+$|^\[[\w, ]*\]$/.test(given)) bad = `${i.getText()} is another argument, ${given.slice(0, 40)}, at ${at(call)}`;
+          swaps.push({ from: i.getStart() - start, to: i.getEnd() - start, text: given }); continue;
+        }
+        const to = call.getSourceFile(); if (to === file) continue;
+        const seen = to.getLocal(i.getText()); const from = i.getSymbolOrThrow();
+        if (seen !== undefined) { const a = seen.getAliasedSymbol() ?? seen; const b = from.getAliasedSymbol() ?? from; if (a.getDeclarations()[0] !== b.getDeclarations()[0]) bad = `${i.getText()} is another there, at ${at(call)}`; continue; }
+        if (Node.isImportSpecifier(d)) { const dec = d.getImportDeclaration(); const spec = dec.getModuleSpecifierValue(); const target = dec.getModuleSpecifierSourceFile()?.getFilePath(); const s = /^[.#]/.test(spec) ? (target === undefined ? null : byHash(to, target)) : spec; if (s === null) { bad = `${i.getText()} isn't reached from ${at(call)}`; continue; } wants.push([to, s, d.getName()]); continue; }
+        const statement = Node.isVariableDeclaration(d) ? d.getVariableStatement() : undefined; if (statement === undefined || statement.getParent() !== file) { bad = `${i.getText()} isn't the module's`; continue; }
+        const s = byHash(to, file.getFilePath()); if (s === null) { bad = `${i.getText()} is another package's, at ${at(call)}`; continue; }
+        if (!statement.isExported()) exports.push(statement); wants.push([to, s, i.getText()]);
+      }
+      for (const s of swaps.toReversed()) text = text.slice(0, s.from) + s.text + text.slice(s.to); return text;
+    };
+    for (const call of calls) {
+      const given = call.getArguments(); const laid = given.map((a) => a.getText()); const added: string[] = [];
+      for (const p of defaults) {
+        const i = params.indexOf(p); const a = given[i];
+        if (a === undefined) { if (i !== laid.length) { bad = `a gap at ${at(call)}`; break; } const t = textAt(p, call, laid); laid.push(t); added.push(t); }
+        else if (a.getType().isUndefined()) { const t = textAt(p, call, laid); laid[i] = t; mine.push([call.getSourceFile(), { from: a.getStart(), to: a.getEnd(), text: t }]); }
+        else if (a.getType().getUnionTypes().some((t) => t.isUndefined()) && !(p.getTypeNode()?.getType().getUnionTypes().some((t) => t.isUndefined()) === true && false)) { const t = textAt(p, call, laid); const wrap = Node.isConditionalExpression(a) || Node.isArrowFunction(a); laid[i] = "";  mine.push([call.getSourceFile(), { from: a.getStart(), to: a.getEnd(), text: Node.isIdentifier(a) || Node.isPropertyAccessExpression(a) ? typedAs(a) ?? `${a.getText()} ?? ${t}` : `${wrap ? `(${a.getText()})` : a.getText()} ?? ${t}` }]); }
+      }
+      if (added.length > 0) { const end = given.at(-1)?.getEnd() ?? call.getEnd() - 1; mine.push([call.getSourceFile(), { from: end, to: end, text: [...(given.length > 0 ? [""] : []), ...added].join(", ") }]); }
+    }
+    for (const p of defaults) {
+      const value = p.getInitializerOrThrow(); const typed = p.getTypeNode(); let type = "";
+      if (typed === undefined) { if (Node.isIdentifier(value)) type = `: typeof ${value.getText()}`; else if (Node.isCallExpression(value) && Node.isIdentifier(value.getExpression())) type = `: ReturnType<typeof ${value.getExpression().getText()}>`; else { bad ||= `${p.getName()} has no type`; } }
+      mine.push([file, { from: (typed ?? p.getNameNode()).getEnd(), to: value.getEnd(), text: type }]);
+    }
+    if (bad !== "") { by(firstP, `${name.getText()}: ${bad}`); continue; }
+    done += defaults.length; for (const [f, e] of mine) edit(f, e); for (const s of exports) exported.add(s);
+    for (const [f, s, n] of wants) { const m = imports.get(f) ?? new Map<string, Set<string>>(); m.set(s, (m.get(s) ?? new Set()).add(n)); imports.set(f, m); }
+  }
+}
+for (const line of said) console.log(line);
+console.log(`${done} defaults given, in ${edits.size} files; ${said.length} not`);
+if (write === "--write") {
+  const starts = new Map<SourceFile, number[]>(); for (const s of exported) starts.set(s.getSourceFile(), [...(starts.get(s.getSourceFile()) ?? []), s.getStart()]);
+  for (const [f, p] of starts) for (const from of p) edit(f, { from, to: from, text: "export " });
+  for (const [f, all] of edits) {
+    let text = f.getFullText(); let last = Infinity;
+    for (const e of all.toSorted((a, b) => b.from - a.from || b.to - a.to)) { if (e.to > last) { console.log(`OVERLAP ${rel(f.getFilePath())} ${e.text}`); continue; } text = text.slice(0, e.from) + e.text + text.slice(e.to); last = e.from; }
+    f.replaceWithText(text);
+    for (const [spec, names] of imports.get(f) ?? []) {
+      const target = spec.startsWith("#") ? join(root, pkg(rel(f.getFilePath())), spec.slice(1)) : null;
+      const has = f.getImportDeclarations().find((d) => !d.isTypeOnly() && (d.getModuleSpecifierValue() === spec || (target !== null && d.getModuleSpecifierValue().startsWith(".") && join(dirname(f.getFilePath()), d.getModuleSpecifierValue()) === target)));
+      for (const n of names) { const typed = has?.getNamedImports().find((i) => i.getName() === n); if (typed !== undefined) typed.setIsTypeOnly(false); else if (has !== undefined) has.addNamedImport(n); else f.addImportDeclaration({ moduleSpecifier: spec, namedImports: [n] }); }
+    }
+  }
+  project.saveSync();
+}
+void existsSync; void VariableDeclarationKind;

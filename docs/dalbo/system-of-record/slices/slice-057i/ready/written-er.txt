@@ -1,0 +1,67 @@
+pnpm codemod expect-resolves --under packages/dalbo/tests/integration --under packages/dalbo/tests/property --under packages/dalbo/tests/stress --under packages/dalbo/tests/helpers --write
+changed 106 places in 33 files, and left 31
+  packages/dalbo/tests/helpers/heldStores.ts: 1
+  packages/dalbo/tests/helpers/rebuilt.ts: 2
+  packages/dalbo/tests/integration/commandsReadLate.test.ts: 1
+  packages/dalbo/tests/integration/commandsRecorded.test.ts: 6
+  packages/dalbo/tests/integration/factsCopyFill.test.ts: 2
+  packages/dalbo/tests/integration/import.test.ts: 1
+  packages/dalbo/tests/integration/jsonPages.test.ts: 8
+  packages/dalbo/tests/integration/jsonStoreAdded.test.ts: 2
+  packages/dalbo/tests/integration/jsonStoreHeld.test.ts: 7
+  packages/dalbo/tests/integration/judged.test.ts: 4
+  packages/dalbo/tests/integration/releaseHeld.test.ts: 1
+  packages/dalbo/tests/integration/storeNothingLost.test.ts: 1
+  packages/dalbo/tests/integration/storeRebuildHeld.test.ts: 3
+  packages/dalbo/tests/integration/storeRefusalsHeld.test.ts: 3
+  packages/dalbo/tests/integration/storeReviewHeld.test.ts: 6
+  packages/dalbo/tests/integration/bins/bin.test.ts: 4
+  packages/dalbo/tests/integration/bins/built.test.ts: 4
+  packages/dalbo/tests/integration/bins/compileCache.test.ts: 11
+  packages/dalbo/tests/integration/exports/export.test.ts: 2
+  packages/dalbo/tests/integration/pairs/codeFilesAt.test.ts: 1
+  packages/dalbo/tests/integration/pairs/otherAuthors.test.ts: 5
+  packages/dalbo/tests/integration/pairs/workspaceConfig.test.ts: 1
+  packages/dalbo/tests/integration/scrubbed/block.test.ts: 2
+  packages/dalbo/tests/property/json/renderShares.test.ts: 2
+  packages/dalbo/tests/integration/pairs/checkpoints/commits.test.ts: 10
+  packages/dalbo/tests/integration/pairs/checkpoints/stagings.test.ts: 6
+  packages/dalbo/tests/integration/pairs/checkpoints/worlds.ts: 1
+  packages/dalbo/tests/integration/pairs/parity/listsAtOnce.test.ts: 2
+  packages/dalbo/tests/integration/pairs/parity/looks.test.ts: 2
+  packages/dalbo/tests/integration/steps/sliks/migrateSteps.ts: 1
+  packages/dalbo/tests/integration/steps/storeHeld/freshSteps.ts: 2
+  packages/dalbo/tests/integration/steps/tags/filters.test.ts: 1
+  packages/dalbo/tests/integration/steps/tags/testsKeptCommand.test.ts: 1
+left for a person:
+  packages/dalbo/tests/integration/commandsRecorded.test.ts:171: it would run before rows.length
+  packages/dalbo/tests/integration/jsonStoreBroken.test.ts:110: it would run before saidBy(read)
+  packages/dalbo/tests/integration/jsonStoreBroken.test.ts:213: it would run before saidBy(...runs)
+  packages/dalbo/tests/integration/jsonStoreHeld.test.ts:83: it would run before each.line
+  packages/dalbo/tests/integration/storeRebuildHeld.test.ts:42: it would run before readsExpected(ROWS, kind, AUTHORS)
+  packages/dalbo/tests/integration/storeReviewHeld.test.ts:152: it would run before readsExpected(ROWS, "sqlite", AUTHORS)
+  packages/dalbo/tests/property/rebuildKeepsFacts.test.ts:97: it would run before readsExpected(rows, kind, authors)
+  packages/dalbo/tests/integration/bins/built.test.ts:70: it would run before await filesIn(DIST)
+  packages/dalbo/tests/integration/pairs/boxesFirst.test.ts:166: it would run before moment.name
+  packages/dalbo/tests/integration/pairs/workspaceConfig.test.ts:90: it would run before flag(false)
+  packages/dalbo/tests/integration/steps/steps.ts:261: it would run before world.counted
+  packages/dalbo/tests/integration/pairs/checkpoints/commits.test.ts:41: it would run before names("mine.md", "theirs.md")
+  packages/dalbo/tests/integration/pairs/checkpoints/commits.test.ts:58: it would run before paths("mine.md")
+  packages/dalbo/tests/integration/pairs/checkpoints/commits.test.ts:82: it would run before names("mine.md")
+  packages/dalbo/tests/integration/pairs/checkpoints/commits.test.ts:87: it would run before names("kept.md")
+  packages/dalbo/tests/integration/pairs/checkpoints/commits.test.ts:88: it would run before paths("mine.md")
+  packages/dalbo/tests/integration/pairs/checkpoints/commits.test.ts:111: it would run before paths("mine.md")
+  packages/dalbo/tests/integration/pairs/checkpoints/commits.test.ts:121: it would run before names("mine.md")
+  packages/dalbo/tests/integration/pairs/checkpoints/stagings.test.ts:51: it would run before names("Z.md", "a/z.md", "b.md", "é.md")
+  packages/dalbo/tests/integration/pairs/checkpoints/stagings.test.ts:89: it would run before paths("docs", "docs/changed.md", "gone.md", "new.md")
+  packages/dalbo/tests/integration/pairs/checkpoints/stagings.test.ts:119: it would run before names("docs/changed.md", "docs/deep/new.md", "docs/gone.md")
+  packages/dalbo/tests/integration/pairs/checkpoints/stagings.test.ts:160: it would run before names("store/a.log.jsonl", "store/deep/b.log.jsonl")
+  packages/dalbo/tests/integration/pairs/checkpoints/stagings.test.ts:194: it would run before names(":(top)x", "a name.md", "docs/*.md", "in/two\nlines.md", "in/two\u2028more.md")
+  packages/dalbo/tests/integration/steps/records/checkpointSteps.ts:107: it would run before saidBy(world.ran)
+  packages/dalbo/tests/integration/steps/records/checkpointSteps.ts:144: it would run before saidBy(world.ran)
+  packages/dalbo/tests/integration/steps/records/checkpointSteps.ts:148: it would run before saidBy(world.ran)
+  packages/dalbo/tests/integration/steps/records/checkpointSteps.ts:152: it would run before said.stillStaged.captured(words).path
+  packages/dalbo/tests/integration/steps/sliks/exportSteps.ts:209: it would run before noted.get(world)
+  packages/dalbo/tests/integration/steps/sliks/pagesSteps.ts:86: it would run before before.get(world)
+  packages/dalbo/tests/integration/steps/records/starts/startThens.ts:89: it would run before saidBy(run)
+  packages/dalbo/tests/integration/steps/records/starts/startThens.ts:100: it would run before saidBy(own.run)

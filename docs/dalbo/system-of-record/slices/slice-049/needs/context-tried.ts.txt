@@ -1,0 +1,53 @@
+// What each function that's handed the whole Context uses of it, itself or by what it hands it to. Reads alone; nothing is saved.
+import { createRequire } from "node:module";
+const root = "/Users/ajb/Projects/devalbo.com/dalbo-mono-repo";
+const { Project, Node } = createRequire(`${root}/packages/codemods/package.json`)("ts-morph");
+const project = new Project({ tsConfigFilePath: `${root}/packages/dalbo/tsconfig.json` });
+const own = project.getSourceFiles().filter((f: any) => f.getFilePath().includes("/packages/dalbo/src/"));
+const takers = new Map<any, { uses: Set<string>; to: Set<any>; whole: string[] }>();
+for (const f of own) f.forEachDescendant((n: any) => {
+  if (Node.isParameterDeclaration(n) && n.getTypeNode()?.getText() === "Context") takers.set(n, { uses: new Set(), to: new Set(), whole: [] });
+});
+const addPattern = (p: any, e: any) => {
+  for (const b of p.getElements()) {
+    if (b.getDotDotDotToken()) e.whole.push("...rest");
+    else e.uses.add((b.getPropertyNameNode() ?? b.getNameNode()).getText());
+  }
+};
+for (const [p, e] of takers) {
+  const name = p.getNameNode();
+  if (Node.isObjectBindingPattern(name)) { addPattern(name, e); continue; }
+  if (!Node.isIdentifier(name)) { e.whole.push("other pattern"); continue; }
+  for (const r of name.findReferencesAsNodes()) {
+    if (r === name) continue;
+    const up = r.getParent();
+    if (Node.isPropertyAccessExpression(up) && up.getExpression() === r) e.uses.add(up.getName());
+    else if (Node.isVariableDeclaration(up) && Node.isObjectBindingPattern(up.getNameNode())) addPattern(up.getNameNode(), e);
+    else if (Node.isCallExpression(up) && up.getArguments().includes(r)) {
+      const at = up.getArguments().indexOf(r);
+      const target = up.getProject().getTypeChecker().getResolvedSignature(up)?.getDeclaration()?.getParameters?.()[at];
+      if (target && takers.has(target)) e.to.add(target);
+      else {
+        const t = target?.getTypeNode()?.getText() ?? "?";
+        const names = [...t.matchAll(/"([a-zA-Z]+)"/g)].map((m: any) => m[1]);
+        if (/^Pick<Context/.test(t) && names.length > 0) names.forEach((k: string) => e.uses.add(k));
+        else e.whole.push(`handed to ${t.slice(0, 50)}`);
+      }
+    } else e.whole.push(up.getKindName());
+  }
+}
+const before = [...takers.values()].filter((e) => e.whole.length === 0).length;
+for (let changed = true; changed; ) {
+  changed = false;
+  for (const e of takers.values()) for (const t of e.to) {
+    const o = takers.get(t)!;
+    for (const u of o.uses) if (!e.uses.has(u)) { e.uses.add(u); changed = true; }
+    if (o.whole.length > 0 && e.whole.length === 0) { e.whole.push("by what it calls"); changed = true; }
+  }
+}
+const all = [...takers.values()], known = all.filter((e) => e.whole.length === 0);
+const tally = (xs: string[]) => [...xs.reduce((m, x) => m.set(x, (m.get(x) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1]);
+console.log("take it whole:", all.length, "| worked out at once:", before, "| and through what they call:", known.length);
+console.log("how many parts each uses:", tally(known.map((e) => String(e.uses.size))).sort((a, b) => +a[0] - +b[0]).map(([k, n]) => `${k}:${n}`).join(" "));
+console.log("used most:", tally(known.flatMap((e) => [...e.uses])).slice(0, 14).map(([k, n]) => `${k} ${n}`).join(", "));
+console.log("not worked out, why:", tally(all.flatMap((e) => [...new Set(e.whole)])).slice(0, 12).map(([k, n]) => `${k} ${n}`).join("; "));

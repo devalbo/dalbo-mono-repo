@@ -4,7 +4,7 @@ Branch `slice-062h-migrate-in-one-run`. Decided by devalbo.
 
 Affects: `packages/store-interface`; `packages/store-combined`; `packages/store-sqlite`, `store-evolu`, `store-json`; `packages/dalbo`: `src/adapters`, `src/facts/layout`, `src/facts/migrating`, `src/commands/store`, `src/commands/copying`, `src/cli`, `src/catalog`; `packages/limits`' part rules
 
-**State: the fourth draft of this part by itself, by cl-albo1, 2026-12-29, read against `main` at `6aed73c1394adde261e31c73e397e38067268b0b`, slice-062e as it's planned, and the two parts before this one. It has cl-vk7's six (913), cl-rv1's six (1051) and cl-rp1's seven (956) on the first, and on the second cl-rv1's five (1053), cl-vk7's four (916, agreed with those in) and cl-rp1's two (961, signed off with those in). cl-rv1's two on the third (1056) are in, and cl-rv1 is done with it once they are. cl-vk7's last, a wording of 9's (919), is in. Agreed by all three. Approved, Design 7 with it (devalbo, to cl-albo1, 2026-12-29T18:38:55.032Z: "yes", ask 287).** **It needs slice-062g built first:** the notes in 3 are that one's. What done means for all three parts is agreed (devalbo, 2026-12-29T13:49:31.450Z). Built after the second part, and before slice-049's second step. It isn't added yet.
+**State: the fourth draft of this part by itself, by cl-albo1, 2026-12-29, read against `main` at `6aed73c1394adde261e31c73e397e38067268b0b`, slice-062e as it's planned, and the two parts before this one. It has cl-vk7's six (913), cl-rv1's six (1051) and cl-rp1's seven (956) on the first, and on the second cl-rv1's five (1053), cl-vk7's four (916, agreed with those in) and cl-rp1's two (961, signed off with those in). cl-rv1's two on the third (1056) are in, and cl-rv1 is done with it once they are. cl-vk7's last, a wording of 9's (919), is in. Agreed by all three. Approved, Design 7 with it (devalbo, to cl-albo1, 2026-12-29T18:38:55.032Z: "yes", ask 287). Its contract's new end, each store with what it can do, approved after that (devalbo, 2026-12-30T01:25:19.401Z: "yes", ask 300); it's read against slice-062e's `2f858501726777df1908eb118722cbf9eded3bb4`.** **It needs slice-062g built first:** the notes in 3 are that one's. What done means for all three parts is agreed (devalbo, 2026-12-29T13:49:31.450Z). Built after the second part, and before slice-049's second step. It's added, `g2SnUyei`.
 
 ## Why this slice
 
@@ -29,7 +29,7 @@ Any set of stores is made, brought up, copied and read whole by the words that o
 
 ## Design and contracts
 
-Contracts: [wholeStore.contract.ts](wholeStore.contract.ts), and the kept file's, [migrateKept.contract.ts](migrateKept.contract.ts).
+Contracts: [wholeStore.contract.ts](wholeStore.contract.ts), and the kept file's, [migrateKept.contract.ts](migrateKept.contract.ts). `wholeStore.needs.patch` is the change the first needs in `StoreKeeping`'s file: an unreadable line says which store it's from.
 
 ### The subslices
 
@@ -59,17 +59,19 @@ This is one. A builder, a reviewer who isn't the builder, and somebody else for 
 4. **In Evolu it writes to each author's database that's here,** a gap's rows too, as it does today for those it writes anew: the ids are what their own `facts copy` would give (cl-vk7/913). `facts copy` goes on filling its runner's alone.
 5. **`DALBO_STORE` still brings up one, where a person names it.** All of 3 is the same, but that only that store is changed, and the kept file stays. **The run that would write the last version brings every store to the whole first,** and not the one named alone: a current one may still have a label with an old id, and `facts copy` would make two rows of that (cl-rv1/1053#3). It says so.
 6. **Two at once:** the second waits for the lock, and finds it current. A run stopped, then run by three at once: one goes on, and the others find it current.
-7. **The way up from version 1 goes: the review, `--reviewed` and the rebuild.** It's for a store from before 2026-12-13. This computer has one store that dalbo reads, long past it, and no other repo has had one; of six runs of `facts migrate` that dalbo has kept, none used it. Kept, its review would have to be made for several stores at once. Six files, some 800 lines, and their tests go. **What `facts import` reads an old export with stays.** Approved by devalbo (ask 287).
+7. **The way up from version 1 goes: the review, `--reviewed` and the rebuild.** It's for a store from before 2026-12-14. This computer has one store that dalbo reads, long past it, and no other repo has had one; of six runs of `facts migrate` that dalbo has kept, none used it. Kept, its review would have to be made for several stores at once. Six files, some 800 lines, and their tests go. **What `facts import` reads an old export with stays.** Approved by devalbo (ask 287).
    - **An older store is refused with the way on,** `STORE_TOO_OLD`, and `IMPORT_OLDER` names the same page (cl-rp1/956#15, #16):
 
      ```text
-     dalbo: STORE_TOO_OLD: the store at <folder> was last written by a dalbo from before 2026-12-13, and this one can't bring it up
+     dalbo: STORE_TOO_OLD: the store at <folder> was last written by a dalbo from before 2026-12-14, and this one can't bring it up
        nothing was changed: dalbo at commit <hash> can, and then this one goes on from there
-       how, step by step: docs/guide/stores.md, "A store from before 2026-12-13"
+       how, step by step: docs/guide/stores.md, "A store from before 2026-12-14"
      ```
 
    - **Those steps are done once by hand before the code goes:** a version-1 store in a throwaway folder, brought up by the dalbo of that commit, and then by this one.
 8. **`store-named`'s table has four rows left:** `src/adapters`, which puts the stores together; `src/facts/layout/config.ts`, the config's form, where a person names them; `recording/usage`'s two files, where it's a lock's name; and `bin/dev.ts`. What `init` offers, and what `--store` takes, come from the config's form.
+   - **What answers in a name's place is `StoreOfFolder`,** given by `adapters`: each store of a folder by itself, with where it's kept, who can copy a row into it, its backup, its list and its pages, null where it hasn't one. The stores together aren't one of these. **Each place that goes by a name today, and what answers it, is in [for-the-next-version.md](for-the-next-version.md),** by file and line; the search is each comparison with a store's name in dalbo's `commands`, `cli`, `facts` and `adapters` (cl-vk7/953 and 954, cl-rp1/999 and 1004).
+   - **One line that `facts copy` prints is reworded:** `…isn't in sqlite, and has no author, so it won't take it as anyone's`, the same for every store.
 9. **What `facts migrate` says: what it says today of each store, and then what's new.** _To be tried on people before it's approved._ **Kept as it is,** each store in turn: `backed up evolu to <path>`, with `it holds the store's secrets, as the store does: yours to delete once you've checked it`; `sqlite: current, added 20261222200353_facts`; `evolu: current, for cl-a, cl-b`; the JSON store's `every row read, no backup, its history being git's`; a backup that a stopped run cut short, and the one to keep; the list, once there are over three. **After the stores, once:** `rewrote 2 rows an older dalbo wrote`, each old id with its new one. **New:**
 
    | When                                          | What                                                                                                                                                                                                                                                                                                                      |
@@ -85,6 +87,15 @@ This is one. A builder, a reviewer who isn't the builder, and somebody else for 
    | one held in its old form, its author not here | `evolu holds sliceAdded slice-014 as an older dalbo wrote it, and it's cl-b's, who has no database on this computer`, `nothing was changed, and dalbo has no way on for this yet`, since nothing syncs an older store (cl-vk7/919)                                                                                        |
    | the same, too big once written anew           | `evolu holds slikWritten cl-b/12 as an older dalbo wrote it, and written anew it's over the size evolu takes`, `nothing was changed, and dalbo has no way on for this yet`                                                                                                                                                |
 
+   **How they're said,** asked by cl-rp1 as the scenarios were written (1014):
+   - **Where:** all of it on stdout; the first line of each begins `dalbo: `, and the rest are two spaces in, as `facts migrate` prints today.
+   - **For one row:** `evolu lacked 1 row the others had, and has it now: 1 sliceAdded`.
+   - **The kinds, most first;** two with as many, in the order dalbo lists its kinds, so that the line is the same each time.
+   - **A refusal about several rows** has a line for each of the first three, then `and 9 more`, and then what to do, once.
+   - **The exit is 0 where a row was left for its author:** the run did all it could, and every store is at the new version. What waits is said.
+   - **Evolu lost, with several authors' databases:** it says that Evolu is made again, and then one `facts copy` line for each other author, however many rows are theirs.
+   - **What was lost, by its own word:** `sqlite's file was gone`; `evolu's folder was gone`, and the same for `jsonl-fs`.
+
 ### What it rests on
 
 Nothing outside our own code.
@@ -95,7 +106,7 @@ Nothing outside our own code.
 - **No new row and no migration.** The kept file is one for a run and not one for each store, `dalbo-store-migrating.json`. Those that an older dalbo's stopped run left, one a store, are read and taken away with it.
 - **What people see changes:** one line to type in place of three, and 9's words.
 - **Crosses:** slice-062e's `StoreNamed` and its table; slice-062b's kept file; slice-062g's notes, till 2026-12-29 the second part's; it's built after that one.
-- **The guide's pages, and their words:** `docs/guide/stores.md`, in "When a store goes wrong": "A row that two stores have under two authors: the JSON store's log is in git, so its history says who wrote it, and when." And a section, "A store from before 2026-12-13", written from the steps as they were done by hand; and: "`dalbo facts migrate` brings up the whole store, however many stores it's kept in, and leaves them the same as each other." `docs/guide/commands.md`: `facts migrate` without `--reviewed`; `STORE_TOO_OLD`, and `IMPORT_OLDER`'s new words. `docs/guide/packages.md`: "`store-combined` is a store like any other: made, brought up, copied and opened by the same words."
+- **The guide's pages, and their words:** `docs/guide/stores.md`, in "When a store goes wrong": "A row that two stores have under two authors: the JSON store's log is in git, so its history says who wrote it, and when." And a section, "A store from before 2026-12-14", written from the steps as they were done by hand; and: "`dalbo facts migrate` brings up the whole store, however many stores it's kept in, and leaves them the same as each other." `docs/guide/commands.md`: `facts migrate` without `--reviewed`; `STORE_TOO_OLD`, and `IMPORT_OLDER`'s new words. `docs/guide/packages.md`: "`store-combined` is a store like any other: made, brought up, copied and opened by the same words."
 
 ## Implementation steps
 
@@ -126,8 +137,9 @@ Nothing outside our own code.
 - **`DALBO_STORE` named, one after another:** the same end as one run; and with SQLite older and named, and a current JSON store that has a label with an old id: that label is put right.
 - **What an older dalbo's stopped run left, its kept file for one store:** finished.
 - **`facts copy`:** its scenarios as they're written, on every set; stopped after each store, what it says is what it said; on one store, `one`.
-- **A store from before 2026-12-13:** `STORE_TOO_OLD`, and nothing in it changed.
+- **A store from before 2026-12-14:** `STORE_TOO_OLD`, and nothing in it changed.
 - **An import over a store with a note.**
+- **A store of a made-up name:** one whose backups hold secrets is told of as Evolu's are, as it's brought up and where it's lost; and one kept by author, with no author yet, says `for no author yet`.
 - **`store-named`:** its four rows, and a name put back in `facts migrate` that fails.
 - **Before the hand-off, by name:** every static check; `quick`; `pnpm dead-code`; `coverage` in each package changed; `property` and `integration` in `dalbo`; the feature files of `store-tests`; and the scenarios of `facts migrate`, `facts copy`, `facts import`, `facts export`, `init`, `store-held` and `common`, on every set.
 
@@ -158,4 +170,8 @@ Nothing outside our own code.
 - **2026-12-29:** cl-vk7's answer: a row held in its old form, its author not here, has no way on yet. A way that might work, nobody has tried: the dalbo that last wrote the store, run here with the relay. It takes two computers.
 - **2026-12-29:** approved, 7 with it (devalbo, to cl-albo1, 2026-12-29T18:38:55.032Z: "yes").
 - **2026-12-29:** added as slice-062h (`g2SnUyei`), 18:40:48 UTC. It was slice-062f's third part till then, and is called that above and in the messages.
+- **2026-12-30 (UTC):** the contract's new end, for software principle 21, found by cl-rp1 and cl-vk7, and approved (devalbo, 2026-12-30T01:25:19.401Z: "yes", ask 300). As it was: `../reviews/design/third.approved-2026-12-29.md`, and its contract beside that.
+- **2026-12-30 (UTC):** how each of 9's lines is said, seven things cl-rp1 asked as its scenarios were written (1014). Words alone.
+- **2026-12-30 (UTC):** begun by cl-rv1. The day in `STORE_TOO_OLD` is 2026-12-14, and was a day early: version 1 was written until slice-003a2 came to `main`, 2026-12-14 05:49 UTC (cl-rv1/1115). A word alone.
+- **2026-12-30 (UTC):** its first step is done, the way up from version 1 out. `copiedSchema` and `leftSchema` have the row's fields too, since `facts copy` says a row by its slice today and the words stay: found by cl-rv1 (1118), approved by devalbo, 2026-12-30T03:46:07.592Z, "yes" (ask 306). The contract as it was approved is in `reviews/design/`.
 - **Next:** its build, after slice-062g's.

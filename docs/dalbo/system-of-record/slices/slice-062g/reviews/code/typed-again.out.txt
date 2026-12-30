@@ -1,0 +1,30 @@
+== control: killed, no gap
+   init (0, 'dalbo: /private/tmp/claude-501/s/944564419176/scratchpad/t062g/q-9v3bjhvr/store holds no store yet\ndalbo: made jsonl-fs, whole, at /private/tmp/claude-501/s/944564419176/scratchpad/t062g/q-9v3bjhvr/records/store\ndalbo: made sqlite, whole\ndalbo: made evolu, whole\ndalbo: wrote /private/tmp/claude-501/s/944564419176/scratchpad/t062g/q-9v3bjhvr/store/dalbo-store.json: sqlite at 20261222200353_facts; evolu at 20261222200353_facts; jsonl-fs at 20261222200353_facts, its root /private/tmp/claude-501/s/944564419176/scratchpad/t062g/q-9v3bjhvr/records; parity, the trio of sqlite, evolu and jsonl-fs\ndalbo: repo named dalbo-mono-repo: KHPEdfwb to sqlite, evolu and jsonl-fs')
+   one 0
+   label (0, 'dalbo: cl-b/1 labelled accepted c8qGvAkA to sqlite, evolu and jsonl-fs')
+   killed -9
+   TYPED AGAIN (2, 'dalbo: WRITE_FINISHED: your sliks tx of 13:18 is in every store: slikWritten VQGvsQ5L, slikAddressedTo XfiR_D-D, rowLabelled RYP_1QTP, rowLabelled XizcpGbK and 2 of its runs\n  nothing more was written: run it again if you want another', 0.5)
+   another's write after (0, 'dalbo: slice-001 added 65y8Rnq1 to sqlite, evolu and jsonl-fs', 0.5)
+== control: a gap, not killed
+   init (0, 'dalbo: /private/tmp/claude-501/s/944564419176/scratchpad/t062g/q-tm1cy2jz/store holds no store yet\ndalbo: made jsonl-fs, whole, at /private/tmp/claude-501/s/944564419176/scratchpad/t062g/q-tm1cy2jz/records/store\ndalbo: made sqlite, whole\ndalbo: made evolu, whole\ndalbo: wrote /private/tmp/claude-501/s/944564419176/scratchpad/t062g/q-tm1cy2jz/store/dalbo-store.json: sqlite at 20261222200353_facts; evolu at 20261222200353_facts; jsonl-fs at 20261222200353_facts, its root /private/tmp/claude-501/s/944564419176/scratchpad/t062g/q-tm1cy2jz/records; parity, the trio of sqlite, evolu and jsonl-fs\ndalbo: repo named dalbo-mono-repo: KHPEdfwb to sqlite, evolu and jsonl-fs')
+   one 0
+   label (0, 'dalbo: cl-b/1 labelled accepted c8qGvAkA to sqlite, evolu and jsonl-fs')
+   rows of rowLabelled lost from sqlite 2
+   TYPED AGAIN (0, 'cl-b → cl-c @ Dec 30 13:18:37 UTC [msg 2]: on it\n  sliks/messages/by-cl-b/msg-2.md on records\n  poll cl-c', 0.6)
+   another's write after (0, 'dalbo: slice-001 added GG8keY-h to sqlite, evolu and jsonl-fs', 0.5)
+== a gap, and killed
+   init (0, 'dalbo: /private/tmp/claude-501/s/944564419176/scratchpad/t062g/q-uv5w68hp/store holds no store yet\ndalbo: made jsonl-fs, whole, at /private/tmp/claude-501/s/944564419176/scratchpad/t062g/q-uv5w68hp/records/store\ndalbo: made sqlite, whole\ndalbo: made evolu, whole\ndalbo: wrote /private/tmp/claude-501/s/944564419176/scratchpad/t062g/q-uv5w68hp/store/dalbo-store.json: sqlite at 20261222200353_facts; evolu at 20261222200353_facts; jsonl-fs at 20261222200353_facts, its root /private/tmp/claude-501/s/944564419176/scratchpad/t062g/q-uv5w68hp/records; parity, the trio of sqlite, evolu and jsonl-fs\ndalbo: repo named dalbo-mono-repo: t5_HLuxZ to sqlite, evolu and jsonl-fs')
+   one 0
+   label (0, 'dalbo: cl-b/1 labelled accepted _GwLyB2g to sqlite, evolu and jsonl-fs')
+   rows of rowLabelled lost from sqlite 2
+   killed -9
+   TYPED AGAIN ('STILL GOING after 45 s', '', 45)
+   another's write after (0, 'dalbo: slice-001 added l0Bl3moP to sqlite, evolu and jsonl-fs', 0.6)
+== a gap, and killed, its message with no label
+   init (0, 'dalbo: /private/tmp/claude-501/s/944564419176/scratchpad/t062g/q-0dep6rra/store holds no store yet\ndalbo: made jsonl-fs, whole, at /private/tmp/claude-501/s/944564419176/scratchpad/t062g/q-0dep6rra/records/store\ndalbo: made sqlite, whole\ndalbo: made evolu, whole\ndalbo: wrote /private/tmp/claude-501/s/944564419176/scratchpad/t062g/q-0dep6rra/store/dalbo-store.json: sqlite at 20261222200353_facts; evolu at 20261222200353_facts; jsonl-fs at 20261222200353_facts, its root /private/tmp/claude-501/s/944564419176/scratchpad/t062g/q-0dep6rra/records; parity, the trio of sqlite, evolu and jsonl-fs\ndalbo: repo named dalbo-mono-repo: KHPEdfwb to sqlite, evolu and jsonl-fs')
+   one 0
+   label (0, 'dalbo: cl-b/1 labelled accepted W9dYVQxB to sqlite, evolu and jsonl-fs')
+   rows of rowLabelled lost from sqlite 2
+   killed -9
+   TYPED AGAIN ('STILL GOING after 45 s', '', 45)
+   another's write after (0, 'dalbo: slice-001 added l0Bl3moP to sqlite, evolu and jsonl-fs', 0.6)

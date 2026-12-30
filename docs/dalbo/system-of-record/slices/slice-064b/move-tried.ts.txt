@@ -1,0 +1,9 @@
+import { projectAt } from "/Users/ajb/Projects/devalbo.com/dalbo-mono-repo/packages/codemods/src/workspace/project.ts";
+const root = "/Users/ajb/Projects/devalbo.com/dalbo-mono-repo";
+const project = projectAt(root as never);
+const count = (s: string) => { let n = 0; for (const f of project.getSourceFiles()) for (const d of [...f.getImportDeclarations(), ...f.getExportDeclarations()]) if (d.getModuleSpecifierValue() === s) n++; return n; };
+const f = project.getSourceFileOrThrow(`${root}/packages/dalbo/src/sliks/reads/boxes.ts`);
+const own = () => f.getImportDeclarations().map((d) => d.getModuleSpecifierValue()).filter((s) => /^[.#]/u.test(s)).join(" ");
+console.log("importers by #src name", count("#src/sliks/reads/boxes.ts"), "\nown", own());
+f.move(`${root}/packages/dalbo/src/messages/boxes.ts`);
+console.log("after: old name", count("#src/sliks/reads/boxes.ts"), "new name", count("#src/messages/boxes.ts"), "\nown", own());

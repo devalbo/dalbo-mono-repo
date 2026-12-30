@@ -1,0 +1,1 @@
+codemod: ENOENT: no such file or directory, rename '/private/tmp/claude-501/s/944564419176/scratchpad/t064b/clone/packages/dalbo/src/facts/parity/bodyError.ts' -> '/private/tmp/claude-501/s/944564419176/scratchpad/t064b/clone/packages/dalbo/src/facts/layout/parity/bodyError.ts'

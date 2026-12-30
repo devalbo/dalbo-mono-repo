@@ -1,0 +1,34 @@
+read: brands unit, 83 tests timed, run 2026-12-30 05:12 UTC
+read: codemods integration, 89 tests timed, run 2026-12-30 05:16 UTC
+read: codemods unit, 236 tests timed, run 2026-12-30 05:14 UTC
+read: dalbo integration, 344 tests timed, run 2026-12-30 05:24 UTC
+read: dalbo property, 103 tests timed, run 2026-12-30 05:15 UTC
+read: dalbo scenarios-whole, 2454 tests timed, run 2026-12-30 05:26 UTC
+left out, not 2026-12-30's: dalbo seams, run 2026-12-27 13:42 UTC
+left out, not 2026-12-30's: dalbo stress, run 2026-12-29 05:49 UTC
+read: dalbo unit, 3342 tests timed, run 2026-12-30 05:14 UTC
+read: facts unit, 274 tests timed, run 2026-12-30 05:11 UTC
+read: limits unit, 559 tests timed, run 2026-12-30 05:13 UTC
+read: lint integration, 111 tests timed, run 2026-12-30 05:22 UTC
+read: lint unit, 1409 tests timed, run 2026-12-30 05:12 UTC
+read: shared-dalbo-folder integration, 79 tests timed, run 2026-12-30 05:16 UTC
+read: shared-dalbo-folder unit, 410 tests timed, run 2026-12-30 05:13 UTC
+read: store-evolu unit, 185 tests timed, run 2026-12-30 05:11 UTC
+read: store-interface unit, 56 tests timed, run 2026-12-30 05:11 UTC
+read: store-json unit, 487 tests timed, run 2026-12-30 05:12 UTC
+read: store-sqlite unit, 236 tests timed, run 2026-12-30 05:11 UTC
+read: store-tests integration, 503 tests timed, run 2026-12-30 05:17 UTC
+read: store-tests unit, 2 tests timed, run 2026-12-30 05:12 UTC
+read: vitest-preset unit, 1078 tests timed, run 2026-12-30 05:13 UTC
+     60 s  shared-dalbo-folder integration  25: processes killed at random for a minute never have more than the limit between them
+     60 s  store-tests integration  Feature: What every store on disk owes Scenario Outline: json: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-04 @guarantee:store/one-writer-at-a-time)
+     60 s  store-tests integration  Feature: What stores kept together owe on the disk Scenario Outline: sqlite and evolu: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time)
+     60 s  store-tests integration  Feature: What stores kept together owe on the disk Scenario Outline: evolu and json: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time)
+     60 s  store-tests integration  Feature: What stores kept together owe on the disk Scenario Outline: all three: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time)
+     55 s  store-tests integration  Feature: What stores kept together owe on the disk Scenario Outline: sqlite and json: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time)
+     49 s  store-tests integration  Feature: What every store on disk owes Scenario Outline: evolu: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-04 @guarantee:store/one-writer-at-a-time)
+     39 s  store-tests integration  Feature: What every store on disk owes Scenario Outline: evolu: A write is kept whole or not at all, even if dalbo is killed partway (@slice:062d @test-id:STORE-01 @guarantee:store/kept-whole)
+     39 s  shared-dalbo-folder integration  58: started with --inspect-brk, and paused, with another waiting is still there after one that makes no progress has been ended
+     34 s  dalbo property  P3: a version-1 store rebuilt keeps every row (slice-003a2a, migration.md) every read gives the rows written, and each old store is aside, whole
+     30 s  shared-dalbo-folder integration  a process in the middle of a change is given up on within 30 seconds or so: the command ends, and nothing was changed
+11 tests quiet for 30 s or more; 0 for 2 minutes or more

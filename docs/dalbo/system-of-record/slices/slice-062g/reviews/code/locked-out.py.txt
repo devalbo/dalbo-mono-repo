@@ -1,0 +1,19 @@
+# the same case, and what somebody else's write and read get while it's still going; then it's stopped, by its own process id
+import subprocess,os,json,sqlite3,sys,tempfile,time
+W="/Users/ajb/Projects/devalbo.com/dalbo-mono-repo-rp1/packages/dalbo"; MOD="file://"+W+"/tests/helpers/git/partway/killedAtAStep.ts"
+f=tempfile.mkdtemp(prefix="k-",dir=os.path.dirname(os.path.abspath(sys.argv[0])))
+open(f+"/pnpm-workspace.yaml","w").write("packages: []\n"); json.dump({"name":"dalbo-mono-repo"},open(f+"/package.json","w"))
+base={k:v for k,v in os.environ.items() if not k.startswith(("DALBO","TEST_"))}
+base.update(NO_COLOR="1",TEST_DALBO_STORE_DIR=f+"/store",TEST_DALBO_SYNC_WAIT_MS="50",TEST_DALBO_LOCK_WAIT_MS="3000")
+R=["--relay","ws://127.0.0.1:9/"]
+def start(by,*w,**env): return subprocess.Popen(["node",W+"/bin/dalbo.ts",*w],cwd=f,env={**base,"DALBO_AUTHOR":by,**env},stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,stdin=subprocess.DEVNULL)
+def run(by,*w,**env):
+    p=start(by,*w,**env); o=p.communicate(timeout=40)[0]; return p.returncode,o.strip()[:500]
+run("cl-b","init","--store","trio","--root","records"); run("cl-b","sliks","tx","one","--to","cl-c",*R); run("cl-c","label","cl-b/1","accepted",*R)
+db=sqlite3.connect(f+"/store/dalbo-db.sqlite"); db.execute("delete from row_labelled"); db.commit(); db.close()
+tx=["sliks","tx","on it","--to","cl-c",*R]
+print("killed",run("cl-b",*tx,NODE_OPTIONS="--import="+MOD,TEST_STEPS=f+"/steps",TEST_KILLED_BEFORE="^exec RELEASE dalbo_write")[0])
+p=start("cl-b",*tx); time.sleep(6); print("typed again, after 6 s:", "still going" if p.poll() is None else p.returncode)
+print("its cpu time:",subprocess.run(["ps","-o","time=","-p",str(p.pid)],capture_output=True,text=True).stdout.strip())
+print("another's write:",*run("cl-d","slice","add","--name","after",*R)); print("another's read:",*run("cl-d","slices",*R))
+p.kill(); print("what it had said:",repr(p.communicate()[0]))

@@ -1,0 +1,57 @@
+import { existsSync } from "node:fs";
+import { copyFile, mkdir, rename } from "node:fs/promises";
+import { join } from "node:path";
+import { agentSchema } from "dalbo-facts";
+import { NO_RELAY, sliceAddedFact } from "dalbo-facts/shared-test";
+import { it } from "vitest";
+import { factsGiven } from "#shared-test/opening.ts";
+import { factsOver } from "#src/adapters/facts.ts";
+import { parityOver } from "#src/adapters/opening/parity.ts";
+import { freshStores } from "#tests/helpers/sets/parityStores.ts";
+import { judgedAt } from "#tests/helpers/storeFiles.ts";
+import { configOf } from "#tests/helpers/storeConfigs.ts";
+import { judgedStoreOf } from "#src/facts/layout/version.ts";
+
+const A = agentSchema.parse("agent-a");
+for (const trio of [true, false]) {
+  for (const moved of [false, true]) {
+    it(`${trio ? "three stores" : "sqlite and evolu"}, ${moved ? "moved on" : "as it was"}`, async () => {
+      const { folder, sqliteFile } = await freshStores();
+      const facts = parityOver(factsOver(factsGiven()));
+      await judgedAt(folder);
+      const plain = configOf(trio ? "trio" : "parity", null);
+      const stores = plain.stores.map((s) => (s.type === "jsonl-fs" ? { ...s, config: { ...s.config, root: join(folder, "records") } } : s));
+      const judged = judgedStoreOf(folder, { is: "current" }, { ...plain, stores } as never);
+      if (trio) await facts.makeJson(judged as never);
+      let asked = 0;
+      let on = false;
+      const choice = {
+        kind: "parity", author: A, relay: NO_RELAY, held: null,
+        stillCurrent: () => { asked += 1; return on ? Promise.reject(new Error("moved on")) : Promise.resolve(); },
+      } as never;
+      const store = await facts.open(judged as never, choice);
+      asked = 0;
+      let writing: Promise<unknown> = Promise.resolve();
+      await facts.holdingLock(folder, async () => {
+        writing = store.exclusive(() => store.write([sliceAddedFact()])).then(() => "written", (e: Error) => `refused: ${e.message}`);
+        await new Promise((r) => setTimeout(r, 300));
+        if (moved) {
+          const names = ["-wal", "-shm", ""].filter((n) => existsSync(`${sqliteFile}${n}`));
+          await mkdir(join(folder, "new")); await mkdir(join(folder, "aside"));
+          for (const n of names) await copyFile(`${sqliteFile}${n}`, join(folder, "new", `db${n}`));
+          for (const n of names) await rename(`${sqliteFile}${n}`, join(folder, "aside", `db${n}`));
+          for (const n of names) await rename(join(folder, "new", `db${n}`), `${sqliteFile}${n}`);
+          on = true;
+        }
+      });
+      const said = await writing;
+      const byTheWrite = asked;
+      on = false;
+      await store[Symbol.asyncDispose]();
+      const after = await facts.open(judged as never, choice);
+      const listed = await after.list("sliceAdded").then((r) => `${r.length} rows`, (e: Error) => e.message);
+      await after[Symbol.asyncDispose]();
+      console.log("TRIED", trio ? "three" : "pair", moved ? "moved on" : "as it was", "| asked by the write:", byTheWrite, "|", said, "| read after:", listed);
+    });
+  }
+}

@@ -1,0 +1,42 @@
+// Kept in memory: `recorded` gives a body only what it names; and the five optional parts must be given, as undefined where there's none.
+import { createRequire } from "node:module";
+const root = "/Users/ajb/Projects/devalbo.com/dalbo-mono-repo";
+const { Project, ts } = createRequire(`${root}/packages/codemods/package.json`)("ts-morph");
+const project = new Project({ tsConfigFilePath: `${root}/packages/dalbo/tsconfig.json` });
+const src = (f: string) => project.getSourceFileOrThrow(`${root}/packages/dalbo/src/${f}`);
+const say = (label: string, files?: any[]) => {
+  const ds = (files ?? project.getSourceFiles()).flatMap((f: any) => f.getPreEmitDiagnostics()).filter((d: any) => d.getCategory() === 1);
+  console.log(`${label}: ${ds.length} errors`); return ds;
+};
+const text = (d: any) => { const m = d.getMessageText(); return `${d.getSourceFile()?.getBaseName()}:${d.getLineNumber()} ${(typeof m === "string" ? m : m.getMessageText()).slice(0, 170)}`; };
+const ports = src("workspace/configPorts.ts");
+ports.addStatements(`
+type AllOf<K extends keyof CommandContext> = { readonly [P in K]: CommandContext[P] };
+export type Needs<K extends keyof CommandContext> = Pick<CommandContext, K>;
+export type NeedsGiven<K extends keyof CommandContext> = { readonly [P in K]-?: undefined extends CommandContext[P] ? CommandContext[P] | undefined : CommandContext[P] };`);
+const rec = src("recording/recorded.ts");
+rec.replaceText([0, 0], `import type { Needs } from "#src/workspace/configPorts.ts";\n`);
+rec.getTypeAliasOrThrow("Body").replaceWithText(`export type Body<T, N extends keyof CommandContext = never> = (ctx: Needs<N>, asked: T, cwd: FilePath, usage: Usage) => Promise<ReturnType<Refuse>>;`);
+const v = rec.getVariableDeclarationOrThrow("recorded").getInitializerOrThrow();
+v.getTypeParameters()[0].replaceWithText("T extends Why, N extends keyof CommandContext = never");
+v.getParameters()[2].setType("Body<T, N>");
+const probe = project.createSourceFile(`${root}/packages/dalbo/src/recording/probe.ts`, `
+import type { CommandName } from "dalbo-facts";
+import type { Parser } from "@optique/core";
+import type { Needs, NeedsGiven } from "#src/workspace/configPorts.ts";
+import { recorded } from "./recorded.ts";
+import type { Why } from "./why.ts";
+declare const name: CommandName; declare const options: Parser<"sync", Why>;
+declare const done: never;
+export const bare = recorded(name, options, async (ctx) => { ctx.print(done); return done; });
+export const named = recorded(name, options, async (ctx: Needs<"print" | "workspaceConfig">) => { ctx.print(done); void ctx.workspaceConfig.judged(); return done; });
+export const wrong = recorded(name, options, async (ctx: Needs<"print">) => { void ctx.files; return done; });
+export const nothing = recorded(name, options, async () => done);
+declare const lets: (c: Needs<"now" | "recording">) => void; declare const now: Needs<"now">; lets(now);
+declare const holds: (c: NeedsGiven<"now" | "recording">) => void; declare const given: NeedsGiven<"now">; holds(given);
+`);
+for (const d of say("the probe", [probe])) console.log("  ", text(d));
+const r = say("recorded.ts itself", [rec]); r.slice(0, 5).forEach((d: any) => console.log("  ", text(d)));
+const users = project.getSourceFiles().filter((f: any) => f.getFilePath().includes("/packages/dalbo/src/") && /\brecorded\(/.test(f.getText()) && f !== probe && f !== rec);
+const u = say(`the ${users.length} files that declare a command, bodies as they are`, users);
+console.log("   of", new Set(u.map((d: any) => d.getSourceFile().getBaseName())).size, "files");

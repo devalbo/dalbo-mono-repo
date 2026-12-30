@@ -1,0 +1,134 @@
+--- a/packages/store-interface/src/storeKeeping.contract.ts
++++ b/packages/store-interface/src/storeKeeping.contract.ts
+@@ -17,6 +17,7 @@
+   type FactStore,
+   type FactTypeName,
+   type FilePath,
++  type HeldStore,
+   type KeptOf,
+   type LockWaitMs,
+   type OldRow,
+@@ -153,6 +154,8 @@
+  */
+ export interface LineUnreadable extends Error, Inferred<typeof lineAtSchema> {
+   readonly name: "LineUnreadableError";
++  /** Which store it's from, as a trouble report names it. */
++  readonly store: HeldStore;
+   /** Where the store keeps its files. */
+   readonly root: FilePath;
+   /** Why it's no fact. */
+--- a/packages/store-interface/src/errors/lineUnreadable.ts
++++ b/packages/store-interface/src/errors/lineUnreadable.ts
+@@ -1,5 +1,5 @@
+ import type { ShownWords } from "dalbo-brands";
+-import type { FilePath } from "dalbo-facts";
++import type { FilePath, HeldStore } from "dalbo-facts";
+ import type { LineUnreadable, RowAsWritten } from "#src/storeKeeping.contract.ts";
+ 
+ /** Where the line is: its log, from the store's root, and which line. */
+@@ -8,13 +8,15 @@
+ /** A line of a log that's no fact, so every read is refused: never dropped, and never repaired (slice-003a3, Design 3). */
+ export class LineUnreadableError extends Error implements LineUnreadable {
+   override readonly name = "LineUnreadableError";
++  readonly store: HeldStore;
+   readonly root: FilePath;
+   readonly log: LineAt["log"];
+   readonly line: LineAt["line"];
+   readonly why: ShownWords;
+ 
+-  constructor(root: FilePath, { log, line }: LineAt, why: ShownWords) {
++  constructor({ store, root }: Pick<LineUnreadable, "store" | "root">, { log, line }: LineAt, why: ShownWords) {
+     super(`${log}, line ${String(line)}: ${why}`);
++    this.store = store;
+     this.root = root;
+     this.log = log;
+     this.line = line;
+--- a/packages/store-interface/tests/unit/errors.test.ts
++++ b/packages/store-interface/tests/unit/errors.test.ts
+@@ -12,7 +12,7 @@
+     const at = lineAtSchema.parse({ log: "store/days/2026-12-28.log.jsonl", line: 3 });
+ 
+     // Act
+-    const error = new LineUnreadableError(root, at, shownWords("not JSON"));
++    const error = new LineUnreadableError({ store: "jsonl-fs", root }, at, shownWords("not JSON"));
+ 
+     // Assert
+     expect(error).toMatchObject({ ...at, name: "LineUnreadableError", root, why: "not JSON" });
+--- a/packages/store-json/src/jsonRead.ts
++++ b/packages/store-json/src/jsonRead.ts
+@@ -91,7 +91,11 @@
+   line: LineUnreadableError["line"],
+   why: ShownWords,
+ ): LineUnreadableError =>
+-  new LineUnreadableError(filePathSchema.parse(root), { log: fromRoot(log), line }, why);
++  new LineUnreadableError(
++    { store: "jsonl-fs", root: filePathSchema.parse(root) },
++    { log: fromRoot(log), line },
++    why,
++  );
+ 
+ /** Why a row in a folder that isn't its kind's can't be read (slice-070a, Design 5): a read of its kind alone would miss it. */
+ const misplaced = ({ fromRoot }: JsonFiles, { type, stored }: LoggedRow): ShownWords => {
+--- a/packages/store-json/tests/unit/writing/failedWhere.test.ts
++++ b/packages/store-json/tests/unit/writing/failedWhere.test.ts
+@@ -23,7 +23,7 @@
+ /** An error of ours, thrown by what a store threw. */
+ const caused = (cause: Error) => new Error("it failed", { cause });
+ const GONE_BAD = new LineUnreadableError(
+-  filePathSchema.parse(JSON_ROOT),
++  { store: "jsonl-fs", root: filePathSchema.parse(JSON_ROOT) },
+   { log: LOG, line: 1 },
+   shownWords("no line"),
+ );
+--- a/packages/dalbo/src/facts/migrating/logsUp.ts
++++ b/packages/dalbo/src/facts/migrating/logsUp.ts
+@@ -29,7 +29,11 @@
+   for (const row of rows) {
+     const why = rowWhy(row);
+     if (why !== null && row.at !== null)
+-      return new LineUnreadableError(filePathSchema.parse(root), row.at, why);
++      return new LineUnreadableError(
++        { store: "jsonl-fs", root: filePathSchema.parse(root) },
++        row.at,
++        why,
++      );
+   }
+   return null;
+ };
+--- a/packages/dalbo/tests/unit/commands/copying/stopped.test.ts
++++ b/packages/dalbo/tests/unit/commands/copying/stopped.test.ts
+@@ -65,7 +65,7 @@
+   it("is refused as the log's, with what the stores before it had", async () => {
+     // Arrange
+     const gone = new LineUnreadableError(
+-      filePathSchema.parse(JSON_ROOT),
++      { store: JSONL_FS, root: filePathSchema.parse(JSON_ROOT) },
+       { log: LOG, line: 2 },
+       shownWords("no line"),
+     );
+--- a/packages/dalbo/tests/unit/facts/parity/says.test.ts
++++ b/packages/dalbo/tests/unit/facts/parity/says.test.ts
+@@ -86,7 +86,11 @@
+   it("is where the store that refused says it was", () => {
+     // Arrange
+     const bad = { log: LOG, line: 1 };
+-    const gone = new LineUnreadableError(filePathSchema.parse(JSON_ROOT), bad, shownWords("no"));
++    const gone = new LineUnreadableError(
++      { store: JSONL_FS, root: filePathSchema.parse(JSON_ROOT) },
++      bad,
++      shownWords("no"),
++    );
+ 
+     // Act, Assert
+     expect(failed(new StoreWriteError(JSONL_FS, gone)).where).toStrictEqual({
+--- a/packages/dalbo/tests/unit/recording/trouble/watch/faults.test.ts
++++ b/packages/dalbo/tests/unit/recording/trouble/watch/faults.test.ts
+@@ -18,7 +18,7 @@
+   dalbo: null,
+ };
+ const UNREADABLE = new LineUnreadableError(
+-  filePathSchema.parse("/records"),
++  { store: "jsonl-fs", root: filePathSchema.parse("/records") },
+   { log: shownWords("store/days/d.log.jsonl"), line: 3 },
+   shownWords("it's no JSON"),
+ );

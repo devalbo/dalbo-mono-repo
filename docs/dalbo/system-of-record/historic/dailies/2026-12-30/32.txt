@@ -1,0 +1,2 @@
+7475200 ~/.dalbo/machine/shared.sqlite
+4181832 ~/.dalbo/machine/shared.sqlite-wal

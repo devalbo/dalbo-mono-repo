@@ -47,7 +47,7 @@ context, the set-up to paste, the command, and the outcome against the one expec
    definition knows how. The one command a scenario is about is spelled out in its `When`, since
    the command is what the contract promises. **A guarantee's scenario is the one kind whose steps nobody can run by hand:** they ask a store
    through its interface, and no command does just that. It has the store and its words as its title; its rows have their `id` column and
-   its scenarios their `@test-id:`, as any. _Built: slice-062d; in use when it lands._
+   its scenarios their `@test-id:`, as any. _Built: slice-062d._
 3. **No quotes inside quotes.** A step's quoted text holds no quotes of its own. When a command's
    argument has spaces, the command goes in a doc string under the step, or the step takes the
    value as its own parameter (`When I start slice-001 with the title "Validate"`).

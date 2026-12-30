@@ -837,7 +837,7 @@ for, with every file committed as it began and nothing moved by its end. Not a v
 ### Guarantee
 
 **A behaviour that something promises to whoever uses it, so that they needn't check it themselves.** What every store guarantees is a list in
-`packages/store-interface`, each tried by a scenario in `packages/store-tests`. _Built: slice-062d; in use when it lands._
+`packages/store-interface`, each tried by a scenario in `packages/store-tests`. _Built: slice-062d._
 
 ### Contract check
 

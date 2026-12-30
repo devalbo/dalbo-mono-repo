@@ -1,0 +1,27 @@
+brands: nothing
+facts: 
+  crypto 2: factId.ts kinds/files.ts
+  TextEncoder 2: factId.ts kinds/files.ts
+  btoa 1: factId.ts
+  performance 1: basics/clock.ts
+  setTimeout 1: basics/clock.ts
+  clearTimeout 1: basics/clock.ts
+  URL 1: stores/relayAddress.ts
+store-interface: nothing
+store-json: 
+  TextEncoder 1: logs.ts
+  crypto 1: pages/leftToPage.ts
+limits: 
+  URL 1: partRules/found.ts
+dalbo: 
+  TextEncoder 10: commits/gitStatus.ts pages/marks.ts recording/conditions.ts adapters/node/committedFiles.ts commands/store/export.ts facts/export/manifest.ts facts/export/zip.ts
+  process 6: adapters/node.ts adapters/node/configFiles.ts adapters/node/processes.ts adapters/timings/ownTimes.ts adapters/timings/processEnds.ts adapters/timings/watchedBy.ts
+  TextDecoder 6: adapters/node/committedFiles.ts commands/store/importRows.ts commands/store/rebuildZips.ts facts/export/manifest.ts facts/export/zip.ts facts/layout/rebuild.ts
+  crypto 4: recording/conditions.ts facts/export/manifest.ts recording/usage/pendingFiles.ts adapters/node/kept/checksOutside.ts
+  NodeJS 3: adapters/node.ts adapters/timings/ownTimes.ts workspace/shipped/devStore.ts
+  ProcessEnv 3: adapters/node.ts adapters/timings/ownTimes.ts workspace/shipped/devStore.ts
+  performance 3: adapters/timings/timedOn.ts adapters/timings/watchedBy.ts adapters/node/kept/troubleReports.ts
+  Buffer 2: adapters/node/processes.ts adapters/node/kept/checksOutside.ts
+  URL 1: adapters/node.ts
+  setTimeout 1: adapters/timings/watchedBy.ts
+  clearTimeout 1: adapters/timings/watchedBy.ts

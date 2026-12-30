@@ -1,0 +1,26 @@
+n=lambda q: sum(not may(q[a],q[b]) for a,b in E)
+base=n(part); print("base",base,"| by using part and used file:",len({(part[a],b) for a,b in bad}), "| pairs by that")
+best=[]
+for f in part:
+    for s in ("program","messages","slices","runs","stores","workspace","ground","words"):
+        if s!=part[f]:
+            d=n({**part,f:s})-base
+            if d<=-2: best.append((d,f,part[f],s))
+for x in sorted(best): print("ONE",*x)
+SETS={
+ "sliceCli to program":{"cli/sliceCli.ts":"program"},
+ "ago, table, view.contract, slicePrint to ground":{"pages/views/ago.ts":"ground","recording/usage/table.ts":"ground","pages/views/view.contract.ts":"ground","cli/slicePrint.ts":"ground"},
+ "usage's pending and times to ground":{f:"ground" for f in part if f.startswith("recording/usage/") and f.split("/")[-1] in ("commandTimes.contract.ts","commandTimes.ts","lockTimes.ts","lockTimings.contract.ts","pendingFiles.ts","pendingLines.ts")},
+ "config reading to ground":{f:"ground" for f in ("workspace/configPorts.ts","workspace/configPlace.ts","workspace/workspaceConfig.ts","workspace/config.contract.ts")},
+ "folderPorts to stores":{"adapters/folderPorts.ts":"stores"},
+}
+allm={}
+for k,m in SETS.items():
+    miss=[f for f in m if f not in part]; allm.update(m); print("SET",k,n({**part,**m})-base,"missing" if miss else "",miss)
+q={**part,**allm}; print("ALL",n(q)); print(collections.Counter((q[a],q[b]) for a,b in E if not may(q[a],q[b])).most_common(40))
+print("sliceCli used by",[a for a,b in E if b=="cli/sliceCli.ts"]); print("folderPorts used by",[(a,part[a]) for a,b in E if b=="adapters/folderPorts.ts"])
+for g in ("recording/usage/table.ts","pages/views/ago.ts","cli/slicePrint.ts","pages/views/view.contract.ts"): print(g,"uses",[(b,part[b]) for a,b in E if a==g],"used by",[part[a] for a,b in E if b==g])
+print("files",len(part),[f for f in part if "bin" in f][:3])
+W={"recording/usage/table.ts":"words","pages/views/ago.ts":"words"}; print("CHECK words",n({**part,**W})-base,"configPorts",n({**part,"workspace/configPorts.ts":"ground"})-base)
+q={**part,**W,**SETS["usage's pending and times to ground"],**SETS["folderPorts to stores"],"workspace/configPorts.ts":"ground"}; print("CHECK all of 2 to 5",n(q))
+print("CHECK sliceCli's own", sum(a=="cli/sliceCli.ts" for a,b in bad))

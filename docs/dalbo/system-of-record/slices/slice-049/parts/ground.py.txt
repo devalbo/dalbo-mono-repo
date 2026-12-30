@@ -1,0 +1,17 @@
+# python3 -I ground.py.txt <commit> <groupings.py.txt> <proposal.py.txt>: what the ground is made of, by section, and which section uses which.
+import sys
+src = open(sys.argv[2]).read().split("for name, rules in", 1)[0]; exec(src)
+exec(open(sys.argv[3]).read().split('exec("for name')[0].split("exec(head)")[1])
+p = {f: first(NEW, f) for f in txt}
+SUB = [("trouble", r"recording/trouble/"), ("secrets", r"secrets/|recording/(scrub|marks)"), ("what's recorded", r"recording/|commands/factRows"),
+       ("a signed write", r"commands/(signed/|signing|storeAccess)"), ("pages", r"pages/"),
+       ("this computer", r"adapters/|commands/(repoRoot|nodeVersion)"), ("a command's answer", r"commands/result"), ("other", r".")]
+g = {f: first(SUB, f) for f in p if p[f] == "ground"}
+for s, _ in SUB:
+    mine = [f for f in g if g[f] == s]
+    o = collections.Counter(g.get(b, "[" + p[b] + "]") for a, b in E if g.get(a) == s and g.get(b) != s)
+    used = collections.Counter(p[a] for a, b in E if g.get(b) == s and a not in g)
+    print(f"{s}: {len(mine)} files, {sum(txt[f].count(chr(10)) for f in mine)} lines\n   uses {dict(o.most_common())}\n   used by {dict(used.most_common())}")
+    if s in ("other", "this computer", "pages"): print("   ", " ".join(mine))
+X = {(g[a], g[b]) for a, b in E if a in g and b in g and g[a] != g[b]}
+print("each uses the other:", sorted({tuple(sorted(k)) for k in X if (k[1], k[0]) in X}))

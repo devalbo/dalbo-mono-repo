@@ -260,7 +260,8 @@ because the head no longer fits it is allowed, and what that decided by hand is 
 
    **In what order, and what a join runs** (the retros of slices 062, 063, 046f1, 062b and 062c; cl-rp1/936):
 
-   - **The hand-off's own tool is run before the long checks,** since what it finds changes the head.
+   - **The hand-off's own tool is run before the long checks,** since what it finds changes the head. **So is whatever else may ask for a commit,** `pnpm dead-code` above all (cl-rp1, the retro of slices 062d and 041, 2026-12-29).
+   - **`main` is merged in before the review is asked for, or after the sign-off, and never during the review** (the same retro).
    - **When a rule lands on `main` while a slice waits, that slice runs the rule over the two joined,** in a throwaway copy, before its hand-off; otherwise it's met only at the join.
    - **A join of two slices runs the tests of whatever reads a list or a table that either changed,** and not only those of the packages it changed.
 

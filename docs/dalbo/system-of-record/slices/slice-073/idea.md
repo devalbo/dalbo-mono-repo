@@ -44,6 +44,8 @@ By devalbo's word of 2026-12-29T17:15:19.363Z. **It comes before Fossil is judge
 
 **For each, the page answers the same questions:** who may write it, and two at once; whether it can change; how long it's kept; who it's shared with, and how; what puts it back if it's lost; whether a person can read it with no dalbo; and what it leans on in the others, as pages do on facts.
 
+**Linked: [slice-076](../slice-076/idea.md), what dalbo decides by and what it only reasons over** (devalbo, 2026-12-29T21:40:46.354Z: "yes, and link it to the fossil spike"). It writes this page of the parts, and which side each is on, whatever is found of Fossil. **If it goes first, its page is step 2 here,** and Fossil is held to it; if this goes first, it starts from step 2's.
+
 ## What done means
 
 - [ ] **Each part of what dalbo keeps is named, with what's expected of it,** on one page of the guide that names no program where it needn't, and says where today falls short of it. No part is made up for tidiness: each is something kept today.

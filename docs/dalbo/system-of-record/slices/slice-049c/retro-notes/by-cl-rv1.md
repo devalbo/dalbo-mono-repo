@@ -1,0 +1,17 @@
+# slice-049c, notes for the retro, by cl-rv1
+
+My part: the tests. The plan and contract are in `../../slice-049/between/`, approved by devalbo, 2026-12-30T04:57:14.013Z: "yes".
+
+## Not as I expected or hoped
+
+- **Reading the draft, I counted its imports again by the lint's own rule, and that found what reading wouldn't have:** an import with no names, which the draft's script missed, and a path that `found.ts` loses.
+
+## To test, noted as I read the drafts (2026-12-30)
+
+- An import with no names, `import "#src/…";`, and one by `#src/`, by `./` and by `../`, for each pair refused and one for each allowed; a type's; `import()`.
+- Two files that use one: counted once a pair. One file that uses two: two.
+- A re-export of what may not be used: refused, with no row. One of what may be: let by.
+- A file that `HOLDS` names the program's: refused. A file nobody holds, and a path that holds none: each refused, by name.
+- A path held inside a held folder: the longer path's.
+- A count over its row and one under it: each fails, and says what to do.
+- `adapters/ports.ts` passes nothing on once it's built (cl-albo1/2566): the check's own run over dalbo's source finds no re-export across a refused pair. Plan at `3bd6dcd171c1ff933c12f770299c6053984dcc9d`.

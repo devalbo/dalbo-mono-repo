@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { agentSchema, factTypeNameSchema, JSONL_FS, storeFolderSchema } from "dalbo-facts";
+import { undoFailed } from "dalbo-store-json/shared-test";
+import { timingOn } from "#src/adapters/timings/timings.ts";
+import { parityOver } from "#src/adapters/opening/parity.ts";
+import { JUST_BUILT } from "#src/commands/store/judged.ts";
+import { asMeOf } from "#src/commands/storeChoice.ts";
+import { refusalOf } from "#src/commands/signed/storeRefusals.ts";
+import { judgedStoreOf } from "#src/facts/layout/version.ts";
+import { rowsIn } from "#src/recording/usage/pendingLines.ts";
+import { fakeContext } from "#tests/helpers/fakeContext.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { configOf } from "#tests/helpers/storeConfigs.ts";
+import { TRIO_SEEN } from "#tests/helpers/sets/trio.ts";
+import { workspace } from "#tests/helpers/sliceCommands.ts";
+import { pendingText } from "#tests/helpers/locks/pending/pendingText.ts";
+import { PENDING } from "#tests/unit/recording/pendingRows.ts";
+import { saidTogether } from "#shared-test/saidAs.ts";
+import { gatheredLockTimes } from "#src/recording/usage/lockTimes.ts";
+import { waitUnseen } from "dalbo-facts/shared-test";
+import { durationMsSchema } from "dalbo-facts";
+import { stepping } from "./adapters/timings/given.ts";
+
+const author = agentSchema.parse("agent-a");
+const FOLDER = storeFolderSchema.parse("/store");
+describe("tried", () => {
+  it("1 order", async () => {
+    const pair = configOf("parity");
+    const judged = judgedStoreOf(FOLDER, { is: "current" }, { ...pair, stores: pair.stores.toReversed() });
+    const store = await parityOver(fakeContext().ctx.facts).open(judged, { kind: "parity", author, relay: null, held: null, stillCurrent: JUST_BUILT } as never);
+    expect((store as any).writesTo.stores).toStrictEqual([{ shown: "evolu" }, { shown: "sqlite" }]);
+  });
+  it("2 measures", async () => {
+    const left = [5, null]; const { times, take } = gatheredLockTimes();
+    const fake = workspace({ seen: TRIO_SEEN, lockTimes: { take: () => { const w = left.shift() ?? null; if (w !== null) times.waited(waitUnseen("folder", durationMsSchema.parse(w))); return take(); } } as never });
+    await cli(fake, "slice", "add", "--name", "one");
+    const next = workspace({ store: "sqlite", seen: TRIO_SEEN });
+    next.files.set(PENDING, pendingText(fake, PENDING));
+    await cli(next, "slice", "add", "--name", "two");
+    const [first] = rowsIn(pendingText(next, PENDING) as never);
+    expect([first?.missing, first?.locks?.missing]).toStrictEqual([[], [{ shown: "evolu" }, { shown: JSONL_FS }]]);
+  });
+  it("3 partly", () => {
+    const { writeFailed } = saidTogether(["sqlite", "evolu", JSONL_FS]);
+    const refused = refusalOf(undoFailed(new Error("gone")), asMeOf(author), { me: author, writeFailed, types: [factTypeNameSchema.parse("sliceAdded")] });
+    expect(refused).toMatchObject({ error: { partly: true } });
+  });
+  it("4 pages timed", async () => {
+    const timing = timingOn(stepping());
+    await timing.facts(fakeContext().ctx.facts).openPages(judgedStoreOf(FOLDER, { is: "current" }, configOf("trio")), { author, held: null, stillCurrent: JUST_BUILT } as never);
+    expect(timing.timings.report()).toContain("jsonl-fs open  2.0");
+  });
+});

@@ -1,0 +1,135 @@
+pnpm codemod await-alone --under packages/dalbo/src --under packages/dalbo/bin --longest-function 50,49 --longest-file 300,294
+would change 0 places in 0 files, and left 101
+left for a person:
+  packages/dalbo/bin/run/pollHook.ts:45: it would run before input === null
+  packages/dalbo/bin/run/scrubCheck.ts:56: no name for what lstat gives
+  packages/dalbo/bin/run/scrubCheck.ts:71: no name for what readlink gives
+  packages/dalbo/src/cli/factsCli.ts:123: no name for what copyFacts gives
+  packages/dalbo/src/cli/factsCli.ts:138: no name for what migrate gives
+  packages/dalbo/src/cli/factsCli.ts:150: no name for what exportFacts gives
+  packages/dalbo/src/cli/factsCli.ts:163: no name for what importFacts gives
+  packages/dalbo/src/cli/initCli.ts:105: no name for what init gives
+  packages/dalbo/src/cli/relayCli.ts:29: no name for what serveRelay gives
+  packages/dalbo/src/cli/sliceCli.ts:108: no name for what defineSlice gives
+  packages/dalbo/src/cli/sliceCli.ts:129: it would run before shownWords(`${idOf(ctx, slice)} assigned`)
+  packages/dalbo/src/commands/nodeVersion.ts:46: it would run before nvmrc === null
+  packages/dalbo/src/commands/slicePlan.ts:108: no name for what readText gives
+  packages/dalbo/src/commands/slicePlan.ts:196: it would run before prepared.again?.planKept
+  packages/dalbo/src/commands/slicePurpose.ts:148: it would run before can.data
+  packages/dalbo/src/commands/slicesListed.ts:60: it would run before ...view
+  packages/dalbo/src/commands/sliceStart.ts:157: it would run before planPathSchema.parse(`${PLANS}/${branch}.md`)
+  packages/dalbo/src/commands/sliceStart.ts:184: it would run before can.data
+  packages/dalbo/src/commands/sliceStart.ts:185: it would run before can.data
+  packages/dalbo/src/commands/sliceStartChecks.ts:173: it would run before ctx.depths
+  packages/dalbo/src/commands/sliceStartChecks.ts:256: it would run before ...same.data
+  packages/dalbo/src/commands/sliceView.ts:123: it would run before ofRepo(rows, repoId)
+  packages/dalbo/src/commands/sliceView.ts:124: it would run before ofRepo(rows, repoId)
+  packages/dalbo/src/commands/sliceView.ts:125: it would run before ofRepo(rows, repoId)
+  packages/dalbo/src/commands/storeAccess.ts:103: it would run before ctx.env.testStoreDir
+  packages/dalbo/src/commands/storeAccess.ts:170: it would run before author.data
+  packages/dalbo/src/commands/storeAccess.ts:171: it would run before author.data
+  packages/dalbo/src/commands/storeAccess.ts:173: it would run before author.data
+  packages/dalbo/src/commands/storeAccess.ts:181: it would run before place.folder
+  packages/dalbo/src/commands/storeAccess.ts:238: no name for what body gives
+  packages/dalbo/src/commands/storeAccess.ts:297: it would run before ctx.facts
+  packages/dalbo/src/commits/checkpoint.ts:50: no name for what changed gives
+  packages/dalbo/src/commits/checkpoint.ts:68: no name for what changed gives
+  packages/dalbo/src/commits/checkpoint.ts:81: it would run before unstage === "unstaged"
+  packages/dalbo/src/commits/checkpoint.ts:110: it would run before staged.data.stillStaged
+  packages/dalbo/src/commits/checkpointCli.ts:39: no name for what recordsCheckpoint gives
+  packages/dalbo/src/pages/pagesLeft.ts:30: no name for what pagesLeft gives
+  packages/dalbo/src/pages/renderCli.ts:61: no name for what renderPages gives
+  packages/dalbo/src/recording/pending.ts:63: it would run before locks === null
+  packages/dalbo/src/recording/pending.ts:88: no name for what textsWaiting gives
+  packages/dalbo/src/recording/run.ts:119: it would run before printed === null
+  packages/dalbo/src/recording/run.ts:120: it would run before ctx.now()
+  packages/dalbo/src/recording/run.ts:128: it would run before taken
+  packages/dalbo/src/recording/run.ts:142: it would run before placed?.repoId
+  packages/dalbo/src/recording/run.ts:144: it would run before taken?.fact
+  packages/dalbo/src/recording/run.ts:216: no name for what saidWhenHeldOff gives
+  packages/dalbo/src/sliks/tx.ts:134: it would run before ...sent.to.map((toAgent) =>
+  packages/dalbo/src/workspace/configPlace.ts:21: no name for what configOf gives
+  packages/dalbo/src/workspace/configPlace.ts:35: no name for what placed gives
+  packages/dalbo/src/workspace/configPlace.ts:36: no name for what placed gives
+  packages/dalbo/src/workspace/workspaceConfig.ts:57: it would run before at === null
+  packages/dalbo/src/workspace/workspaceConfig.ts:76: no name for what look gives
+  packages/dalbo/src/adapters/opening/parity.ts:46: it would run before holds.includes("sqlite")
+  packages/dalbo/src/adapters/opening/parity.ts:60: it would run before holds.includes("evolu")
+  packages/dalbo/src/commands/cmd/blockRows.ts:64: it would run before ctx.env.testStoreDir
+  packages/dalbo/src/commands/cmd/runBlock.ts:125: it would run before if (step.kind === "git") return { ...(await gitLine(ctx, step.words, folder, run)), folder };
+  packages/dalbo/src/commands/copying/between.ts:165: it would run before holds.includes("sqlite")
+  packages/dalbo/src/commands/copying/between.ts:166: it would run before holds.includes(JSONL_FS)
+  packages/dalbo/src/commands/copying/filling.ts:63: it would run before missing.includes(JSONL_FS)
+  packages/dalbo/src/commands/starting/foundBefore.ts:114: it would run before tree.branch
+  packages/dalbo/src/commands/starting/foundBefore.ts:145: it would run before ctx.depths
+  packages/dalbo/src/commands/starting/startCli.ts:97: no name for it
+  packages/dalbo/src/commands/starting/startCli.ts:123: no name for what startIn gives
+  packages/dalbo/src/commands/starting/stepsKept.ts:64: it would run before targetsFreeTextSchema.parse(
+  packages/dalbo/src/commands/store/export.ts:104: no name for what kindFile gives
+  packages/dalbo/src/commands/store/import.ts:87: it would run before store === null
+  packages/dalbo/src/commands/store/import.ts:170: no name for what differing gives
+  packages/dalbo/src/commands/store/rebuilding.ts:140: no name for what differing gives
+  packages/dalbo/src/commands/store/rebuildZips.ts:28: it would run before ...files
+  packages/dalbo/src/commands/store/rebuildZips.ts:54: it would run before ...files
+  packages/dalbo/src/facts/layout/backup.ts:102: it would run before existsSync(file)
+  packages/dalbo/src/facts/layout/backup.ts:114: it would run before existsSync(at)
+  packages/dalbo/src/facts/layout/backup.ts:125: it would run before backupTimeSchema.parse(name.slice(-"2026-12-13T05-30-12Z".length))
+  packages/dalbo/src/facts/layout/backup.ts:126: it would run before backupTimeSchema.parse(name.slice(-"2026-12-13T05-30-12Z".length))
+  packages/dalbo/src/facts/layout/rebuild.ts:92: it would run before existsSync(path)
+  packages/dalbo/src/facts/migrating/classify.ts:208: it would run before first.is
+  packages/dalbo/src/facts/migrating/classify.ts:222: it would run before row.id
+  packages/dalbo/src/facts/migrating/readOld.ts:71: it would run before if (existsSync(`${file}-wal`)) await writeFile(`${copy}-wal`, await readFile(`${file}-wal`));
+  packages/dalbo/src/facts/migrating/rewrite.ts:174: it would run before work.written
+  packages/dalbo/src/facts/migrating/rewrite.ts:185: it would run before work.ids
+  packages/dalbo/src/facts/migrating/rewrite.ts:204: it would run before work.ids
+  packages/dalbo/src/facts/migrating/rewrite.ts:223: it would run before work.ids
+  packages/dalbo/src/facts/migrating/rewrite.ts:245: it would run before while (await namingAnew(work, others));
+  packages/dalbo/src/facts/migrating/storeUp.ts:93: it would run before isToRewrite
+  packages/dalbo/src/recording/usage/locksUsage.ts:138: it would run before locks === null
+  packages/dalbo/src/recording/usage/locksUsage.ts:142: it would run before ...fields
+  packages/dalbo/src/recording/usage/locksUsage.ts:150: no name for what runsWaiting gives
+  packages/dalbo/src/recording/usage/pendingFiles.ts:61: it would run before found.kind
+  packages/dalbo/src/recording/usage/pendingFiles.ts:66: no name for what free gives
+  packages/dalbo/src/recording/usage/usage.ts:73: it would run before ...fields
+  packages/dalbo/src/recording/usage/usage.ts:202: no name for what runsWaiting gives
+  packages/dalbo/src/recording/usage/usage.ts:207: no name for what withPending gives
+  packages/dalbo/src/secrets/scan/matches.ts:53: it would run before ...match
+  packages/dalbo/src/workspace/shipped/made.ts:30: no name for what blobOf gives
+  packages/dalbo/src/workspace/shipped/made.ts:31: no name for what blobOf gives
+  packages/dalbo/src/workspace/shipped/running.ts:29: it would run before if (!built) return { kind: "source", commit: await sourceCommit(folder) };
+  packages/dalbo/src/commands/store/init/asked.ts:89: no name for what text gives
+  packages/dalbo/src/commands/store/init/init.ts:158: it would run before ...said.data
+  packages/dalbo/src/commands/store/migrating/reviewing.ts:135: it would run before ...by
+  packages/dalbo/src/commands/store/refusing/verdictRefused.ts:77: no name for what newestOf gives
+  packages/dalbo/src/pages/views/asks/questionsCli.ts:70: no name for what asksUnder gives
+left for want of a name, by function:
+  changed: 2
+  placed: 2
+  differing: 2
+  runsWaiting: 2
+  blobOf: 2
+  lstat: 1
+  readlink: 1
+  copyFacts: 1
+  migrate: 1
+  exportFacts: 1
+  importFacts: 1
+  init: 1
+  serveRelay: 1
+  defineSlice: 1
+  readText: 1
+  body: 1
+  recordsCheckpoint: 1
+  pagesLeft: 1
+  renderPages: 1
+  textsWaiting: 1
+  saidWhenHeldOff: 1
+  configOf: 1
+  look: 1
+  startIn: 1
+  kindFile: 1
+  free: 1
+  withPending: 1
+  text: 1
+  newestOf: 1
+  asksUnder: 1

@@ -1,0 +1,27 @@
+# one move whole; two at once; one killed as it saves, then put back by the steps it's told, and run again: the same tree each time
+import subprocess,time,os,signal,sys
+C=sys.argv[1]; os.chdir(C); NOTE="node_modules/.codemod-running"; NEW="packages/dalbo/src/facts/layout/parity"
+MOVE=["node","packages/codemods/bin/codemod.ts","move","--from","packages/dalbo/src/facts/parity","--to",NEW,"--write"]
+g=lambda *a: subprocess.run(["git",*a],capture_output=True,text=True).stdout
+def tree():
+    g("add","-A"); t=g("write-tree").strip(); g("reset","-q"); return t
+def back():
+    g("checkout","-q","--","."); made=[l[3:] for l in g("status","--short","-uall").splitlines() if l.startswith("??")]
+    for f in made: assert f.startswith(NEW),f; os.remove(f)
+    for d,_,_ in os.walk(NEW,topdown=False): os.rmdir(d)
+    left=g("status","--short"); assert left=="",left; return len(made)
+start=lambda: subprocess.Popen(MOVE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+r=subprocess.run(MOVE,capture_output=True,text=True); one=tree(); print("one run: exit",r.returncode,"tree",one,"note left",os.path.exists(NOTE))
+print("imports:by-name after:",subprocess.run(["pnpm","--silent","imports:by-name"],capture_output=True,text=True).stdout.strip().splitlines()[-1:],"same tree:",tree()==one)
+print("put back:",back(),"made files")
+a,b=start(),start(); oa,ob=a.communicate()[0],b.communicate()[0]
+print("two at once: exits",a.returncode,b.returncode,"same tree as one:",tree()==one); print("the refused one says:\n"+(oa if a.returncode else ob)); back()
+p=start()
+while not os.path.exists(NOTE): time.sleep(.002)
+print("note:",open(NOTE).read()==str(p.pid),"its own process's")
+while not (os.path.exists(NEW) and os.listdir(NEW)) and p.poll() is None: time.sleep(.0005)
+p.send_signal(signal.SIGKILL); p.wait(); st=g("status","--short","-uall").splitlines()
+print("killed: exit",p.returncode,"files changed",len(st),"note left",os.path.exists(NOTE), "partway:",tree()!=one and len(st)>0)
+r=subprocess.run(MOVE,capture_output=True,text=True); print("again at once: exit",r.returncode,"\n"+r.stdout+r.stderr); print("nothing changed by it:",g("status","--short","-uall").splitlines()==st)
+print("put back:",back(),"made files"); os.remove(NOTE)
+r=subprocess.run(MOVE,capture_output=True,text=True); print("run again: exit",r.returncode,"same tree as one:",tree()==one); back()

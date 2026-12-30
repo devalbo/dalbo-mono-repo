@@ -1,0 +1,67 @@
+# slice-062h: cl-rv1's retro notes
+
+Template: retro-note, version 6, 2026-12-29T18:39Z.
+
+## Not as I expected or hoped
+
+- **The plan's date for version 1 is a day off.** It says "before 2026-12-13"; version 1 was written until `735e39da23ffb350a6b660075b30c2c555308208` reached `main` on 2026-12-14 at 05:49 UTC. Built with 2026-12-14, and asked of cl-albo1 (msg 1115).
+- **A test proved nothing.** `sqliteFacts` in `tests/helpers/heldStores.ts` asked this dalbo's kinds for `slice`, which is version 1's, so "finishes a pair whose init was stopped" compared nothing with nothing. It reads version 1's kind now, and expects 2.
+- **`closed-sets-spelled-once` fails on slice-062g's code under this slice,** not on this one's: `["keep","write"]` twice in `packages/store-combined/src/writes.ts`, lines 107 and 207.
+- **I put the error of a stopped copy in the wrong package first.** It went in `store-combined`, and `part-rules` refused it: `dalbo`'s commands may use `store-interface` alone. It moved there, with what's told of a row with its fields.
+- **`fact` in `copiedSchema` and `leftSchema` lets a field be anything, where `ParityGap`'s are a string, a number, a boolean or null.** Printing a row needs the second, so `store-interface`'s own types are narrower than the contract, and fit it.
+- **Tests that fault a store's `open` faulted nothing once a copy went through `wholeOf`:** the stores are put together before the fault was put in. Seven of `dalbo`'s unit tests failed for it, or for the new error not being listed; `factsWith` puts them together again.
+- **I committed the reworded line of `facts copy` having rerun one of the two test files that hold it.** The other, `factsCopyTrio.test.ts`, failed at `ac9fec7a5701fafdcc4c299d32b2edea1d450403`, and was mended in the next commit. A changed line is searched for by a part of it, in every test, before its commit.
+- **`init` nearly stopped making again a SQLite file whose making was stopped:** I first asked whether its file was there, and it is, with no list in it. Seen before a run; planted after, and `init.test.ts` catches it.
+- **A database of Evolu's opened and closed with nothing asked of it opens its file later,** when the folder may be gone: an error from outside any call, `ENOENT` on `chdir`. The platform that stores share lasts as long as the process. So what's thrown away is made by `platformApart`, and ended before its folder goes. All four tests passed with the error beside them: read for `Unhandled`, not the count of passes alone.
+- **A test that looked in the computer's own temporary folder** failed as soon as I ran four at once. It has a folder of its own now, by `TMPDIR`.
+- **A planted fault lived, and coverage said the same:** my test of a bad line in a log used one that `store-json` refuses itself, so the check it was for never ran. The row has to be whole in itself, and of no kind there is.
+- **Naming a row by today's schema would have thrown on an older dalbo's row,** which is what these refusals are about. The type check pushed me to it, and every test I had passed: they all used rows of today. I saw it by reading, and a test has an old row now.
+
+## As it went
+
+- **2026-12-30, about 03:08 UTC:** begun, as its builder, by reading its plan at `8ac515e2c8f04fd631e00e456d4976a3132296af`. It waited for cl-ops1 to start it.
+- **2026-12-30, about 03:28 UTC:** started (devalbo, 2026-12-30T03:24:35.784Z: "yes"; cl-ops1/1532). Step 1: a real version-1 pair, made by dalbo `9cd6459c8db2bb4ec1594ae98e2e70a9cf26f12c` on a throwaway store, brought up by `main`'s two runs by hand, then read and written by this branch. The steps are in the guide's `stores.md`. Then the review and the rebuild taken out.
+- **2026-12-30, about 03:38 UTC, stopped by a poll, done as an interrupt.** Step 1 is committed partway: every static check but slice-062g's own find, and the units of `facts`, `store-sqlite`, `limits` and `lint`, have passed; `dalbo`'s 3,105 units passed soon after, and 159 of this step's 161 integration tests: the two that failed, in `heldOpen.test.ts`, are slice-062g's (cl-vk7/977). So `37bfcec63c3c9bb877e614a068abbe99d49c8e99` is step 1 whole, though its subject says partway. Next is step 2: a copy's words name a row's slice, and `copiedSchema` in the contract has no fact to take it from, so that's to be asked of cl-albo1.
+- **2026-12-30T03:51Z, stopped by a poll, done as an interrupt.** `facts copy` is on `store-combined`'s filling, committed at `1027876125b7580d798bd038eb4edee341e916db` with its checks still running.
+- **2026-12-30T04:00Z:** step 2 is done, at `ad0924729eae2396aeb68f85199cc14d20388714`: every unit test of `dalbo`, `store-interface` and `store-combined`, a copy's integration tests and its 13 scenarios pass, but for slice-062g's known ones. Step 3 is partway, at `ac9fec7a5701fafdcc4c299d32b2edea1d450403`: `combinedKeeping`, and the one line reworded. Next, a port that gives each store of a folder by itself (`StoreOfFolder`), then `init` and `facts import` on it.
+- **2026-12-30T04:08Z:** a poll, with nothing asked of me: cl-rp1's scenarios are now at `9d8ebc9398cb0e5a7e6bfb4fc30a7dd52632ce05`. Step 3 is done, at `cfe733a094a23ba02cbc25103804e850445b0f7b`: `init` and `facts import` go over `storesOf`. `facts import` fills a store that takes anybody's rows in one keep, as it did the JSON store, and Evolu author by author. INIT-02 fails till cl-rp1's scenarios are merged. Next, step 4, `facts migrate` in one run.
+- **2026-12-30T04:20Z:** a poll in the middle of step 4, done as an interrupt. My place is at `5552fcd83c72d37d9c945ea6ece31579cadf0173`, committed before its last checks were read: `toHold.ts` (every row found, worked out once, what each store lacked), `migrateKept.ts` and `migrateFile.ts` (the kept file). Nothing calls them yet. **Next:** `cantTake` of each store, then the run itself in Design 3's order, then what it says. **To remember:** the older run's kept file goes in as rows found in its own store; `notesSeenTo` needs a test of a note with a second row that was there from before; its doc comment is above the wrong thing.
+- **2026-12-30T04:27Z:** `cantTake` for each store. Evolu's measures in a database made apart, always, where the contract says any author's open one, or one apart where Evolu is lost: one path in place of two, and the store's own files are never touched. To name at the hand-off.
+- **2026-12-30T04:29Z:** a second poll in the middle of step 4, done as an interrupt. My place is at `73ff0faa4369ed88b0953c47ac2f2c719eb5e3bb`: `cantTake` is in. **Still open there:** the lint refuses Node in the new `packages/store-evolu/src/node/madeApart.ts`, so it's to be named where the other Node files are, or put in one of them; and the store packages' units are to be run again since the last mends.
+- **2026-12-30T04:35Z:** slice-062g's `a36522087f4e371ae89a9ab1b0d9b68ea501c891` merged in, at `85f37dcaedf09ce75c0792c6144ceb26e775eb7d`. Clashes settled by hand: `finishing.ts` theirs, with `headOf` out of it; `parity.ts`, the fakes and four tests, both sides'; the files of the way up from version 1 stay out, where theirs had only a codemod's rewording. `refuseGaps` takes something else now, which only the types said. `migrateFile.ts` and `rewriteFiles.ts` are in `adapters/node/migrating/`, as `kept/` came to 13. A branch of slice-062g's `metSaid.ts` was covered only by a test of version 1's that's gone, by chance, so it has one of its own. **What was open at `73ff0faa4369ed88b0953c47ac2f2c719eb5e3bb` is closed.** Next: the run itself.
+- **2026-12-30T04:38Z:** `facts/migrating/eachGets.ts` at `4431bada2c66ff0e601959ba511792679c329856`: what each store gets, what's left out of it, and what stops the run; six planted faults caught. Nothing calls it yet. **Next, in this order:** a port that gives each store of an older folder by itself (rows as written, `cantTake`, `broughtUp`, `rewritten`, its backup); the run over those in Design 3's order; `DALBO_STORE` naming one; then Design 9's words.
+- **2026-12-30T04:48Z:** at `202e0115bf888066eeecc6e50a0f0483d97fb3a9`: `adapters/node/migrating/storesToMigrate.ts`, each store of a folder as a run goes over it; `facts/migrating/workedOut/migratePlan.ts`, the whole run worked out from them, with a row that two stores have as two authors' refused; seven planted faults caught. `toHold.ts` and `eachGets.ts` are in `workedOut/` too, as `migrating/` came to 13. Nothing calls them yet. **Next:** the run that does what the plan says: kept, each store in turn, the lost ones filled, the notes, the last version.
+- **2026-12-30T04:54Z:** a poll in the middle, done as an interrupt. `facts/migrating/workedOut/broughtInOrder.ts`, a run in its order, and its test, which stops it before each thing it does, are staged in `-062h` over `202e0115bf888066eeecc6e50a0f0483d97fb3a9` and not committed: the planted faults, static checks and `dalbo`'s units were still running. **Next:** read those, and commit.
+- **2026-12-30T04:56Z:** committed at `e109e6a0429b266b6528f02e08d4b4292fcf0346`: `broughtInOrder.ts`, six planted faults of order caught. **Next, the command over it:** `RunDoes` made of `backUp`, `wholeOf`, `writeConfig`, `notesSeenTo` and `migrateFile`; each refusal of `facts migrate` kept; then `DALBO_STORE` naming one, and Design 9's words.
+- **2026-12-30T05:06Z:** committed at `824c6b94fe205610fea30496d9b16d73bd2c49a8`: `filledWords.ts` (the rows a store lacked) and `refusing/planRefused.ts` (`twoAuthorsRefused`, `stuckRefused`), which nothing calls yet. A row in those is named with its id's start, as `facts copy` names it: `sliceAdded slice-014 SSSSSSSS`, where the plan's table has `sliceAdded slice-014`. The stuck rows' code is `MIGRATE_FAILED`, which the plan doesn't say. **Next, the command:** the port of `storesToMigrate` and `migrateFile` in `Facts`, its fakes, then `migrate.ts` over the plan and the order.
+- **2026-12-30T05:14Z:** committed at `caa231c2e813346a13f0f82f3d90a208fed99bfc`: `Facts` has `storesToMigrate` and `migrateFile`, with their fakes (`fakeWholeRun.ts`), and `migrating/whole/allStand.ts` says how every store stands. A planted fault that lived showed a check that was made twice, and it's out. **Next:** `migrating/whole/` gets the run itself, over `allStand`, `migratePlan` and `broughtInOrder`; then `migrate.ts` calls it.
+- **2026-12-30T13:23Z:** slice-062g as handed off, `ee3c64f4fec9428a635febd08c6401f1ce346beb`, merged at `6322f5b4d2a32b3d501d9088cee01a65ba308335`, no clash. Then `77b1846c0cb747555c1484425015b299f1193cca`: `migrating/whole/leftBefore.ts` and `olderLeft.ts`, what a run goes on from; ten planted faults, all caught. **Next, the run:** `wholeRun.ts`, over `allStand`, `leftBefore`, `migratePlan` and `broughtInOrder`, each failed step named by store.
+- **To settle there:** a lost Evolu is filled as `facts copy` fills it, which would fail on a row of the runner's that's over its size. Design 3 has it asked before anything is changed.
+
+## Faults I found myself that no message has
+
+none
+
+## Joining the candidate
+
+not joined yet
+
+## My own mistakes
+
+none
+
+## Checks run again
+
+none
+
+## Each new check, run on the right code first
+
+none written yet
+
+## Once it's landed
+
+- **Went well:** <…>
+- **Didn't:** <…>
+- **Differently:** <…>
+
+Done: <date>.

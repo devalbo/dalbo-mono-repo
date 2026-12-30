@@ -1,0 +1,23 @@
+// Only reads. Each member of Context, and of the wide ones in it (code, facts, processes, env), by the files of dalbo's source that use it: by the compiler, not by name.
+import { createRequire } from "node:module";
+const root = process.cwd();
+const { Project, SyntaxKind } = createRequire(`${root}/packages/codemods/package.json`)("ts-morph");
+const project = new Project({ tsConfigFilePath: `${root}/packages/dalbo/tsconfig.json` });
+const ports = project.getSourceFileOrThrow(`${root}/packages/dalbo/src/adapters/ports.ts`);
+const context = ports.getInterfaceOrThrow("Context");
+const wide = new Set(["code", "facts", "processes", "env"]);
+const isDeclaredIn = (n: any) => n.getFirstAncestor((a: any) => [SyntaxKind.InterfaceDeclaration, SyntaxKind.TypeAliasDeclaration].includes(a.getKind())) !== undefined;
+const uses = (label: string, symbol: any) => {
+  for (const d of symbol.getDeclarations()) {
+    if (d.findReferencesAsNodes === undefined) { console.log(["SKIPPED", label, d.getKindName()].join("\t")); continue; }
+    const at = `${d.getSourceFile().getFilePath().split("/packages/")[1]}`;
+    console.log(["AT", label, at].join("\t"));
+    const files = new Set(d.findReferencesAsNodes().filter((n: any) => !isDeclaredIn(n)).map((n: any) => n.getSourceFile().getFilePath()).filter((f: string) => f.includes("/packages/dalbo/src/")));
+    for (const f of files) console.log(["USE", label, (f as string).split("/packages/dalbo/src/")[1]].join("\t"));
+  }
+};
+for (const p of context.getType().getProperties()) {
+  uses(p.getName(), p);
+  if (!wide.has(p.getName())) continue;
+  for (const q of p.getTypeAtLocation(context).getApparentProperties()) uses(`${p.getName()}.${q.getName()}`, q);
+}

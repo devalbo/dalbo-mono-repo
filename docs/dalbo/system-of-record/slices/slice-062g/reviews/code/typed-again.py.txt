@@ -1,0 +1,29 @@
+# slice-062g, cl-rp1: a `sliks tx` that was killed, typed again, where a row of a kind it writes but doesn't read is missing from one store with no note.
+import subprocess,os,json,sqlite3,sys,tempfile,time
+W="/Users/ajb/Projects/devalbo.com/dalbo-mono-repo-rp1/packages/dalbo"
+MOD="file://"+W+"/tests/helpers/git/partway/killedAtAStep.ts"
+def case(name,gap,kill,label):
+    f=tempfile.mkdtemp(prefix="q-",dir=os.path.dirname(os.path.abspath(sys.argv[0])))
+    open(f+"/pnpm-workspace.yaml","w").write("packages: []\n"); json.dump({"name":"dalbo-mono-repo"},open(f+"/package.json","w"))
+    base={k:v for k,v in os.environ.items() if not k.startswith(("DALBO","TEST_"))}
+    base.update(NO_COLOR="1",TEST_DALBO_STORE_DIR=f+"/store",TEST_DALBO_SYNC_WAIT_MS="50",TEST_DALBO_LOCK_WAIT_MS="3000")
+    def run(by,*w,**env):
+        t=time.time()
+        try:
+            r=subprocess.run(["node",W+"/bin/dalbo.ts",*w],cwd=f,env={**base,"DALBO_AUTHOR":by,**env},capture_output=True,text=True,timeout=45,stdin=subprocess.DEVNULL)
+            return r.returncode,(r.stdout+r.stderr).strip()[:900],round(time.time()-t,1)
+        except subprocess.TimeoutExpired: return "STILL GOING after 45 s","",45
+    R=["--relay","ws://127.0.0.1:9/"]
+    out=[("init",run("cl-b","init","--store","trio","--root","records")[:2])]
+    out.append(("one",run("cl-b","sliks","tx","one","--to","cl-c",*R)[0]))
+    out.append(("label",run("cl-c","label","cl-b/1","accepted",*R)[:2]))
+    if gap:
+        db=sqlite3.connect(f+"/store/dalbo-db.sqlite"); n=db.execute("delete from row_labelled").rowcount; db.commit(); db.close(); out.append(("rows of rowLabelled lost from sqlite",n))
+    tx=["sliks","tx","on it","--to","cl-c",*label,*R]
+    if kill: out.append(("killed",run("cl-b",*tx,NODE_OPTIONS="--import="+MOD,TEST_STEPS=f+"/steps",TEST_KILLED_BEFORE="^exec RELEASE dalbo_write")[0]))
+    out.append(("TYPED AGAIN",run("cl-b",*tx)))
+    out.append(("another's write after",run("cl-d","slice","add","--name","after",*R)))
+    print("==",name); [print("  ",*o) for o in out]; sys.stdout.flush()
+L=["--label","nit"]
+c={"a":("control: killed, no gap",0,1,L),"b":("control: a gap, not killed",1,0,L),"c":("a gap, and killed",1,1,L),"d":("a gap, and killed, its message with no label",1,1,[])}
+case(*c[sys.argv[1]])

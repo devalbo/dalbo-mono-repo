@@ -1101,3 +1101,52 @@ Written together at 16:15, from the messages and git's own times, and not one by
 - **Asked:** devalbo, 2026-12-29T21:04:43.147Z, "yes", to starting slice-056 now for cl-rp1 to build and cl-vk7 to review, after "why not start now?" and "we have the candidate branch already".
 - **The command,** in the main checkout: `pnpm dalbo slice start slice-056 --plan-from ../dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-056/plan-draft.md --short six-smells-none --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-056 --author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-29T21:04:43.147Z: yes"`.
 - **Outcome: done.** `slice-056-six-smells-none` from `main` at `41ee85dcd0307c281852fdd5197e5f51c21ae2a3`, its head `5a1ffe5baf4fb56adc0ead935b6b4270dee326c0`; its plan `bf8ca1e1486000b3cbd1d207a23ed1db3854e751`; state `building`. The candidate is merged in by its builder, first.
+
+## 96. 2026-12-29 (UTC), 21:29: slices 062d and 041 landed, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-29T21:29:06.076Z, "land it", to landing both, pushing `records` and `main`, and switching everyone to the new build, the commands shown to them first.
+- **The commands:** [the landing's](slices/slice-062d/landing.md), blocks 4 to 11.
+- **Outcome: done,** each of them; `main` at `fb5da3f1d1239750d10ac333ed9410150c78fbe6`, pushed by 21:30:37.
+
+## 97. 2026-12-29 (UTC), 22:34: slice-062f started from slice-062e's work, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-29T22:34:04.623Z, "yes", to moving the branch `slice-062-good-store` up to slice-062e's work and starting slice-062f from it for cl-rv1, before slice-062e's review.
+- **The commands,** in the main checkout: `git fetch . 2f858501726777df1908eb118722cbf9eded3bb4:slice-062-good-store`, a fast-forward from `935c4dc8649b5d0583141f93939d89beb469fd7b`; then `pnpm dalbo slice start slice-062f --plan-from ../dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-062f/plan-draft.md --short combined-store --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-062f --author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-29T22:34:04.623Z: yes"`.
+- **Outcome: done,** `Djmp8aSz`, `CDoo5J0m`, `iN8hPhnx`. `slice-062f-combined-store`, its head `b661525b562bf827f4ecf053d24706746888288c`; its plan `d3127e2ee74de13f249c1e7be2ba9f7ab029501b`; state `building`.
+
+## 98. 2026-12-29 (UTC), 22:45: slice-066a's state set to building, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-29T22:44:53.441Z, "if it is, then yes", to marking slice-066a as being built.
+- **Looked at first:** `slice-066-version-control.checks` had four commits of step 5's work since `61e0d109d342ebb67dda8c59b47249875f268142`, 16 files of code changed, and more not committed in cl-vk7's folder.
+- **The command,** in the main checkout: `pnpm dalbo slice set slice-066a --state building --note "built by cl-vk7 on slice-066-version-control.checks, from slice-066's step 4" --author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-29T22:44:53.441Z: if it is, then yes"`.
+- **Outcome: done,** `OrjXtw-Y`. It has no start recorded, since its branch was made by hand, as a purpose branch of slice-066.
+
+## 99. 2026-12-29 (UTC), 23:01: slice-057g started, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-29T23:01:31.838Z, "yes", to cl-rp1 building slices 057g, 057h and 057i, and to starting slice-057g from `main`.
+- **The command,** in the main checkout: `pnpm dalbo slice start slice-057g --short codemods-packages --onto main --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-057g --plan-from ../dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-057g/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-29T23:01:31.838Z: yes"`.
+- **Outcome: done,** `Unrg4nGN`, `ijDszjlV`, `dnXJ5R4V`. `slice-057g-codemods-packages` from `fb5da3f1d1239750d10ac333ed9410150c78fbe6`, its head `3f0fad9d9f5b25ae2594229d8621bfeed2248946`; its plan `bbdfdaf5af1816fe7ecbbe2ba1b8bb804759cc12`; state `building`. It warned that it held the locks for 2.9 s.
+
+## 100. 2026-12-30 (UTC), 01:17: slice-057h started from slice-057g's work, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-30T01:16:54.451Z, "yes", to starting slice-057h now for cl-rp1, from slice-057g's branch, before that's reviewed and without waiting for slice-062f.
+- **The command,** in the main checkout: `pnpm dalbo slice start slice-057h --short codemods-dalbo-unit --onto slice-057g-codemods-packages --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-057h --plan-from ../dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-057h/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-30T01:16:54.451Z: yes"`.
+- **Outcome: done,** `MdueXROe`, `UirMxpqn`, `BQgcIesN`. `slice-057h-codemods-dalbo-unit` from `7d5fc723d3cedcc8d179338a5b8892cfdb649700`, its head `410176808c3e114b434949220a0d3a490e400750`; its plan `51e01c8593fb1e223bf9179b33da4c577dd644da`; state `building`.
+
+## 101. 2026-12-30 (UTC), 02:16: slices 062g and 057i started, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-30T02:16:24.520Z, "yes", to moving the branch `slice-062-good-store` up to slice-062f's work, and starting slice-062g for cl-vk7 and slice-057i for cl-rp1, both before what they stand on is reviewed.
+- **The commands,** in the main checkout: `git fetch . 8e638f1f01488a343e95a75f825af0778501216c:slice-062-good-store`, a fast-forward from `2f858501726777df1908eb118722cbf9eded3bb4`; `pnpm dalbo slice start slice-062g --plan-from …/slices/slice-062f/second/plan-draft.md --short stopped-write --in …/dalbo-mono-repo-062g`; `pnpm dalbo slice start slice-057i --plan-from …/slices/slice-057i/plan-draft.md --short codemods-dalbo-rest --onto slice-057h-codemods-dalbo-unit --in …/dalbo-mono-repo-057i`; both `--author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-30T02:16:24.520Z: yes"`.
+- **Outcome: done.** slice-062g: `zw7-YBDL`, `Kqx0H6Ic`, `KMPoE5b7`, its head `a4d0c2e3429b89f739cd87210b137b36cfd8d69e`, its plan `703236ff9388248ad15c8e40c93d9073ed414636`. slice-057i: `jnAPAa6t`, `OrxkBLUm`, `B1qJpu02`, its head `d7c254a78e4658d13d47a37974be3a8be430af1e`, its plan `197bcf0abb62db1f8327f4431b3ab30903c8cd4f`. Both are `building`. The first warned that it held the locks for 2.2 s.
+
+## 102. 2026-12-30 (UTC), 03:20: slice-064b started, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-30T03:20:09.414Z, "yes", to starting slice-064b for cl-rp1 in the new folder `dalbo-mono-repo-064b`.
+- **The command,** in the main checkout: `pnpm dalbo slice start slice-064b --short moves-and-renames --onto main --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-064b --plan-from ../dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-064b/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-30T03:20:09.414Z: yes"`. Its plan was `3ca966f63b31f362b2b09693b286861334a2719e`.
+- **Outcome: done,** exit 0: `s16brrlr`, `ejWyUt1q`, `uCKIm_iI`. Its head is `4fff61b57502de9e562f45380f5362788ecdf624`, from `main` at `fb5da3f1d1239750d10ac333ed9410150c78fbe6`. `building`.
+
+## 103. 2026-12-30 (UTC), 03:25: slice-062h started, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-30T03:24:35.784Z, "yes", to moving the branch `slice-062-good-store` up to slice-062g's latest work, and starting slice-062h for cl-rv1 in the new folder `dalbo-mono-repo-062h`, before slice-062g is reviewed.
+- **The commands,** in the main checkout: `git fetch . 97476177c369680ff5aaffb57f4db38bb0a2c10d:slice-062-good-store`, a fast-forward from `8e638f1f01488a343e95a75f825af0778501216c`; `pnpm dalbo slice start slice-062h --plan-from ../dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-062f/third/plan-draft.md --short migrate-in-one-run --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-062h --author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-30T03:24:35.784Z: yes"`. Its plan was `8ac515e2c8f04fd631e00e456d4976a3132296af`.
+- **Outcome: done,** exit 0: `W3t2aZbz`, `vwiojv4X`, `sVcfngUQ`. Its head is `71997fcff3ab40fc54714b3167bde0dc5c557f79`. `building`.

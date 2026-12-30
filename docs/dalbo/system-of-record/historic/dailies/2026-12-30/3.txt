@@ -1,0 +1,23 @@
+2765 relative links; 22 broken; 105 resolving on the other branch only; 40 in plan drafts left out; 321 in kept versions
+docs/changelog/2026-12-30.md:11: ../dalbo/plans/slice-066-version-control.md
+docs/changelog/2026-12-30.md:12: ../dalbo/plans/slice-062e-no-store-known.md
+docs/changelog/2026-12-30.md:13: ../dalbo/plans/slice-056-six-smells-none.md
+docs/changelog/2026-12-30.md:15: ../dalbo/plans/slice-057g-codemods-packages.md
+docs/changelog/2026-12-30.md:16: ../dalbo/plans/slice-057h-codemods-dalbo-unit.md
+docs/changelog/2026-12-30.md:17: ../dalbo/plans/slice-057i-codemods-dalbo-rest.md
+docs/changelog/2026-12-30.md:18: ../dalbo/plans/slice-062f-combined-store.md
+docs/changelog/2026-12-30.md:19: ../dalbo/plans/slice-062g-stopped-write.md
+docs/dalbo/system-of-record/slices/slice-003a2/store-plan-draft.md:472: ../review-briefs.md
+docs/dalbo/system-of-record/slices/slice-031i/landing.md:176: ../dalbo/system-of-record/slices/slice-031i/landing.md
+docs/dalbo/system-of-record/slices/slice-031i/landing.md:177: ../dalbo/system-of-record/slices/slice-031i/landing.md
+docs/dalbo/system-of-record/slices/slice-062d/landing.md:160: ../dalbo/system-of-record/slices/slice-062d/landing.md
+docs/dalbo/system-of-record/slices/slice-062d/landing.md:161: ../dalbo/system-of-record/slices/slice-062d/landing.md
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-2417.md:19: ../recipes.md#is-it-the-new-build
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-2418.md:19: ../recipes.md#is-it-the-new-build
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-2419.md:19: ../recipes.md#is-it-the-new-build
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-2420.md:19: ../recipes.md#is-it-the-new-build
+docs/dalbo/system-of-record/sliks/messages/by-cl-albo1/msg-856.md:15: records-checkpoint.feature
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-38.md:12: planning.md
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-38.md:13: ../practices.md
+docs/dalbo/system-of-record/sliks/messages/by-cl-rp1/msg-905.md:5: "node:module"
+docs/dalbo/system-of-record/sliks/messages/by-cl-rv1/msg-467.md:16: concepts.md

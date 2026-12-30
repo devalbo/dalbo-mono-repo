@@ -1,0 +1,29 @@
+diff --git a/packages/dalbo/src/commands/signed/met/finishedBefore.ts b/packages/dalbo/src/commands/signed/met/finishedBefore.ts
+index cb1b0a643..ccd2273b0 100644
+--- a/packages/dalbo/src/commands/signed/met/finishedBefore.ts
++++ b/packages/dalbo/src/commands/signed/met/finishedBefore.ts
+@@ -26,7 +26,7 @@ interface Kept {
+ 
+ /** Who asks, and the store they ask it of. */
+ interface By {
+-  readonly store: Pick<CommandStore, "list">;
++  readonly store: Pick<CommandStore, "addedSince">;
+   readonly writer: Pick<MeetingWriter, "me" | "meetings">;
+ }
+ 
+@@ -38,9 +38,14 @@ export const finishedBefore = async (
+   const command = recording?.command ?? null;
+   const isSame = sameThingFor(command);
+   if (command === null || isSame === null) return null;
++  // Under the lock already: `list` would wait its turn for it, for ever, where it met a gap.
++  const list: CommandStore["list"] = async (type) => {
++    const { rows } = await store.addedSince(type, new Set());
++    return rows;
++  };
+   const kept = await Promise.all(
+     ownFinished(meetings, me, command).map(async (note): Promise<Kept> => {
+-      const rows = await readBack(store, notedIn(note).own);
++      const rows = await readBack({ list }, notedIn(note).own);
+       return { note, rows };
+     }),
+   );

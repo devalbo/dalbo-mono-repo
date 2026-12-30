@@ -1,0 +1,6 @@
+codemod: nothing's changed, since these have changes not committed, or git doesn't know them:
+  packages/dalbo/src/facts/parity/gaps.ts
+  packages/dalbo/src/facts/parity/looks.ts
+  packages/dalbo/src/facts/parity/says.ts
+  packages/dalbo/src/facts/parity/shortReads.ts
+  packages/dalbo/src/facts/parity/writes.ts

@@ -1,0 +1,1194 @@
+diff --git a/docs/dalbo/features/facts-migrate-whole.feature b/docs/dalbo/features/facts-migrate-whole.feature
+new file mode 100644
+index 000000000..a239a56f0
+--- /dev/null
++++ b/docs/dalbo/features/facts-migrate-whole.feature
+@@ -0,0 +1,433 @@
++@command:facts-migrate
++Feature: dalbo facts migrate, every store in one run
++
++  **slice-062h (its Designs 2 to 9).** Written by cl-rp1, from the plan and its contracts, before the code. `facts-migrate.feature` has one store by itself.
++
++  ```text
++  usage: dalbo facts migrate [--author AGENT]
++  ```
++
++  One line brings up every store that's kept. What they're all to hold is worked out once, from the rows of every one, and kept in
++  `dalbo-store-migrating.json` before any is changed; each is then given what it lacks of that. So a run that was stopped is only run again.
++
++  **The old rows** are five, by two authors: message A, B in its place, B seen (C), A answering B (D), and B accepted (E). Brought up, they're 2 messages,
++  2 relations, 1 seen and 1 label, and each of the 6 has one more label, `migrated`.
++
++  A run is killed at a place told by what it does to a file, never after a time: `packages/dalbo/tests/integration/steps/storeVersions/whole/migrateStoppedAt.ts` says each.
++  After every scenario, each row is compared across the stores, so every one here that isn't refused also ends with them alike.
++
++  Background:
++    Given the store is the set's
++
++  Rule: One line brings up every store
++
++    @slice:062h @test-id:MIGRATE-30 @store-setup:all-together
++    Scenario: all three, in one run
++      Given every store is an older dalbo's, with its five old rows
++      When cl-b runs "pnpm dalbo facts migrate"
++      Then what it prints names backed up sqlite to, sqlite: current, evolu: current, for cl-albo1, cl-vk7, jsonl-fs: current and rewrote 5 rows an older dalbo wrote
++      And it says once "rewrote 5 rows an older dalbo wrote"
++      And it exits 0
++      And every store's version is this dalbo's
++      And the old rows are brought up, each once
++      And no row has an old id, or refers to one
++      And every migrated label is cl-b's
++      And no run's file is left
++
++    @slice:062h @test-id:MIGRATE-31 @store-setup:sqlite-and-evolu
++    Scenario: SQLite and Evolu, in one run
++      Given every store is an older dalbo's, with its five old rows
++      When cl-b runs "pnpm dalbo facts migrate"
++      Then it exits 0
++      And every store's version is this dalbo's
++      And the old rows are brought up, each once
++      And no row has an old id, or refers to one
++      And no run's file is left
++
++    # What a backup of Evolu's has in it was said before, and still is.
++    @slice:062h @test-id:MIGRATE-32 @store-setup:all-together
++    Scenario: whoever keeps Evolu's backup is told of the secrets in it
++      Given every store is an older dalbo's, with its five old rows
++      When cl-b runs "pnpm dalbo facts migrate"
++      Then it prints these lines together:
++        """
++        dalbo: backed up sqlite to …
++          it holds the store, as the store does: yours to delete once you've checked it
++        """
++      And it prints these lines together:
++        """
++        dalbo: backed up evolu to …
++          it holds the store's secrets, as the store does: yours to delete once you've checked it
++        """
++      And it exits 0
++
++    @slice:062h @test-id:MIGRATE-33 @store-setup:all-together
++    Scenario: run again once all is current, it does nothing
++      Given every store is an older dalbo's, with its five old rows
++      And cl-b has run "pnpm dalbo facts migrate"
++      When cl-c runs "pnpm dalbo facts migrate"
++      Then what it prints names already current
++      And it doesn't say "rewrote"
++      And it exits 0
++      And every migrated label is cl-b's
++
++    @slice:062h @test-id:MIGRATE-34 @store-setup:all-together
++    Scenario Outline: any other command on an older store names the one line, which works: <command>
++      Given every store is an older dalbo's, with its five old rows
++      When cl-b runs "pnpm dalbo <command>"
++      Then what it prints names STORE_OLDER and pnpm dalbo facts migrate --author cl-b
++      And it doesn't say "DALBO_STORE="
++      And it exits 2
++      And no store was changed
++      When cl-b runs "pnpm dalbo facts migrate"
++      Then it exits 0
++      When cl-b runs "pnpm dalbo <command>"
++      Then it exits 0
++
++      Examples:
++        | id          | command                 |
++        | MIGRATE-34a | slices                  |
++        | MIGRATE-34b | slice add --name second |
++        | MIGRATE-34c | facts copy              |
++
++  Rule: A run that was stopped is only run again
++
++    @slice:062h @test-id:MIGRATE-40 @store-setup:all-together
++    Scenario Outline: killed <when>, then run again by somebody else
++      Given every store is an older dalbo's, with its five old rows
++      And cl-b's facts migrate was killed <when>
++      When cl-c runs "pnpm dalbo facts migrate"
++      Then it prints these lines together:
++        """
++        dalbo: a run that stopped at … is finished
++        """
++      And it exits 0
++      And every store's version is this dalbo's
++      And the old rows are brought up, each once
++      And no row has an old id, or refers to one
++      And every migrated label is cl-b's
++      And no run's file is left
++
++      Examples:
++        | id          | when                                       |
++        | MIGRATE-40a | once it had kept what they're all to hold  |
++        | MIGRATE-40b | once SQLite had its first change           |
++        | MIGRATE-40c | once the JSON store had its rows           |
++        | MIGRATE-40d | once the first version was written         |
++        | MIGRATE-40e | before the last version was written        |
++
++    @slice:062h @test-id:MIGRATE-41 @store-setup:sqlite-and-evolu
++    Scenario Outline: SQLite and Evolu, killed <when>, then run again
++      Given every store is an older dalbo's, with its five old rows
++      And cl-b's facts migrate was killed <when>
++      When cl-c runs "pnpm dalbo facts migrate"
++      Then it exits 0
++      And every store's version is this dalbo's
++      And the old rows are brought up, each once
++      And no row has an old id, or refers to one
++      And every migrated label is cl-b's
++      And no run's file is left
++
++      Examples:
++        | id          | when                                      |
++        | MIGRATE-41a | once it had kept what they're all to hold |
++        | MIGRATE-41b | once SQLite had its first change          |
++        | MIGRATE-41c | before the last version was written       |
++
++    # Nothing's left to do then but to take the file away, so it isn't said to have stopped.
++    @slice:062h @test-id:MIGRATE-42 @store-setup:all-together
++    Scenario: killed once the last version was written
++      Given every store is an older dalbo's, with its five old rows
++      And cl-b's facts migrate was killed once the last version was written
++      When cl-c runs "pnpm dalbo slices"
++      Then it exits 0
++      When cl-c runs "pnpm dalbo facts migrate"
++      Then it doesn't say "stopped"
++      And it exits 0
++      And the old rows are brought up, each once
++      And no row has an old id, or refers to one
++      And no run's file is left
++
++    @slice:062h @test-id:MIGRATE-43 @store-setup:all-together
++    Scenario Outline: until it's run again every other command says so: killed <when>
++      Given every store is an older dalbo's, with its five old rows
++      And cl-b's facts migrate was killed <when>
++      When cl-c runs "pnpm dalbo slice add --name second"
++      Then what it prints names STORE_OLDER and pnpm dalbo facts migrate --author cl-c
++      And it exits 2
++      And no store was changed
++      When cl-c runs "pnpm dalbo facts migrate"
++      Then it exits 0
++
++      Examples:
++        | id          | when                                |
++        | MIGRATE-43a | once the first version was written  |
++        | MIGRATE-43b | before the last version was written |
++
++    @slice:062h @test-id:MIGRATE-44 @store-setup:all-together
++    Scenario: killed twice, at two places
++      Given every store is an older dalbo's, with its five old rows
++      And cl-b's facts migrate was killed once SQLite had its first change
++      And cl-c's facts migrate was killed before the last version was written
++      When cl-d runs "pnpm dalbo facts migrate"
++      Then it exits 0
++      And the old rows are brought up, each once
++      And no row has an old id, or refers to one
++      And every migrated label is cl-b's
++      And no run's file is left
++
++    # By DALBO_STORE, into the store that's brought up already: it's in no part of what the stopped run kept.
++    @slice:062h @test-id:MIGRATE-45 @store-setup:all-together
++    Scenario: a row written to one store alone between the two runs
++      Given every store is an older dalbo's, with its five old rows
++      And cl-b's facts migrate was killed once the first version was written
++      And a slice has been added to the store that's brought up, alone
++      When cl-c runs "pnpm dalbo facts migrate"
++      Then it exits 0
++      And the stores hold 1 sliceAdded facts
++      And the old rows are brought up, each once
++      And no row has an old id, or refers to one
++
++  Rule: A gap there was before is filled, and said
++
++    @slice:062h @test-id:MIGRATE-50 @store-setup:all-together
++    Scenario Outline: <store> lacked <what>
++      Given every store is an older dalbo's, with its five old rows, but <store> lacks <rows>
++      When cl-b runs "pnpm dalbo facts migrate"
++      Then it prints these lines together:
++        """
++        dalbo: <named> lacked 2 rows the others had, and has them now: <said>
++        """
++      And it exits 0
++      And the old rows are brought up, each once
++      And no row has an old id, or refers to one
++
++      Examples:
++        | id          | store          | what                                 | rows    | named    | said                                       |
++        | MIGRATE-50a | SQLite         | a message that others name           | B and C | sqlite   | 1 slikWritten, 1 slikSeen |
++        | MIGRATE-50b | Evolu          | a message that others name           | B and C | evolu    | 1 slikWritten, 1 slikSeen |
++        | MIGRATE-50c | the JSON store | a message that others name           | B and C | jsonl-fs | 1 slikWritten, 1 slikSeen |
++        | MIGRATE-50d | SQLite         | the label and the answer that name one | D and E | sqlite | … |
++
++    @slice:062h @test-id:MIGRATE-51 @store-setup:all-together
++    Scenario Outline: what's said was filled is the same after a stop: killed <when>
++      Given every store is an older dalbo's, with its five old rows, but Evolu lacks B and C
++      And cl-b's facts migrate was killed <when>
++      When cl-c runs "pnpm dalbo facts migrate"
++      Then it prints these lines together:
++        """
++        dalbo: evolu lacked 2 rows the others had, and has them now: 1 slikWritten, 1 slikSeen
++        """
++      And it exits 0
++
++      Examples:
++        | id          | when                                      |
++        | MIGRATE-51a | once it had kept what they're all to hold |
++        | MIGRATE-51b | before the last version was written       |
++
++    # A current store may hold a label by an old id: it was copied there from one that was older.
++    @slice:062h @test-id:MIGRATE-52 @store-setup:all-together
++    Scenario: SQLite alone is older, and the others are current
++      Given these slices have been added:
++        | slice     | name  |
++        | slice-001 | first |
++      And SQLite alone is an older dalbo's, with its five old rows
++      When cl-b runs "pnpm dalbo facts migrate"
++      Then it exits 0
++      And every store's version is this dalbo's
++      And the old rows are brought up, each once
++      And no row has an old id, or refers to one
++      And slices lists:
++        """
++        slice-001  -  -  first
++        """
++
++  Rule: A store that was lost is made again
++
++    @slice:062h @test-id:MIGRATE-55 @store-setup:all-together
++    Scenario Outline: <store> was lost before it was run
++      Given every store is an older dalbo's, with its five old rows
++      And <store> has gone
++      When cl-b runs "pnpm dalbo facts migrate"
++      Then it prints these lines together:
++        """
++        dalbo: <named>'s <kept> was gone: it's made again, and filled from <others>
++        """
++      And it exits 0
++      And every store's version is this dalbo's
++      And the old rows are brought up, each once
++      And no row has an old id, or refers to one
++
++      Examples:
++        | id          | store          | named    | kept   | others             |
++        | MIGRATE-55a | SQLite         | sqlite   | file   | evolu and jsonl-fs |
++        | MIGRATE-55b | the JSON store | jsonl-fs | folder | sqlite and evolu   |
++
++    # Whose databases there were went with it: the runner is given one, and each of the others copies their own.
++    @slice:062h @test-id:MIGRATE-56 @store-setup:all-together
++    Scenario: Evolu was lost, with its authors' secrets
++      Given every store is an older dalbo's, with its five old rows
++      And Evolu has gone
++      When cl-b runs "pnpm dalbo facts migrate"
++      Then it prints these lines together:
++        """
++        dalbo: evolu's folder was gone: it's made again, and filled from sqlite and jsonl-fs
++        """
++      And it says once "pnpm dalbo facts copy --author cl-vk7"
++      And it says once "pnpm dalbo facts copy --author cl-albo1"
++      And it exits 0
++      When cl-vk7 runs "pnpm dalbo facts copy"
++      Then it exits 0
++      When cl-albo1 runs "pnpm dalbo facts copy"
++      Then it exits 0
++      And the old rows are brought up, each once
++      And no row has an old id, or refers to one
++
++  Rule: What Evolu can't take is found before anything is changed
++
++    @slice:062h @test-id:MIGRATE-60 @store-setup:all-together
++    Scenario: rows Evolu lacks, whose author isn't on this computer, are left and said
++      Given every store is an older dalbo's, with its five old rows, but Evolu has cl-albo1's database alone
++      When cl-b runs "pnpm dalbo facts migrate"
++      Then it prints these lines together:
++        """
++          cl-vk7 copies it: pnpm dalbo facts copy --author cl-vk7
++          till then every other command on this store is refused
++        """
++      And what it prints names isn't in evolu, and it's cl-vk7's
++      And it exits 0
++      And every store's version is this dalbo's
++      When cl-b runs "pnpm dalbo slices"
++      Then what it prints names STORE_PARITY and facts copy
++      And it exits 2
++      When cl-vk7 runs "pnpm dalbo facts copy"
++      Then it exits 0
++      When cl-b runs "pnpm dalbo slices"
++      Then it exits 0
++      And the old rows are brought up, each once
++      And no row has an old id, or refers to one
++
++    @slice:062h @test-id:MIGRATE-61 @store-setup:all-together
++    Scenario: rows Evolu has in their old form, whose author isn't on this computer, are refused
++      Given every store is an older dalbo's, with its five old rows, but Evolu has cl-albo1's database alone, with cl-vk7's rows in it
++      When cl-b runs "pnpm dalbo facts migrate"
++      Then it prints these lines together:
++        """
++        dalbo: evolu holds … as an older dalbo wrote it, and it's cl-vk7's, who has no database on this computer
++          evolu holds … as an older dalbo wrote it, and it's cl-vk7's, who has no database on this computer
++          nothing was changed, and dalbo has no way on for this yet
++        """
++      And it exits 2
++      And no store was changed
++      And no run's file is left
++
++  Rule: Refused, nothing changed
++
++    @slice:062h @test-id:MIGRATE-65 @store-setup:all-together
++    Scenario: a row that two stores have as two authors'
++      Given every store is an older dalbo's, with its five old rows, but in SQLite A is cl-albo1's
++      When cl-b runs "pnpm dalbo facts migrate"
++      Then it prints:
++        """
++        dalbo: STORE_PARITY: … is cl-albo1's in sqlite and cl-vk7's in …, so one of them has gone wrong
++          nothing was changed: find which is right, move the other's file out of …, and run this again: it's made anew from the rest
++          how to find which: docs/guide/stores.md, "When a store goes wrong"
++        """
++      And it exits 2
++      And no store was changed
++      And no run's file is left
++      When SQLite's file is moved away
++      And cl-b runs "pnpm dalbo facts migrate"
++      Then it exits 0
++      And the old rows are brought up, each once
++      And no row has an old id, or refers to one
++
++    @slice:062h @test-id:MIGRATE-66 @store-setup:sqlite-and-evolu
++    Scenario Outline: a store from before 2026-12-13: <command>
++      Given the store is version 1's
++      And the store has been set up
++      When cl-b runs "pnpm dalbo <command>"
++      Then it prints:
++        """
++        dalbo: STORE_TOO_OLD: the store at … was last written by a dalbo from before 2026-12-13, and this one can't bring it up
++          nothing was changed: dalbo at commit … can, and then this one goes on from there
++          how, step by step: docs/guide/stores.md, "A store from before 2026-12-13"
++        """
++      And it exits 2
++      And nothing was written
++
++      Examples:
++        | id          | command       |
++        | MIGRATE-66a | facts migrate |
++        | MIGRATE-66b | slices        |
++
++    @slice:062h @test-id:MIGRATE-67 @store-setup:all-together
++    Scenario: --reviewed is gone
++      When cl-b runs "pnpm dalbo facts migrate --reviewed 0123abcd"
++      Then what it prints names usage:, dalbo facts migrate [--author AGENT]
++      And it exits 2
++      And nothing was written
++
++  Rule: Two at once, one does it
++
++    @slice:062h @test-id:MIGRATE-70 @store-setup:all-together
++    Scenario Outline: three at once, <on>
++      Given every store is an older dalbo's, with its five old rows
++      And <before>
++      When these are run at once:
++        | pnpm dalbo facts migrate --author cl-b |
++        | pnpm dalbo facts migrate --author cl-c |
++        | pnpm dalbo facts migrate --author cl-d |
++      Then each of them exits 0
++      And every store's version is this dalbo's
++      And the old rows are brought up, each once
++      And no row has an old id, or refers to one
++      And every migrated label is one author's
++      And no run's file is left
++
++      Examples:
++        | id          | on                       | before                                                            |
++        | MIGRATE-70a | on an older store        | no run's file is there                                            |
++        | MIGRATE-70b | on one that was stopped  | cl-b's facts migrate was killed once SQLite had its first change   |
++
++    # Migrating is what a waiting write has to notice: the store it opened isn't the one it writes to (cl-rp1/1009).
++    @slice:062h @test-id:MIGRATE-71 @store-setup:all-together
++    Scenario: a write that began to wait before it, on the older store
++      Given every store is an older dalbo's, with its five old rows
++      When these are run at once:
++        | pnpm dalbo facts migrate --author cl-b           |
++        | pnpm dalbo slice add --name second --author cl-c |
++      Then the first of these exits 0
++      And every store's version is this dalbo's
++      And the old rows are brought up, each once
++      And no row has an old id, or refers to one
++
++  Rule: DALBO_STORE still names one
++
++    @slice:062h @test-id:MIGRATE-75 @store-setup:all-together
++    Scenario: each named in turn ends as one run does
++      Given every store is an older dalbo's, with its five old rows
++      When cl-b runs "DALBO_STORE=sqlite pnpm dalbo facts migrate"
++      Then it exits 0
++      And a run's file is left
++      When cl-b runs "DALBO_STORE=evolu pnpm dalbo facts migrate"
++      Then it exits 0
++      And a run's file is left
++      When cl-b runs "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate"
++      Then it exits 0
++      And every store's version is this dalbo's
++      And the old rows are brought up, each once
++      And no row has an old id, or refers to one
++      And no run's file is left
++
++    # The one named would write the last version, so all of them are brought to the whole, and it says so.
++    @slice:062h @test-id:MIGRATE-76 @store-setup:all-together
++    Scenario: the last older one is named, and another has a label by an old id
++      Given every store is an older dalbo's, with its five old rows, but the JSON store is current
++      When cl-b runs "DALBO_STORE=sqlite pnpm dalbo facts migrate"
++      Then it exits 0
++      When cl-b runs "DALBO_STORE=evolu pnpm dalbo facts migrate"
++      Then it exits 0
++      And every store's version is this dalbo's
++      And the old rows are brought up, each once
++      And no row has an old id, or refers to one
+diff --git a/docs/dalbo/features/facts-migrate.feature b/docs/dalbo/features/facts-migrate.feature
+index aa5ffb343..73ae36cfa 100644
+--- a/docs/dalbo/features/facts-migrate.feature
++++ b/docs/dalbo/features/facts-migrate.feature
+@@ -2,22 +2,15 @@
+ Feature: dalbo facts migrate
+ 
+   ```text
+-  usage: dalbo facts migrate [--author AGENT] [--reviewed HASH]
+-         DALBO_STORE=<store> dalbo facts migrate --reviewed HASH [--author AGENT]
+-
+-  Brings this repo's stores to this dalbo's format, with no other dalbo command running. A store
+-  that's to be rebuilt: the first run reads every store and writes a review beside them, changing
+-  none; the second, once a store, builds it new from what was reviewed and moves the old one aside.
+-  A migration that only adds is run in place, a store a run: backed up, then what's missing added.
+-  Writes no fact.
++  usage: dalbo facts migrate [--author AGENT]
++
++  Brings this repo's whole store to this dalbo's format, however many stores it's kept in, and
++  leaves them the same as each other. What they're all to hold is worked out once and kept in a
++  file while it's done, so a run that's stopped is only run again. Writes no fact.
+   ```
+ 
+-  **On `main`:** built by slice-003a2c, the in-place way: brings one store, the one `DALBO_STORE`
+-  names, up to this dalbo's format (Design 2): backs it up into `backups/`, then applies what's
+-  missing, and writes the store's version. The pair is migrated a store at a time, and refused as a
+-  pair. **On slice-003a2a's branch:** a version-1 store is rebuilt in two runs (implementation 5);
+-  cl-rv1's V12 to V15, V28 and V29 hold them through the real binary, and the unit tests each
+-  refusal and each stop. cl-rv1's checks, written before the code that keeps them.
++  **Several stores together are in `facts-migrate-whole.feature`** (slice-062h). Here is one store at a time, by itself or named by
++  `DALBO_STORE` (slice-003a2c, Design 2; slice-062): backed up into `backups/`, then what's missing added, and its version written.
+ 
+   Background:
+     Given the store is the set's
+@@ -52,22 +45,6 @@ Feature: dalbo facts migrate
+       And it exits 2
+       And nothing was written
+ 
+-    # slice-030, Design 1 (item 174): the trio refused as the pair is, its advice a run for every
+-    # store the config holds, the JSON store's included, in the config's order.
+-    @slice:030 @test-id:MIGRATE-13 @store-setup:all-together
+-    Scenario: the trio, refused, naming a run for each of its three stores
+-      Given the store hasn't been set up
+-      And the trio has been set up
+-      And the JSON store claims the version before slice-012c's
+-      When I run "pnpm dalbo facts migrate --author devalbo"
+-      Then it prints:
+-        """
+-        dalbo: STORE_REQUIRED: facts migrate brings one store up a run, and this folder's config has more than one store
+-          run it for each: DALBO_STORE=sqlite pnpm dalbo facts migrate --author devalbo, then DALBO_STORE=evolu pnpm dalbo facts migrate --author devalbo, then DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo
+-        """
+-      And it exits 2
+-      And the JSON store claims the version before slice-012c's
+-
+     # S10: as every command, the author first.
+     @test-id:MIGRATE-04
+     Scenario: no author
+@@ -81,10 +58,20 @@ Feature: dalbo facts migrate
+ 
+   Rule: Brought up, a store at a time
+ 
+-    # slice-030, Design 1 (devalbo: "we're making sure all 3 migrations work, right?"): each run the
+-    # advice names, run in its order, works, and the trio reads as before.
++    # slice-030, Design 1 (devalbo: "we're making sure all 3 migrations work, right?"): each store named
++    # in turn works, and the trio reads as before.
++    @slice:062h @test-id:MIGRATE-13 @store-setup:all-together
++    Scenario: the trio, its JSON store alone behind, in one run
++      Given the store hasn't been set up
++      And the trio has been set up
++      And the JSON store claims the version before slice-012c's
++      When I run "pnpm dalbo facts migrate --author devalbo"
++      Then what it prints names jsonl-fs: current, added 20261220162356_facts
++      And it exits 0
++      And the JSON store claims a version newer than the one before slice-012c's
++
+     @slice:030 @test-id:MIGRATE-14 @store-setup:all-together
+-    Scenario: the trio's three runs, as the advice names them, each run in turn
++    Scenario: the trio's three stores, each named in turn
+       Given the store hasn't been set up
+       And the trio has been set up
+       And these slices have been added:
+@@ -215,13 +202,8 @@ Feature: dalbo facts migrate
+         | slice-001 | first |
+       And SQLite's file is an older dalbo's with no row in it, put back
+       When I run "DALBO_STORE=sqlite pnpm dalbo facts migrate --author devalbo"
+-      Then what it prints names sqlite: current
++      Then what it prints names sqlite: current and sqlite lacked
+       And it exits 0
+-      When I run "pnpm dalbo slices --author devalbo"
+-      Then what it prints names STORE_PARITY and facts copy
+-      And it exits 2
+-      When I run "pnpm dalbo facts copy --author devalbo"
+-      Then it exits 0
+       And slices lists:
+         """
+         slice-001  -  -  first
+diff --git a/docs/dalbo/features/init.feature b/docs/dalbo/features/init.feature
+index 002c8a897..41e263da0 100644
+--- a/docs/dalbo/features/init.feature
++++ b/docs/dalbo/features/init.feature
+@@ -36,8 +36,8 @@ Feature: dalbo init
+     And it exits 0
+     And nothing was written
+ 
+-  # S15: stores version 1 made, kept at the version read, unchanged; then older, as slice-003a2a's
+-  # migration rebuilds them, and current once rebuilt.
++  # S15: stores version 1 made, kept at the version read, unchanged; then refused, as this dalbo can't bring
++  # them up (slice-062h, Design 7).
+   @test-id:INIT-02
+   Scenario: a store version 1 made, set up
+     Given the store is version 1's
+@@ -45,14 +45,8 @@ Feature: dalbo init
+     Then what it prints names holds what an older dalbo made, with no config: and at 20261206171733_facts
+     And it exits 0
+     When I run "pnpm dalbo slices --author devalbo"
+-    Then what it prints names STORE_OLDER and make the review its rebuild is made from
++    Then what it prints names STORE_TOO_OLD and docs/guide/stores.md
+     And it exits 2
+-    When the store is rebuilt by facts migrate's two runs
+-    # Each author's slice, through whichever store: Evolu alone gives its reader's own (V12).
+-    And I run "pnpm dalbo slices --author devalbo"
+-    Then what it prints names slice-001  -  -  first
+-    When I run "pnpm dalbo slices --author cl-x"
+-    Then what it prints names slice-002  -  -  second
+ 
+   # S17: no terminal to ask in, and no --store.
+   @test-id:INIT-03
+diff --git a/packages/dalbo/tests/helpers/older/evoluAuthor.ts b/packages/dalbo/tests/helpers/older/evoluAuthor.ts
+index d210a2a15..386bcf9c3 100644
+--- a/packages/dalbo/tests/helpers/older/evoluAuthor.ts
++++ b/packages/dalbo/tests/helpers/older/evoluAuthor.ts
+@@ -3,7 +3,8 @@
+ // and exits. In a process of its own, as a version-1 dalbo made it: Evolu keeps the schema a
+ // database was first opened with in a process, so the test's own first open is the bring-up's.
+ // With `old` after the author, the database is an older dalbo's instead, holding the author's own
+-// old messages (slice-012c, R8); with `synced`, every author's, as a sync would have left it.
++// old messages (slice-012c, R8); with `synced`, every author's, as a sync would have left it. The letters
++// after either are the old messages it lacks (slice-062h).
+ import { appIn, evoluFolderSchema, openEvoluStore, writerOver, madeWhole } from "dalbo-store-evolu";
+ import { OLDER_TABLES, V1_EVOLU } from "#src/adapters/node/kept/evoluIn.ts";
+ import { OLD_FACTS } from "#src/facts/migrating/rewrite.ts";
+@@ -13,7 +14,7 @@ import { v1SliceFact } from "./v1Facts.ts";
+ import { wsAt } from "dalbo-facts/shared-test";
+ import { nodeProcesses } from "#src/adapters/node.ts";
+ 
+-const [rawFolder, rawAuthor, old] = process.argv.slice(2);
++const [rawFolder, rawAuthor, old, lacks = ""] = process.argv.slice(2);
+ const folder = evoluFolderSchema.parse(rawFolder);
+ const author = agentSchema.parse(rawAuthor);
+ const relay = relayAddressSchema.parse(wsAt("localhost:9/"));
+@@ -22,7 +23,8 @@ if (old === "old" || old === "synced") {
+   await madeWhole(OLDER_TABLES, { folder, author }, nodeProcesses.running);
+   await using app = await appIn(OLDER_TABLES, folder, author);
+   const fact = factOfSchema(OLD_FACTS);
+-  const rows = OLD_MESSAGES.filter((row) => old === "synced" || row.author === author);
++  const held = OLD_MESSAGES.filter(({ id }) => !lacks.includes(id.slice(0, 1)));
++  const rows = held.filter((row) => old === "synced" || row.author === author);
+   for (const writer of new Set(rows.map((row) => agentSchema.parse(row.author)))) {
+     const theirs = rows.filter((row) => row.author === writer);
+     const ids = new Map(
+diff --git a/packages/dalbo/tests/helpers/sets/lookedAt.ts b/packages/dalbo/tests/helpers/sets/lookedAt.ts
+index b4d0e724d..89d0b0ce6 100644
+--- a/packages/dalbo/tests/helpers/sets/lookedAt.ts
++++ b/packages/dalbo/tests/helpers/sets/lookedAt.ts
+@@ -32,7 +32,7 @@ const NOT_LOOKED_AT: Readonly<Partial<Record<string, Why>>> = {
+   "IMPORT-R9d": "not-all-together",
+   // Left a migration behind, by a refusal or by what's asked.
+   "MIGRATE-12": "not-current",
+-  "MIGRATE-13": "not-current",
++  "MIGRATE-61": "not-current",
+   "MIGRATE-J4": "not-current",
+ };
+ 
+diff --git a/packages/dalbo/tests/integration/steps/storeHeld/atOnceSteps.ts b/packages/dalbo/tests/integration/steps/storeHeld/atOnceSteps.ts
+index 5414f89cd..9c0f47ed0 100644
+--- a/packages/dalbo/tests/integration/steps/storeHeld/atOnceSteps.ts
++++ b/packages/dalbo/tests/integration/steps/storeHeld/atOnceSteps.ts
+@@ -34,6 +34,12 @@ Then("each of them exits 0", (world: Scenario) => {
+   ).toEqual([]);
+ });
+ 
++// The others may each go either way, by which had the lock first.
++Then("the first of these exits 0", (world: Scenario) => {
++  const [first] = together.get(world) ?? [];
++  expect(first?.code, `${first?.stdout ?? ""}${first?.stderr ?? ""}`).toBe(0);
++});
++
+ /** Of them all, since which of them did it is by chance. */
+ Then(/^one of them says once on stderr "(?<words>.+)"$/u, (world: Scenario, words: ShownWords) => {
+   const said = (together.get(world) ?? []).flatMap(({ stderr }) =>
+diff --git a/packages/dalbo/tests/integration/steps/storeVersions/storeVersionSteps.ts b/packages/dalbo/tests/integration/steps/storeVersions/storeVersionSteps.ts
+index 924fb5fac..1809a63ce 100644
+--- a/packages/dalbo/tests/integration/steps/storeVersions/storeVersionSteps.ts
++++ b/packages/dalbo/tests/integration/steps/storeVersions/storeVersionSteps.ts
+@@ -83,18 +83,6 @@ When("I run init for the set's store", async (world: Scenario) => {
+ 
+ // The set's store rebuilt (slice-003a2a): the first run, then the second for each store it names,
+ // with the hash it printed, as a person reads it at the end of the review.
+-When("the store is rebuilt by facts migrate's two runs", async (world: Scenario) => {
+-  const review = await world.setUp(`pnpm dalbo facts migrate --author ${MAINTAINER}`);
+-  const [, hash] = /--reviewed ([0-9a-f]+)/u.exec(review.stdout) ?? [];
+-  if (hash === undefined) throw new Error(`no --reviewed <hash> printed: ${review.stdout}`);
+-  const stores = setStore() === "all-together" ? ["sqlite", "evolu"] : [setStore()];
+-  for (const store of stores) {
+-    await world.setUp(
+-      `DALBO_STORE=${store} pnpm dalbo facts migrate --reviewed ${hash} --author ${MAINTAINER}`,
+-    );
+-  }
+-});
+-
+ // What a refusal names, in whatever words carry them (where the design gives the names, not the line).
+ Then(/^what it prints names (.+)$/u, (world: Scenario, names: ShownWords) => {
+   const shown = `${world.ran.stdout}${world.ran.stderr}`;
+diff --git a/packages/dalbo/tests/integration/steps/storeVersions/whole/goneSteps.ts b/packages/dalbo/tests/integration/steps/storeVersions/whole/goneSteps.ts
+new file mode 100644
+index 000000000..f4c7a8096
+--- /dev/null
++++ b/packages/dalbo/tests/integration/steps/storeVersions/whole/goneSteps.ts
+@@ -0,0 +1,35 @@
++import { rm } from "node:fs/promises";
++import { join } from "node:path";
++import { STORE_FILES } from "dalbo-facts";
++import { Given, When } from "quickpickle";
++import type { Scenario } from "#tests/helpers/featureWorld.ts";
++import { logsOf } from "#tests/helpers/jsonStoreHeld.ts";
++import { OLD_MESSAGES } from "#tests/helpers/older/oldMessages.ts";
++import { folderOf, takenAway } from "#tests/integration/steps/storeVersions/ownList.ts";
++import { broughtUp, inLogs, isLetter, NONE, without } from "./olderLogs.ts";
++import { EACH_ITS_OWN, olderEvolu, olderSqlite } from "./olderStores.ts";
++
++/** A scenario's older stores with one of them gone, and with one that was brought up already (slice-062h). */
++
++// Its messages were brought up by an older dalbo, and then a label came from a store that wasn't, by the message's old id.
++Given(
++  "every store is an older dalbo's, with its five old rows, but the JSON store is current",
++  async (world: Scenario) => {
++    await olderSqlite(world, NONE);
++    await olderEvolu(world, EACH_ITS_OWN);
++    const label = OLD_MESSAGES.filter((row) => isLetter(row, ["E"]));
++    const brought = await broughtUp(without(["E"]));
++    await inLogs(world, [...brought, ...label]);
++  },
++);
++
++Given("SQLite has gone", takenAway);
++Given("Evolu has gone", async (world: Scenario) => {
++  await rm(join(folderOf(world), STORE_FILES.evolu), { recursive: true });
++});
++Given("the JSON store has gone", async (world: Scenario) => {
++  await rm(logsOf(world.folder), { recursive: true });
++});
++
++// What the refusal says to do: the file it found to be wrong, moved out of the folder.
++When("SQLite's file is moved away", takenAway);
+diff --git a/packages/dalbo/tests/integration/steps/storeVersions/whole/linesSaid.ts b/packages/dalbo/tests/integration/steps/storeVersions/whole/linesSaid.ts
+new file mode 100644
+index 000000000..3006321eb
+--- /dev/null
++++ b/packages/dalbo/tests/integration/steps/storeVersions/whole/linesSaid.ts
+@@ -0,0 +1,21 @@
++import { type ShownWords, shownWords } from "dalbo-brands";
++import { type DocString, Then } from "quickpickle";
++import { expect } from "vitest";
++import type { Scenario } from "#tests/helpers/featureWorld.ts";
++
++/** Part of what a command printed, held whole: `facts migrate` says a few lines for each thing it did, and the rest are another scenario's (slice-062h). */
++
++/** `said` as it has to be printed, its lines whole and in a row; `…` is one character or more, as in `it prints:`. */
++const together = (said: ShownWords): RegExp => {
++  const itself = said.replaceAll(/[\\^$.*+?()[\]{}|/]/gu, String.raw`\$&`);
++  return new RegExp(`^${itself.replaceAll("…", ".+")}$`, "mu");
++};
++Then("it prints these lines together:", (world: Scenario, said: DocString) => {
++  const { stdout } = world.ran;
++  expect(stdout).toMatch(together(shownWords(said.toString())));
++});
++
++Then(/^it says once "(?<said>.+)"$/u, (world: Scenario, said: ShownWords) => {
++  const { stdout } = world.ran;
++  expect(stdout.split(said), stdout).toHaveLength(2);
++});
+diff --git a/packages/dalbo/tests/integration/steps/storeVersions/whole/migrateStoppedAt.ts b/packages/dalbo/tests/integration/steps/storeVersions/whole/migrateStoppedAt.ts
+new file mode 100644
+index 000000000..64f403cca
+--- /dev/null
++++ b/packages/dalbo/tests/integration/steps/storeVersions/whole/migrateStoppedAt.ts
+@@ -0,0 +1,71 @@
++/**
++ * Loaded before dalbo by `NODE_OPTIONS` (migrateStoppedSteps.ts): kills a `facts migrate` as it gets as far as `TEST_MIGRATE_AT` says, the first time it does. `TEST_MIGRATE_TOLD` is written as it's killed, so a run
++ * that never got so far isn't taken for one that did. Each place is told by what's done to a file the contract names, and none by how the run is made:
++ * - `once-it-had-kept-what-theyre-all-to-hold`: `dalbo-store-migrating.json` has just been put in its place, and no store is changed;
++ * - `once-SQLite-had-its-first-change`: SQLite has committed for the first time since;
++ * - `once-the-JSON-store-had-its-rows`: its journal has gone, so its logs have the write whole;
++ * - `once-the-first-version-was-written`: the config has just been put in its place, with a version that's new;
++ * - `before-the-last-version-was-written`: it's about to be, with every store at one version;
++ * - `once-the-last-version-was-written`: it has been, and the kept file is still there.
++ */
++import { existsSync, writeFileSync } from "node:fs";
++import fsp from "node:fs/promises";
++import { syncBuiltinESMExports } from "node:module";
++import { join } from "node:path";
++import { DatabaseSync } from "node:sqlite";
++import { type FilePath, filePathSchema } from "dalbo-facts";
++import { z } from "zod";
++import { storesAlone } from "./storesAlone.ts";
++
++const {
++  TEST_MIGRATE_AT: where = "",
++  TEST_MIGRATE_TOLD: told = "",
++  TEST_MIGRATE_IN: folder = "",
++} = process.env;
++const KEPT = "dalbo-store-migrating.json";
++const CONFIG = "dalbo-store.json";
++const JOURNAL = "journal.jsonl";
++
++/** Written by the function as it was, so that being told is no step of the run's. */
++const { writeFileSync: tell } = { writeFileSync };
++const killedHere = (place: typeof where): void => {
++  if (place !== where || !existsSync(join(folder, KEPT))) return;
++  tell(told, where);
++  process.kill(process.pid, "SIGKILL");
++};
++
++/** Whether every store of the config at `path` is at one version: they were all older, or some were, so the last is what makes it so. */
++const isTheLast = (path: FilePath): boolean => {
++  const names = storesAlone(path).map(({ version }) => version.name);
++  return new Set(names).size === 1;
++};
++
++fsp.rename = new Proxy(fsp.rename, {
++  apply: async (rename, self, args: Parameters<typeof fsp.rename>) => {
++    const [from, to] = args.map((path) => filePathSchema.parse(String(path)));
++    const isConfig = to === join(folder, CONFIG);
++    const last = isConfig && from !== undefined && isTheLast(from);
++    if (last) killedHere("before-the-last-version-was-written");
++    await Reflect.apply(rename, self, args);
++    if (to === join(folder, KEPT)) killedHere("once-it-had-kept-what-theyre-all-to-hold");
++    if (last) killedHere("once-the-last-version-was-written");
++    if (isConfig && !last) killedHere("once-the-first-version-was-written");
++  },
++});
++fsp.rm = new Proxy(fsp.rm, {
++  apply: async (remove, self, args: Parameters<typeof fsp.rm>) => {
++    await Reflect.apply(remove, self, args);
++    if (String(args[0]).endsWith(JOURNAL)) killedHere("once-the-JSON-store-had-its-rows");
++  },
++});
++const execSchema = z.custom<DatabaseSync["exec"]>((given) => typeof given === "function");
++const killedExec = new Proxy(execSchema.parse(Reflect.get(DatabaseSync.prototype, "exec")), {
++  apply: (exec, self, args: Parameters<DatabaseSync["exec"]>) => {
++    Reflect.apply(exec, self, args);
++    if (args[0] === "COMMIT") killedHere("once-SQLite-had-its-first-change");
++  },
++});
++if (where !== "") {
++  Reflect.set(DatabaseSync.prototype, "exec", killedExec);
++  syncBuiltinESMExports();
++}
+diff --git a/packages/dalbo/tests/integration/steps/storeVersions/whole/migrateStoppedSteps.ts b/packages/dalbo/tests/integration/steps/storeVersions/whole/migrateStoppedSteps.ts
+new file mode 100644
+index 000000000..caab3491b
+--- /dev/null
++++ b/packages/dalbo/tests/integration/steps/storeVersions/whole/migrateStoppedSteps.ts
+@@ -0,0 +1,39 @@
++import { existsSync } from "node:fs";
++import { join } from "node:path";
++import { agentSchema } from "dalbo-facts";
++import { Given, Then } from "quickpickle";
++import { expect } from "vitest";
++import type { Scenario } from "#tests/helpers/featureWorld.ts";
++import { reading, saidSchema, wordsOf } from "#tests/integration/steps/reading.ts";
++import { folderOf } from "#tests/integration/steps/storeVersions/ownList.ts";
++import { storesMade } from "./storesNow.ts";
++
++/** A real `facts migrate` killed partway (slice-062h), and the file that says one was. */
++
++const KILLED_AT = join(import.meta.dirname, "migrateStoppedAt.ts");
++
++Given(
++  /^(?<who>\S+)'s facts migrate was killed (?<when>once .+|before .+)$/u,
++  reading(wordsOf([agentSchema, saidSchema]), async (world, who, when) => {
++    // The scenario's own words, as one: a place `migrateStoppedAt.ts` doesn't know is never got to, and fails here.
++    const place = when.replaceAll("'", "").replaceAll(" ", "-");
++    const told = world.path(`migrate-stopped-${who}`);
++    const at = `TEST_MIGRATE_AT=${place} TEST_MIGRATE_TOLD=${told} TEST_MIGRATE_IN=${folderOf(world)}`;
++    const line = `NODE_OPTIONS=--import=${KILLED_AT} ${at} pnpm dalbo facts migrate --author ${who}`;
++    const { stdout, stderr } = await world.run(line);
++    expect(existsSync(told), `it never got so far\n${stdout}${stderr}`).toBe(true);
++    await storesMade(world);
++  }),
++);
++
++const keptIn = (world: Scenario) => join(folderOf(world), "dalbo-store-migrating.json");
++
++Given("no run's file is there", (world: Scenario) => {
++  expect(existsSync(keptIn(world))).toBe(false);
++});
++Then("no run's file is left", (world: Scenario) => {
++  expect(existsSync(keptIn(world))).toBe(false);
++});
++Then("a run's file is left", (world: Scenario) => {
++  expect(existsSync(keptIn(world))).toBe(true);
++});
+diff --git a/packages/dalbo/tests/integration/steps/storeVersions/whole/olderLogs.ts b/packages/dalbo/tests/integration/steps/storeVersions/whole/olderLogs.ts
+new file mode 100644
+index 000000000..36f93c74c
+--- /dev/null
++++ b/packages/dalbo/tests/integration/steps/storeVersions/whole/olderLogs.ts
+@@ -0,0 +1,51 @@
++import { appendFile, mkdir, rm } from "node:fs/promises";
++import { dirname, join } from "node:path";
++import { JSONL_FS, jsonRootSchema, type OldRow } from "dalbo-facts";
++import { jsonFilesAt, lineOf, logOf, placedSchema } from "dalbo-store-json";
++import { VERSION_4 } from "dalbo-store-sqlite/shared-test";
++import { rewriteOld } from "#src/facts/migrating/rewrite.ts";
++import type { Scenario } from "#tests/helpers/featureWorld.ts";
++import { logsOf, rootOf } from "#tests/helpers/jsonStoreHeld.ts";
++import { OLD_MESSAGES, REWRITER, VK7 } from "#tests/helpers/older/oldMessages.ts";
++import {
++  entryWith,
++  storesChanged,
++} from "#tests/integration/steps/storeVersions/storeVersionSteps.ts";
++
++/** The five old rows by their letters, as the feature names them, and a scenario's JSON store with them in it (slice-062h). */
++
++export type OldLetter = "A" | "B" | "C" | "D" | "E";
++/** A store that lacks none of them. */
++export const NONE: readonly OldLetter[] = [];
++/** The migration before the one that rewrites the old rows. */
++export const OLDER = VERSION_4.at(5);
++
++export const isLetter = (row: Pick<OldRow, "id">, letters: readonly OldLetter[]): boolean =>
++  letters.some((letter) => row.id.startsWith(letter));
++export const without = (lacks: readonly OldLetter[]): readonly OldRow[] =>
++  OLD_MESSAGES.filter((row) => !isLetter(row, lacks));
++
++/** `rows` written in the JSON store's logs, each in its own, as a line of an older dalbo's. */
++export const inLogs = async (
++  world: Scenario,
++  rows: readonly Pick<OldRow, "type" | "id" | "author" | "fields">[],
++): Promise<void> => {
++  const files = jsonFilesAt(jsonRootSchema.parse(rootOf(world.folder)));
++  for (const { type, id, author, fields } of rows) {
++    const log = files.at(logOf(placedSchema.parse({ ...fields, type })));
++    await mkdir(dirname(log), { recursive: true });
++    await appendFile(log, lineOf({ ...fields, type, id, author }));
++  }
++};
++
++export const olderJson = async (world: Scenario, lacks: readonly OldLetter[]): Promise<void> => {
++  await rm(join(logsOf(world.folder), "days"), { recursive: true, force: true });
++  await inLogs(world, without(lacks));
++  await storesChanged(world, entryWith(JSONL_FS, { version: OLDER }));
++};
++
++/** `rows` as this dalbo brings them up, each as a row of a log. */
++export const broughtUp = async (rows: readonly OldRow[]): Promise<readonly OldRow[]> => {
++  const { written } = await rewriteOld(rows, { ...REWRITER, runner: VK7 });
++  return written.map(({ fact: { type, ...fields }, id, author }) => ({ type, id, author, fields }));
++};
+diff --git a/packages/dalbo/tests/integration/steps/storeVersions/whole/olderSteps.ts b/packages/dalbo/tests/integration/steps/storeVersions/whole/olderSteps.ts
+new file mode 100644
+index 000000000..03e6f3048
+--- /dev/null
++++ b/packages/dalbo/tests/integration/steps/storeVersions/whole/olderSteps.ts
+@@ -0,0 +1,61 @@
++import { DatabaseSync } from "node:sqlite";
++import { Given } from "quickpickle";
++import { z } from "zod";
++import type { Scenario } from "#tests/helpers/featureWorld.ts";
++import { ALBO1, oldIdOf } from "#tests/helpers/older/oldMessages.ts";
++import { reading, wordsOf } from "#tests/integration/steps/reading.ts";
++import { fileOf } from "#tests/integration/steps/storeVersions/ownList.ts";
++import { NONE, olderJson } from "./olderLogs.ts";
++import { EACH_ITS_OWN, everyOlder, olderEvolu, olderSqlite } from "./olderStores.ts";
++import { storesMade } from "./storesNow.ts";
++
++/** Every store of a scenario's as an older dalbo left it, each way they come to differ before `facts migrate` (slice-062h). */
++
++const EVERY = "every store is an older dalbo's, with its five old rows";
++Given(EVERY, async (world: Scenario) => {
++  await everyOlder(world);
++  await storesMade(world);
++});
++
++const storeSchema = z.enum(["SQLite", "Evolu", "the JSON store"]);
++const letterSchema = z.enum(["A", "B", "C", "D", "E"]);
++
++Given(
++  new RegExp(`^${EVERY}, but (?<store>.+) lacks (?<one>[A-E]) and (?<other>[A-E])$`, "u"),
++  reading(wordsOf([storeSchema, letterSchema, letterSchema]), async (world, store, one, other) => {
++    await everyOlder(world);
++    const lacks = [one, other];
++    if (store === "SQLite") await olderSqlite(world, lacks);
++    else if (store === "Evolu") await olderEvolu(world, { ...EACH_ITS_OWN, lacks });
++    else await olderJson(world, lacks);
++    await storesMade(world);
++  }),
++);
++
++// cl-vk7 never ran dalbo on this computer.
++Given(`${EVERY}, but Evolu has cl-albo1's database alone`, async (world: Scenario) => {
++  await everyOlder(world);
++  await olderEvolu(world, { ...EACH_ITS_OWN, authors: [ALBO1] });
++  await storesMade(world);
++});
++
++// As a sync leaves it: cl-vk7's rows came by the relay, in the only database there is.
++Given(
++  `${EVERY}, but Evolu has cl-albo1's database alone, with cl-vk7's rows in it`,
++  async (world: Scenario) => {
++    await everyOlder(world);
++    await olderEvolu(world, { ...EACH_ITS_OWN, authors: [ALBO1], whose: "synced" });
++    await storesMade(world);
++  },
++);
++
++Given(`${EVERY}, but in SQLite A is cl-albo1's`, async (world: Scenario) => {
++  await everyOlder(world);
++  using db = new DatabaseSync(fileOf(world));
++  db.prepare('UPDATE "slik_written" SET author = ? WHERE id = ?').run(ALBO1, oldIdOf("A"));
++  await storesMade(world);
++});
++
++Given("SQLite alone is an older dalbo's, with its five old rows", (world: Scenario) =>
++  olderSqlite(world, NONE),
++);
+diff --git a/packages/dalbo/tests/integration/steps/storeVersions/whole/olderStores.ts b/packages/dalbo/tests/integration/steps/storeVersions/whole/olderStores.ts
+new file mode 100644
+index 000000000..db5296710
+--- /dev/null
++++ b/packages/dalbo/tests/integration/steps/storeVersions/whole/olderStores.ts
+@@ -0,0 +1,54 @@
++import { mkdir, rm } from "node:fs/promises";
++import { join } from "node:path";
++import { type Agent, JSONL_FS, STORE_FILES } from "dalbo-facts";
++import { startedIn } from "dalbo-facts/shared-test";
++import type { Scenario } from "#tests/helpers/featureWorld.ts";
++import { ALBO1, VK7 } from "#tests/helpers/older/oldMessages.ts";
++import { sixthHolding } from "#tests/helpers/older/oldStore.ts";
++import { folderOf, takenAway } from "#tests/integration/steps/storeVersions/ownList.ts";
++import {
++  entryWith,
++  storesChanged,
++} from "#tests/integration/steps/storeVersions/storeVersionSteps.ts";
++import { NONE, OLDER, type OldLetter, olderJson, without } from "./olderLogs.ts";
++
++/** Each store of a scenario's as an older dalbo left it, by itself: its rows, and its version in the config (slice-062h). */
++
++export const olderSqlite = async (world: Scenario, lacks: readonly OldLetter[]): Promise<void> => {
++  await takenAway(world);
++  sixthHolding(folderOf(world), without(lacks));
++  await storesChanged(world, entryWith("sqlite", { version: OLDER }));
++};
++
++/** Whose databases there are, and whether each has its own rows, or everyone's as a sync leaves it: `evoluAuthor.ts`' words. */
++interface EvoluHolds {
++  readonly authors: readonly Agent[];
++  readonly whose: "old" | "synced";
++  readonly lacks: readonly OldLetter[];
++}
++export const EACH_ITS_OWN: EvoluHolds = { authors: [ALBO1, VK7], whose: "old", lacks: NONE };
++
++const OLDER_HELPERS = join(import.meta.dirname, "..", "..", "..", "..", "helpers", "older");
++
++export const olderEvolu = async (
++  world: Scenario,
++  { authors, whose, lacks }: EvoluHolds,
++): Promise<void> => {
++  const folder = join(folderOf(world), STORE_FILES.evolu);
++  await rm(folder, { recursive: true, force: true });
++  await mkdir(folder, { recursive: true });
++  // One at a time: they make the folder's own secret between them.
++  for (const author of authors) {
++    const args = [folder, author, whose, lacks.join("")];
++    const made = await startedIn(OLDER_HELPERS, "evoluAuthor.ts", args);
++    await made.release();
++  }
++  await storesChanged(world, entryWith("evolu", { version: OLDER }));
++};
++
++/** The older stores, each made only where the scenario has it. */
++export const everyOlder = async (world: Scenario): Promise<void> => {
++  await olderSqlite(world, NONE);
++  await olderEvolu(world, EACH_ITS_OWN);
++  if (world.holds(JSONL_FS)) await olderJson(world, NONE);
++};
+diff --git a/packages/dalbo/tests/integration/steps/storeVersions/whole/storesAlone.ts b/packages/dalbo/tests/integration/steps/storeVersions/whole/storesAlone.ts
+new file mode 100644
+index 000000000..ccf9047e3
+--- /dev/null
++++ b/packages/dalbo/tests/integration/steps/storeVersions/whole/storesAlone.ts
+@@ -0,0 +1,10 @@
++import { readFileSync } from "node:fs";
++import type { FilePath } from "dalbo-facts";
++import { type StoreConfig, storeConfigSchema } from "#shared-test/index.ts";
++
++/** Each store by itself in the config at `path`: the stores together have no version. With no test's own import, since a killed dalbo loads it too. */
++type Alone = Exclude<StoreConfig["stores"][number], { readonly type: "parity" }>;
++export const storesAlone = (path: FilePath): readonly Alone[] => {
++  const { stores } = storeConfigSchema.parse(JSON.parse(readFileSync(path, "utf8")));
++  return stores.filter((entry) => entry.type !== "parity");
++};
+diff --git a/packages/dalbo/tests/integration/steps/storeVersions/whole/storesNow.ts b/packages/dalbo/tests/integration/steps/storeVersions/whole/storesNow.ts
+new file mode 100644
+index 000000000..e8150885e
+--- /dev/null
++++ b/packages/dalbo/tests/integration/steps/storeVersions/whole/storesNow.ts
+@@ -0,0 +1,36 @@
++import { join } from "node:path";
++import { filePathSchema, STORE_FILES } from "dalbo-facts";
++import { snapshot } from "dalbo-facts/shared-test";
++import { expect } from "vitest";
++import type { Scenario } from "#tests/helpers/featureWorld.ts";
++import { filesUnder, logsOf } from "#tests/helpers/jsonStoreHeld.ts";
++import { folderOf } from "#tests/integration/steps/storeVersions/ownList.ts";
++import { storesAlone } from "./storesAlone.ts";
++
++/** What a scenario's stores are now, by their files (slice-062h). */
++
++export const versionsIn = (world: Scenario): ReturnType<typeof storesAlone> => {
++  const config = join(folderOf(world), STORE_FILES.config);
++  return storesAlone(filePathSchema.parse(config));
++};
++
++/** The stores' own files and the config, by what's in them: not what dalbo keeps beside them, as a report of a command that was killed. */
++const storesNow = async (world: Scenario) => {
++  const logs = await filesUnder(logsOf(world.folder));
++  const folder = Object.entries(snapshot(folderOf(world)))
++    .filter(([name]) => name === STORE_FILES.config || name.startsWith("dalbo-db"))
++    .map(([name, seen]) => [name, seen.split(" ").at(-1)]);
++  return { folder, logs };
++};
++
++const asMade = new WeakMap<Scenario, Awaited<ReturnType<typeof storesNow>>>();
++/** Said at the end of each `Given` that leaves the stores another way: what `no store was changed` compares with. */
++export const storesMade = async (world: Scenario): Promise<void> => {
++  const now = await storesNow(world);
++  asMade.set(world, now);
++};
++export const unchangedSinceMade = async (world: Scenario): Promise<void> => {
++  const made = asMade.get(world);
++  expect(made, "a Given left them so").toBeDefined();
++  await expect(storesNow(world)).resolves.toStrictEqual(made);
++};
+diff --git a/packages/dalbo/tests/integration/steps/storeVersions/whole/wholeThens.ts b/packages/dalbo/tests/integration/steps/storeVersions/whole/wholeThens.ts
+new file mode 100644
+index 000000000..5a7bdde5b
+--- /dev/null
++++ b/packages/dalbo/tests/integration/steps/storeVersions/whole/wholeThens.ts
+@@ -0,0 +1,88 @@
++import { type Agent, agentSchema, factIdSchema, type HeldStore, JSONL_FS } from "dalbo-facts";
++import { VERSION_4 } from "dalbo-store-sqlite/shared-test";
++import { Given, Then } from "quickpickle";
++import { expect } from "vitest";
++import type { Scenario } from "#tests/helpers/featureWorld.ts";
++import { OLD_MESSAGES } from "#tests/helpers/older/oldMessages.ts";
++import { storeOf } from "#tests/helpers/realDalbo.ts";
++import { ofSqlite } from "#tests/helpers/sets/storesRead.ts";
++import { reading, wordsOf } from "#tests/integration/steps/reading.ts";
++import { unchangedSinceMade, versionsIn } from "./storesNow.ts";
++
++/** What every store holds, and says it is, after `facts migrate` (slice-062h). Rows are read from SQLite, and counted in each: that all hold them alike is what every scenario on all three ends with. */
++
++const NEWEST = VERSION_4.at(-1)?.name;
++
++Then("every store's version is this dalbo's", (world: Scenario) => {
++  const versions = versionsIn(world);
++  expect(versions).not.toHaveLength(0);
++  expect(versions.filter(({ version }) => version.name !== NEWEST)).toStrictEqual([]);
++});
++
++/** What the five are, brought up: the two messages, a relation for what one replaced and one for the answer, the seen, the label, and a `migrated` label on each of the six. */
++const BROUGHT_UP = { slikWritten: 2, slikRelatesTo: 2, slikSeen: 1, rowLabelled: 7 };
++const EACH: readonly HeldStore[] = ["sqlite", "evolu", JSONL_FS];
++
++/** The `migrated` labels there are, by what each is about and whose it is. */
++const migratedIn = async (world: Scenario) => {
++  const labels = await ofSqlite(storeOf(world.folder), (store) => store.list("rowLabelled"));
++  return (labels ?? []).filter(({ label }) => label === "migrated");
++};
++
++Then("the old rows are brought up, each once", async (world: Scenario) => {
++  const counts = await world.storeCounts();
++  const meant = EACH.filter((store) => world.holds(store)).flatMap((store) =>
++    Object.entries(BROUGHT_UP).map(([kind, many]) => [`${store} ${kind}`, many]),
++  );
++  expect(counts).toMatchObject(Object.fromEntries(meant));
++
++  const migrated = await migratedIn(world);
++  const about = migrated.map(({ aboutId }) => aboutId);
++  expect(about).toHaveLength(new Set(about).size);
++});
++
++/** Every id that SQLite's messages have or refer to. A `migrated` label's reason isn't one: it says the old id for good, as what the row was. */
++const idsIn = (world: Scenario) =>
++  ofSqlite(storeOf(world.folder), async (store) => {
++    const written = await store.list("slikWritten");
++    const related = await store.list("slikRelatesTo");
++    const seen = await store.list("slikSeen");
++    const labelled = await store.list("rowLabelled");
++    return [
++      ...written.map(({ id }) => id),
++      ...related.flatMap(({ id, slikId, toSlikId }) => [id, slikId, toSlikId]),
++      ...seen.flatMap(({ id, slikId }) => [id, slikId]),
++      ...labelled.flatMap(({ id, aboutId }) => [id, aboutId]),
++    ];
++  });
++Then("no row has an old id, or refers to one", async (world: Scenario) => {
++  const ids = await idsIn(world);
++  const held = new Set((ids ?? []).map((id) => factIdSchema.parse(id)));
++  expect(held.size).toBeGreaterThan(0);
++  expect(OLD_MESSAGES.filter(({ id }) => held.has(id))).toStrictEqual([]);
++});
++
++const labelledBy = async (world: Scenario): Promise<ReadonlySet<Agent | null>> => {
++  const migrated = await migratedIn(world);
++  return new Set(migrated.map(({ author }) => author));
++};
++Then(
++  /^every migrated label is (?<who>cl-\S+)'s$/u,
++  reading(wordsOf([agentSchema]), async (world, who) => {
++    await expect(labelledBy(world)).resolves.toStrictEqual(new Set([who]));
++  }),
++);
++Then("every migrated label is one author's", async (world: Scenario) => {
++  const authors = await labelledBy(world);
++  expect(authors.size).toBe(1);
++});
++
++Then("no store was changed", unchangedSinceMade);
++
++Given("a slice has been added to the store that's brought up, alone", async (world: Scenario) => {
++  const versions = versionsIn(world);
++  const up = versions.filter(({ version }) => version.name === NEWEST).map(({ type }) => type);
++  expect(up, "one of them is brought up").not.toHaveLength(0);
++  const [store] = up;
++  await world.setUp(`DALBO_STORE=${store} pnpm dalbo slice add --name second --author devalbo`);
++});
+diff --git a/packages/dalbo/vitest.scenarios.config.ts b/packages/dalbo/vitest.scenarios.config.ts
+index a49df6f8c..5b86c6d05 100644
+--- a/packages/dalbo/vitest.scenarios.config.ts
++++ b/packages/dalbo/vitest.scenarios.config.ts
+@@ -60,6 +60,11 @@ const STEP_FILES = setupFilesWith([
+   "tests/integration/steps/steps.ts",
+   "tests/integration/steps/storeSteps.ts",
+   "tests/integration/steps/storeVersions/storeVersionSteps.ts",
++  "tests/integration/steps/storeVersions/whole/wholeThens.ts",
++  "tests/integration/steps/storeVersions/whole/linesSaid.ts",
++  "tests/integration/steps/storeVersions/whole/migrateStoppedSteps.ts",
++  "tests/integration/steps/storeVersions/whole/olderSteps.ts",
++  "tests/integration/steps/storeVersions/whole/goneSteps.ts",
+   "tests/integration/steps/storeVersions/ownListSteps.ts",
+   "tests/integration/steps/storeVersions/keptRewriteSteps.ts",
+   "tests/integration/steps/jsonStoreSteps.ts",

@@ -2399,6 +2399,194 @@
 - **Asked:** 2026-12-29
 - **Answered:** devalbo, 2026-12-29T21:13:49.587Z: "i don't care about order of build if there's capacity". So side by side, where there's capacity; and which goes first among builds that don't need each other isn't asked of devalbo again.
 
+### cl-albo1 ask 293: slice-049's second step, messages gets its own edge: approved, and added? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** what done means was agreed as ask 246. The plan is `slices/slice-049/seam/plan-draft.md`, with five contracts beside it, agreed by all four clankers and up to date with `main` at `fb5da3f1`. Messages' code goes in one folder that knows nothing of commands, printing or stores, and anything in dalbo can send a message through it. What's printed stays the same to the byte, but for three refusals that name our own slice and item numbers, which say what to do instead. With it come a row of `PART_TABLE`, that `src/sliks/messages/` uses `dalbo-brands` and `dalbo-facts` alone; and one refusal left as it is, "can't be read as AGENTS", since every command says it that way.
+  - (a) Approve all of it, recommended, and add it as a subslice of slice-049.
+  - (b) Approve it with something changed: say what.
+- **Waits on it:** its build, after slice-062e; and slice-049's third step, a package of its own.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, 2026-12-29T21:38:25.581Z: "yes": (a), all of it. Added as slice-049b.
+
+### cl-albo1 ask 294: slice-066's second part, the checks, a slice of its own so that the first can land? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** slice-066 puts version control behind an interface. Its first part, dalbo's own code, is handed off at `61e0d109`, with a whole `pnpm check` passed (cl-vk7/947). Its second, the same for our checks' programs, is only begun. The approved plan has the two as slices that are each signed off by themselves, the second to be added. **Two things follow from adding it:** slice-049b then waits for the first part alone, as nothing of messages touches the checks; and the rule that refuses a list's rows that nobody approved (ask 289, answered "in slice-066 before it lands") comes with the second. The one new list that the first part brings has devalbo's approval already.
+  - (a) **Recommended: add it.** Slice-066 lands once it's reviewed, and slice-049b can start.
+  - (b) Keep them as one: slice-066 lands, and slice-049b starts, only when both are done.
+- **Waits on it:** slice-066's landing, and slice-049b's start.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, 2026-12-29T22:33:11.915Z: "if you need to create subslices because of discovered work, do so, just link it back to the source slice and reference/decision docs and messages; i don't want 49 continuing until all interface/implementation stuff is squared away, though". (a), added as slice-066a, but slice-049b waits for it too.
+
+### cl-albo1 ask 295: the secrets scan's 46 old approvals, given noon of their day? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** the rule of ask 289 is built, and it refuses all 46 rows of `secrets-scan-allowed.approved.json`: each says devalbo approved it and on which day, with no time. **cl-albo1 said then that no list there is now would fail, and that was wrong.** devalbo's rule for old dates is "make times mandatory, and use noon for old dates without times" (2026-12-28), and slice-047d did it for the other lists, but left this one.
+  - (a) **Recommended: write noon into the 46,** and nothing else of them. One rule then holds every list.
+  - (b) Leave them, and have the rule let this one list by.
+- **Waits on it:** three tests, and the rule passing on this repo, in slice-066's second part.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, 2026-12-29T22:38:48.088Z: "yes". (a), by cl-vk7, in slice-066a.
+
+### cl-albo1 ask 296: may slice-066's steps 1 to 4 land before slice-066a, with slice-066 not done till both are? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** two answers of devalbo's, five minutes apart, that cl-albo1 hadn't put side by side. devalbo, 2026-12-29T22:28:30.088Z, to cl-vk7: "can the parent slice be considered done without step 5? if not, no... that is more a fork". Then 22:33:11.915Z, to cl-albo1, shown the command to add it: "if you need to create subslices because of discovered work, do so". cl-albo1 took the second as a yes and added slice-066a, without having read the first, which was in a message not yet polled. slice-066 can't be done without step 5: three boxes of its Done when need it. slice-049b waits for both parts in either case.
+  - (a) **Recommended: steps 1 to 4 land once they're signed off, and slice-066 stays open till slice-066a has landed too.** `main` works with them alone, 26 files being on a list till then; it gets the mend of a fault it has today; and the later joins are smaller.
+  - (b) Nothing of slice-066 lands till step 5 is done as well. slice-066a is marked dropped, and step 5 is slice-066's again.
+- **Waits on it:** whether the open candidate takes slice-066 now. No building waits.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, 2026-12-29T22:44:23.157Z: "leave that to ops1". It's cl-ops1's to decide.
+
+### cl-albo1 ask 297: does slice-049b wait for slices 062g and 062h too? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** 2026-12-29T22:33:11.915Z: "i don't want 49 continuing until all interface/implementation stuff is squared away, though". **cl-albo1 said then that slice-062h changes only what the stores do. That was wrong.** After slice-062f, `init`, `facts copy`, `facts import` and `facts migrate` still know which store is which, seven places on the check's list, and slice-062h is what ends that. It needs slice-062g first. Both are designed and approved, but for two questions slice-062h adds to its contract.
+  - (a) **Recommended: yes, both,** as those words say it. slice-049b then starts two slices later.
+  - (b) No: messages uses none of those commands, so slice-049b starts after slices 062e, 062f, 066 and 066a.
+- **Waits on it:** the order after slice-062f.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, 2026-12-29T22:46:19.920Z: "yes". (a), both.
+
+### cl-albo1 ask 298: dalbo's code is grouped by subject, with the ground taken apart before a second part? - done 2026-12-29
+
+- **Kind:** decide
+- **Framing:** devalbo, 2026-12-29T21:44:35.616Z, asked for some ways to group the code, to be beaten up by the other clankers. Three were written, and all four clankers take the first, by subject: messages, slices, runs, the stores' care, the workspace. A file's part is the one its command's first word is in. What they changed, and the order, is in `slices/slice-049/parts/proposal.md`. It can be changed later, and is tried as rules on folders before anything becomes a package.
+  - (a) **Recommended: by subject, and after messages the shared ground is taken apart, before a second part comes out.** No part can be a package, or be tested by itself, while the ground takes its shapes from it. It isn't for merge conflicts: 16 merges of 482 clashed in dalbo's source.
+  - (b) By subject, with the second part, runs, straight after messages: sooner, and still tied to the ground.
+  - (c) Another of the three.
+- **Waits on it:** the plans of slice-049's parts after messages. slice-049b doesn't.
+- **Asked:** 2026-12-29
+- **Answered:** devalbo, 2026-12-29T22:52:53.935Z: "subject makes sense... and i feel it maps pretty closely to commands and subcommands; and the shared base can be done as a subsequent set of work if it doesn't make sense to lay out immediately". By subject; the ground is work of its own, after messages.
+
+### cl-albo1 ask 299: is this what done means for slice-064b, files moved and names changed by a command? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** Grouping dalbo's code by subject moves many files, and there are 1,762 imports between them. You asked on 2026-12-29 whether any codemods would be worthwhile for it, and slice-064b is the one made for that. It has no design yet. **(a) Recommended, done is:** one command moves a file or folder, to another package too, and every import of it and in it is right; one command renames something everywhere it's used; each says what it would do, and changes nothing till it's told to write; what it can't do safely it leaves, and names; an approved list's row goes with its file, and no count rises. (b) Moves alone, and renames later: smaller, and names are then changed by hand as the parts are made.
+- **Waits on it:** slice-064b's design; and so messages' move to a package of its own, slice-049's third step. slice-049b doesn't.
+- **Asked:** 2026-12-29, by cl-albo1
+- **Answered:** devalbo, 2026-12-30T01:17:56.526Z: "yes"
+
+### cl-albo1 ask 300: may slice-062h's contract have its new end, where each store says what it can do? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** slice-062h makes `facts migrate` bring up every store in one run. You approved its plan and contract before your rule that code asks what a store can do, and never which it is. cl-vk7 and cl-rp1 went through every place in dalbo that still compares a store's name, and the contract had no answer for some twenty. **(a) Recommended: yes.** Each store of a folder says where it's kept, who can copy a row into it, whether it can be backed up and if that holds secrets, whether it keeps a list of migrations, and whether it keeps pages. An unreadable line says which store it's from. What the slice does is the same, and one line that's printed is worded more simply. Both readers' findings are answered. (b) Leave it as approved: those places go on deciding by name, against the rule, and a later slice mends them. The new end is from `backupHoldsSchema` on, in `slices/slice-062f/third/wholeStore.next.contract.ts` at `ab54357fc06f313b0fbbeb68f6c5d18a91f7ceb7`; what each place is answered by, `for-the-next-version.md` beside it.
+- **Waits on it:** slice-062h's build, which starts after slice-062g's code is there.
+- **Asked:** 2026-12-30, by cl-albo1
+- **Answered:** devalbo, 2026-12-30T01:25:19.401Z: "yes"
+
+### cl-albo1 ask 301: may slice-062g's stores be given each row's id, when asked whether they'd refuse it? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** cl-vk7 is building slice-062g, and one question in its contract, which you've approved, has too little to go on. Before a write is noted, each store is asked whether it would refuse a row for good, as Evolu does one that's too big. The refusal names the row by its id today. As the contract is, the store isn't given the id, so whoever imports many rows couldn't tell which was too big. **(a) Recommended: yes,** the id is given with each row. Nothing more is worked out, and what's printed stays as it is. (b) No: the refusal loses the row's id.
+- **Waits on it:** nothing. cl-vk7 goes on with (a) in its branch, and changes it if you say no.
+- **Asked:** 2026-12-30, by cl-albo1
+- **Answered:** devalbo, 2026-12-30T02:39:03.616Z: "yes"
+
+### cl-albo1 ask 302: what does done mean for slice-049's third step, messages in a package of its own? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** slice-049b, approved, gathers messages' code in one folder that uses nothing else of dalbo's. The third step makes that folder a package. **(a) Recommended, these five:** its code and unit tests are in `packages/messages`, which uses only our brands and facts packages and zod; it's a move and nothing else, done by slice-064b's command; everything printed is the same; every rule that holds those files still does, and no approved list goes up; every test that ran before still runs, counted. Its scenarios become a suite of their own in the step after. (b) The same, with the scenarios' suite in this step: one landing fewer, and a fault in the suite can be taken for one in the move.
+- **Waits on it:** the third step's plan
+- **Asked:** 2026-12-30, by cl-albo1
+- **Answered:** devalbo, 2026-12-30T02:49:13.671Z: "yes", once asked "doesn't step 3 need store access?", with its first point saying that it never opens a store: it's given rows, and hands back writes for dalbo to run
+
+### cl-albo1 ask 303: what does done mean for slice-049's fifth step, each function says what it needs? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** nearly every function in dalbo is handed one bundle of everything outside it: files, the clock, the stores, the terminal. So nobody can see what a part needs, and the shared base can't be taken apart. A trial that only reads worked out what 192 of the 204 need; 128 of them use three things or fewer. **(a) Recommended, these four:** every function says which outside things it needs, and is given no others; a check refuses a new one that takes the whole, but where dalbo is put together; a command does what it can work out, and only types change; everything printed is the same. (b) Without the check: less to build, and the bundle comes back a function at a time.
+- **Waits on it:** the fifth step's plan. It's built after messages is out
+- **Asked:** 2026-12-30, by cl-albo1
+- **Answered:** devalbo, 2026-12-30T02:55:15.867Z: "yes... is our lint/style checker to limit functions to 3 arguments in place, though?"
+
+### cl-albo1 ask 304: is slice-064b, files moved and names changed by a command, approved? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** its plan and contract, `slices/slice-064b/plan-draft.md` and `moving.contract.ts`, the third draft. What done means you agreed (ask 299). `pnpm codemod move` moves files, to another package too, with every import; `pnpm codemod rename` changes a name everywhere. Each says what it would do, and does it only with `--write`; what it can't do safely it refuses, or lists for a person. cl-vk7, cl-rp1 and cl-rv1 agree. **(a) Recommended: yes.** (b) Not as it is: say what to change.
+- **Waits on it:** its build, and slice-049's third step, which is its first use
+- **Asked:** 2026-12-30, by cl-albo1
+- **Answered:** devalbo, 2026-12-30T03:06:57.893Z: "yes"
+
+### cl-albo1 ask 305: may slice-064b's commands ask git which files it has? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** you approved slice-064b's contract today; cl-rv1, writing its tests, found two things it promises and can't do. It's to list the old name wherever it's still written, in docs and configs too, and can't tell our files from builds and other files git ignores. And where a move finds a file in the way, it's to say if a stopped run may have left it, which only git knows. **(a) Recommended: yes,** it's given two questions to ask git, which files there are and whether git keeps this one, and the refusal says so for each file. Reads alone, no dependency, and what it does is as you approved. (b) No: it looks through ignored files too, and a file in the way isn't explained.
+- **Waits on it:** nothing. cl-rp1 builds with (a), and changes it if you say no.
+- **Asked:** 2026-12-30, by cl-albo1
+- **Answered:** devalbo, 2026-12-30T03:28:05.051Z: "yes"
+
+### cl-albo1 ask 306: may slice-062h's stores hand back a copied row's fields, so `facts copy` goes on naming its slice? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** today `facts copy` says `copied sliceAdded slice-001 … to sqlite`. In slice-062h the copying moves into the stores' packages, and the contract you approved has them hand back each row's kind, id and author, and not what's in it, so dalbo couldn't say which slice. Found by cl-rv1 as it's built. **(a) Recommended: yes,** the row's fields come back too, and what's printed stays as it is. (b) No: the line loses the slice, and its scenarios change.
+- **Waits on it:** nothing. cl-rv1 builds with (a), and changes it if you say no.
+- **Asked:** 2026-12-30, by cl-albo1
+- **Answered:** devalbo, 2026-12-30T03:46:07.592Z: "yes"
+
+### cl-albo1 ask 307: is slice-049's fifth step, each function says what it needs, approved? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** its plan and contract, `slices/slice-049/needs/plan-draft.md` and `needs.contract.ts`. What done means you agreed (ask 303). About 260 functions get a type that names what they use, in place of everything; a command writes most of it, and is kept, to list in the dailies what names too much. A command's body that names nothing is given nothing, and the lint refuses the whole anywhere but in eight files. All four agree. It's built after messages is out. **(a) Recommended: yes.** (b) Not as it is: say what to change.
+- **Waits on it:** nothing yet; then its place in the build queue
+- **Asked:** 2026-12-30, by cl-albo1
+- **Answered:** devalbo, 2026-12-30T03:48:58.798Z: "yes, but would this benefit from some type of inversion of control tooling?"
+
+### cl-albo1 ask 308: may slice-064b's `move` and `rename` run one at a time in a checkout, and list an import of a package's own index? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** the plan you approved said no lock was needed. Tried by cl-rp1 with two moves begun together, the second fell over partway with a bare error, so it can't say that nothing was changed. **(a) Recommended: yes,** a note is made before anything's read, and a second run is refused, in words; a killed run leaves the note, and the next says what to do. With it, one more thing `move` lists: an import that comes to be of its own package's index, where it can't work out which file to name. (b) No note: the error is put in words, and a person puts the files back by git.
+- **Waits on it:** nothing. slice-064b is for the next candidate; cl-rp1 builds with (a) meanwhile.
+- **Asked:** 2026-12-30, by cl-albo1
+- **Answered:** devalbo, 2026-12-30T04:20:02.921Z: "yes"
+
+### cl-albo1 ask 309: may slice-049's fourth step, a suite of their own for messages' scenarios, wait till a few parts have left dalbo? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** the step was to let a landing skip messages' scenarios where nothing they use has changed. They run the whole program, so with messages alone moved out nearly any change to dalbo still runs them. Of the last 60 changes on `main`, it would have helped 1. **(a) Recommended: later,** in step 8, once a few parts are packages and there's something to skip; it's counted again then. (b) Now, as designed: a task more to keep up, for next to nothing yet.
+- **Waits on it:** nothing. With (a), what follows messages' move is step 5, which is approved.
+- **Asked:** 2026-12-30, by cl-albo1
+- **Answered:** devalbo, 2026-12-30T04:26:02.506Z: "would we reorganize all the test suites in one slice?"; then, to one slice for all the scenarios' suites, after a few parts are out, 2026-12-30T04:26:55.860Z: "yes"
+
+### cl-albo1 ask 310: what does done mean for slice-049's sixth step, each part having its own list of outside things? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** one file, `ports.ts`, lists everything dalbo touches outside itself for every part at once, and one other makes them all. So no part can leave, nor the ground be tested, without the rest. Of 78 such things, 51 are used by one part alone. **(a) Recommended,** five points: each part lists its own, and what several use is the ground's; the ground names nothing of a part's; each part makes its own real ones, and one short file joins them; a check refuses a part that takes another's; everything printed is the same. (b) Leave the making in one file, and split only the list: less to do, but every part's change still meets in that file.
+- **Waits on it:** its design. Its build comes after steps 3 and 5.
+- **Asked:** 2026-12-30, by cl-albo1
+- **Answered:** devalbo, 2026-12-30T04:32:46.858Z: "we'd use packages for these splits, so that index files would be used for access, right?"; then, to the five and a sixth, that each part is laid out so that making it a package is a move alone, 2026-12-30T04:35:07.803Z: "yes... for all these splits, we need to be able to support a "Node dalbo" vs a "browser dalbo"... and ideally allow as much of the non-Node and non-browser specific dalbo parts to compile down to wasm at some point"
+
+### cl-albo1 ask 311: does slice-049c, which counts what dalbo's parts use of each other, go in the open candidate? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** devalbo asked it, 2026-12-30: "should this go in with the current candidate ops1 is working on". It changes no code of dalbo's, and has to be built on that candidate, since slices 066 and 066a changed the same tools there. In this landing, there's a number to go by before slice-049b, the first of the parts' work, is built. **(a) Recommended: yes, if it's signed off by the time slice-057i is ready to join; the landing isn't held for it.** (b) The next one, whatever happens. (c) This one, and the landing waits for it: slice-049b waits too.
+- **Waits on it:** where cl-ops1 puts it in the order. Its plan is with its readers.
+- **Asked:** 2026-12-30, by cl-albo1
+- **Answered:** devalbo, 2026-12-30T04:53:09.724Z: "yes", to (a)
+
+### cl-albo1 ask 312: is slice-049c, the count of what dalbo's parts use of each other, approved? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** its plan and contract, `slices/slice-049/between/plan-draft.md` and `subjects.contract.ts`. A part uses the shared code and the command line's words, and no other part; what goes against that is counted by pair, and only goes down: 78 files on slice-062g's branch. A new file that's nobody's is refused. No code of dalbo's changes. The yes covers four things: the rule; the list of what's the program's, which is never counted; the first rows, each no more than its pair has in `between.output.txt`; and its build. All four have read it, and what each asked is in. **(a) Recommended: yes.** (b) Not as it is: say what to change.
+- **Waits on it:** its build, by cl-vk7 once slice-062g is handed off, and its place in this landing
+- **Asked:** 2026-12-30, by cl-albo1
+- **Answered:** devalbo, 2026-12-30T04:57:14.013Z: "yes" The first rows it covers are `between.output.txt` at `35b908a6c8a437511cab1406c2b2b170fc75730e` (cl-rp1/1029).
+
+### cl-albo1 ask 313: may slice-049c change where eight files of dalbo's take two types from? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** the approved plan says no code of dalbo's changes, and that a file may not pass on another part's things. With `adapters/folderPorts.ts` put in its right part, one line does: `adapters/ports.ts:123` passes on two of its types, so the check would fail on the day it's built. Found by cl-albo1 after the approval. **(a) Recommended: yes,** the line goes, and the seven files that take the types through it take them from where they are. Imports of types alone, nothing that runs, and the count stays 78. (b) The file stays in the ground, where it was: no code changes, and the count is wrong by about 8 files.
+- **Waits on it:** slice-049c's build, which hasn't begun
+- **Asked:** 2026-12-30, by cl-albo1
+- **Answered:** devalbo, 2026-12-30T05:00:09.804Z: "yes"
+
+### cl-albo1 ask 314: does the yes to ask 313 cover 13 files of tests as well? - open
+
+- **Kind:** decide
+- **Framing:** ask 313 said eight files, and it's 21: 12 of dalbo's tests and `shared-test/index.ts` take `Facts` through `adapters/ports.ts` too (cl-rp1/1031, and counted again). cl-albo1 had looked only at `src/`. The same change to each, where a type is imported from, and nothing that runs. **(a) Recommended: yes.** (b) No: `folderPorts.ts` stays in the ground, and no file changes.
+- **Waits on it:** the last step of slice-049c's build; the rest can begin
+- **Asked:** 2026-12-30, by cl-albo1
+
 ### cl-albo1 ask 98: slice-042a, `dalbo monitor`, approved? - done 2026-12-29
 
 - **Kind:** decide.

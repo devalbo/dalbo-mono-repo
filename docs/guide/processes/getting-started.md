@@ -83,7 +83,7 @@ set beyond them, the fences by folder, the types, the format and the commits. Wh
     `limits.approved.json`, held by the `limits` task.
 - **Coverage 100%, from `tests/unit/` alone;** a file left out needs devalbo's approval
   (`coverage-exclusions.approved.json`).
-- **Tests never run real git;** integration tests run the binary with `TEST_DALBO_STORE_DIR` set.
+- **Tests never run real git,** but for one suite, `packages/version-control-git/tests/` (slice-066, from its landing); integration tests run the binary with `TEST_DALBO_STORE_DIR` set.
 - **No dependency added or upgraded without asking,** its exact version named; each slice lists what's out of date
   (`pnpm outdated -r`).
 - **The archive is read, never changed** (`archive/`), and the formatter never runs over `tests/fixtures/`.

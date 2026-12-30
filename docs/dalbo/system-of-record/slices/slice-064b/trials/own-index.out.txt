@@ -1,0 +1,439 @@
+
+===== two names, two files
+{ "saving": "writes", "changed": [ { "file": "packages/a/src/uses.ts", "places": 1 } ], "packages": [], "rows": [], "rules": [], "mentions": []
+}
+git asked of packages/c/src/uses.ts
+compiles: yes
+-- packages/a/package.json 
+{
+  "name": "a",
+  "type": "module",
+  "imports": {
+    "#src/*.ts": "./src/*.ts",
+    "#tests/*.ts": "./tests/*.ts",
+    "#shared-test/*.ts": "./shared-test/*.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./shared-test": "./shared-test/index.ts"
+  }
+}
+
+-- packages/a/shared-test/help.ts 
+export const help = 4;
+
+-- packages/a/shared-test/index.ts 
+export { help } from "./help.ts";
+export const own = 5;
+
+-- packages/a/src/index.ts 
+export { one } from "#src/one.ts";
+export { two, type Two } from "./part/two.ts";
+export { inner as given } from "./part/two.ts";
+
+-- packages/a/src/one.ts 
+export const one = 1;
+
+-- packages/a/src/part/two.ts 
+export interface Two { readonly n: number }
+export const two: Two = { n: 1 };
+export const inner = 3;
+
+-- packages/a/src/uses.ts 
+import { one } from "./one.ts";
+import { two, type Two } from "#src/part/two.ts";
+export const u: Two = { n: one + two.n };
+
+-- packages/c/package.json 
+{
+  "name": "c",
+  "type": "module",
+  "imports": {
+    "#src/*.ts": "./src/*.ts",
+    "#tests/*.ts": "./tests/*.ts",
+    "#shared-test/*.ts": "./shared-test/*.ts"
+  },
+  "dependencies": {
+    "a": "workspace:*"
+  }
+}
+
+-- packages/c/src/index.ts 
+export const c = 1;
+
+
+===== whole
+{ "saving": "writes", "changed": [ { "file": "packages/a/src/uses.ts", "places": 1 } ], "packages": [], "rows": [], "rules": [], "mentions": [ { "file": "packages/a/src/uses.ts", "line": 1, "in": "own-index" } ]
+}
+git asked of packages/c/src/uses.ts
+compiles: yes
+-- packages/a/package.json 
+{
+  "name": "a",
+  "type": "module",
+  "imports": {
+    "#src/*.ts": "./src/*.ts",
+    "#tests/*.ts": "./tests/*.ts",
+    "#shared-test/*.ts": "./shared-test/*.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./shared-test": "./shared-test/index.ts"
+  }
+}
+
+-- packages/a/shared-test/help.ts 
+export const help = 4;
+
+-- packages/a/shared-test/index.ts 
+export { help } from "./help.ts";
+export const own = 5;
+
+-- packages/a/src/index.ts 
+export { one } from "#src/one.ts";
+export { two, type Two } from "./part/two.ts";
+export { inner as given } from "./part/two.ts";
+
+-- packages/a/src/one.ts 
+export const one = 1;
+
+-- packages/a/src/part/two.ts 
+export interface Two { readonly n: number }
+export const two: Two = { n: 1 };
+export const inner = 3;
+
+-- packages/a/src/uses.ts 
+import * as a from "./index.ts";
+export const u = a.one;
+
+-- packages/c/package.json 
+{
+  "name": "c",
+  "type": "module",
+  "imports": {
+    "#src/*.ts": "./src/*.ts",
+    "#tests/*.ts": "./tests/*.ts",
+    "#shared-test/*.ts": "./shared-test/*.ts"
+  },
+  "dependencies": {
+    "a": "workspace:*"
+  }
+}
+
+-- packages/c/src/index.ts 
+export const c = 1;
+
+
+===== renamed on its way out, and as it's taken
+{ "saving": "writes", "changed": [ { "file": "packages/a/src/uses.ts", "places": 2 } ], "packages": [], "rows": [], "rules": [], "mentions": [ { "file": "packages/a/src/uses.ts", "line": 1, "in": "own-index" } ]
+}
+git asked of packages/c/src/uses.ts
+compiles: yes
+-- packages/a/package.json 
+{
+  "name": "a",
+  "type": "module",
+  "imports": {
+    "#src/*.ts": "./src/*.ts",
+    "#tests/*.ts": "./tests/*.ts",
+    "#shared-test/*.ts": "./shared-test/*.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./shared-test": "./shared-test/index.ts"
+  }
+}
+
+-- packages/a/shared-test/help.ts 
+export const help = 4;
+
+-- packages/a/shared-test/index.ts 
+export { help } from "./help.ts";
+export const own = 5;
+
+-- packages/a/src/index.ts 
+export { one } from "#src/one.ts";
+export { two, type Two } from "./part/two.ts";
+export { inner as given } from "./part/two.ts";
+
+-- packages/a/src/one.ts 
+export const one = 1;
+
+-- packages/a/src/part/two.ts 
+export interface Two { readonly n: number }
+export const two: Two = { n: 1 };
+export const inner = 3;
+
+-- packages/a/src/uses.ts 
+import { given as mine } from "./index.ts";
+export { one as uno } from "./one.ts";
+export const u = mine;
+
+-- packages/c/package.json 
+{
+  "name": "c",
+  "type": "module",
+  "imports": {
+    "#src/*.ts": "./src/*.ts",
+    "#tests/*.ts": "./tests/*.ts",
+    "#shared-test/*.ts": "./shared-test/*.ts"
+  },
+  "dependencies": {
+    "a": "workspace:*"
+  }
+}
+
+-- packages/c/src/index.ts 
+export const c = 1;
+
+
+===== a test, one of each
+{ "saving": "writes", "changed": [ { "file": "packages/a/tests/uses.test.ts", "places": 1 } ], "packages": [], "rows": [], "rules": [], "mentions": []
+}
+git asked of packages/c/tests/uses.test.ts
+compiles: yes
+-- packages/a/package.json 
+{
+  "name": "a",
+  "type": "module",
+  "imports": {
+    "#src/*.ts": "./src/*.ts",
+    "#tests/*.ts": "./tests/*.ts",
+    "#shared-test/*.ts": "./shared-test/*.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./shared-test": "./shared-test/index.ts"
+  }
+}
+
+-- packages/a/shared-test/help.ts 
+export const help = 4;
+
+-- packages/a/shared-test/index.ts 
+export { help } from "./help.ts";
+export const own = 5;
+
+-- packages/a/src/index.ts 
+export { one } from "#src/one.ts";
+export { two, type Two } from "./part/two.ts";
+export { inner as given } from "./part/two.ts";
+
+-- packages/a/src/one.ts 
+export const one = 1;
+
+-- packages/a/src/part/two.ts 
+export interface Two { readonly n: number }
+export const two: Two = { n: 1 };
+export const inner = 3;
+
+-- packages/a/tests/uses.test.ts 
+import { one } from "a";
+import { help } from "#shared-test/help.ts";
+export const t = one + help;
+
+-- packages/c/package.json 
+{
+  "name": "c",
+  "type": "module",
+  "imports": {
+    "#src/*.ts": "./src/*.ts",
+    "#tests/*.ts": "./tests/*.ts",
+    "#shared-test/*.ts": "./shared-test/*.ts"
+  },
+  "dependencies": {
+    "a": "workspace:*"
+  }
+}
+
+-- packages/c/src/index.ts 
+export const c = 1;
+
+
+===== a test, one the shared index has itself
+{ "saving": "writes", "changed": [ { "file": "packages/a/tests/uses.test.ts", "places": 1 } ], "packages": [], "rows": [], "rules": [], "mentions": [ { "file": "packages/a/tests/uses.test.ts", "line": 1, "in": "own-index" } ]
+}
+git asked of packages/c/tests/uses.test.ts
+compiles: yes
+-- packages/a/package.json 
+{
+  "name": "a",
+  "type": "module",
+  "imports": {
+    "#src/*.ts": "./src/*.ts",
+    "#tests/*.ts": "./tests/*.ts",
+    "#shared-test/*.ts": "./shared-test/*.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./shared-test": "./shared-test/index.ts"
+  }
+}
+
+-- packages/a/shared-test/help.ts 
+export const help = 4;
+
+-- packages/a/shared-test/index.ts 
+export { help } from "./help.ts";
+export const own = 5;
+
+-- packages/a/src/index.ts 
+export { one } from "#src/one.ts";
+export { two, type Two } from "./part/two.ts";
+export { inner as given } from "./part/two.ts";
+
+-- packages/a/src/one.ts 
+export const one = 1;
+
+-- packages/a/src/part/two.ts 
+export interface Two { readonly n: number }
+export const two: Two = { n: 1 };
+export const inner = 3;
+
+-- packages/a/tests/uses.test.ts 
+import { help } from "#shared-test/help.ts";
+import { own } from "#shared-test/index.ts";
+export const t = own + help;
+
+-- packages/c/package.json 
+{
+  "name": "c",
+  "type": "module",
+  "imports": {
+    "#src/*.ts": "./src/*.ts",
+    "#tests/*.ts": "./tests/*.ts",
+    "#shared-test/*.ts": "./shared-test/*.ts"
+  },
+  "dependencies": {
+    "a": "workspace:*"
+  }
+}
+
+-- packages/c/src/index.ts 
+export const c = 1;
+
+
+===== a test, the shared one whole
+{ "saving": "writes", "changed": [ { "file": "packages/a/tests/uses.test.ts", "places": 1 } ], "packages": [], "rows": [], "rules": [], "mentions": [ { "file": "packages/a/tests/uses.test.ts", "line": 1, "in": "own-index" } ]
+}
+git asked of packages/c/tests/uses.test.ts
+compiles: yes
+-- packages/a/package.json 
+{
+  "name": "a",
+  "type": "module",
+  "imports": {
+    "#src/*.ts": "./src/*.ts",
+    "#tests/*.ts": "./tests/*.ts",
+    "#shared-test/*.ts": "./shared-test/*.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./shared-test": "./shared-test/index.ts"
+  }
+}
+
+-- packages/a/shared-test/help.ts 
+export const help = 4;
+
+-- packages/a/shared-test/index.ts 
+export { help } from "./help.ts";
+export const own = 5;
+
+-- packages/a/src/index.ts 
+export { one } from "#src/one.ts";
+export { two, type Two } from "./part/two.ts";
+export { inner as given } from "./part/two.ts";
+
+-- packages/a/src/one.ts 
+export const one = 1;
+
+-- packages/a/src/part/two.ts 
+export interface Two { readonly n: number }
+export const two: Two = { n: 1 };
+export const inner = 3;
+
+-- packages/a/tests/uses.test.ts 
+import * as s from "#shared-test/index.ts";
+export const t = s.help;
+
+-- packages/c/package.json 
+{
+  "name": "c",
+  "type": "module",
+  "imports": {
+    "#src/*.ts": "./src/*.ts",
+    "#tests/*.ts": "./tests/*.ts",
+    "#shared-test/*.ts": "./shared-test/*.ts"
+  },
+  "dependencies": {
+    "a": "workspace:*"
+  }
+}
+
+-- packages/c/src/index.ts 
+export const c = 1;
+
+
+===== a test's helper to shared-test
+{ "saving": "writes", "changed": [ { "file": "packages/a/shared-test/uses.ts", "places": 2 } ], "packages": [], "rows": [], "rules": [], "mentions": []
+}
+git asked of packages/c/tests/uses.test.ts
+compiles: yes
+-- packages/a/package.json 
+{
+  "name": "a",
+  "type": "module",
+  "imports": {
+    "#src/*.ts": "./src/*.ts",
+    "#tests/*.ts": "./tests/*.ts",
+    "#shared-test/*.ts": "./shared-test/*.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./shared-test": "./shared-test/index.ts"
+  }
+}
+
+-- packages/a/shared-test/help.ts 
+export const help = 4;
+
+-- packages/a/shared-test/index.ts 
+export { help } from "./help.ts";
+export const own = 5;
+
+-- packages/a/shared-test/uses.ts 
+import { one } from "#src/one.ts";
+import { help } from "./help.ts";
+export const t = one + help;
+
+-- packages/a/src/index.ts 
+export { one } from "#src/one.ts";
+export { two, type Two } from "./part/two.ts";
+export { inner as given } from "./part/two.ts";
+
+-- packages/a/src/one.ts 
+export const one = 1;
+
+-- packages/a/src/part/two.ts 
+export interface Two { readonly n: number }
+export const two: Two = { n: 1 };
+export const inner = 3;
+
+-- packages/c/package.json 
+{
+  "name": "c",
+  "type": "module",
+  "imports": {
+    "#src/*.ts": "./src/*.ts",
+    "#tests/*.ts": "./tests/*.ts",
+    "#shared-test/*.ts": "./shared-test/*.ts"
+  },
+  "dependencies": {
+    "a": "workspace:*"
+  }
+}
+
+-- packages/c/src/index.ts 
+export const c = 1;
+

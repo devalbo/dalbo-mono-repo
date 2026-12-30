@@ -1,0 +1,23 @@
+import re, pathlib, subprocess, collections
+root = pathlib.Path("."); D="packages/dalbo/"
+fs=[f for f in subprocess.run(["git","ls-files","packages"],capture_output=True,text=True).stdout.split("\n") if f.endswith(".ts")]
+S=set(fs); imp=re.compile(r'(?:from|import)\s*\(?\s*"([^"]+)"')
+def res(f,s):
+    if s.startswith("#"): return "/".join(f.split("/")[:2])+"/"+s[1:]
+    if s.startswith("."):
+        return str(pathlib.PurePosixPath(*[p for p in __import__("os").path.normpath(str(pathlib.PurePosixPath(f).parent/s)).split("/")]))
+moved={f for f in fs if f.startswith(D+"src/sliks/")}
+into=collections.Counter(); out=collections.Counter(); star=0; vm=0
+for f in fs:
+    t=pathlib.Path(f).read_text()
+    for s in imp.findall(t):
+        r=res(f,s)
+        if r in moved and f not in moved: into[f.split("/")[2]]+=1
+        if f in moved and r and r not in moved: out["/".join(r.split("/")[2:5])]+=1
+    if re.search(r'import \* as',t): star+=1
+    vm+=len(re.findall(r'vi\.mock\(',t))
+print("moved",len(moved),"in",dict(into),"out",sum(out.values()),out.most_common(12)); print("star files",star,"vi.mock",vm)
+txt=subprocess.run(["git","grep","-n","-F","src/sliks/","--",":!archive",":!docs/dalbo/plans",":!*.ts"],capture_output=True,text=True).stdout.split("\n")
+c=collections.Counter(l.split(":")[0] for l in txt if l); print("text mentions",sum(c.values()),c.most_common(14))
+t2=subprocess.run("git grep -n -F 'src/sliks/' -- '*.ts' | grep -v -E 'from \"|import\\('",shell=True,capture_output=True,text=True).stdout.split("\n")
+print("in .ts, no import",len(t2)-1); print("\n".join(x[:170] for x in t2[:8]))

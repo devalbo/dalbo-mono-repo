@@ -1,0 +1,71 @@
+# Run: python3 -I groupings.py.txt <commit>. Reads dalbo's source at a commit, puts each file in a part by three groupings, and counts.
+import subprocess, re, collections, posixpath, sys
+REPO = "/Users/ajb/Projects/devalbo.com/dalbo-mono-repo"; C = sys.argv[1]; S = "packages/dalbo/src/"
+def g(*a, i=None): return subprocess.run(["git", "-C", REPO, *a], input=i, capture_output=True, check=True).stdout
+files = [f for f in g("ls-tree", "-r", "--name-only", C, S).decode().split() if f.endswith(".ts")]
+raw = g("cat-file", "--batch", i="".join(f"{C}:{f}\n" for f in files).encode()); txt = {}; pos = 0
+for f in files:
+    nl = raw.index(b"\n", pos); size = int(raw[pos:nl].split()[-1]); txt[f[len(S):]] = raw[nl+1:nl+1+size].decode(); pos = nl + size + 2
+E = {}  # (from, to) -> True if the running code needs it, False if only types do
+for f, t in txt.items():
+    for m in re.finditer(r'(?:^|\n)(import|export)\s+(type\s+)?([^;]*?)from\s+"(#src/|\.\.?/)([^"]+)"', t):
+        to = m[5] if m[4] == "#src/" else posixpath.normpath(posixpath.join(posixpath.dirname(f), m[4] + m[5]))
+        if to not in txt: continue
+        names = [n.strip() for n in m[3].strip().strip("{}").split(",") if n.strip()]
+        runs = not m[2] and not (m[3].strip().startswith("{") and names and all(n.startswith("type ") for n in names))
+        E[f, to] = E.get((f, to), False) or runs
+def first(rules, f):
+    for part, pat in rules:
+        if re.match(pat, f): return part
+    return "UNPLACED"
+EDGE = r"(cli/|catalog|.*Cli\.ts$|program)"
+A = [("program", r"cli/|catalog/"), ("messages", r"sliks/|poll/|pages/(templates/)?(sliks|slikShapes)\.ts|pages/views/(asks|clankers)/"),
+     ("slices", r"commands/(slice|starting/|planFile)|commits/|facts/landing/|adapters/git/|pages/(templates/)?slices\.ts|pages/views/"),
+     ("checks", r"commands/check/|pages/views/checks/|adapters/node/kept/check"),
+     ("stores' care", r"commands/(store/|copying/|storeChoice)|facts/|adapters/parity|adapters/node/storeTakers"),
+     ("workspace", r"workspace/|secrets/"), ("ground", r"commands/|recording/|adapters/|pages/")]
+B = [("top", r"cli/|catalog/|.*Cli\.ts$|.*([wW]ords|Printed|Drawn|Shown|Said)\.ts$|commands/check/listing/howSaid"),
+     ("outside", r"adapters/"), ("pages", r"pages/"),
+     ("work", r"commands/(?!signed/|store|result|signing|factRows|repoRoot|nodeVersion|copying)|commits/|sliks/(?!queries|reads)|poll/|secrets/|workspace/shipped"),
+     ("reads", r"sliks/(queries|reads)/|facts/landing/"), ("ground", r"facts/|commands/|recording/|workspace/")]
+L = [("program", r"cli/|catalog/"),
+     ("looks", r"sliks/(queries|reads)/|poll/|pages/views/|facts/landing/|commands/check/(listing/|runsListed|toldApart|lessThan)|recording/usage/(usage|table|troubleUsage|commandTimes\.ts|locksUsage)|commands/(sliceView|slicesListed)"),
+     ("acts", r"sliks/|commands/(slice|starting/|planFile|check/|cmd/)|commits/|secrets/"),
+     ("stores' care", r"commands/(store/|copying/|storeChoice)|facts/|adapters/parity|adapters/node/storeTakers"),
+     ("ground", r"commands/|recording/|adapters/|pages/|workspace/")]
+WANT = {  # what each slice changes in dalbo, by a file already there beside it: cl-albo1's reading of its plan or idea
+ "042a monitor": "poll/poll.ts workspace/sections/every.ts", "042d questions page": "pages/views/asks/asksRead.ts",
+ "071 a queue": "poll/poll.ts sliks/queries/lookups.ts facts/landing/landingsOf.ts commands/slicesListed.ts",
+ "003b/c hand-offs, merges": "commits/triedMerges.ts commands/sliceSet.ts commands/check/runsListed.contract.ts sliks/tx.ts adapters/git/runSteps.ts",
+ "003e what a landing proves": "facts/landing/landing.ts commands/check/runsListed.contract.ts pages/views/viewCli.ts",
+ "072 ending a process": "adapters/node/processes.ts recording/trouble/reportLine.ts",
+ "067 numbers as facts": "recording/pending.ts pages/pagesMade.ts commands/check/running/recorded.ts commands/check/listing/runsRead.ts",
+ "035 whose turn": "sliks/tx.ts sliks/reads/boxes.ts pages/sliks.ts poll/poll.ts",
+ "062f stores together": "facts/devParityStore.ts facts/parity/writes.ts adapters/parity.ts",
+ "059a starts from anywhere": "adapters/git/startSteps.contract.ts commands/starting/startIn.ts"}
+def rings(nodes, edges):
+    out = collections.defaultdict(set)
+    for a, b in edges: out[a].add(b)
+    def reach(n):
+        seen = set(); todo = [n]
+        while todo:
+            for x in out[todo.pop()]:
+                if x not in seen: seen.add(x); todo.append(x)
+        return seen
+    r = {n: reach(n) for n in nodes}
+    return sorted({tuple(sorted(m for m in nodes if m in r[n] and n in r[m])) for n in nodes if n in r[n]}, key=len)
+for name, rules in (("ONE, by subject", A), ("TWO, by layer", B), ("THREE, looking and doing", L)):
+    p = {f: first(rules, f) for f in txt}; parts = list(dict.fromkeys(x for x, _ in rules)); n = collections.Counter(p.values())
+    print("\n##", name); print("unplaced:", [f for f in p if p[f] == "UNPLACED"])
+    for q in parts:
+        o = collections.Counter(p[b] for (a, b) in E if p[a] == q and p[b] != q)
+        print(f"  {q}: {n[q]} files, {sum(txt[f].count(chr(10)) for f in p if p[f]==q)} lines; uses " + ", ".join(f"{k} {v}" for k, v in o.most_common()))
+    X = [(a, b) for a, b in E if p[a] != p[b]]
+    print(f"  imports {len(E)}, across parts {len(X)} ({100*len(X)//len(E)}%), of them running code {sum(E[e] for e in X)}")
+    R = collections.Counter((p[a], p[b]) for a, b in X if E[a, b]); Z = collections.Counter((p[a], p[b]) for a, b in X)
+    back = 0
+    for a, b in {tuple(sorted(k)) for k in Z}: back += min(Z[a, b], Z[b, a])
+    print("  imports to turn round, at least:", back, "; rings of parts, all:", rings(parts, Z), "; running code alone:", rings(parts, R))
+    for w, fs in WANT.items():
+        gone = [f for f in fs.split() if f not in txt]
+        print("   ", w, "->", ", ".join(sorted({p[f] for f in fs.split() if f in txt})), "(not at this commit: " + " ".join(gone) + ")" if gone else "")

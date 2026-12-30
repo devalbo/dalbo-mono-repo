@@ -24,7 +24,7 @@ _Begun 2026-12-29, about 18:45 UTC, after the work it tells of: put together fro
 
 ## Joining the candidate
 
-Nothing asked yet.
+Nothing was asked of me. The merge plan's order suited me: I waited for nothing of this slice's, and merged it once, with `main`, into slice-062e, with no clash.
 
 ## My own mistakes
 
@@ -43,8 +43,8 @@ All 45 passed on the stand-in, and 15 planted faults each failed one. Whether th
 
 ## Once it's landed
 
-- **Went well:** <not landed yet>
-- **Didn't:** <not landed yet>
-- **Differently:** <not landed yet>
+- **Went well:** checks written apart from the build held through a change of builder, and through the build.
+- **Didn't:** the checks went back and forth over their form, which a run of `test-tags` before I handed them over would have saved.
+- **Differently:** a new test goes through every static check before it's handed over, the ones about tags too.
 
-Done: not yet.
+Done: 2026-12-29.

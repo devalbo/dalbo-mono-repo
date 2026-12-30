@@ -1,0 +1,19 @@
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, symlinkSync } from "node:fs";
+import { join, relative } from "node:path";
+import { projectAt } from "/Users/ajb/Projects/devalbo.com/dalbo-mono-repo-064b/packages/codemods/src/workspace/project.ts";
+import { runMoving } from "/Users/ajb/Projects/devalbo.com/dalbo-mono-repo-064b/packages/codemods/src/run/runMoving.ts";
+import { make } from "./try.ts";
+const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const p = join(d, n); return n === "node_modules" ? [] : statSync(p).isDirectory() ? walk(p) : [p]; });
+export const move = async (title: string, files: Record<string, string>, moves: { from: string; to: string }[], show = true, saving = "writes") => {
+  const root = make(files);
+  for (const n of ["a", "b", "c"]) if (existsSync(join(root, "packages", n))) symlinkSync(join(root, "packages", n), join(root, "node_modules", n));
+  console.log("\n=====", title);
+  const asked: string[][] = [];
+  const came: any = await runMoving({ codemod: "move", moves } as never, saving as never, { root, notCommitted: async (f: string[]) => { asked.push(f); return []; }, format: async () => {}, files: async () => walk(root).map((f) => relative(root, f)), keeps: async () => true, alone: (run: () => unknown) => run() } as never);
+  const { moved, asked: _a, ...rest } = came; console.log(JSON.stringify(rest, null, 1).replace(/\n\s+/g, " "));
+  if (saving === "writes") console.log("git asked of", asked.flat().sort().join(" "));
+  const errors = projectAt(root as never).getPreEmitDiagnostics().filter((d) => d.getSourceFile() !== undefined && !d.getSourceFile()!.isInNodeModules() && !d.getSourceFile()!.getBaseName().includes(".d.")).map((d) => `${d.getSourceFile()!.getBaseName()}:${d.getLineNumber()} ${JSON.stringify(d.getMessageText()).slice(0, 120)}`);
+  console.log("compiles:", errors.length === 0 ? "yes" : errors);
+  if (show && !("refused" in came)) for (const f of walk(root).sort()) { const r = relative(root, f); if (/^packages|approved/.test(r)) console.log("--", r, "\n" + readFileSync(f, "utf8")); }
+  return root;
+};

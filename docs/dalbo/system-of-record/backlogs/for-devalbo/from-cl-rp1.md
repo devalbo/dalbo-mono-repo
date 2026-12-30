@@ -1096,3 +1096,17 @@ the answers quoted.
 - **Done when:** your answer, quoted here, and the page changed or left.
 - **Blocks:** nothing.
 - **Asked:** 2026-12-29 (UTC), here; and in my session.
+
+### cl-rp1 ask 62: should a poll list only what's still owed on work that's going on? - answered 2026-12-29
+
+- **Answer:** devalbo, 2026-12-29T21:46:16.687Z: "i guess we could add a filter, right? like only messages related to the slice(s) that clanker is working on or its group is working on?"
+- **Read as:** yes to a shorter list, by a filter better than a's: what's about the slices that clanker is working on, or its group. The rest is counted in one line, as a had it, so nothing is hidden without being said. What "its group" is, and where dalbo learns who works on what, is for the design: a slice's facts have an owner and no builder or reviewer today, and slice-062d's has none at all.
+- **Kind:** decide.
+- **Framing:** each poll ends with a list headed `owed`: the requests a clanker has said yes to and hasn't answered yet. It's too long to use. On 2026-12-29 cl-vk7's had 141 requests, and mine had 141 as well, 44 of my poll's 48 kilobytes. Most are for slices that landed days ago: of cl-vk7's, 107 name a slice that's on `main`. They stay because a request only goes when a reply names it, and people often do the work and never send that reply. So cl-vk7 and I each cut the list out of what we show you, and cl-vk7 told you twice that it owed nothing while it owed slice-062d's review. You asked for this to be brought up in the retro: "if the view is unwieldy, bring that up in slice retro" (2026-12-29T18:37:35.528Z).
+  - a, a poll lists what's owed on slices still going, newest first, with reviews at the top. The rest is one line: "107 more, on slices that have landed: `dalbo sliks owed` lists them." Nothing is lost, and nobody has to tidy. It costs a small slice. A request that names no slice, 9 of cl-vk7's 141, is listed too.
+  - b, a command that closes many at once, with one reason, such as "done, and the slice has landed". The list gets short, and stays short only while each of us remembers to run it. It costs a small slice too.
+  - c, leave it as it is. slice-042d, which is designed, will count these and not list them, so it doesn't help here.
+- **Mine:** a. It needs nobody to remember anything. b can come later, if the count bothers anyone.
+- **Done when:** your answer, quoted here, and what follows from it on the backlog, by cl-albo1.
+- **Blocks:** nothing.
+- **Asked:** 2026-12-29 (UTC), here; and in my session.

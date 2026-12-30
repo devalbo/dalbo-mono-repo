@@ -1,0 +1,23 @@
+import { move } from "./tryMove.ts";
+const names = { "#src/*.ts": "./src/*.ts", "#tests/*.ts": "./tests/*.ts", "#shared-test/*.ts": "./shared-test/*.ts" };
+const pkg = (name: string, more: object) => JSON.stringify({ name, type: "module", imports: names, ...more }, null, 2) + "\n";
+const base: Record<string, string> = {
+  "packages/a/package.json": pkg("a", { exports: { ".": "./src/index.ts", "./shared-test": "./shared-test/index.ts" } }),
+  "packages/a/src/index.ts": 'export { one } from "#src/one.ts";\nexport { two, type Two } from "./part/two.ts";\nexport { inner as given } from "./part/two.ts";\n',
+  "packages/a/src/one.ts": "export const one = 1;\n",
+  "packages/a/src/part/two.ts": "export interface Two { readonly n: number }\nexport const two: Two = { n: 1 };\nexport const inner = 3;\n",
+  "packages/a/shared-test/index.ts": 'export { help } from "./help.ts";\nexport const own = 5;\n',
+  "packages/a/shared-test/help.ts": "export const help = 4;\n",
+  "packages/c/package.json": pkg("c", { dependencies: { a: "workspace:*" } }),
+  "packages/c/src/index.ts": "export const c = 1;\n",
+};
+const src = (text: string) => ({ ...base, "packages/c/src/uses.ts": text });
+const test = (text: string) => ({ ...base, "packages/c/tests/uses.test.ts": text });
+const S = [{ from: "packages/c/src/uses.ts", to: "packages/a/src/uses.ts" }], X = [{ from: "packages/c/tests/uses.test.ts", to: "packages/a/tests/uses.test.ts" }];
+await move("two names, two files", src('import { one, two, type Two } from "a";\nexport const u: Two = { n: one + two.n };\n'), S);
+await move("whole", src('import * as a from "a";\nexport const u = a.one;\n'), S);
+await move("renamed on its way out, and as it's taken", src('import { given as mine } from "a";\nexport { one as uno } from "a";\nexport const u = mine;\n'), S);
+await move("a test, one of each", test('import { one } from "a";\nimport { help } from "a/shared-test";\nexport const t = one + help;\n'), X);
+await move("a test, one the shared index has itself", test('import { help, own } from "a/shared-test";\nexport const t = own + help;\n'), X);
+await move("a test, the shared one whole", test('import * as s from "a/shared-test";\nexport const t = s.help;\n'), X);
+await move("a test's helper to shared-test", test('import { one } from "a";\nimport { help } from "a/shared-test";\nexport const t = one + help;\n'), [{ from: "packages/c/tests/uses.test.ts", to: "packages/a/shared-test/uses.ts" }]);

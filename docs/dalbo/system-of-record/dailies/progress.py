@@ -59,13 +59,14 @@ def check(now, last):
 
 
 def stress(tree, since):
-    """Each case on each store set it runs on: `with-evolu` on two, any other on all four."""
+    """Each case on each store set it runs on: `with-evolu` or `with-sqlite` on two, any other on all four."""
     want = []
     for path in glob.glob(os.path.join(tree, 'docs/dalbo/features/stress/*.feature')):
         for line in open(path, encoding='utf-8'):
             case = re.search(r'@test-id:(STRESS-\w+)', line)
             if case:
-                sets = ['evolu', 'all-together'] if '@store-setup:with-evolu' in line else ['sqlite', 'evolu', 'jsonl-fs', 'all-together']
+                one = re.search(r'@store-setup:with-(evolu|sqlite)', line)  # STRESS-06 is `with-sqlite`, since slice-033c
+                sets = [one.group(1), 'all-together'] if one else ['sqlite', 'evolu', 'jsonl-fs', 'all-together']
                 want += [(case.group(1), s) for s in sets]
     path = os.path.join(tree, 'packages/dalbo/.check/numbers/stress-rows.jsonl')
     rows = [json.loads(l) for l in open(path)] if os.path.exists(path) else []

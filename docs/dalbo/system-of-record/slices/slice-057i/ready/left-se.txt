@@ -1,0 +1,8 @@
+pnpm codemod strict-equal --under packages/dalbo/tests/integration --under packages/dalbo/tests/property --under packages/dalbo/tests/stress --under packages/dalbo/tests/helpers
+would change 0 places in 0 files, and left 5
+left for a person:
+  packages/dalbo/tests/integration/steps/secretsScan/secretsScanSaid.ts:77: after .not, where strict is easier to pass
+  packages/dalbo/tests/integration/steps/sliks/exportSteps.ts:92: after .not, where strict is easier to pass
+  packages/dalbo/tests/integration/steps/sliks/exportSteps.ts:119: after .not, where strict is easier to pass
+  packages/dalbo/tests/integration/steps/sliks/migrateSteps.ts:212: after .not, where strict is easier to pass
+  packages/dalbo/tests/integration/steps/storeHeld/atOnceSteps.ts:27: after .not, where strict is easier to pass

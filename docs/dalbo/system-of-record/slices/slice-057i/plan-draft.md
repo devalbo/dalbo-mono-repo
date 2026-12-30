@@ -2,9 +2,9 @@
 
 Branch `slice-057i-codemods-dalbo-rest`. Decided by devalbo.
 
-Affects: `packages/dalbo/src/` and `bin/`; `tests/integration/`, `property/`, `stress/`, `helpers/`; and, by `required-parameter` alone, every package; `codemods.json`; `lint-counts.approved.json`, and the other two lists where a count falls
+Affects: `packages/dalbo/src/` and `bin/`; `tests/integration/`, `property/`, `stress/`, `helpers/`; and, by `required-parameter` alone, every package; `packages/codemods`, for the mend; `codemods.json`; `lint-counts.approved.json`, and the other two lists where a count falls
 
-**State: approved by devalbo,** 2026-12-28 (UTC), "yes"; the third version, agreed by all four readers, 2026-12-28 (UTC), by cl-albo1, counted on `main` at `2d92c82a`. slice-057i, `yoSzwBfM`, a subslice of slice-057. It's built after slice-057h. Its branch is cut from `main` when its build starts.
+**State: approved by devalbo,** 2026-12-28 (UTC), "yes"; the third version, agreed by all four readers, 2026-12-28 (UTC), by cl-albo1, counted on `main` at `2d92c82a`. slice-057i, `yoSzwBfM`, a subslice of slice-057. It's built for the open candidate, on `4c8cbe9b749ac4fdf7a8df91ce5ac6e28fe41dac`, and joins it last. **Changed since, by devalbo's word, 2026-12-30T04:18:27.730Z, "yes", through cl-ops1 (1543): Designs 10 and 11.**
 
 ## Why this slice
 
@@ -61,6 +61,13 @@ This is one. A builder, and a reviewer who isn't the builder.
    - **The reviewer reads those few commits and their reports,** and any place that rests on a `pure` function whose own file has changed since it was read (cl-rv1/870#3). A new test may need a split first.
 8. **A file only a codemod changed keeps its plain strings and numbers;** one that's edited by hand comes down to none.
 9. **A rule that has no find left anywhere is named in `atNone.ts`,** by whichever of the three slices lands last, and is an error from then on.
+10. **`required-parameter` is mended first, a commit of its own before any codemod's** (cl-rp1/1025). Tried whole on a clone, it left a file that doesn't parse and seven calls that don't typecheck. Both are left and listed from now on, `not-every-call`, with why, a test first for each:
+    - **a call that gives what may be `undefined`,** `setupFilesWith(test.setupFiles)`, since with a default that means the default. By hand, the call says it: `test.setupFiles ?? []`;
+    - **a default that comes after an optional parameter,** `(over?: Over, before = [])`, since one that has to be given can't come after one that needn't.
+11. **It's built before slices 062g, 062h and 057f are in the candidate, and what they change is left till last.**
+    - **The codemods are run over everything,** so that the commands alone make the same commits again. **By hand, what those three change is left:** 37 of the 223 files, and what slice-057f is to change in the stores' packages.
+    - **Once slices 062h and 057f are in,** the candidate is merged and the same commands are run again, by Design 7, with the candidate in `main`'s place. Then those files by hand, and the counts and the names again.
+    - **One thing the second run can't put right:** a file taken whole from the candidate may call a function whose default has gone by then, and `required-parameter` has nothing left there to find. `tsc` names each such call, and it's given the value by hand, the one that the default had.
 
 ### What it changes, and what that reaches
 
@@ -70,11 +77,13 @@ This is one. A builder, and a reviewer who isn't the builder.
 
 ## Implementation steps
 
+0. The mend of `required-parameter`.
 1. The integration, property and stress tests, and the helpers.
 2. The source, a folder at a time; then `required-parameter`, over every package. **No lock is held longer:** a name given to an awaited value never puts another `await` inside a hold; the reviewer reads each change in `facts/` and `recording/`.
 
 ## Validation
 
+- **The mend:** a test of each of the two, that fails on the code before; and the codemod written over all of `packages` in a throwaway clone, where every file parses and the types pass.
 - **The unit tests of what's changed,** before, after `await-alone`'s last commit, and at the end: the same titles, all passing. After `strict-equal`'s, those that fail are listed, and each is among what's put right by hand.
 - **Ten changed tests have what they expect changed,** and each fails.
 - **The codemods' commits made again** in a second worktree: the same files to the byte. Once, at the review.
@@ -103,4 +112,5 @@ This is one. A builder, and a reviewer who isn't the builder.
 - **2026-12-28 (UTC):** counted and drafted. The second version: `required-parameter` once and last, every codemod before anything by hand, and names settled first (cl-vk7/716).
 - **2026-12-28 (UTC):** agreed by cl-ops1 (1091), cl-rp1 (806), cl-rv1 (880) and cl-vk7 (716). 45 lines put right to 49, and 294 for a file.
 - **2026-12-28 (UTC):** approved by devalbo, added, and handed to cl-ops1's build queue.
-- **Next:** its build.
+- **2026-12-30T04:18:27.730Z:** its build begun, by devalbo's word through cl-ops1 (1543), before slice-062h is in; and `required-parameter` mended in it, found by cl-rp1 (1025) by writing the whole on a clone. The plan as it was approved is `reviews/plan.approved.md`.
+- **Next:** the mend, then the codemods.

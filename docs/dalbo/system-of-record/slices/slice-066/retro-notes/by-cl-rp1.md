@@ -15,6 +15,8 @@ Template: retro-note, version 6, 2026-12-29T18:39Z. I read its plan, and review 
 
 - none.
 
+- **I copied a folder while a fault was planted in it,** and took its failing test for the right code's until I saw why. Caught by me, at once: a copy is made before any planting begins.
+
 ## Joining the candidate
 
 Nothing yet.

@@ -1,0 +1,60 @@
+not there: []
+files used, by pair, added up: 78 | each once: 67
+  ground    uses  19 files of stores
+  words     uses   9 files of ground
+  ground    uses   6 files of workspace
+  words     uses   6 files of program
+  ground    uses   5 files of program
+  words     uses   5 files of slices
+  ground    uses   4 files of runs
+  words     uses   4 files of messages
+  ground    uses   2 files of slices
+  stores    uses   2 files of workspace
+  stores    uses   2 files of program
+  messages  uses   2 files of slices
+  messages  uses   2 files of stores
+  words     uses   1 files of stores
+  runs      uses   1 files of stores
+  slices    uses   1 files of program
+  slices    uses   1 files of workspace
+  slices    uses   1 files of runs
+  stores    uses   1 files of messages
+  ground    uses   1 files of messages
+  messages  uses   1 files of workspace
+  messages  uses   1 files of program
+  workspace uses   1 files of messages
+by who uses: {'ground': 37, 'words': 25, 'messages': 6, 'stores': 5, 'slices': 3, 'runs': 1, 'workspace': 1}
+imports: 1775 | against: 107 | rows: 23 | files that import so: 50
+  ground    uses stores    33
+  words     uses ground    13
+  words     uses program   10
+  ground    uses program   7
+  ground    uses workspace 7
+  ground    uses runs      5
+  words     uses slices    5
+  words     uses messages  4
+  ground    uses slices    3
+  messages  uses slices    3
+  stores    uses workspace 2
+  stores    uses program   2
+  messages  uses workspace 2
+  messages  uses stores    2
+  words     uses stores    1
+  runs      uses stores    1
+  slices    uses program   1
+  slices    uses workspace 1
+  slices    uses runs      1
+  stores    uses messages  1
+  ground    uses messages  1
+  messages  uses program   1
+  workspace uses messages  1
+most used: [('adapters/folderPorts.ts', 6), ('catalog/catalog.ts', 6), ('commands/storeChoice.ts', 4), ('facts/layout/keeping.ts', 3), ('workspace/shipped/build.contract.ts', 3), ('commands/result.ts', 3), ('cli/slicePrint.ts', 3), ('commands/store/judged.ts', 3), ('facts/layout/version.ts', 3), ('workspace/sections/featureFlags.ts', 3), ('facts/export/manifest.ts', 3), ('adapters/facts.ts', 2)]
+ground (61): adapters/ask.ts adapters/filesPort.ts adapters/node/committedFiles.ts adapters/node/compileCache adapters/node/configFiles.ts adapters/node/exit.ts adapters/node/fileOps.ts adapters/node/files.ts adapters/node/kept/evoluIn.ts adapters/node/kept/holderNotes.ts adapters/node/kept/killedLog.ts adapters/node/kept/relayCopied.ts adapters/node/kept/reportFiles.ts adapters/node/kept/rewriteFiles.ts adapters/node/kept/troubleReports.ts adapters/node/kept/unfinishedNotes.ts adapters/node/processes.ts adapters/node/testOnly.ts adapters/node/thisCommand.ts adapters/opening/killedBy.ts adapters/paint.ts adapters/ports.ts adapters/recordingPorts.ts adapters/timings commands/factRows.ts commands/nodeVersion.ts commands/repoRoot.ts commands/result.ts commands/signed commands/signing.ts commands/storeAccess.ts pages/marks.ts pages/pagesLeft.ts pages/pagesMade.ts pages/paths.ts pages/render.ts pages/templates/leftWords.ts pages/templates/pageWords.ts pages/touched.ts recording/conditions.ts recording/marks.ts recording/pending.ts recording/reader.ts recording/recorded.ts recording/row.ts recording/run.ts recording/scrub.ts recording/trouble recording/typed.ts recording/usage/commandTimes.contract.ts recording/usage/commandTimes.ts recording/usage/lockTimes.ts recording/usage/lockTimings.contract.ts recording/usage/pendingFiles.ts recording/usage/pendingLines.ts recording/why.ts secrets workspace/config.contract.ts workspace/configPlace.ts workspace/configPorts.ts workspace/workspaceConfig.ts
+program (17): adapters/facts.ts adapters/node.ts catalog/catalog.ts catalog/commands catalog/sliksOptions.ts catalog/usagePage.ts cli/commands.ts cli/factsCli.ts cli/initCli.ts cli/migrateCli.ts cli/relayCli.ts cli/renderSlices.ts cli/runsCli.ts cli/slicePrint.ts pages/kinds.ts pages/renderCli.ts pages/views/viewCli.ts
+stores (20): adapters/folderPorts.ts adapters/node/storeTakers.ts adapters/opening/failedWhere.ts adapters/opening/pagesOpened.ts adapters/opening/parity.ts adapters/opening/writeNotes.ts commands/copying commands/store commands/storeChoice.ts commits/checkpoint.contract.ts commits/checkpoint.ts commits/checkpointCli.ts commits/checkpointPaths.ts commits/checkpointRefusals.ts commits/checkpointWords.contract.ts facts/export facts/layout facts/migrating facts/storeHolding.contract.ts facts/v1
+slices (23): adapters/git commands/planning commands/sliceAdd.ts commands/slicePlan.ts commands/slicePurpose.ts commands/sliceSet.ts commands/sliceStart.ts commands/sliceStartChecks.ts commands/sliceView.ts commands/slicesListed.ts commands/starting commits/conflicts.contract.ts commits/conflicts.ts commits/mergeMessage.ts facts/landing pages/slices.ts pages/templates/slices.ts pages/views/conflictsCli.ts pages/views/conflictsPrinted.ts pages/views/roadmapHoles.ts pages/views/roadmapPrinted.ts pages/views/roadmapRows.ts pages/views/view.contract.ts
+runs (12): adapters/node/kept/checkLogs.ts adapters/node/kept/checkReports.ts adapters/node/kept/checksLook.ts adapters/node/kept/checksOutside.ts commands/check commands/cmd pages/views/checks recording/usage/lockWords.contract.ts recording/usage/locksUsage.ts recording/usage/timingOf.ts recording/usage/troubleUsage.ts recording/usage/usage.ts
+words (14): catalog/common.ts catalog/ids.ts catalog/options.ts catalog/parsers.ts catalog/read.ts catalog/refine.ts catalog/said.ts catalog/schema.ts cli/args.ts cli/sliceCli.ts cli/told.ts cli/words.ts pages/views/ago.ts recording/usage/table.ts
+messages (7): pages/sliks.ts pages/templates/slikShapes.ts pages/templates/sliks.ts pages/views/asks pages/views/clankers poll sliks
+workspace (8): workspace/configCli.ts workspace/configShown.ts workspace/configWords.ts workspace/declared.ts workspace/judge.ts workspace/sections workspace/shipped workspace/shippedFiles.ts
+paths in all: 162

@@ -1,0 +1,19 @@
+# Who takes Facts or JsonChoice from adapters/ports.ts, by part, and what the count would be with each taking it from folderPorts.ts. Reads git.
+import subprocess, re, sys, collections
+C, script, groupings = sys.argv[1:4]
+src = open(script).read(); cut = src.index("used = collections.defaultdict(set)")
+sys.argv = [script, C, groupings]; exec(src[:cut])
+F = "adapters/folderPorts.ts"; who = []
+for f, s in txt.items():
+    for m in re.finditer(r'import (?:type )?\{([^}]*)\} from "(?:#src/adapters|\.|\.\.)/ports\.ts"', s):
+        if re.search(r"\b(Facts|JsonChoice)\b", m.group(1)): who.append(f)
+print("files that take them from ports.ts:", len(who), dict(collections.Counter(part[f] for f in who)))
+def count(edges): return collections.Counter((part[a], part[b]) for a, b in {(part[a], b) and (a, b) for a, b in edges} if not may(part[a], part[b]))
+def pairs(edges):
+    u = collections.defaultdict(set)
+    for a, b in edges:
+        if not may(part[a], part[b]): u[(part[a], part[b])].add(b)
+    return {k: len(v) for k, v in u.items()}
+now = pairs(E); then = pairs(set(E) | {(f, F) for f in who})
+print("now", sum(now.values()), "then", sum(then.values())); print("rise:", {k: (now.get(k, 0), v) for k, v in then.items() if v != now.get(k, 0)})
+print("ports.ts itself uses folderPorts by an import too:", bool(re.search(r'^import .*folderPorts', txt["adapters/ports.ts"], re.M)))

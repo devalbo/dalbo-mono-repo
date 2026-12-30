@@ -315,8 +315,10 @@ Only cl-ops1 writes here; the form is [the backlogs' README](../README.md).
 - **The options:** (a) delete the three rehearsal folders, `dalbo-012f-staging-1`, `-2` and `-3`, 14 MB, and the store from before, `~/.local/share/dalbo/a5e9d7879587.before-012f`, 7 MB, and take the switch out in a small slice (recommended); (b) keep them, and not be asked again till you bring it up. What (a) costs: the only way back to that store, which would lose everything since 2026-12-22.
 - **Waits on it:** item 239, and cl-albo1's ask 108.
 - **Asked:** 2026-12-29 (UTC), in the session.
-- **Said so far:** devalbo, 2026-12-29T13:44:35.806Z: "ask again tomorrow". To be asked again 2026-12-30.
+- **Said so far:** devalbo, 2026-12-29T13:44:35.806Z: "ask again tomorrow". Asked again 2026-12-30, in the daily.
 - **Read as:** nothing is deleted, and the switch stays, till it's asked again.
+- **Said again:** devalbo, 2026-12-30T13:15:45.125Z: "not today". Nothing is deleted.
+- **Read as:** asked again when slice-049 is in, and not each day.
 
 ### cl-ops1 ask 19: may the 55 worktrees whose work is done be removed? - answered 2026-12-29
 
@@ -377,6 +379,7 @@ Only cl-ops1 writes here; the form is [the backlogs' README](../README.md).
 - **Asked:** 2026-12-29 (UTC), in the session.
 - **Said so far:** devalbo, 2026-12-29T13:51:11.189Z: "i don't remember seeing the examples". They were shown the same day.
 - **Read as:** not answered: I hadn't shown the examples devalbo asked for. Asked again with them.
+- **Said, devalbo, 2026-12-30T13:15:45.125Z:** "what kind of faults are we planting? if we're trying to plant strings or number values that can't survive brand parsing, i'm not sure about how good those are, but i'd like to see some concrete examples". Shown the same day, from slices 062a, 062b, 062c, 062f and 057e.
 
 ### cl-ops1 ask 25: the backlog only grows: a sitting to close what's done? - answered 2026-12-29
 
@@ -397,10 +400,53 @@ Only cl-ops1 writes here; the form is [the backlogs' README](../README.md).
 - **Asked:** 2026-12-29 (UTC), in the session.
 - **Answered:** devalbo, 2026-12-29T16:31:36.218Z: "yes", to "Should the first version of `dalbo monitor` wake clankers on messages that ask them something (A), without waiting for slice 35?" So (a). To cl-albo1, by message.
 
-### cl-ops1 ask 27: may I look at cl-rv1's three older worktrees, and remove those that hold nothing of their own? - open
+### cl-ops1 ask 27: may I look at cl-rv1's three older worktrees, and remove those that hold nothing of their own? - done 2026-12-30
 
 - **Kind:** decide
 - **How it came up:** `dalbo-mono-repo-033d`, `dalbo-mono-repo-rv1` and `dalbo-mono-repo-rv1-003a2b` are from slices that landed, and weren't among the 55 you let me remove.
 - **The options:** (a) I look for anything not committed or not on `main`, and remove only those with nothing (recommended); (b) leave them.
 - **Waits on it:** nothing.
 - **Asked:** 2026-12-29 (UTC), in the session.
+- **Answer, devalbo, 2026-12-30T13:15:45.125Z:** "yes, after candidate lands", to this and ask 29 together.
+- **Read as:** a, once the open candidate has landed.
+
+### cl-ops1 ask 28: may the branches of the slices being built be pushed to GitHub, as the daily's backup? - done 2026-12-30
+
+- **Kind:** decide
+- **How it came up:** the daily's part 11, 2026-12-30. The work of slices 056, 057g, 057h, 057i, 062, 062e, 062f, 062g, 062h, 064b and 066 is on this computer alone: 16 branches, the checks' own among them, and the open candidate `candidate/main/2026-12-29-7-attempt-1`. The last time, ask 17, you said yes to three, and it wasn't a standing yes.
+- **The options:** (a) push them, one at a time, never forced (recommended); (b) the same, and in each daily from now on with no asking; (c) leave them till they land. What (c) costs: two days' work of three builders, if this disk fails.
+- **Waits on it:** nothing being built.
+- **Asked:** 2026-12-30 (UTC), in the session.
+- **Answer, devalbo, 2026-12-30T13:15:45.125Z:** "don't push yet, let's try to get candidate landed".
+- **Read as:** no push of them now.
+
+### cl-ops1 ask 29: may the 13 worktrees whose work is done be removed? - done 2026-12-30
+
+- **Kind:** decide
+- **How it came up:** the daily's part 38, 2026-12-30: 023l, 031h6, 031i, 041, 047d, 062d, 070a, mends-384, rv1-023k, rv1-041, rv1-062e-base, rv1-times-folder and vk7-relay. Each one's head is in `main`, with nothing uncommitted; 6 GB in all. Their branches would be kept.
+- **The options:** (a) remove them, once each clanker has said which it still uses, as with the 55 (recommended); (b) leave them.
+- **Waits on it:** nothing.
+- **Asked:** 2026-12-30 (UTC), in the session.
+- **Answer, devalbo, 2026-12-30T13:15:45.125Z:** "yes, after candidate lands".
+- **Read as:** a, once the open candidate has landed and each clanker has said which it uses.
+
+### cl-ops1 ask 30: ten command ideas, two weeks old: which are kept? - open
+
+- **Kind:** decide
+- **How it came up:** the daily's part 19, 2026-12-30, by your 14 days.
+- **Keep, I'd say, as each is done by hand today:** `upstream`, the issues we wait on (item 69); `slice fresh`, whether a slice has today's `main`; `slice attest`, who says that work is done or accepted (slice-003b); `reconcile`, where a build and its checks differ; and `settle`, which closes a finding.
+- **Drop, as something else does it:** `wish` and `wishes`, since the catalog keeps the ideas; `smell` and `smells`, since `code-smells` and `lint-counts` count them; and `step`, never decided.
+- **The options:** (a) as above (recommended); (b) say which differ.
+- **Waits on it:** nothing.
+- **Asked:** 2026-12-30 (UTC), in the session.
+- **Said, devalbo, 2026-12-30T13:15:45.125Z:** "what is the basis for the keep/drop decisioning?" It was my judgement of what's done by hand today, with no count, **and it was wrong of two:** the catalog has `smell` as friction somebody writes down, and not what `code-smells` counts; and `slice fresh` as a fresh reader's walk through a design, and not whether a slice has today's `main`. Said the same day, with a new proposal: `upstream`, `wish`, `smell`, `settle` and `reconcile` are one thing, a label on what's written and how it was settled, so one slice; `slice attest` goes with slice-003b; `slice fresh` is kept; `step` is dropped.
+
+### cl-ops1 ask 31: who mends slice-062d's scenario that can't pass in a daily? - done 2026-12-30
+
+- **Kind:** decide
+- **How it came up:** the daily's integration tests failed, 2026-12-30. One scenario makes 31 stores one after another within one limit of 60 s, and two of its store sets run out even on an idle computer. With a landing's 11 it has taken up to 55 s, so the open candidate's check may fail by it as well.
+- **The options:** (a) cl-rp1, who built it, breaks it into smaller parts on a branch of its own, reviewed by cl-rv1, and joined to the open candidate; the limit and the number of tries stay (recommended). cl-rp1's builds are yours to give. (b) cl-rv1, who wrote the scenarios, once slice-062h is handed off. (c) Leave it: each daily fails, and a landing may.
+- **Waits on it:** the open candidate's landing, in part: its check may fail.
+- **Asked:** 2026-12-30 (UTC), in the session.
+- **Answer, devalbo, 2026-12-30T13:15:45.125Z:** "let's fix the failing scenario, and have another clanker question the utility of each of the tests inside it, as well as look for shared setup/teardown that might limit some of the "busyness" of the test suite"; "rp1 fixes and rv1 reviews".
+- **Read as:** a. The questioning is cl-vk7's, which neither built the tests nor wrote them. No test goes without devalbo's word.

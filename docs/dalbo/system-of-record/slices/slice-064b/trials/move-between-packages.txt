@@ -1,0 +1,35 @@
+pnpm codemod move --from packages/dalbo/src/facts/export/csv.ts --to packages/facts/src/basics/csv.ts --write
+moved 1 file
+  packages/dalbo/src/facts/export/csv.ts to packages/facts/src/basics/csv.ts
+changed 10 places in 10 files
+  packages/dalbo/tests/helpers/exportZips.ts: 1
+  packages/dalbo/src/commands/store/export.ts: 1
+  packages/dalbo/src/commands/store/importRows.ts: 1
+  packages/facts/src/basics/csv.ts: 1
+  packages/dalbo/src/facts/migrating/oldFiles.ts: 1
+  packages/dalbo/tests/integration/steps/sliks/exportSteps.ts: 1
+  packages/dalbo/tests/integration/steps/sliks/oldRowsSteps.ts: 1
+  packages/dalbo/tests/integration/steps/sliks/sliksSteps.ts: 1
+  packages/dalbo/tests/unit/facts/export/csv.test.ts: 1
+  packages/dalbo/tests/unit/commands/store/importing/rowFiles.ts: 1
+names an entry gives now, since something outside uses them:
+  packages/facts: csvOf
+  packages/facts: CsvRow
+  packages/facts: CsvText
+  packages/facts: csvTextSchema
+  packages/facts: csvRowsOf
+  packages/facts: EmptyTextStored, used by tests alone: should those tests move too?
+rows of approved lists that went too: each is new to lists-held, so devalbo's to approve:
+  naked-types.approved.json: packages/dalbo/src/facts/export/csv.ts is packages/facts/src/basics/csv.ts, at 8
+rules that cover one place and not the other, and no check says so:
+  oxlint.config.ts:235: packages/facts/src/**/*.ts has now, and didn't: packages/facts/src/basics/csv.ts
+  oxlint.config.ts:239: packages/dalbo/src/**/*.ts had, and doesn't now: packages/facts/src/basics/csv.ts
+  oxlint.config.ts:244: packages/dalbo/src/facts/**/*.ts had, and doesn't now: packages/facts/src/basics/csv.ts
+  packages/limits/src/lint/readonlyTypes.ts:73: packages/dalbo/src/facts had, and doesn't now: packages/facts/src/basics/csv.ts
+  packages/limits/src/lint/readonlyTypes.ts:84: packages/facts/src has now, and didn't: packages/facts/src/basics/csv.ts
+  packages/limits/src/lint/readonlyTypes.ts:103: packages/dalbo/src/facts had, and doesn't now: packages/facts/src/basics/csv.ts
+  packages/limits/src/packageRules/rules.ts:55: packages/facts has now, and didn't: packages/facts/src/basics/csv.ts
+  packages/limits/src/packageRules/rules.ts:102: packages/dalbo had, and doesn't now: packages/facts/src/basics/csv.ts
+  packages/limits/src/partRules/parts.contract.ts:95: packages/dalbo/src/facts had, and doesn't now: packages/facts/src/basics/csv.ts
+  packages/limits/src/partRules/storeNamed.contract.ts:10: packages/dalbo/src had, and doesn't now: packages/facts/src/basics/csv.ts
+  packages/limits/src/partRules/storeNamed.contract.ts:71: packages/dalbo/src/facts had, and doesn't now: packages/facts/src/basics/csv.ts

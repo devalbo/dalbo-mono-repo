@@ -1,0 +1,1620 @@
+▮▮▮▮ dalbo:stress (0979ca78)
+
+ RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/dalbo
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61885
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61890
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61894
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61895
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61901
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61902
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61909
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61910
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61915
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61916
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61921
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61923
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61927
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61930
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61933
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61936
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61939
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61942
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61945
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61948
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61951
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61954
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61957
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61960
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61963
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61966
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61967
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61972
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61973
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61978
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61979
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61984
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61985
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61990
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61991
+
+▮▮▮▮ dalbo:stress (running for 30s)
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61996
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 61997
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62002
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62003
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62008
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62009
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62014
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62017
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62020
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62023
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62026
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62029
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62032
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62035
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62038
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62041
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62044
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62047
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62048
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62053
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62054
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62059
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62060
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62065
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62066
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62071
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62072
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62077
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62078
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62083
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62084
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62089
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62090
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62095
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62096
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62101
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62102
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62107
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62110
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62113
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62116
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62119
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62122
+
+▮▮▮▮ dalbo:stress (running for 60s)
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62126
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62129
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62132
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62135
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62138
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62142
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62143
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62148
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62149
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62154
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62155
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62160
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62161
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62166
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62167
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62172
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62173
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62178
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62179
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62187
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62188
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62193
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62196
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62199
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62202
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62205
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62208
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62211
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62214
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62217
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62220
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62224
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62227
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62230
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62233
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62234
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62239
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62243
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62246
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62249
+
+▮▮▮▮ dalbo:stress (running for 90s)
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62253
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+Started on port 62256
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu)
+HTTP server closed
+
+▮▮▮▮ dalbo:stress (running for 120s)
+▮▮▮▮ dalbo:stress (running for 150s)
+▮▮▮▮ dalbo:stress (running for 180s)
+▮▮▮▮ dalbo:stress (running for 210s)
+▮▮▮▮ dalbo:stress (running for 240s)
+▮▮▮▮ dalbo:stress (running for 270s)
+▮▮▮▮ dalbo:stress (running for 300s)
+▮▮▮▮ dalbo:stress (running for 330s)
+▮▮▮▮ dalbo:stress (running for 360s)
+▮▮▮▮ dalbo:stress (running for 390s)
+▮▮▮▮ dalbo:stress (running for 420s)
+▮▮▮▮ dalbo:stress (running for 450s)
+▮▮▮▮ dalbo:stress (running for 480s)
+▮▮▮▮ dalbo:stress (running for 510s)
+▮▮▮▮ dalbo:stress (running for 540s)
+▮▮▮▮ dalbo:stress (running for 570s)
+▮▮▮▮ dalbo:stress (running for 600s)
+ ✓ |stress-on-all-together| ../../docs/dalbo/features/stress/writer-killed.feature (1 test) 607966ms
+   ✓ Feature: A writer killed partway (1)
+     ✓ Scenario: a writer killed partway leaves its write whole, or not there (@slice:031e @test-id:STRESS-04) 605755ms
+▮▮▮▮ dalbo:stress (running for 630s)
+▮▮▮▮ dalbo:stress (running for 660s)
+▮▮▮▮ dalbo:stress (running for 690s)
+ ✓ |stress-on-all-together| ../../docs/dalbo/features/stress/authors-at-once.feature (1 test) 702141ms
+   ✓ Feature: Authors at work at once (1)
+     ✓ Scenario: authors at work at once lose nothing, as many as the setting (@slice:031e @test-id:STRESS-03) 701965ms
+▮▮▮▮ dalbo:stress (running for 720s)
+▮▮▮▮ dalbo:stress (running for 750s)
+▮▮▮▮ dalbo:stress (running for 780s)
+▮▮▮▮ dalbo:stress (running for 810s)
+▮▮▮▮ dalbo:stress (running for 840s)
+▮▮▮▮ dalbo:stress (running for 870s)
+▮▮▮▮ dalbo:stress (running for 900s)
+▮▮▮▮ dalbo:stress (running for 930s)
+▮▮▮▮ dalbo:stress (running for 960s)
+▮▮▮▮ dalbo:stress (running for 990s)
+ ✓ |stress-on-evolu-store| ../../docs/dalbo/features/stress/writer-killed.feature (1 test) 297527ms
+   ✓ Feature: A writer killed partway (1)
+     ✓ Scenario: a writer killed partway leaves its write whole, or not there (@slice:031e @test-id:STRESS-04) 297032ms
+▮▮▮▮ dalbo:stress (running for 1020s)
+▮▮▮▮ dalbo:stress (running for 1050s)
+▮▮▮▮ dalbo:stress (running for 1080s)
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 62409
+
+ ✓ |stress-on-evolu-store| ../../docs/dalbo/features/stress/authors-at-once.feature (1 test) 481905ms
+   ✓ Feature: Authors at work at once (1)
+     ✓ Scenario: authors at work at once lose nothing, as many as the setting (@slice:031e @test-id:STRESS-03) 481847ms
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 62430
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 62450
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 62470
+
+▮▮▮▮ dalbo:stress (running for 1110s)
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 62490
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 62510
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 62530
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 62552
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 62572
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 62594
+
+▮▮▮▮ dalbo:stress (running for 1140s)
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 62616
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 62636
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 62656
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 62676
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 62696
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 62716
+
+▮▮▮▮ dalbo:stress (running for 1170s)
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 62736
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 62756
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 62779
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 62799
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 62819
+
+ ✓ |stress-on-evolu-store| ../../docs/dalbo/features/stress/with-a-relay.feature (2 tests) 1188499ms
+   ✓ Feature: At once, with a relay running (2)
+     ✓ Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu) 82406ms
+     ✓ Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu) 1105831ms
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 62840
+
+▮▮▮▮ dalbo:stress (running for 1200s)
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 62860
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 62880
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 62900
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 62920
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 62940
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 62960
+
+▮▮▮▮ dalbo:stress (running for 1230s)
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 62983
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 63004
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 63024
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 63044
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 63064
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 63084
+
+▮▮▮▮ dalbo:stress (running for 1260s)
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 63104
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 63126
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 63146
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 63166
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 63186
+
+▮▮▮▮ dalbo:stress (running for 1290s)
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+Started on port 63206
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+WebSocketServer closed
+
+stdout | ../../docs/dalbo/features/stress/with-a-relay.feature > Feature: At once, with a relay running > Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu)
+HTTP server closed
+
+ ✓ |stress-on-all-together| ../../docs/dalbo/features/stress/with-a-relay.feature (2 tests) 1292614ms
+   ✓ Feature: At once, with a relay running (2)
+     ✓ Scenario: one author's two sends at once are both kept, with a relay (@slice:031e @test-id:STRESS-05 @store-setup:with-evolu) 91264ms
+     ✓ Scenario: authors at work at once lose nothing, as many as the setting, with a relay (@slice:031e @test-id:STRESS-05b @store-setup:with-evolu) 1200932ms
+ ✓ |stress-on-jsonl-fs-store| ../../docs/dalbo/features/stress/with-a-relay.feature (2 tests | 2 skipped) 2ms
+▮▮▮▮ dalbo:stress (running for 1320s)
+▮▮▮▮ dalbo:stress (running for 1350s)
+▮▮▮▮ dalbo:stress (running for 1380s)
+ ✓ |stress-on-evolu-store| ../../docs/dalbo/features/stress/sends-at-once.feature (3 tests) 1399710ms
+   ✓ Feature: Messages sent at once (3)
+     ✓ Scenario: one author's two sends at once are both kept (@slice:031e @test-id:STRESS-01) 78277ms
+     ✓ Scenario: a new author's two sends at once are both kept (@slice:031e @test-id:STRESS-01b @store-setup:with-evolu) 716652ms
+     ✓ Scenario: a send and three reads at once all work (@slice:031e @test-id:STRESS-02) 604451ms
+▮▮▮▮ dalbo:stress (running for 1410s)
+ ✓ |stress-on-jsonl-fs-store| ../../docs/dalbo/features/stress/writer-killed.feature (1 test) 242676ms
+   ✓ Feature: A writer killed partway (1)
+     ✓ Scenario: a writer killed partway leaves its write whole, or not there (@slice:031e @test-id:STRESS-04) 242541ms
+▮▮▮▮ dalbo:stress (running for 1440s)
+▮▮▮▮ dalbo:stress (running for 1470s)
+▮▮▮▮ dalbo:stress (running for 1500s)
+ ✓ |stress-on-all-together| ../../docs/dalbo/features/stress/sends-at-once.feature (3 tests) 1508394ms
+   ✓ Feature: Messages sent at once (3)
+     ✓ Scenario: one author's two sends at once are both kept (@slice:031e @test-id:STRESS-01) 160719ms
+     ✓ Scenario: a new author's two sends at once are both kept (@slice:031e @test-id:STRESS-01b @store-setup:with-evolu) 641363ms
+     ✓ Scenario: a send and three reads at once all work (@slice:031e @test-id:STRESS-02) 705225ms
+ ✓ |stress-on-sqlite-store| ../../docs/dalbo/features/stress/with-a-relay.feature (2 tests | 2 skipped) 3ms
+▮▮▮▮ dalbo:stress (running for 1530s)
+ ✓ |stress-on-jsonl-fs-store| ../../docs/dalbo/features/stress/authors-at-once.feature (1 test) 464253ms
+   ✓ Feature: Authors at work at once (1)
+     ✓ Scenario: authors at work at once lose nothing, as many as the setting (@slice:031e @test-id:STRESS-03) 464146ms
+▮▮▮▮ dalbo:stress (running for 1560s)
+▮▮▮▮ dalbo:stress (running for 1590s)
+ ✓ |stress-on-sqlite-store| ../../docs/dalbo/features/stress/authors-at-once.feature (1 test) 300903ms
+   ✓ Feature: Authors at work at once (1)
+     ✓ Scenario: authors at work at once lose nothing, as many as the setting (@slice:031e @test-id:STRESS-03) 300883ms
+▮▮▮▮ dalbo:stress (running for 1620s)
+▮▮▮▮ dalbo:stress (running for 1650s)
+ ✓ |stress-on-sqlite-store| ../../docs/dalbo/features/stress/writer-killed.feature (1 test) 228457ms
+   ✓ Feature: A writer killed partway (1)
+     ✓ Scenario: a writer killed partway leaves its write whole, or not there (@slice:031e @test-id:STRESS-04) 228429ms
+ ✓ |stress-on-jsonl-fs-store| ../../docs/dalbo/features/stress/sends-at-once.feature (3 tests | 1 skipped) 669969ms
+   ✓ Feature: Messages sent at once (3)
+     ✓ Scenario: one author's two sends at once are both kept (@slice:031e @test-id:STRESS-01) 342723ms
+     ✓ Scenario: a send and three reads at once all work (@slice:031e @test-id:STRESS-02) 326976ms
+▮▮▮▮ dalbo:stress (running for 1680s)
+▮▮▮▮ dalbo:stress (running for 1710s)
+ ✓ |stress-on-sqlite-store| ../../docs/dalbo/features/stress/sends-at-once.feature (3 tests | 1 skipped) 334603ms
+   ✓ Feature: Messages sent at once (3)
+     ✓ Scenario: one author's two sends at once are both kept (@slice:031e @test-id:STRESS-01) 240658ms
+     ✓ Scenario: a send and three reads at once all work (@slice:031e @test-id:STRESS-02) 93865ms
+▮▮▮▮ dalbo:stress (running for 1740s)
+▮▮▮▮ dalbo:stress (running for 1770s)
+▮▮▮▮ dalbo:stress (running for 1800s)
+▮▮▮▮ dalbo:stress (running for 1830s)
+▮▮▮▮ dalbo:stress (running for 1860s)
+▮▮▮▮ dalbo:stress (running for 1890s)
+▮▮▮▮ dalbo:stress (running for 1920s)
+ ✓ |stress-on-full-sqlite-store| ../../docs/dalbo/features/stress/full-store.feature (1 test) 202932ms
+   ✓ Feature: A full store on a busy computer (1)
+     ✓ Scenario: polls and sends at once on a full store are none of them refused (@slice:033c @test-id:STRESS-06 @store-setup:with-sqlite) 202902ms
+▮▮▮▮ dalbo:stress (running for 1950s)
+▮▮▮▮ dalbo:stress (running for 1980s)
+▮▮▮▮ dalbo:stress (running for 2010s)
+▮▮▮▮ dalbo:stress (running for 2040s)
+▮▮▮▮ dalbo:stress (running for 2070s)
+▮▮▮▮ dalbo:stress (running for 2100s)
+▮▮▮▮ dalbo:stress (running for 2130s)
+▮▮▮▮ dalbo:stress (running for 2160s)
+▮▮▮▮ dalbo:stress (running for 2190s)
+▮▮▮▮ dalbo:stress (running for 2220s)
+▮▮▮▮ dalbo:stress (running for 2250s)
+▮▮▮▮ dalbo:stress (running for 2280s)
+ ✓ |stress-on-full-all-together| ../../docs/dalbo/features/stress/full-store.feature (1 test) 548492ms
+   ✓ Feature: A full store on a busy computer (1)
+     ✓ Scenario: polls and sends at once on a full store are none of them refused (@slice:033c @test-id:STRESS-06 @store-setup:with-sqlite) 544197ms
+
+ Test Files  18 passed (18)
+      Tests  24 passed | 6 skipped (30)
+   Start at  00:44:35
+   Duration  2284.79s (tests 100%)
+
+JSON report written to ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/dalbo/.check/numbers/stress-tests.json
+▮▮▮▮ dalbo:stress (38m 6s 870ms, 0979ca78)
+
+Tasks: 1 completed
+ Time: 38m 6s 989ms
+
+$ node packages/vitest-preset/bin/checkRun.ts stress -- moon run dalbo:stress --
+vitest-preset: 6 of 13 workers for dalbo-mono-repo dalbo:stress
+
+0 of 24 cases had a try fail; 1631 tries; 103 rows of other runs left out
+| Case | Stores | At once | Tries | Failed | First at seed | Took | Longest wait |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| STRESS-01 | all-together | 6 | 60 | 0 | - | 82 s | - |
+| STRESS-01 | evolu | 6 | 60 | 0 | - | 76 s | - |
+| STRESS-01 | jsonl-fs | 6 | 60 | 0 | - | 50 s | - |
+| STRESS-01 | sqlite | 6 | 60 | 0 | - | 45 s | - |
+| STRESS-01b | all-together | 6 | 60 | 0 | - | 96 s | - |
+| STRESS-01b | evolu | 6 | 60 | 0 | - | 91 s | - |
+| STRESS-02 | all-together | 6 | 60 | 0 | - | 108 s | - |
+| STRESS-02 | evolu | 6 | 60 | 0 | - | 103 s | - |
+| STRESS-02 | jsonl-fs | 6 | 60 | 0 | - | 75 s | - |
+| STRESS-02 | sqlite | 6 | 60 | 0 | - | 64 s | - |
+| STRESS-03 | all-together | 6 | 20 | 0 | - | 96 s | 822 ms |
+| STRESS-03 | evolu | 6 | 20 | 0 | - | 91 s | 309 ms |
+| STRESS-03 | jsonl-fs | 6 | 20 | 0 | - | 48 s | 325 ms |
+| STRESS-03 | sqlite | 6 | 20 | 0 | - | 40 s | 46 ms |
+| STRESS-04 | all-together | 6 | 402 | 0 | - | 523 s | - |
+| STRESS-04 | evolu | 6 | 283 | 0 | - | 293 s | - |
+| STRESS-04 | jsonl-fs | 6 | 40 | 0 | - | 32 s | - |
+| STRESS-04 | sqlite | 6 | 26 | 0 | - | 20 s | - |
+| STRESS-05 | all-together | 6 | 60 | 0 | - | 87 s | - |
+| STRESS-05 | evolu | 6 | 60 | 0 | - | 80 s | - |
+| STRESS-05b | all-together | 6 | 20 | 0 | - | 104 s | 940 ms |
+| STRESS-05b | evolu | 6 | 20 | 0 | - | 98 s | 439 ms |
+| STRESS-06 | all-together | 10 | 20 | 0 | - | 341 s | 940 ms |
+| STRESS-06 | sqlite | 10 | 20 | 0 | - | 112 s | 415 ms |

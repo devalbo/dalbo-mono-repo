@@ -173,8 +173,8 @@ Put in `docs/changelog/2026-12-29.md` as it lands.
 
 **The slices landed:**
 
-- **slice-031h6, the shared worker record can be put right by a command** ([landing](../dalbo/system-of-record/slices/slice-031i/landing.md)): merged at `a1da3cbc`, and landed with the next.
-- **slice-031i, where the scenarios' time goes** ([landing](../dalbo/system-of-record/slices/slice-031i/landing.md)): merged at `8e76eb7d`.
+- **slice-031h6, the shared worker record can be put right by a command** ([landing](landing.md)): merged at `a1da3cbc`, and landed with the next.
+- **slice-031i, where the scenarios' time goes** ([landing](landing.md)): merged at `8e76eb7d`.
 
 **For anyone working on dalbo:**
 

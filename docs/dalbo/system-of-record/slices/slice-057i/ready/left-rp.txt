@@ -1,0 +1,175 @@
+pnpm codemod required-parameter --under packages
+would change 0 places in 0 files, and left 172
+left for a person:
+  packages/dalbo/shared-test/opening.ts:13: factsGiven's but: it's used as a value at packages/store-tests/tests/helpers/realStores.ts:46
+  packages/facts/shared-test/heldInMemory.ts:104: heldOver's failingCommit: its default, () => false, isn't a literal
+  packages/facts/shared-test/memoryStore.ts:156: memoryStore's { refusing = new Set(), ownRowsOnly = false, lists }: it's used as a value at packages/store-interface/shared-test/storesInMemory.ts:37
+  packages/facts/src/factId.ts:71: withIds's idOf: its default, factId, isn't a literal
+  packages/shared-dalbo-folder/shared-test/rows.ts:74: having's given: it's used as a value at packages/shared-dalbo-folder/tests/helpers/cases/changesOn.ts:7
+  packages/store-json/shared-test/jsonStores.ts:106: a function with no name's { lists, stopAfter, held = null, at = { root: JSON_ROOT, lockFolder: LOCK_FOLDER }, stillCurrent = STILL_CURRENT, clock, }: it has no name its calls are found by
+  packages/store-json/shared-test/jsonStores.ts:138: a function with no name's said: it has no name its calls are found by
+  packages/store-json/shared-test/memoryFileOps.ts:80: memoryFileOps's files: it's used as a value at packages/store-json/shared-test/jsonStores.ts:49
+  packages/store-json/shared-test/memoryFileOps.ts:81: memoryFileOps's refusing: it's used as a value at packages/store-json/shared-test/jsonStores.ts:49
+  packages/store-json/shared-test/rendering.ts:41: a function with no name's options: it has no name its calls are found by
+  packages/store-json/shared-test/rendering.ts:69: a function with no name's options: it has no name its calls are found by
+  packages/store-json/src/jsonStore.ts:242: openJsonStore's lists: its default, DEFAULT_LISTS, isn't a literal
+  packages/store-sqlite/src/sqliteFile.ts:69: checkWritable's asking: its default, askingNode, isn't a literal
+  packages/dalbo/src/adapters/paint.ts:112: a function with no name's { initialWidth = 0, margin = 0, within = null }: it has no name its calls are found by
+  packages/dalbo/src/cli/renderSlices.ts:128: renderSlices's asMe: its default, shownWords(""), isn't a literal
+  packages/dalbo/src/pages/kinds.ts:85: pagesTouched's held: it's used as a value at packages/dalbo/src/pages/pagesMade.ts:28
+  packages/dalbo/src/recording/typed.ts:49: typedOf's reading: its default, UNREAD, isn't a literal
+  packages/dalbo/tests/helpers/exportZips.ts:53: zipWith's { repo = FAKE_REPO, version = VERSION_1.at(-1), }: it's taken apart where it's given: write what's missing at its calls
+  packages/dalbo/tests/helpers/fakeContext.ts:179: a function with no name's { within = null }: it has no name its calls are found by
+  packages/dalbo/tests/helpers/fakeContext.ts:223: fakeContext's options: it's used as a value at packages/dalbo/tests/helpers/sliceCommands.ts:23
+  packages/dalbo/tests/helpers/fakeFiles.ts:106: filesOver's readOnly: it's used as a value at packages/dalbo/tests/helpers/sets/workspaceFiles.ts:5
+  packages/dalbo/tests/helpers/fakeFiles.ts:107: filesOver's links: it's used as a value at packages/dalbo/tests/helpers/sets/workspaceFiles.ts:5
+  packages/dalbo/tests/helpers/fakeFiles.ts:108: filesOver's bytes: it's used as a value at packages/dalbo/tests/helpers/sets/workspaceFiles.ts:5
+  packages/dalbo/tests/helpers/fakeLanded.ts:11: landedOver's landed: its default, LANDED, isn't a literal
+  packages/dalbo/tests/helpers/fakeLanded.ts:11: landedOver's asked: landed's, before it, stays
+  packages/dalbo/tests/helpers/fakeLayout.ts:204: fakeLayout's lock: it's used as a value at packages/dalbo/tests/helpers/jsonImporting.ts:40
+  packages/dalbo/tests/helpers/featureWorld.ts:131: a function with no name's pair: a method: its calls through an interface or a base class aren't all found
+  packages/dalbo/tests/helpers/heldStores.ts:62: setUp's migrations: its default, VERSION_1.length, isn't a literal
+  packages/dalbo/tests/helpers/jsonStoreHeld.ts:49: setUpJson's store: its default, JSONL_FS, isn't a literal
+  packages/dalbo/tests/helpers/realDalbo.ts:81: dalbo's more: it's used as a value at packages/dalbo/tests/helpers/across/atOnce.ts:11
+  packages/dalbo/tests/helpers/realDalbo.ts:89: dalboAt's more: it's used as a value at packages/dalbo/tests/helpers/git/builtDalbo.ts:54
+  packages/dalbo/tests/helpers/realDalbo.ts:90: dalboAt's input: it's used as a value at packages/dalbo/tests/helpers/git/builtDalbo.ts:54
+  packages/dalbo/tests/helpers/realDalbo.ts:129: pollHook's more: it's used as a value at packages/dalbo/tests/integration/steps/sliks/pollHookSteps.ts:22
+  packages/dalbo/tests/helpers/rebuildRuns.ts:21: stored's author: its default, BUILDER, isn't a literal
+  packages/dalbo/tests/helpers/rebuildRuns.ts:49: rebuildFake's kind: it's used as a value at packages/dalbo/tests/unit/commands/store/migrateRebuild.test.ts:186
+  packages/dalbo/tests/helpers/rebuildRuns.ts:50: rebuildFake's more: it's used as a value at packages/dalbo/tests/unit/commands/store/migrateRebuild.test.ts:186
+  packages/dalbo/tests/helpers/sliceCommands.ts:23: workspace's options: it's used as a value at packages/dalbo/tests/helpers/git/startGit/bothWays.ts:58
+  packages/dalbo/tests/helpers/sliceCommands.ts:33: asked's fields: it's used as a value at packages/dalbo/tests/unit/commands/starting/purposeAdded.ts:36
+  packages/dalbo/tests/helpers/sliceStarting.ts:44: starting's { plan = PLAN, branches = { main: MAIN_HEAD }, starts = {}, more = {}, failAtFact, failingCommit, failing = "sqlite", failTimes, store, readOnly = [], }: it's used as a value at packages/dalbo/tests/helpers/sliceStarting.ts:89
+  packages/dalbo/tests/helpers/sliceStarting.ts:78: start's { planFrom, title, ...rest }: it's taken apart where it's given: write what's missing at its calls
+  packages/dalbo/tests/helpers/storeConfigs.ts:38: configOf's repo: it's used as a value at packages/dalbo/tests/unit/commands/store/init/initAgain.test.ts:35
+  packages/dalbo/tests/helpers/storeConfigs.ts:39: configOf's version: it's used as a value at packages/dalbo/tests/unit/commands/store/init/initAgain.test.ts:35
+  packages/facts/shared-test/locks/memoryLock.ts:74: steppedClock's start: it's used as a value at packages/store-evolu/tests/unit/ownFolder/evoluCopied.test.ts:47
+  packages/facts/shared-test/rows/kindFacts.ts:17: factOf's fields: it's used as a value at packages/dalbo/tests/helpers/pages/rowsBySeed.ts:41
+  packages/facts/shared-test/rows/kindRows.ts:13: rawRowOf's fields: it's used as a value at packages/dalbo/tests/integration/steps/sliks/oldRowsSteps.ts:30
+  packages/facts/shared-test/rows/kindRows.ts:19: rowOf's fields: it's used as a value at packages/store-json/tests/helpers/madeUp.ts:41
+  packages/facts/shared-test/rows/sliceFacts.ts:27: sliceAddedFact's fields: it's used as a value at packages/dalbo/tests/property/importRoundTrip.test.ts:65
+  packages/facts/shared-test/rows/sliceFacts.ts:41: stateSetFact's fields: it's used as a value at packages/dalbo/tests/unit/commands/signed/makings.ts:28
+  packages/facts/shared-test/shared-store/cases.ts:73: otherOn's lockWait: its default, TEN_SECONDS, isn't a literal
+  packages/facts/shared-test/shared-store/cases.ts:74: otherOn's author: its default, AGENT_B, isn't a literal
+  packages/facts/shared-test/shared-store/cases.ts:80: otherApartOn's author: its default, AGENT_B, isn't a literal
+  packages/facts/src/stores/store.ts:81: checkFacts's lists: its default, DEFAULT_LISTS, isn't a literal
+  packages/facts/src/stores/storeWriteError.ts:22: a function with no name's heldBy: a constructor: its calls aren't looked for
+  packages/limits/tests/helpers/fakePorts.ts:16: fakePorts's listed: it's used as a value at packages/limits/tests/unit/nakedTypes/command.test.ts:52
+  packages/limits/tests/helpers/fakePorts.ts:32: fakePortsAt's asked: its default, Array.of<FolderPath>(), isn't a literal
+  packages/lint/src/codeSmells/rowsKept.ts:118: rowsToday's approvedBy: a call may give it undefined and mean its default: take undefined out of its type first
+  packages/lint/tests/helpers/lintOutput.ts:32: printed's files: it's used as a value at packages/lint/tests/unit/codeSmells/lintRatchet/command.test.ts:55
+  packages/lint/tests/helpers/lintOutput.ts:33: printed's rules: it's used as a value at packages/lint/tests/unit/codeSmells/lintRatchet/command.test.ts:55
+  packages/lint/tests/helpers/repoOf.ts:7: repoOf's git: it's used as a value at packages/lint/tests/unit/imports/given.ts:55
+  packages/shared-dalbo-folder/src/decide/tidiedNow.ts:26: ends's how: its default, GONE, isn't a literal
+  packages/shared-dalbo-folder/src/node/onThisProcess.ts:32: sharedDalboFolder's checked: it's used as a value at packages/vitest-preset/src/pool/host.ts:39
+  packages/shared-dalbo-folder/src/open/onceASecond.ts:13: onceASecond's byAnother: its default, () => false, isn't a literal
+  packages/shared-dalbo-folder/tests/helpers/lifeFolder.ts:25: aFolder's pause: its default, waits, isn't a literal
+  packages/shared-dalbo-folder/tests/helpers/recordOnDisk.ts:30: byHand's asked: its default, NOTHING, isn't a literal
+  packages/store-evolu/src/syncing/waitFor.ts:27: waitFor's isDoneNow: its default, isDone, isn't a literal
+  packages/vitest-preset/src/daily/checksOf.ts:56: kindsNoCheckRuns's rows: its default, CHECK_ROWS, isn't a literal
+  packages/vitest-preset/src/inTests/endsWithSuite.ts:64: endsWithSuite's tell: it's used as a value at packages/vitest-preset/tests/unit/inTests/endsWithSuite.test.ts:104
+  packages/vitest-preset/src/inTests/seeded.ts:38: firstSeed's raw: it's used as a value at packages/vitest-preset/tests/unit/inTests/seeded.test.ts:5
+  packages/vitest-preset/src/inTests/tempFolders.ts:58: removeTempFolders's remove: its default, removeWhole, isn't a literal
+  packages/vitest-preset/src/inTests/timings.ts:50: stopwatch's now: it's used as a value at packages/dalbo/tests/unit/facts/rebuild/timings.test.ts:49
+  packages/vitest-preset/src/pool/withWorkers.ts:46: withWorkers's host: its default, THIS_HOST, isn't a literal
+  packages/vitest-preset/src/pool/withWorkers.ts:69: everyPackageWithWorkers's host: its default, THIS_HOST, isn't a literal
+  packages/vitest-preset/src/tags/forVitest.ts:45: testRunOf's raw: its default, process.env.DALBO_TEST_RUN ?? "", isn't a literal
+  packages/vitest-preset/src/tags/report.ts:129: tagsReport's retired: its default, RETIRED, isn't a literal
+  packages/vitest-preset/tests/helpers/keptTests.ts:17: kept's level: it's used as a value at packages/vitest-preset/tests/unit/daily/testsKept/weaker.test.ts:14
+  packages/vitest-preset/tests/helpers/tagged.ts:35: carrying's under: it's used as a value at packages/vitest-preset/tests/helpers/tagged.ts:67
+  packages/dalbo/src/adapters/node/processes.ts:21: a function with no name's input: it has no name its calls are found by
+  packages/dalbo/src/adapters/node/processes.ts:21: a function with no name's given: it has no name its calls are found by
+  packages/dalbo/src/commands/planning/planText.ts:66: invalid's todo: its default, FROM_TEMPLATE, isn't a literal
+  packages/dalbo/src/commands/store/refusals.ts:234: refusalFor's newest: it's used as a value at packages/dalbo/tests/unit/commands/store/judged/judged.test.ts:156
+  packages/dalbo/src/facts/layout/make.ts:136: moved's renaming: its default, rename, isn't a literal
+  packages/dalbo/src/facts/layout/rebuild.ts:100: rebuildingIn's rename: its default, renameFile, isn't a literal
+  packages/dalbo/src/sliks/reads/looks.ts:74: lookedForBy's skips: its default, () => false, isn't a literal
+  packages/dalbo/tests/helpers/across/partsInMemory.ts:141: partsInMemory's { pause = () => Promise.resolve(), refusing = () => null }: it's used as a value at packages/dalbo/tests/property/parityLooks.test.ts:43
+  packages/dalbo/tests/helpers/across/partsInMemory.ts:166: a function with no name's between: it has no name its calls are found by
+  packages/dalbo/tests/helpers/across/partsInMemory.ts:186: landingBetween's landed: its default, () => Promise.resolve(), isn't a literal
+  packages/dalbo/tests/helpers/across/txWorld.ts:17: txWorld's store: it's used as a value at packages/dalbo/tests/unit/sliks/rx/rx.test.ts:13
+  packages/dalbo/tests/helpers/git/memoryCheckpoints.ts:132: memoryCheckpoints's also: it's used as a value at packages/dalbo/tests/integration/pairs/checkpoints/worlds.ts:24
+  packages/dalbo/tests/helpers/git/scriptedGit.ts:21: out's code: a call may give it undefined and mean its default: take undefined out of its type first
+  packages/dalbo/tests/helpers/git/scriptedGit.ts:21: out's stderr: a call may give it undefined and mean its default: take undefined out of its type first
+  packages/dalbo/tests/helpers/git/scriptedGit.ts:31: scripted's paint: its default, (_style, words) => words, isn't a literal
+  packages/dalbo/tests/helpers/git/scriptedGit.ts:36: a function with no name's input: it has no name its calls are found by
+  packages/dalbo/tests/helpers/git/scriptedGit.ts:58: noProcesses's running: it's used as a value at packages/dalbo/tests/helpers/git/scriptedGit.ts:66
+  packages/dalbo/tests/helpers/locks/byTurns.ts:123: when's free: it's used as a value at packages/dalbo/tests/helpers/locks/byTurns.ts:149
+  packages/dalbo/tests/helpers/locks/byTurns.ts:169: a function with no name's sameProcessAs: it has no name its calls are found by
+  packages/dalbo/tests/helpers/locks/ran.ts:55: stored's { day = 14, by = DEVALBO }: it's taken apart where it's given: write what's missing at its calls
+  packages/dalbo/tests/helpers/older/v1Facts.ts:8: v1SliceFact's fields: it's used as a value at packages/dalbo/tests/helpers/older/versionOne.ts:62
+  packages/dalbo/tests/helpers/older/v1Facts.ts:24: v1SliceUpdateFact's fields: it's used as a value at packages/dalbo/tests/helpers/older/versionOne.ts:63
+  packages/dalbo/tests/helpers/older/v1Facts.ts:40: v1SliceStartedFact's fields: it's used as a value at packages/dalbo/tests/helpers/older/versionOne.ts:64
+  packages/dalbo/tests/helpers/older/versionOne.ts:78: makeVersionOne's migrations: it's used as a value at packages/dalbo/tests/property/rebuildKeepsFacts.test.ts:22
+  packages/dalbo/tests/helpers/older/versionOne.ts:79: makeVersionOne's facts: it's used as a value at packages/dalbo/tests/property/rebuildKeepsFacts.test.ts:22
+  packages/dalbo/tests/helpers/sets/workspaceFiles.ts:18: workspaceFiles's name: a call may give it undefined and mean its default: take undefined out of its type first
+  packages/dalbo/tests/unit/cli/sliceStartIn.test.ts:25: said's slice: its default, id("slice-001"), isn't a literal
+  packages/dalbo/tests/unit/cli/sliceStartIn.test.ts:26: said's { install, purpose }: it's taken apart where it's given: write what's missing at its calls
+  packages/dalbo/tests/unit/secrets/check.test.ts:22: kept's fields: a call may give it undefined and mean its default: take undefined out of its type first
+  packages/dalbo/tests/unit/workspace/configWords.test.ts:38: refusalOf's copy: its default, COPY, isn't a literal
+  packages/dalbo/tests/unit/workspace/problems.test.ts:7: shownOf's backup: its default, ABSENT, isn't a literal
+  packages/limits/tests/unit/nakedTypes/command.test.ts:41: lintFinding's asked: its default, Array.of<Asked>(), isn't a literal
+  packages/limits/tests/unit/nakedTypes/command.test.ts:52: run's lint: its default, lintFinding([A]), isn't a literal
+  packages/limits/tests/unit/nakedTypes/notRead.test.ts:33: read's files: it's used as a value at packages/limits/tests/unit/nakedTypes/notRead.test.ts:35
+  packages/limits/tests/unit/packageRules/packageRules.test.ts:28: checked's rules: its default, RULES, isn't a literal
+  packages/limits/tests/unit/packageRules/packageRules.test.ts:28: checked's root: rules's, before it, stays
+  packages/limits/tests/unit/switchedOff/asked.ts:28: foundIn's file: its default, SRC, isn't a literal
+  packages/limits/tests/unit/switchedOff/asked.ts:36: found's file: its default, SRC, isn't a literal
+  packages/limits/tests/unit/switchedOff/asked.ts:36: found's line: file's, before it, stays
+  packages/limits/tests/unit/switchedOff/asked.ts:69: judged's list: its default, listOf(), isn't a literal
+  packages/limits/tests/unit/switchedOff/asked.ts:70: judged's held: its default, [SRC, TEST], isn't a literal
+  packages/limits/tests/unit/switchedOff/asked.ts:71: judged's read: its default, held, isn't a literal
+  packages/limits/tests/unit/switchedOff/command.test.ts:35: configsOf's asked: its default, Array.of<Asked>(), isn't a literal
+  packages/limits/tests/unit/switchedOff/command.test.ts:43: run's configs: its default, CONFIGS, isn't a literal
+  packages/limits/tests/unit/switchedOff/config.test.ts:12: asked's text: its default, JSON.stringify(config, null, 1), isn't a literal
+  packages/lint/tests/unit/codeSmells/command.test.ts:24: repoWith's output: its default, ONE_LET, isn't a literal
+  packages/lint/tests/unit/codeSmells/command.test.ts:25: repoWith's git: output's, before it, stays
+  packages/lint/tests/unit/convention/conventionWorkspaces.ts:37: packageAt's tsconfig: its default, KEPT, isn't a literal
+  packages/lint/tests/unit/convention/conventionWorkspaces.ts:126: conventionsOver's runner: it's used as a value at packages/lint/tests/unit/convention/conventionTsconfig.test.ts:16
+  packages/lint/tests/unit/convention/taskRunners.test.ts:48: a function with no name's is: it has no name its calls are found by
+  packages/lint/tests/unit/counts/keepCommand.test.ts:39: kept's checkers: its default, NAKED, isn't a literal
+  packages/lint/tests/unit/repo/docLinks.test.ts:32: run's files: its default, DOCS, isn't a literal
+  packages/lint/tests/unit/repo/docLinks.test.ts:32: run's argv: files's, before it, stays
+  packages/shared-dalbo-folder/tests/helpers/cases/acting.ts:40: acting's looksEveryMs: a call may give it undefined and mean its default: take undefined out of its type first
+  packages/shared-dalbo-folder/tests/helpers/cases/acting.ts:41: acting's cores: a call may give it undefined and mean its default: take undefined out of its type first
+  packages/shared-dalbo-folder/tests/helpers/cases/processes.ts:22: asks's more: it's used as a value at packages/shared-dalbo-folder/tests/unit/cases/progress.test.ts:20
+  packages/shared-dalbo-folder/tests/helpers/cases/recordBySql.ts:36: byHand's enableForeignKeyConstraints: it's used as a value at packages/shared-dalbo-folder/tests/helpers/reset/broken.ts:27
+  packages/shared-dalbo-folder/tests/helpers/inMemory/machine.ts:42: machineInMemory's settings: its default, ALL_FOR_ONE, isn't a literal
+  packages/shared-dalbo-folder/tests/unit/cases/decision.test.ts:7: on's inAll: it's used as a value at packages/shared-dalbo-folder/tests/unit/cases/decision.test.ts:17
+  packages/shared-dalbo-folder/tests/unit/cases/progress.test.ts:20: started's more: a call may give it undefined and mean its default: take undefined out of its type first
+  packages/vitest-preset/tests/unit/daily/asked.ts:43: changed's files: its default, OURS, isn't a literal
+  packages/vitest-preset/tests/unit/daily/asked.ts:59: scripted's files: its default, OURS, isn't a literal
+  packages/vitest-preset/tests/unit/daily/asked.ts:73: problemsIn's rows: its default, CHECK_ROWS, isn't a literal
+  packages/vitest-preset/tests/unit/daily/asked.ts:77: saidOf's rows: it's used as a value at packages/vitest-preset/tests/unit/daily/checkRows.test.ts:116
+  packages/vitest-preset/tests/unit/daily/devCheckFiles.test.ts:31: runs's shared: its default, SHARED, isn't a literal
+  packages/vitest-preset/tests/unit/pool/progressTold.test.ts:31: ranWith's hookTimeout: its default, PROGRAM_LIMIT_MS, isn't a literal
+  packages/vitest-preset/tests/unit/quick/quickRule.test.ts:53: wrongUnder's dalbos: its default, DALBOS, isn't a literal
+  packages/vitest-preset/tests/unit/writtenOff/planted.ts:29: runOver's { words = [], run = "check" }: it's taken apart where it's given: write what's missing at its calls
+  packages/dalbo/tests/helpers/git/startGit/bothWays.ts:58: world's more: it's used as a value at packages/dalbo/tests/helpers/git/startGit/bothWays.ts:76
+  packages/dalbo/tests/helpers/git/startGit/bothWays.ts:99: goneFrom's folder: its default, FOLDER, isn't a literal
+  packages/dalbo/tests/helpers/git/startGit/bothWays.ts:106: byIn's given: it's used as a value at packages/dalbo/tests/helpers/git/startGit/bothWays.ts:91
+  packages/dalbo/tests/helpers/git/startGit/bothWays.ts:107: byIn's { folder = FOLDER, install = INSTALL }: it's used as a value at packages/dalbo/tests/helpers/git/startGit/bothWays.ts:91
+  packages/dalbo/tests/helpers/git/startGit/bothWays.ts:117: purposeIn's folder: its default, FOLDER, isn't a literal
+  packages/dalbo/tests/helpers/git/startGit/bothWays.ts:117: purposeIn's args: its default, WRITE, isn't a literal
+  packages/dalbo/tests/helpers/git/startGit/bothWays.ts:140: run's cwd: its default, FOLDER, isn't a literal
+  packages/dalbo/tests/helpers/git/startGit/bothWays.ts:157: byHand's given: its default, START, isn't a literal
+  packages/dalbo/tests/helpers/git/startGit/bothWays.ts:157: byHand's onto: its default, BRANCH_MAIN, isn't a literal
+  packages/dalbo/tests/helpers/git/startGit/startGit.ts:66: run's input: it's used as a value at packages/dalbo/tests/helpers/git/startGit/startGit.ts:78
+  packages/dalbo/tests/helpers/git/starts/compared.ts:77: standing's asked: it's used as a value at packages/dalbo/tests/integration/steps/records/starts/startWorld.ts:13
+  packages/dalbo/tests/helpers/git/starts/situations.ts:50: committedOn's text: its default, THEIRS, isn't a literal
+  packages/dalbo/tests/helpers/git/starts/starting.ts:14: filled's at: its default, folder, isn't a literal
+  packages/dalbo/tests/helpers/git/starts/starting.ts:50: byHand's { at = repo.folder, leaving = null }: it's taken apart where it's given: write what's missing at its calls
+  packages/dalbo/tests/helpers/git/starts/starting.ts:70: byIn's at: its default, repo.folder, isn't a literal
+  packages/dalbo/tests/helpers/locks/pending/pendingWorld.ts:252: a function with no name's begun: it has no name its calls are found by
+  packages/dalbo/tests/integration/steps/storeHeld/makingSteps.ts:172: sent's vars: a call may give it undefined and mean its default: take undefined out of its type first
+  packages/dalbo/tests/integration/steps/tags/keptRepo.ts:70: a function with no name's log: it has no name its calls are found by
+  packages/dalbo/tests/integration/steps/tags/smallRun.ts:109: a function with no name's args: it has no name its calls are found by
+  packages/dalbo/tests/integration/steps/tags/smallRun.ts:109: a function with no name's run: it has no name its calls are found by
+  packages/dalbo/tests/integration/steps/tags/testsKeptCommand.test.ts:38: afterFirst's log: its default, landingLogged(SECOND, "slice-002 takes one out", ONE), isn't a literal
+  packages/dalbo/tests/unit/cli/views/asked.ts:61: askedOf's given: it's used as a value at packages/dalbo/tests/unit/cli/views/printed.test.ts:24
+  packages/dalbo/tests/unit/secrets/scan/committed.test.ts:18: portsOf's target: its default, read("x"), isn't a literal
+  packages/dalbo/tests/unit/secrets/scan/fakeScan.ts:29: fakeScan's listed: its default, Object.keys(files), isn't a literal
+  packages/lint/tests/unit/codeSmells/lintRatchet/command.test.ts:33: listOf's daily: it's used as a value at packages/lint/tests/unit/codeSmells/lintRatchet/command.test.ts:40
+  packages/vitest-preset/tests/unit/daily/testsKept/record.test.ts:36: listed's root: its default, ROOT, isn't a literal
+  packages/vitest-preset/tests/unit/tags/read/inTypeScript.test.ts:14: found's notRead: a call may give it undefined and mean its default: take undefined out of its type first
+  packages/dalbo/tests/unit/cli/views/asks/asksText.ts:23: askOf's body: its default, BODY, isn't a literal

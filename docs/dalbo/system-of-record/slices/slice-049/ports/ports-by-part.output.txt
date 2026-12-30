@@ -1,0 +1,79 @@
+many processes                   dalbo/src/adapters/ports.ts                          runs 5, slices 1
+many processes.run               dalbo/src/adapters/ports.ts                          slices 3, runs 2
+one  processes.runAsTyped        dalbo/src/adapters/ports.ts                          runs 1
+one  processes.pid               dalbo/src/adapters/ports.ts                          runs 2
+one  processes.running           dalbo/src/adapters/ports.ts                          runs 2
+many files                       dalbo/src/adapters/ports.ts                          stores' care 7, runs 6, slices 5, ground 4, messages 3
+many code                        dalbo/src/adapters/ports.ts                          slices 10, ground 4, runs 3, stores' care 2, workspace 1
+one  code.repoIdentity           dalbo/src/adapters/ports.ts                          ground 3
+one  code.repoRoot               dalbo/src/adapters/ports.ts                          stores' care 1
+one  code.head                   dalbo/src/adapters/ports.ts                          runs 2
+one  code.whereWorkStarts        dalbo/src/adapters/ports.ts                          slices 5
+one  code.sliceStart             dalbo/src/adapters/ports.ts                          slices 2
+one  code.holds                  dalbo/src/adapters/ports.ts                          slices 1
+one  code.hashOf                 dalbo/src/adapters/ports.ts                          slices 3
+one  code.startSlice             dalbo/src/adapters/ports.ts                          slices 4
+one  code.startLooks             dalbo/src/adapters/ports.ts                          slices 1
+none code.branchesAt             dalbo/src/adapters/ports.ts                          
+one  code.hasUncommitted         dalbo/src/adapters/ports.ts                          runs 1
+one  code.landed                 dalbo/src/adapters/ports.ts                          stores' care 1
+many code.running                dalbo/src/adapters/ports.ts                          ground 1, stores' care 1, workspace 1
+one  code.filesAt                dalbo/src/adapters/ports.ts                          slices 2
+many facts                       dalbo/src/adapters/ports.ts                          stores' care 24, ground 3, workspace 1, messages 1
+many facts.configAt              dalbo/src/adapters/folderPorts.ts                    workspace 1, stores' care 1
+many facts.open                  dalbo/src/adapters/folderPorts.ts                    stores' care 3, ground 1
+none facts.openSqlite            dalbo/src/adapters/folderPorts.ts                    
+many facts.openJson              dalbo/src/adapters/folderPorts.ts                    ground 2, stores' care 1
+none facts.openEvolu             dalbo/src/adapters/folderPorts.ts                    
+one  facts.everyRow              dalbo/src/adapters/folderPorts.ts                    stores' care 1
+one  facts.serveRelay            dalbo/src/adapters/folderPorts.ts                    ground 1
+one  facts.known                 dalbo/src/adapters/folderPorts.ts                    stores' care 14
+one  facts.look                  dalbo/src/adapters/folderPorts.ts                    stores' care 5
+one  facts.sqliteList            dalbo/src/adapters/folderPorts.ts                    stores' care 2
+many facts.configOf              dalbo/src/adapters/folderPorts.ts                    workspace 1, stores' care 1, messages 1
+one  facts.holdingLock           dalbo/src/adapters/folderPorts.ts                    stores' care 4
+one  facts.make                  dalbo/src/adapters/folderPorts.ts                    stores' care 2
+one  facts.fillSqlite            dalbo/src/adapters/folderPorts.ts                    stores' care 1
+one  facts.makeJson              dalbo/src/adapters/folderPorts.ts                    stores' care 2
+one  facts.importing             dalbo/src/adapters/folderPorts.ts                    stores' care 2
+one  facts.writeConfig           dalbo/src/adapters/folderPorts.ts                    stores' care 6
+one  facts.backUp                dalbo/src/adapters/folderPorts.ts                    stores' care 1
+one  facts.backups               dalbo/src/adapters/folderPorts.ts                    stores' care 2
+one  facts.bringUp               dalbo/src/adapters/folderPorts.ts                    stores' care 1
+one  facts.stoppedBackup         dalbo/src/adapters/folderPorts.ts                    stores' care 1
+one  facts.rewriteFiles          dalbo/src/adapters/folderPorts.ts                    stores' care 2
+one  facts.jsonIn                dalbo/src/adapters/folderPorts.ts                    stores' care 1
+one  facts.readOld               dalbo/src/adapters/folderPorts.ts                    stores' care 2
+one  facts.rebuilding            dalbo/src/adapters/folderPorts.ts                    stores' care 4
+many now                         dalbo/src/adapters/ports.ts                          stores' care 5, runs 4, ground 3, messages 3, slices 2
+many env                         dalbo/src/adapters/ports.ts                          ground 5, runs 5, stores' care 4, messages 2, workspace 1
+many env.home                    dalbo/src/adapters/ports.ts                          ground 3, stores' care 2
+many env.dalboFolder             dalbo/src/adapters/ports.ts                          ground 1, stores' care 1, workspace 1
+one  env.storeDir                dalbo/src/adapters/ports.ts                          ground 3
+many env.testStoreDir            dalbo/src/adapters/ports.ts                          ground 4, runs 1
+none env.testNow                 dalbo/src/adapters/ports.ts                          
+one  env.node                    dalbo/src/adapters/ports.ts                          ground 1
+one  env.author                  dalbo/src/adapters/ports.ts                          stores' care 1
+one  env.store                   dalbo/src/adapters/ports.ts                          stores' care 2
+one  env.machine                 dalbo/src/adapters/ports.ts                          ground 1
+one  env.clanker                 dalbo/src/adapters/ports.ts                          messages 1
+many print                       dalbo/src/adapters/ports.ts                          messages 10, runs 4, slices 3, ground: a command line's words 2, ground 1, stores' care 1, workspace 1
+many printError                  dalbo/src/adapters/ports.ts                          ground 4, runs 2, ground: a command line's words 1
+one  paint                       dalbo/src/adapters/ports.ts                          ground: a command line's words 1
+none terminalAcross              dalbo/src/adapters/ports.ts                          
+many say                         dalbo/src/adapters/ports.ts                          ground: a command line's words 2, slices 1
+many sayError                    dalbo/src/adapters/ports.ts                          ground: a command line's words 1, ground 1
+none timings                     dalbo/src/adapters/ports.ts                          
+one  ask                         dalbo/src/adapters/ports.ts                          stores' care 1
+many recording                   dalbo/src/adapters/ports.ts                          runs 3, ground 2, messages 2, ground: a command line's words 1, workspace 1
+many inRun                       dalbo/src/adapters/ports.ts                          ground 1, ground: a command line's words 1, runs 1
+one  lockTimes                   dalbo/src/recording/usage/lockTimings.contract.ts    ground 1
+one  asCommand                   dalbo/src/recording/usage/lockTimings.contract.ts    ground 1
+one  checks                      dalbo/src/commands/check/checkPorts.ts               runs 3
+one  checksNow                   dalbo/src/pages/views/checks/checks.contract.ts      runs 1
+one  checkpoints                 dalbo/src/commits/checkpoint.contract.ts             stores' care 1
+one  merges                      dalbo/src/commits/triedMerges.ts                     slices 1
+one  trouble                     dalbo/src/recording/trouble/watch/troublePorts.ts    ground 1
+one  troubleReports              dalbo/src/recording/trouble/watch/troublePorts.ts    runs 1
+one  storeFault                  dalbo/src/recording/trouble/watch/troublePorts.ts    ground 2
+one part: 51 | more: 21 | none but the program: 6

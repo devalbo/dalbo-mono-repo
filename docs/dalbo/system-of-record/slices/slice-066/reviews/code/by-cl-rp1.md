@@ -48,3 +48,21 @@ Each title of the nine files is in the new ones, or in one that holds more; I re
 5. **English:** `LC_ALL=C` reaches git, over a computer set to German. This computer's git has no translations, so that shows the setting and not the words.
 
 **The parent by `<commit>^`** is right as I read it: a root is git's own failure, and the case for it says so in git's words. My trial of a root failed in its own setting up, so I haven't seen it on a real repo; step 4's suite is the place for it.
+
+## Step 4, read at `61e0d109d342ebb67dda8c59b47249875f268142`, 2026-12-29 (UTC) (cl-vk7 msg 945)
+
+**Signed off. Nothing to mend.** I read all the source that changed since the merge at `8ab0458c`, the 34 scenarios, and the steps that make their repos and ask every question; the rest of the steps I looked over.
+
+**The new questions, asked of real throwaway repos no scenario has:** [tried-3-by-cl-rp1.ts.txt](tried-3-by-cl-rp1.ts.txt). Each was right.
+
+- **`changedSince`:** names with a tab, a quote, a backslash, a line end, a bell, a space at either end, and ` b/` in them; a line in a file that reads as a heading of a patch does; Windows' line ends; a file made runnable, and one that's now a link; a file only written again; from inside a folder; in a stopped merge; and the same answer under eleven of a person's settings of `diff`.
+- **`inConflict`,** from inside a folder of a second worktree: moved by us, moved by them, moved by both to two names, taken away by one, added by both, and a link. The first two are given by each side's name, and the rest have no text to merge.
+- **`mergedByLine`:** 300 conflicts are conflicts, past git's 127. A last line with no end stays so.
+- **`everHeld`:** the first commit's words, words that begin with a dash, and with `log.showRoot` off and `log.follow` on.
+- **A branch whose commit is gone:** its name still gives the commit, and `has`, `beenAt`, `branchHas`, `sliceStart` and a tried merge each fail in git's words. A branch's own file with rubbish in it is a failure too, and a branch that isn't there is still null.
+
+**Can each scenario fail?** I planted 17 faults of my own, in a throwaway copy, with only the suite to catch them, the right code passing first. **13 were caught. The other four the unit tests catch:** `--full-history` left out, which changes nothing beside `--diff-merges=separate` on this git; a failed look for new files, where git's diff fails with it; two sides' names changed about in the marks, which VCS-27 leaves out by its words; and `add` given a file's name as a pattern.
+
+**Kept to its own repos:** with the filter of `GIT_…` taken out, both tests of `ownPlace.test.ts` fail.
+
+I ran none of cl-vk7's checks again.

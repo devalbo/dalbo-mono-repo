@@ -1,0 +1,22 @@
+import { projectAt } from "/Users/ajb/Projects/devalbo.com/dalbo-mono-repo/packages/codemods/src/workspace/project.ts";
+const root = "/Users/ajb/Projects/devalbo.com/dalbo-mono-repo";
+let t = performance.now();
+const project = projectAt(root as never);
+const errs = () => project.getSourceFiles().filter((f) => !f.isFromExternalLibrary() && f.getFullText() !== before.get(f.getFilePath()));
+const before = new Map(project.getSourceFiles().map((f) => [f.getFilePath(), f.getFullText()]));
+console.log("read", before.size, Math.round(performance.now() - t));
+const at = (p: string) => project.getSourceFileOrThrow(`${root}/${p}`);
+const word = (w: string) => { let n = 0; for (const f of project.getSourceFiles()) n += (f.getFullText().match(new RegExp(`\\b${w}\\b`, "gu")) ?? []).length; return n; };
+const tryIt = (name: string, to: string, node: { rename: (n: string, o: object) => unknown }) => {
+  t = performance.now(); const was = word(name);
+  node.rename(to, { usePrefixAndSuffixText: false });
+  const changed = errs();
+  console.log(name, "written", was, "renamed", word(to), "left", word(name), "files", changed.length, "packages", new Set(changed.map((f) => f.getFilePath().split("/packages/")[1]?.split("/")[0])).size, Math.round(performance.now() - t));
+  for (const f of project.getSourceFiles()) for (const [i, l] of f.getFullText().split("\n").entries()) if (new RegExp(`\\b${name}\\b`, "u").test(l) && shown++ < 9) console.log("   left:", f.getFilePath().split("/packages/")[1], i + 1, l.trim().slice(0, 110));
+  shown = 0;
+};
+let shown = 0;
+const c = at("packages/store-interface/src/storeKeeping.contract.ts");
+tryIt("rowsAsWritten", "rowsAsWrittenRenamed", c.getInterfaceOrThrow("StoreKeeping").getPropertyOrThrow("rowsAsWritten") as never);
+const spec = (p: string) => { const f = at(p); let all = 0, found = 0; for (const d of f.getImportDeclarations()) { const s = d.getModuleSpecifierValue(); if (!s.startsWith("#")) continue; all++; if (d.getModuleSpecifierSourceFile() !== undefined) found++; } console.log(p, "#names", all, "found", found); };
+spec("packages/dalbo/src/sliks/tx.ts");

@@ -1,0 +1,101 @@
+# By cl-rv1, over groupings.py.txt. Run: python3 -I moves-tried.py.txt <commit>. What each part loads when it runs, as it is and with some files moved.
+import subprocess, re, collections, posixpath, sys
+REPO = "/Users/ajb/Projects/devalbo.com/dalbo-mono-repo"; C = sys.argv[1]; S = "packages/dalbo/src/"
+def g(*a, i=None): return subprocess.run(["git", "-C", REPO, *a], input=i, capture_output=True, check=True).stdout
+files = [f for f in g("ls-tree", "-r", "--name-only", C, S).decode().split() if f.endswith(".ts")]
+raw = g("cat-file", "--batch", i="".join(f"{C}:{f}\n" for f in files).encode()); txt = {}; pos = 0
+for f in files:
+    nl = raw.index(b"\n", pos); size = int(raw[pos:nl].split()[-1]); txt[f[len(S):]] = raw[nl+1:nl+1+size].decode(); pos = nl + size + 2
+E = {}  # (from, to) -> True if the running code needs it, False if only types do
+for f, t in txt.items():
+    for m in re.finditer(r'(?:^|\n)(import|export)\s+(type\s+)?([^;]*?)from\s+"(#src/|\.\.?/)([^"]+)"', t):
+        to = m[5] if m[4] == "#src/" else posixpath.normpath(posixpath.join(posixpath.dirname(f), m[4] + m[5]))
+        if to not in txt: continue
+        names = [n.strip() for n in m[3].strip().strip("{}").split(",") if n.strip()]
+        runs = not m[2] and not (m[3].strip().startswith("{") and names and all(n.startswith("type ") for n in names))
+        E[f, to] = E.get((f, to), False) or runs
+def first(rules, f):
+    for part, pat in rules:
+        if re.match(pat, f): return part
+    return "UNPLACED"
+EDGE = r"(cli/|catalog|.*Cli\.ts$|program)"
+A = [("program", r"cli/|catalog/"), ("messages", r"sliks/|poll/|pages/(templates/)?(sliks|slikShapes)\.ts|pages/views/(asks|clankers)/"),
+     ("slices", r"commands/(slice|starting/|planFile)|commits/|facts/landing/|adapters/git/|pages/(templates/)?slices\.ts|pages/views/"),
+     ("checks", r"commands/check/|pages/views/checks/|adapters/node/kept/check"),
+     ("stores' care", r"commands/(store/|copying/|storeChoice)|facts/|adapters/parity|adapters/node/storeTakers"),
+     ("workspace", r"workspace/|secrets/"), ("ground", r"commands/|recording/|adapters/|pages/")]
+B = [("top", r"cli/|catalog/|.*Cli\.ts$|.*([wW]ords|Printed|Drawn|Shown|Said)\.ts$|commands/check/listing/howSaid"),
+     ("outside", r"adapters/"), ("pages", r"pages/"),
+     ("work", r"commands/(?!signed/|store|result|signing|factRows|repoRoot|nodeVersion|copying)|commits/|sliks/(?!queries|reads)|poll/|secrets/|workspace/shipped"),
+     ("reads", r"sliks/(queries|reads)/|facts/landing/"), ("ground", r"facts/|commands/|recording/|workspace/")]
+L = [("program", r"cli/|catalog/"),
+     ("looks", r"sliks/(queries|reads)/|poll/|pages/views/|facts/landing/|commands/check/(listing/|runsListed|toldApart|lessThan)|recording/usage/(usage|table|troubleUsage|commandTimes\.ts|locksUsage)|commands/(sliceView|slicesListed)"),
+     ("acts", r"sliks/|commands/(slice|starting/|planFile|check/|cmd/)|commits/|secrets/"),
+     ("stores' care", r"commands/(store/|copying/|storeChoice)|facts/|adapters/parity|adapters/node/storeTakers"),
+     ("ground", r"commands/|recording/|adapters/|pages/|workspace/")]
+WANT = {  # what each slice changes in dalbo, by a file already there beside it: cl-albo1's reading of its plan or idea
+ "042a monitor": "poll/poll.ts workspace/sections/every.ts", "042d questions page": "pages/views/asks/asksRead.ts",
+ "071 a queue": "poll/poll.ts sliks/queries/lookups.ts facts/landing/landingsOf.ts commands/slicesListed.ts",
+ "003b/c hand-offs, merges": "commits/triedMerges.ts commands/sliceSet.ts commands/check/runsListed.contract.ts sliks/tx.ts adapters/git/runSteps.ts",
+ "003e what a landing proves": "facts/landing/landing.ts commands/check/runsListed.contract.ts pages/views/viewCli.ts",
+ "072 ending a process": "adapters/node/processes.ts recording/trouble/reportLine.ts",
+ "067 numbers as facts": "recording/pending.ts pages/pagesMade.ts commands/check/running/recorded.ts commands/check/listing/runsRead.ts",
+ "035 whose turn": "sliks/tx.ts sliks/reads/boxes.ts pages/sliks.ts poll/poll.ts",
+ "062f stores together": "facts/devParityStore.ts facts/parity/writes.ts adapters/parity.ts",
+ "059a starts from anywhere": "adapters/git/startSteps.contract.ts commands/starting/startIn.ts"}
+def rings(nodes, edges):
+    out = collections.defaultdict(set)
+    for a, b in edges: out[a].add(b)
+    def reach(n):
+        seen = set(); todo = [n]
+        while todo:
+            for x in out[todo.pop()]:
+                if x not in seen: seen.add(x); todo.append(x)
+        return seen
+    r = {n: reach(n) for n in nodes}
+    return sorted({tuple(sorted(m for m in nodes if m in r[n] and n in r[m])) for n in nodes if n in r[n]}, key=len)
+
+# --- cl-rv1's: which of today's tests could stay in one part. A test's home is the part most of its own imports of the source are in.
+T = "packages/dalbo/tests/"
+tf = [f for f in g("ls-tree", "-r", "--name-only", C, T).decode().split() if f.endswith(".ts")]
+raw = g("cat-file", "--batch", i="".join(f"{C}:{f}\n" for f in tf).encode()); tt = {}; pos = 0
+for f in tf:
+    nl = raw.index(b"\n", pos); size = int(raw[pos:nl].split()[-1]); tt[f[len(T):]] = raw[nl+1:nl+1+size].decode(); pos = nl + size + 2
+def imports(f):
+    s, h = {}, {}
+    for m in re.finditer(r'(?:^|\n)(import|export)\s+(type\s+)?([^;]*?)from\s+"(#src/|#tests/|\.\.?/)([^"]+)"', tt[f]):
+        names = [n.strip() for n in m[3].strip().strip("{}").split(",") if n.strip()]
+        runs = not m[2] and not (m[3].strip().startswith("{") and names and all(n.startswith("type ") for n in names))
+        if m[4] == "#src/": s[m[5]] = s.get(m[5], False) or runs
+        else:
+            to = m[5] if m[4] == "#tests/" else posixpath.normpath(posixpath.join(posixpath.dirname(f), m[4] + m[5]))
+            if to in tt: h[to] = h.get(to, False) or runs
+    return s, h
+I = {f: imports(f) for f in tt}
+def helpers(f):
+    seen = set(); todo = [f]
+    while todo:
+        for x, r in I[todo.pop()][1].items():
+            if r and x not in seen: seen.add(x); todo.append(x)
+    return seen
+
+def look(title, move):
+    p = {f: move.get(f) or next((v for k, v in move.items() if k.endswith("/") and f.startswith(k)), None) or first(A, f) for f in txt}
+    out = collections.defaultdict(set)
+    for (a, b), r in E.items():
+        if r: out[a].add(b)
+    print("\n##", title)
+    for q in dict.fromkeys(x for x, _ in A):
+        seen = {f for f in p if p[f] == q}; own = len(seen); todo = list(seen)
+        while todo:
+            for x in out[todo.pop()]:
+                if x not in seen: seen.add(x); todo.append(x)
+        c = collections.Counter(p[f] for f in seen if p[f] != q); print(f"   {q} ({own}) loads", dict(c.most_common()))
+    up = sorted((a, b) for (a, b), r in E.items() if r and p[a] == "ground" and p[b] != "ground")
+    print("   ground's own imports up:", len(up)); [print("     ", a, "->", b) for a, b in up] if len(up) < 26 else None
+    m = collections.Counter((a, b) for (a, b), r in E.items() if r and p[a] == "messages" and p[b] not in ("messages", "ground"))
+    print("   messages' own imports up:", len(m)); [print("     ", a, "->", b) for a, b in sorted(m)]
+look("as it is", {})
+M = {f: "program" for f in ("adapters/node.ts", "adapters/facts.ts", "pages/renderCli.ts", "pages/kinds.ts")}
+M.update({"cli/words.ts": "ground", "cli/args.ts": "ground", "catalog/said.ts": "ground", "secrets/": "ground"})
+look("moved: what puts the parts together to the program; words, arguments, a command said and secrets to the ground", M)

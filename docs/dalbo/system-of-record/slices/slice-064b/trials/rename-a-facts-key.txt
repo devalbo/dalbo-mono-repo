@@ -1,0 +1,12 @@
+pnpm codemod rename --file packages/dalbo/src/commands/sliceStartChecks.ts --name HeldStart.planDraftedIn --to draftedFrom --with-schema-keys --write
+changed 5 places in 2 files
+  packages/facts/src/kinds/slices.ts: 1
+  packages/dalbo/src/commands/sliceStartChecks.ts: 4
+keys of a schema: what's written has the new name from here on, and what was kept under the old one isn't read:
+  packages/facts/src/kinds/slices.ts:50
+left as they are, in words:
+  docs/guide/commands.md:520: in its text
+  docs/guide/data/slices.md:46: in its text
+  packages/dalbo/schemas/facts/sliceStartedOnBranch.schema.json:42: in its text
+  packages/dalbo/schemas/facts/sliceStartedOnBranch.schema.json:57: in its text
+  packages/dalbo/tests/unit/pages/store/golden/slice-001.md:16: in its text

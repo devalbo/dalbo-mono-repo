@@ -45,6 +45,7 @@ before today.
 | slice-044                | `main`, `09ad20c5`                   | 2026-12-25 02:37  | 44.04          | 111.08    | 941.40    | 81.07       | 15 m 47 s | 56 of 56        |
 | slice-023h               | `main`, `4e351943`                   | 2026-12-27 01:58  | 73.8           | 109.3     | 1,010.8   | 155.9       | 17 m 5 s  | 60 of 60        |
 | slices 046f1, 062b, 062c | `main`, `a3ebef87`                   | 2026-12-29 05:24  | 87.1           | 68.0      | 1,962.6   | 232.6       | 36 m 45 s | 24 of 68        |
+| slices 062d and 041      | `main`, `fb5da3f1`                   | 2026-12-29 21:23  | 182            | 58        | 1,914     | 216         | 35 m 24 s | not kept        |
 
 The slices for 9 to 12 are from their `landing.md` files, which name each candidate; the times are the logs' own.
 **Where the two differ, a log may be a later run's:** `landing.md` has 11 taking 2 m 35 s, where its log is a cached

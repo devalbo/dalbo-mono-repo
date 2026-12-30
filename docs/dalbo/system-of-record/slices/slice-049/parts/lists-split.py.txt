@@ -1,0 +1,32 @@
+# python3 -I lists-split.py.txt <commit> <since> <scratch folder>: of the merges where an approved list clashed, whether both sides changed the same row, or rows of the same package.
+import subprocess, os, sys, json, collections
+src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "clashes.py.txt")).read().split("done = [g")[0]; exec(src)
+def show(c, f):
+    r = subprocess.run(["git", "-C", REPO, "show", f"{c}:{f}"], capture_output=True, text=True)
+    try: return json.loads(r.stdout) if r.returncode == 0 else None
+    except ValueError: return None
+def rows(j):
+    rs = j.get("rows") if isinstance(j, dict) else j
+    if isinstance(j, dict) and rs is None:  # the form before slice-047d: a map, or the first map or list in it
+        inner = [v for v in j.values() if isinstance(v, (dict, list)) and v]
+        rs = j if all(isinstance(v, int) for v in j.values()) else inner[-1] if inner else None
+    if isinstance(rs, dict): rs = [{"file": k, "most": v} for k, v in rs.items()]
+    if not isinstance(rs, list): return None
+    return {json.dumps({k: v for k, v in r.items() if k not in ("most", "approvedBy", "count", "counts", "approved", "sha256")}, sort_keys=True): json.dumps(r, sort_keys=True) for r in rs if isinstance(r, dict)}
+def package(key):
+    import re
+    m = re.search(r'packages/([\w-]+)|"package": "([^"]+)"', key); return (m[1] or m[2]) if m else key
+for F in ("code-smells", "lint-counts", "naked-types"):
+    f = F + ".approved.json"; c = collections.Counter(); alone = collections.Counter()
+    for m, g in zip(merges, got):
+        if not isinstance(g, list) or f not in g: continue
+        base = subprocess.run(["git", "-C", REPO, "merge-base", m[1], m[2]], capture_output=True, text=True).stdout.split()[0]
+        three = [show(x, f) for x in (base, m[1], m[2])]; r = [rows(x) if x is not None else None for x in three]
+        if None in r: c["not compared: a form changed, or no list before"] += 1; continue
+        ch = [{k for k in set(r[0]) | set(s) if r[0].get(k) != s.get(k)} for s in r[1:]]
+        if not ch[0] or not ch[1]: c["one side changed no row: what's beside the rows"] += 1
+        elif ch[0] & ch[1]: c["the same row, both sides"] += 1
+        elif {package(k) for k in ch[0]} & {package(k) for k in ch[1]}: c["other rows of the same package"] += 1
+        else: c["other packages: a list each would have joined by itself"] += 1
+        if ch[0] and ch[1]: alone["no row in common" if not ch[0] & ch[1] else "a row in common"] += len(g) == 1
+    print(F, sum(c.values()), dict(c.most_common()), "| the only file that clashed:", dict(alone))

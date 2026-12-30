@@ -124,7 +124,7 @@ checkout's path; once dalbo ships it (item 188), its copy in `node_modules/dalbo
     - **Version control.** Not "if it's git, take twelve letters of the first commit", but "which repo is this?", and each system answers in its own way.
     - **Fine as it is:** a message like "couldn't write to SQLite: the disk is full". It names the store for a person to read, and nothing is decided by it.
 
-    _Here:_ slices 062d, 062e and 066. The code that makes, upgrades and copies stores may ask which it has until slice-062f.
+    _Here:_ slices 062d, 062e and 066. The code that makes, upgrades and copies stores may ask which it has until slice-062h.
 
 And from [principles.md](principles.md#two-way-doors): **prefer two-way doors.** A choice that can be walked back
 costs little when it's wrong; one that can't is asked first.

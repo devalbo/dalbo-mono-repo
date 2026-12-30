@@ -1,0 +1,8 @@
+killed -9
+typed again, after 6 s: still going
+its cpu time: 0:00.45
+another's write: 2 dalbo: STORE_LOCKED: another dalbo has been using the store at /private/tmp/claude-501/s/944564419176/scratchpad/t062g/k-tp4xhvfa/store for more than 3 s
+  who had it: a dalbo run by nobody named, its `sliks tx`, for all of it
+  run this again once it's done
+another's read: 0 dalbo: no slices
+what it had said: ''

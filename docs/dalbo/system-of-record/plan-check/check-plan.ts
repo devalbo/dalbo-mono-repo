@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -19,8 +19,15 @@ if (given.length === 0) {
   console.error("plan-check: name a plan, from the main checkout");
   process.exit(2);
 }
-const { planTextSchema, readPlan } = await import(
-  pathToFileURL(join(main, "packages/dalbo/src/commands/planFile.ts")).href
+/** slice-056 moves dalbo's reader of plans into a folder of its own: it's found there, or, on a commit before that, where it was. */
+const commands = join(main, "packages/dalbo/src/commands");
+const before = join(commands, "planFile.ts");
+const loaded = (file = "") => import(pathToFileURL(file).href);
+const { planTextSchema } = await loaded(
+  existsSync(before) ? before : join(commands, "planning/planText.ts"),
+);
+const { readPlan } = await loaded(
+  existsSync(before) ? before : join(commands, "planning/planFile.ts"),
 );
 const template = planTextSchema.parse(
   readFileSync(join(main, "docs/dalbo/plans/TEMPLATE.md"), "utf8"),

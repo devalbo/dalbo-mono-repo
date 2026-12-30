@@ -1,6 +1,7 @@
 const ROW = { type: "sliceAdded", id: "14a-evJl0Kz9OiZcZLOoZg", author: "cl-b" };
 const NOBODYS = { ...ROW, author: null };
-const LEFT = { row: ROW, missingFrom: "evolu", why: "its-authors-to-copy" };
+const FACT = { sliceId: "slice-014" };
+const LEFT = { row: ROW, fact: FACT, missingFrom: "evolu", why: "its-authors-to-copy" };
 
 /** What each schema of the contract beside this takes and refuses. */
 export const EXAMPLES = {
@@ -12,10 +13,11 @@ export const EXAMPLES = {
     ],
   },
   copiedSchema: {
-    takes: [{ row: ROW, to: "sqlite" }],
+    takes: [{ row: ROW, fact: FACT, to: "sqlite" }],
     refuses: [
-      { row: NOBODYS, to: "sqlite" },
-      { row: ROW, to: "parity" },
+      { row: NOBODYS, fact: FACT, to: "sqlite" },
+      { row: ROW, to: "sqlite" },
+      { row: ROW, fact: FACT, to: "parity" },
     ],
   },
   leftSchema: {
@@ -28,7 +30,12 @@ export const EXAMPLES = {
   madeWholeSchema: {
     takes: [
       { is: "one" },
-      { is: "several", made: ["sqlite"], copied: [{ row: ROW, to: "sqlite" }], left: [LEFT] },
+      {
+        is: "several",
+        made: ["sqlite"],
+        copied: [{ row: ROW, fact: FACT, to: "sqlite" }],
+        left: [LEFT],
+      },
       { is: "several", made: [], copied: [], left: [] },
     ],
     refuses: [
@@ -37,4 +44,17 @@ export const EXAMPLES = {
     ],
   },
   cantTakeWhySchema: { takes: ["its-author-isnt-here", "too-big"], refuses: ["lost"] },
+  backupHoldsSchema: { takes: ["its-facts", "its-secrets"], refuses: ["evolu", "nothing-kept"] },
+  keptAtSchema: {
+    takes: [
+      { is: "in-the-folder", file: "dalbo-db.sqlite", beside: ["dalbo-db.sqlite-wal"] },
+      { is: "in-the-folder", file: "dalbo-db-evolu", beside: [] },
+      { is: "at-a-root", root: "/records/system-of-record" },
+    ],
+    refuses: [
+      { is: "in-the-folder", file: "../dalbo-db.sqlite", beside: [] },
+      { is: "in-the-folder", file: "dalbo-db.sqlite", beside: ["/tmp/dalbo-db.sqlite-wal"] },
+      { is: "at-a-root", root: "" },
+    ],
+  },
 };

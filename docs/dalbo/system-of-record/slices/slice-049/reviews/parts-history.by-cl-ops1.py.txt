@@ -1,0 +1,25 @@
+# For slices already built: which parts of dalbo each changed under the three groupings, and how many pairs would have been in different parts.
+import re,subprocess,itertools
+G='/Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-049/parts/groupings.py.txt'
+t=open(G).read(); ns={'re':re}
+exec(t[t.index('def first('):t.index('WANT = {')],ns)
+S='packages/dalbo/src/'
+def git(*a): return subprocess.run(['git',*a],capture_output=True,text=True,check=True).stdout
+W={'003a4':'d79968efb','046f1':'8f2c5f908','033d':'8b2065086','033d1':'ce8a228b1','033d2':'01782c93b','061':'6e409d124','045d':'824fe4083','062':'118c63b33','062a':'55d2d8ddc','062b':'00b3af7a2','062c':'1ea40ed47','070a':'6aed73c13','047d':'2c2da112b','031h6':'a1da3cbc9'}
+D={k:(v+'^1',v) for k,v in W.items()}
+m='fb5da3f1d'
+for k,b in (('062e','slice-062e-no-store-known'),('066','slice-066-version-control'),('056','slice-056-six-smells-none')): D[k]=(git('merge-base',m,b).strip(),b)
+F={}
+for k,(a,b) in D.items():
+    f=[x[len(S):] for x in git('diff','--no-renames','--name-only',a,b,'--',S).split()]
+    if f: F[k]=f
+    else: print(k,'changes no source of dalbo')
+for name,r in (('ONE',ns['A']),('TWO',ns['B']),('THREE',ns['L'])):
+    P={k:{ns['first'](r,x) for x in f}-{'program'} for k,f in F.items()}
+    pairs=list(itertools.combinations(P,2)); apart=[p for p in pairs if not P[p[0]]&P[p[1]]]
+    print(name,'parts changed',sum(map(len,P.values())),'over',len(P),'; pairs apart',len(apart),'of',len(pairs),'; without ground',len([p for p in pairs if not (P[p[0]]&P[p[1]])-{'ground'}]))
+    for k in P: print('  ',k,len(F[k]),sorted(P[k]))
+same=[(a,b) for a,b in itertools.combinations(F,2) if set(F[a])&set(F[b])]
+print('pairs with a file of source in common',len(same))
+import collections
+c=collections.Counter(x for f in F.values() for x in set(f)); print(c.most_common(12))

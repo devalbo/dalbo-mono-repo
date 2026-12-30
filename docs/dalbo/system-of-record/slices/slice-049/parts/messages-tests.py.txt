@@ -1,0 +1,24 @@
+import os,re
+R="/Users/ajb/Projects/devalbo.com/dalbo-mono-repo-062f/packages/dalbo/"
+def rd(p): return open(p).read()
+def res(frm,s):
+    if s.startswith("#"): p=R+s[1:]
+    elif s.startswith("."): p=os.path.normpath(os.path.join(os.path.dirname(frm),s))
+    else: return None
+    return p if os.path.exists(p) else None
+def reach(f,seen):
+    for s in re.findall(r'(?:from|import) "([^"]+)"',rd(f)):
+        p=res(f,s)
+        if p and p not in seen: seen.add(p); reach(p,seen)
+    return seen
+T=[os.path.join(d,f) for d,_,fs in os.walk(R+"tests/unit/sliks") for f in fs if f.endswith(".test.ts")]
+own=[];whole=[];n={}
+for t in sorted(T):
+    s=reach(t,set()); out=[p[len(R):] for p in s if not p.startswith(R+"src/sliks") and not p.startswith(R+"tests/unit/sliks")]
+    tests=len(re.findall(r"\bit(?:\.\w+)?\b\s*[(.`]",rd(t)))
+    cli=any(x in("tests/helpers/cli.ts","tests/helpers/fakeContext.ts") for x in out)
+    n[t]=(cli,len(out),tests)
+print("files",len(T),"tests",sum(v[2] for v in n.values()))
+print("reach dalbo's cli or its fake context",sum(v[0] for v in n.values()),"tests",sum(v[2] for v in n.values() if v[0]))
+for t,v in n.items():
+    if not v[0]: print("  not",t[len(R):],"others of dalbo's reached:",v[1],"tests",v[2])

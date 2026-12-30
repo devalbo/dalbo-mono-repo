@@ -1,0 +1,23 @@
+of 204 : 7 are in a type, with no body; 197 have a body
+in a type: src/cli/args.ts:223  src/commits/checkpoint.contract.ts:146  src/facts/storeHolding.contract.ts:53  src/recording/recorded.ts:21  src/commands/cmd/runBlock.ts:35  src/recording/usage/lockTimings.contract.ts:151  src/recording/trouble/watch/watching.ts:58
+left for a person: src/cli/args.ts:220 (by what it calls)
+   src/cli/commands.ts:213 (by what it calls)
+   src/cli/commands.ts:231 (by what it calls)
+   src/recording/run.ts:197 (SpreadAssignment)
+   src/commands/cmd/runBlock.ts:113 (...rest)
+   src/commands/cmd/runBlock.ts:133 (by what it calls)
+   src/commands/cmd/runBlock.ts:161 (by what it calls)
+   src/commands/starting/startCli.ts:94 (handed to Parameters<typeof printStart>)
+   src/commands/store/migrate.ts:94 (ShorthandPropertyAssignment)
+   src/commands/store/rebuilding.ts:180 (ShorthandPropertyAssignment)
+   src/commands/check/running/theChecks.ts:17 (handed to ProgramOutside)
+   src/recording/trouble/watch/watching.ts:56 (ShorthandPropertyAssignment, SpreadAssignment)
+uses none: src/sliks/reads/imported.ts:49  src/sliks/reads/imported.ts:56
+errors before: 0 after: 4
+  dalbo/src/pages/views/clankers/clankersCli.ts:34 Argument of type 'Pick<Context, "code" | "now" | "facts" | "files" | "env" | "print" | "printError" | "say" | "sayError" | "recording" | "storeFault">' is not assignable to parameter of type
+  dalbo/src/poll/poll.ts:101 Argument of type 'Pick<Context, "code" | "now" | "facts" | "files" | "env" | "recording" | "storeFault">' is not assignable to parameter of type 'Context' with 'exactOptionalPropertyTypes: t
+  dalbo/src/sliks/reads/imported.ts:51 Argument of type 'Pick<Context, never>' is not assignable to parameter of type 'Context'.
+  dalbo/src/sliks/tx.ts:218 Argument of type 'Pick<Context, "code" | "now" | "facts" | "files" | "env" | "recording" | "storeFault">' is not assignable to parameter of type 'Context' with 'exactOptionalPropertyTypes: t
+written: 185 | three or fewer: 121 | six or more: 40
+most: src/sliks/reads/changedCli.ts:64 11; src/pages/views/clankers/clankersCli.ts:25 11; src/commands/copying/factsCopy.ts:21 8; src/commands/starting/startIn.ts:181 8; src/commands/store/import.ts:246 8; src/recording/usage/usage.ts:196 8; src/commands/store/init/init.ts:161 8; src/commands/sliceAdd.ts:197 7
+node $P/needs-written.ts  28.82s user 1.46s system 102% cpu 29.523 total

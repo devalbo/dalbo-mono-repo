@@ -1,0 +1,67 @@
+// What each function that's handed the whole Context uses of it, itself or by what it hands it to. Reads alone; nothing is saved.
+import { createRequire } from "node:module";
+const root = "/Users/ajb/Projects/devalbo.com/dalbo-mono-repo";
+const { Project, Node } = createRequire(`${root}/packages/codemods/package.json`)("ts-morph");
+const project = new Project({ tsConfigFilePath: `${root}/packages/dalbo/tsconfig.json` });
+const own = project.getSourceFiles().filter((f: any) => f.getFilePath().includes("/packages/dalbo/src/"));
+const takers = new Map<any, { uses: Set<string>; to: Set<any>; whole: string[] }>();
+for (const f of own) f.forEachDescendant((n: any) => {
+  if (Node.isParameterDeclaration(n) && n.getTypeNode()?.getText() === "Context") takers.set(n, { uses: new Set(), to: new Set(), whole: [] });
+});
+const addPattern = (p: any, e: any) => {
+  for (const b of p.getElements()) {
+    if (b.getDotDotDotToken()) e.whole.push("...rest");
+    else e.uses.add((b.getPropertyNameNode() ?? b.getNameNode()).getText());
+  }
+};
+for (const [p, e] of takers) {
+  const name = p.getNameNode();
+  if (Node.isObjectBindingPattern(name)) { addPattern(name, e); continue; }
+  if (!Node.isIdentifier(name)) { e.whole.push("other pattern"); continue; }
+  for (const r of name.findReferencesAsNodes()) {
+    if (r === name) continue;
+    const up = r.getParent();
+    if (Node.isPropertyAccessExpression(up) && up.getExpression() === r) e.uses.add(up.getName());
+    else if (Node.isVariableDeclaration(up) && Node.isObjectBindingPattern(up.getNameNode())) addPattern(up.getNameNode(), e);
+    else if (Node.isCallExpression(up) && up.getArguments().includes(r)) {
+      const at = up.getArguments().indexOf(r);
+      const target = up.getProject().getTypeChecker().getResolvedSignature(up)?.getDeclaration()?.getParameters?.()[at];
+      if (target && takers.has(target)) e.to.add(target);
+      else {
+        const t = target?.getTypeNode()?.getText() ?? "?";
+        const names = [...t.matchAll(/"([a-zA-Z]+)"/g)].map((m: any) => m[1]);
+        if (/^Pick<Context/.test(t) && names.length > 0) names.forEach((k: string) => e.uses.add(k));
+        else e.whole.push(`handed to ${t.slice(0, 50)}`);
+      }
+    } else e.whole.push(up.getKindName());
+  }
+}
+const before = [...takers.values()].filter((e) => e.whole.length === 0).length;
+for (let changed = true; changed; ) {
+  changed = false;
+  for (const e of takers.values()) for (const t of e.to) {
+    const o = takers.get(t)!;
+    for (const u of o.uses) if (!e.uses.has(u)) { e.uses.add(u); changed = true; }
+    if (o.whole.length > 0 && e.whole.length === 0) { e.whole.push("by what it calls"); changed = true; }
+  }
+}
+
+// Written in memory alone, never saved: each worked-out one is given its own parts, and the whole is compiled.
+const errorsNow = () => project.getPreEmitDiagnostics().filter((d: any) => d.getCategory() === 1);
+const before0 = errorsNow().length;
+const inType = (p: any) => !["ArrowFunction", "FunctionDeclaration", "FunctionExpression", "MethodDeclaration"].includes(p.getParent().getKindName());
+const list = [...takers].map(([p, e]) => ({ p, e, type: inType(p), at: `${p.getSourceFile().getFilePath().split("/packages/dalbo/")[1]}:${p.getStartLineNumber()}` }));
+const shapes = list.filter((x) => x.type), bodies = list.filter((x) => !x.type);
+console.log("of", list.length, ":", shapes.length, "are in a type, with no body;", bodies.length, "have a body");
+console.log("in a type:", shapes.map((x) => x.at).join("  "));
+const go = bodies.filter((x) => x.e.whole.length === 0), rest = bodies.filter((x) => x.e.whole.length > 0);
+console.log("left for a person:", rest.map((x) => `${x.at} (${[...new Set(x.e.whole)].join(", ")})`).join("\n   "));
+const none = go.filter((x) => x.e.uses.size === 0);
+console.log("uses none:", none.map((x) => x.at).join("  "));
+for (const { p, e } of go) p.setType(e.uses.size === 0 ? "Pick<Context, never>" : `Pick<Context, ${[...e.uses].sort().map((u) => `"${u}"`).join(" | ")}>`);
+const errs = errorsNow();
+console.log("errors before:", before0, "after:", errs.length);
+for (const d of errs.slice(0, 25)) { const m = d.getMessageText(); console.log(`  ${d.getSourceFile()?.getFilePath().split("/packages/")[1]}:${d.getLineNumber()} ${(typeof m === "string" ? m : m.getMessageText()).slice(0, 190)}`); }
+const sizes = go.map((x) => x.e.uses.size).sort((a: number, b: number) => a - b);
+console.log("written:", go.length, "| three or fewer:", sizes.filter((n: number) => n <= 3).length, "| six or more:", sizes.filter((n: number) => n >= 6).length);
+console.log("most:", go.sort((a, b) => b.e.uses.size - a.e.uses.size).slice(0, 8).map((x) => `${x.at} ${x.e.uses.size}`).join("; "));

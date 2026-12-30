@@ -1,0 +1,105 @@
+vitest-preset: 4 of 13 workers for dalbo-mono-repo store-tests:integration
+
+ RUN  v5.1.2 /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/store-tests
+
+ ❯ |integration| tests/features/stores-together-on-disk.feature (37 tests | 2 failed) 219696ms
+   ❯ Feature: What stores kept together owe on the disk (37)
+     ✓ Scenario Outline: sqlite and evolu: What was written is there when the store is opened again (@slice:062d @test-id:STORE-34 @guarantee:store/kept-for-later) 603ms
+     ✓ Scenario Outline: sqlite and json: What was written is there when the store is opened again (@slice:062d @test-id:STORE-34 @guarantee:store/kept-for-later) 481ms
+     ✓ Scenario Outline: evolu and json: What was written is there when the store is opened again (@slice:062d @test-id:STORE-34 @guarantee:store/kept-for-later) 591ms
+     ✓ Scenario Outline: all three: What was written is there when the store is opened again (@slice:062d @test-id:STORE-34 @guarantee:store/kept-for-later) 611ms
+     ✓ Scenario Outline: sqlite and evolu: What one dalbo has written, another sees the next time it reads (@slice:062d @test-id:STORE-35 @guarantee:store/others-seen) 634ms
+     ✓ Scenario Outline: sqlite and json: What one dalbo has written, another sees the next time it reads (@slice:062d @test-id:STORE-35 @guarantee:store/others-seen) 571ms
+     ✓ Scenario Outline: evolu and json: What one dalbo has written, another sees the next time it reads (@slice:062d @test-id:STORE-35 @guarantee:store/others-seen) 756ms
+     ✓ Scenario Outline: all three: What one dalbo has written, another sees the next time it reads (@slice:062d @test-id:STORE-35 @guarantee:store/others-seen) 764ms
+     ✓ Scenario Outline: sqlite and evolu: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 35409ms
+     ✓ Scenario Outline: sqlite and json: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 42136ms
+     × Scenario Outline: evolu and json: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 60010ms
+     × Scenario Outline: all three: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 60006ms
+     ✓ Scenario Outline: sqlite and evolu, sqlite held: A dalbo that can't have the store waits, and then says so and has written nothing (@slice:062d @test-id:STORE-37 @guarantee:store/waits-then-says) 1299ms
+     ✓ Scenario Outline: sqlite and json, sqlite held: A dalbo that can't have the store waits, and then says so and has written nothing (@slice:062d @test-id:STORE-37 @guarantee:store/waits-then-says) 1235ms
+     ✓ Scenario Outline: sqlite and json, json held: A dalbo that can't have the store waits, and then says so and has written nothing (@slice:062d @test-id:STORE-37 @guarantee:store/waits-then-says) 1092ms
+     ✓ Scenario Outline: evolu and json, evolu held: A dalbo that can't have the store waits, and then says so and has written nothing (@slice:062d @test-id:STORE-37 @guarantee:store/waits-then-says) 1228ms
+     ✓ Scenario Outline: evolu and json, json held: A dalbo that can't have the store waits, and then says so and has written nothing (@slice:062d @test-id:STORE-37 @guarantee:store/waits-then-says) 1250ms
+     ✓ Scenario Outline: all three, sqlite held: A dalbo that can't have the store waits, and then says so and has written nothing (@slice:062d @test-id:STORE-37 @guarantee:store/waits-then-says) 1246ms
+     ✓ Scenario Outline: all three, evolu held: A dalbo that can't have the store waits, and then says so and has written nothing (@slice:062d @test-id:STORE-37 @guarantee:store/waits-then-says) 1241ms
+     ✓ Scenario Outline: all three, json held: A dalbo that can't have the store waits, and then says so and has written nothing (@slice:062d @test-id:STORE-37 @guarantee:store/waits-then-says) 1227ms
+     ✓ Scenario Outline: sqlite and evolu, sqlite broken: A store that can't be read or written says which store it is and why, and is unchanged (@slice:062d @test-id:STORE-38 @guarantee:store/trouble-names-the-store) 97ms
+     ✓ Scenario Outline: sqlite and evolu, evolu broken: A store that can't be read or written says which store it is and why, and is unchanged (@slice:062d @test-id:STORE-38 @guarantee:store/trouble-names-the-store) 102ms
+     ✓ Scenario Outline: sqlite and json, sqlite broken: A store that can't be read or written says which store it is and why, and is unchanged (@slice:062d @test-id:STORE-38 @guarantee:store/trouble-names-the-store) 75ms
+     ✓ Scenario Outline: sqlite and json, json broken: A store that can't be read or written says which store it is and why, and is unchanged (@slice:062d @test-id:STORE-38 @guarantee:store/trouble-names-the-store) 80ms
+     ✓ Scenario Outline: evolu and json, evolu broken: A store that can't be read or written says which store it is and why, and is unchanged (@slice:062d @test-id:STORE-38 @guarantee:store/trouble-names-the-store) 196ms
+     ✓ Scenario Outline: evolu and json, json broken: A store that can't be read or written says which store it is and why, and is unchanged (@slice:062d @test-id:STORE-38 @guarantee:store/trouble-names-the-store) 127ms
+     ✓ Scenario Outline: all three, sqlite broken: A store that can't be read or written says which store it is and why, and is unchanged (@slice:062d @test-id:STORE-38 @guarantee:store/trouble-names-the-store) 142ms
+     ✓ Scenario Outline: all three, evolu broken: A store that can't be read or written says which store it is and why, and is unchanged (@slice:062d @test-id:STORE-38 @guarantee:store/trouble-names-the-store) 141ms
+     ✓ Scenario Outline: all three, json broken: A store that can't be read or written says which store it is and why, and is unchanged (@slice:062d @test-id:STORE-38 @guarantee:store/trouble-names-the-store) 204ms
+     ✓ Scenario Outline: sqlite and evolu, killed: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, and where they differ, the next to read those facts is told which lacks it (@slice:062d @test-id:STORE-39 @guarantee:store/together-or-told) 713ms
+     ✓ Scenario Outline: sqlite and json, killed: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, and where they differ, the next to read those facts is told which lacks it (@slice:062d @test-id:STORE-39 @guarantee:store/together-or-told) 588ms
+     ✓ Scenario Outline: evolu and json, killed: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, and where they differ, the next to read those facts is told which lacks it (@slice:062d @test-id:STORE-39 @guarantee:store/together-or-told) 872ms
+     ✓ Scenario Outline: all three, killed early: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, and where they differ, the next to read those facts is told which lacks it (@slice:062d @test-id:STORE-39 @guarantee:store/together-or-told) 821ms
+     ✓ Scenario Outline: all three, killed late: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, and where they differ, the next to read those facts is told which lacks it (@slice:062d @test-id:STORE-39 @guarantee:store/together-or-told) 938ms
+     ✓ Scenario Outline: sqlite and evolu, failed: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, and where they differ, the next to read those facts is told which lacks it (@slice:062d @test-id:STORE-39 @guarantee:store/together-or-told) 599ms
+     ✓ Scenario Outline: sqlite and json, failed: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, and where they differ, the next to read those facts is told which lacks it (@slice:062d @test-id:STORE-39 @guarantee:store/together-or-told) 546ms
+     ✓ Scenario Outline: all three, failed: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, and where they differ, the next to read those facts is told which lacks it (@slice:062d @test-id:STORE-39 @guarantee:store/together-or-told) 804ms
+ ✓ |integration| tests/features/stores-on-disk.feature (39 tests) 234240ms
+   ✓ Feature: What every store on disk owes (39)
+     ✓ Scenario Outline: sqlite: A write is kept whole or not at all, even if dalbo is killed partway (@slice:062d @test-id:STORE-01 @guarantee:store/kept-whole) 13974ms
+     ✓ Scenario Outline: evolu: A write is kept whole or not at all, even if dalbo is killed partway (@slice:062d @test-id:STORE-01 @guarantee:store/kept-whole) 18383ms
+     ✓ Scenario Outline: json: A write is kept whole or not at all, even if dalbo is killed partway (@slice:062d @test-id:STORE-01 @guarantee:store/kept-whole) 16600ms
+     ✓ Scenario Outline: sqlite: What was written is there when the store is opened again (@slice:062d @test-id:STORE-14 @guarantee:store/kept-for-later) 441ms
+     ✓ Scenario Outline: evolu: What was written is there when the store is opened again (@slice:062d @test-id:STORE-14 @guarantee:store/kept-for-later) 588ms
+     ✓ Scenario Outline: json: What was written is there when the store is opened again (@slice:062d @test-id:STORE-14 @guarantee:store/kept-for-later) 462ms
+     ✓ Scenario Outline: sqlite: What one dalbo has written, another sees the next time it reads (@slice:062d @test-id:STORE-03 @guarantee:store/others-seen) 435ms
+     ✓ Scenario Outline: evolu: What one dalbo has written, another sees the next time it reads (@slice:062d @test-id:STORE-03 @guarantee:store/others-seen) 663ms
+     ✓ Scenario Outline: json: What one dalbo has written, another sees the next time it reads (@slice:062d @test-id:STORE-03 @guarantee:store/others-seen) 562ms
+     ✓ Scenario Outline: sqlite: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-04 @guarantee:store/one-writer-at-a-time) 17503ms
+     ✓ Scenario Outline: evolu: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-04 @guarantee:store/one-writer-at-a-time) 42311ms
+     ✓ Scenario Outline: json: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-04 @guarantee:store/one-writer-at-a-time) 50691ms
+     ✓ Scenario Outline: sqlite: A dalbo that can't have the store waits, and then says so and has written nothing (@slice:062d @test-id:STORE-15 @guarantee:store/waits-then-says) 1056ms
+     ✓ Scenario Outline: evolu: A dalbo that can't have the store waits, and then says so and has written nothing (@slice:062d @test-id:STORE-15 @guarantee:store/waits-then-says) 1195ms
+     ✓ Scenario Outline: json: A dalbo that can't have the store waits, and then says so and has written nothing (@slice:062d @test-id:STORE-15 @guarantee:store/waits-then-says) 1097ms
+     ✓ Scenario Outline: sqlite: Two dalbos making the same store at once end with one, and neither fails (@slice:062d @test-id:STORE-05 @guarantee:store/made-once) 15772ms
+     ✓ Scenario Outline: evolu: Two dalbos making the same store at once end with one, and neither fails (@slice:062d @test-id:STORE-05 @guarantee:store/made-once) 21994ms
+     ✓ Scenario Outline: json: Two dalbos making the same store at once end with one, and neither fails (@slice:062d @test-id:STORE-05 @guarantee:store/made-once) 17136ms
+     ✓ Scenario Outline: sqlite: A store whose making was stopped partway is made whole by the next dalbo that asks (@slice:062d @test-id:STORE-16 @guarantee:store/made-after-a-stop) 386ms
+     ✓ Scenario Outline: evolu: A store whose making was stopped partway is made whole by the next dalbo that asks (@slice:062d @test-id:STORE-16 @guarantee:store/made-after-a-stop) 444ms
+     ✓ Scenario Outline: json: A store whose making was stopped partway is made whole by the next dalbo that asks (@slice:062d @test-id:STORE-16 @guarantee:store/made-after-a-stop) 426ms
+     ✓ Scenario Outline: sqlite: Asking whether a store is there makes and changes nothing (@slice:062d @test-id:STORE-17 @guarantee:store/looking-makes-nothing) 397ms
+     ✓ Scenario Outline: evolu: Asking whether a store is there makes and changes nothing (@slice:062d @test-id:STORE-17 @guarantee:store/looking-makes-nothing) 501ms
+     ✓ Scenario Outline: json: Asking whether a store is there makes and changes nothing (@slice:062d @test-id:STORE-17 @guarantee:store/looking-makes-nothing) 439ms
+     ✓ Scenario Outline: sqlite: A store brought up to a newer dalbo still has every fact it had (@slice:062d @test-id:STORE-18 @guarantee:store/brought-up-keeps-all) 404ms
+     ✓ Scenario Outline: evolu: A store brought up to a newer dalbo still has every fact it had (@slice:062d @test-id:STORE-18 @guarantee:store/brought-up-keeps-all) 582ms
+     ✓ Scenario Outline: json: A store brought up to a newer dalbo still has every fact it had (@slice:062d @test-id:STORE-18 @guarantee:store/brought-up-keeps-all) 418ms
+     ✓ Scenario Outline: sqlite: An older dalbo's rows are given as they were written, before anything is changed (@slice:062d @test-id:STORE-19 @guarantee:store/old-rows-as-they-were) 383ms
+     ✓ Scenario Outline: evolu: An older dalbo's rows are given as they were written, before anything is changed (@slice:062d @test-id:STORE-19 @guarantee:store/old-rows-as-they-were) 892ms
+     ✓ Scenario Outline: json: An older dalbo's rows are given as they were written, before anything is changed (@slice:062d @test-id:STORE-19 @guarantee:store/old-rows-as-they-were) 407ms
+     ✓ Scenario Outline: sqlite: Old rows are written again whole, and where that was stopped, the same asked again ends the same (@slice:062d @test-id:STORE-20 @guarantee:store/rewritten-whole) 1914ms
+     ✓ Scenario Outline: evolu: Old rows are written again whole, and where that was stopped, the same asked again ends the same (@slice:062d @test-id:STORE-20 @guarantee:store/rewritten-whole) 3249ms
+     ✓ Scenario Outline: json: Old rows are written again whole, and where that was stopped, the same asked again ends the same (@slice:062d @test-id:STORE-20 @guarantee:store/rewritten-whole) 1928ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |integration| tests/features/stores-together-on-disk.feature > Feature: What stores kept together owe on the disk > Scenario Outline: evolu and json: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time)
+ FAIL  |integration| tests/features/stores-together-on-disk.feature > Feature: What stores kept together owe on the disk > Scenario Outline: all three: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time)
+TestTimeoutError: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/features/stores-together-on-disk.feature:42:1
+     40|
+     41|   @slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time
+     42|   Scenario Outline: <store>: Two dalbos that each read and then write …
+       | ^
+     43|
+     44|     Given an empty store made of <store>, that two other dalbos have o…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 74 passed (76)
+   Start at  01:24:30
+   Duration  234.80s (tests 100%)
+
+JSON report written to /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/store-tests/.check/numbers/integration-tests.json
+real 235.36
+user 488.95
+sys 99.97

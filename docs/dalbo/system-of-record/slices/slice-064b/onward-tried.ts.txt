@@ -1,0 +1,20 @@
+import { Project } from "/Users/ajb/Projects/devalbo.com/dalbo-mono-repo/packages/codemods/node_modules/ts-morph/dist/ts-morph.js";
+const p = new Project({ useInMemoryFileSystem: true, compilerOptions: { strict: true, allowImportingTsExtensions: true, noEmit: true, moduleResolution: 100 } });
+const files = {
+  "/a.ts": "export const opened = 1;\n",
+  "/index.ts": 'export { opened } from "./a.ts";\nexport { opened as chosen } from "./a.ts";\n',
+  "/outer.ts": 'export { opened } from "./index.ts";\n',
+  "/use.ts": 'import { opened } from "./outer.ts";\nexport const row = { opened };\n',
+};
+for (const [n, t] of Object.entries(files)) p.createSourceFile(n, t);
+const keep = { usePrefixAndSuffixText: true };
+const had = new Set<string>();
+for (const f of p.getSourceFiles()) for (const d of f.getExportDeclarations()) for (const s of d.getNamedExports()) if (s.getAliasNode() !== undefined) had.add(`${f.getFilePath()}:${s.getText()}`);
+p.getSourceFileOrThrow("/a.ts").getVariableDeclarationOrThrow("opened").rename("openedFor", keep);
+for (let turn = 0; turn < 5; turn++) {
+  const made = p.getSourceFiles().flatMap((f) => f.getExportDeclarations()).flatMap((d) => d.getNamedExports()).find((s) => s.getName() === "openedFor" && s.getAliasNode()?.getText() === "opened");
+  if (made === undefined) { console.log("turns", turn); break; }
+  (made.getAliasNodeOrThrow() as unknown as { rename: (n: string, o: object) => void }).rename("openedFor", keep);
+}
+for (const f of p.getSourceFiles()) console.log(f.getFilePath(), "\n" + f.getFullText());
+console.log("errors", p.getPreEmitDiagnostics().filter((d) => d.getSourceFile() !== undefined).length);

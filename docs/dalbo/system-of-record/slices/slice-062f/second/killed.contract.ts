@@ -29,7 +29,7 @@ export const wasWritingSchema = z.strictObject({
   dalbo: dalboVersionSchema,
   rows: z.array(z.strictObject({ type: factTypeNameSchema, many: manySchema })).min(1),
   into: z.array(heldStoreSchema).min(2),
-  /** Null till a write has dealt with it. `had` is each store that had any of it when it was found, and none where it never reached one. */
+  /** Null till a write has dealt with it. `had` is each store that had the whole of it when it was found, and none where it never reached one: a store takes a write whole or not at all, and one of its rows may have been there from before, as a row that waits for its author is (cl-vk7/980). */
   settled: z
     .strictObject({ had: z.array(heldStoreSchema), by: agentSchema, at: timestampSchema })
     .nullable(),

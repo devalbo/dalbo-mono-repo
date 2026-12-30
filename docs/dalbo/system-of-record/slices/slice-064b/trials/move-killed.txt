@@ -1,0 +1,18 @@
+one run: exit 0 tree 0fa2b7a9ed8b13baa1837789b14c3405b184c265 note left False
+imports:by-name after: ['0 imports written by name, in 0 files'] same tree: True
+put back: 6 made files
+two at once: exits 2 0 same tree as one: True
+the refused one says:
+codemod: nothing's changed, since another move or rename is running here
+run this again once it's ended: node_modules/.codemod-running has its process's number
+
+note: True its own process's
+killed: exit -9 files changed 12 note left True partway: True
+again at once: exit 2 
+codemod: nothing's changed, since a move or rename here was stopped before it ended: its note is node_modules/.codemod-running
+first have git put back what it changed, and take away by hand what it made
+then take the note away, and run this again
+
+nothing changed by it: True
+put back: 6 made files
+run again: exit 0 same tree as one: True

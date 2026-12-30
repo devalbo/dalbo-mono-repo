@@ -33,3 +33,7 @@ not kept
 none written
 
 ## Once it's landed
+
+- **Landed 2026-12-29T21:29:11Z,** at `fb5da3f1`, with slice-062d.
+- **Built on the same day:** all 34 of slice-066's scenarios have a row for each of two systems that aren't written yet, let by with its tag. Not run yet, so whether it's as easy as it reads I'll say in slice-066's notes.
+- **The merge plan:** the same as I say in slice-062d's.

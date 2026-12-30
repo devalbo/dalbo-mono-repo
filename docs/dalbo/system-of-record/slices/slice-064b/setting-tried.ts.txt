@@ -1,0 +1,10 @@
+import { Project } from "/Users/ajb/Projects/devalbo.com/dalbo-mono-repo/packages/codemods/node_modules/ts-morph/dist/ts-morph.js";
+for (const keep of [false, true]) {
+  const p = new Project({ useInMemoryFileSystem: true, compilerOptions: { strict: true, allowImportingTsExtensions: true, noEmit: true, moduleResolution: 100 } });
+  const a = p.createSourceFile("/a.ts", "export const opened = 1;\nexport interface K { readonly shut?: number; readonly n: number }\n");
+  const b = p.createSourceFile("/b.ts", 'import { opened, type K } from "./a.ts";\nexport const row = { opened };\nexport { opened as again, opened } from "./a.ts";\nconst given = { shut: 1, n: 1 };\nexport const k: K = given;\nexport const f = ({ shut }: K) => ({ shut });\nexport const g = { shut: 2, n: 1 } satisfies K;\n');
+  a.getVariableDeclarationOrThrow("opened").rename("openedFor", { usePrefixAndSuffixText: keep });
+  a.getInterfaceOrThrow("K").getPropertyOrThrow("shut").rename("closed", { usePrefixAndSuffixText: keep });
+  console.log("--- usePrefixAndSuffixText", keep); console.log(b.getFullText());
+  console.log("errors", p.getPreEmitDiagnostics().filter((d) => d.getSourceFile() !== undefined).map((d) => `${d.getLineNumber()}: ${String(d.getMessageText()).slice(0, 90)}`));
+}

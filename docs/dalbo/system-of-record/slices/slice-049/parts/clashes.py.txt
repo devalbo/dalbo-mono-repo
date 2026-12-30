@@ -1,0 +1,21 @@
+# python3 -I clashes.py.txt <commit> <since> <scratch folder>: every merge behind a commit, tried again by git merge-tree, and the files that clashed.
+# Writes git's objects in the scratch folder alone.
+import subprocess, os, sys, collections, concurrent.futures as cf, time
+REPO = "/Users/ajb/Projects/devalbo.com/dalbo-mono-repo"; C, SINCE, OUT = sys.argv[1:4]; os.makedirs(OUT, exist_ok=True)
+common = subprocess.run(["git", "-C", REPO, "rev-parse", "--path-format=absolute", "--git-common-dir"], capture_output=True, text=True, check=True).stdout.strip()
+env = {**os.environ, "GIT_OBJECT_DIRECTORY": OUT, "GIT_ALTERNATE_OBJECT_DIRECTORIES": common + "/objects", "GIT_OPTIONAL_LOCKS": "0"}
+log = subprocess.run(["git", "-C", REPO, "log", "--merges", f"--since={SINCE}", "--format=%H %P", C], capture_output=True, text=True, check=True).stdout.split("\n")
+merges = [l.split() for l in log if len(l.split()) == 3]; end = time.time() + 75
+def tried(m):
+    if time.time() > end: return None
+    r = subprocess.run(["git", "-C", REPO, "merge-tree", "--write-tree", "--name-only", "--no-messages", m[1], m[2]], capture_output=True, text=True, env=env)
+    if r.returncode > 1: return "failed"
+    return r.stdout.strip().split("\n")[1:] if r.returncode == 1 else []
+with cf.ThreadPoolExecutor(5) as ex: got = list(ex.map(tried, merges))
+done = [g for g in got if isinstance(g, list)]; bad = [g for g in done if g]
+print(len(merges), "merges;", len(done), "tried;", got.count("failed"), "failed;", got.count(None), "not reached;", len(bad), "clashed")
+n = collections.Counter(f for g in bad for f in set(g))
+kind = lambda f: "an approved list" if f.endswith(".approved.json") else "a doc" if f.endswith(".md") else "a test" if "/tests/" in f or f.endswith(".feature") else "dalbo's source" if f.startswith("packages/dalbo/src/") else "a config or generated list" if f.endswith((".json", ".yml", ".yaml")) or ".config." in f else "other code"
+k = collections.Counter(x for g in bad for x in {kind(f) for f in g}); only = collections.Counter(next(iter({kind(f) for f in g})) for g in bad if len({kind(f) for f in g}) == 1)
+print("merges with a clash in:", dict(k.most_common())); print("in that kind alone:", dict(only.most_common()))
+for f, c in n.most_common(45): print(f"{c:4} {f}")

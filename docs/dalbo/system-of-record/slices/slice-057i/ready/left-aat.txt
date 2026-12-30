@@ -1,0 +1,230 @@
+pnpm codemod await-alone --under packages/dalbo/tests/integration --under packages/dalbo/tests/property --under packages/dalbo/tests/stress --under packages/dalbo/tests/helpers --longest-function 50,49 --longest-file 300,294
+would change 0 places in 0 files, and left 171
+left for a person:
+  packages/dalbo/tests/helpers/exportZips.ts:66: it would run before ...files
+  packages/dalbo/tests/helpers/featureTexts.ts:44: it would run before line.replaceAll("{{store}}", store)
+  packages/dalbo/tests/helpers/featureWorld.ts:83: no name for what freshWorkspace gives
+  packages/dalbo/tests/helpers/featureWorld.ts:240: no name for what storeCounts gives
+  packages/dalbo/tests/helpers/featureWorld.ts:259: no name for what storeCounts gives
+  packages/dalbo/tests/helpers/featureWorld.ts:260: it would run before ...(await storeCounts(storeOf(this.folder)))
+  packages/dalbo/tests/helpers/jsonStoreHeld.ts:51: no name for what initJson gives
+  packages/dalbo/tests/helpers/jsonStoreHeld.ts:62: it would run before relative(folder, path)
+  packages/dalbo/tests/helpers/jsonStoreHeld.ts:144: it would run before z.looseObject({})
+  packages/dalbo/tests/helpers/realDalbo.ts:186: no name for what freshWorkspace gives
+  packages/dalbo/tests/helpers/rebuildRuns.ts:22: it would run before ...fields
+  packages/dalbo/tests/helpers/rebuildRuns.ts:28: no name for what stored gives
+  packages/dalbo/tests/helpers/rebuildRuns.ts:30: it would run before await stored(v1SliceFact({ slice: "slice-002", name: "second" }))
+  packages/dalbo/tests/helpers/rebuilt.ts:30: no name for what filesUnder gives
+  packages/dalbo/tests/helpers/rebuilt.ts:34: it would run before createHash("sha256")
+  packages/dalbo/tests/helpers/rebuilt.ts:187: it would run before for (const author of authors) reads.push(await listedBy(workspace, author, store));
+  packages/dalbo/tests/integration/commandsReadLate.test.ts:23: no name for what ranIn gives
+  packages/dalbo/tests/integration/commandsReadLate.test.ts:27: no name for what ranIn gives
+  packages/dalbo/tests/integration/commandsRecorded.test.ts:227: no name for what ranIn gives
+  packages/dalbo/tests/integration/commandsRecorded.test.ts:253: no name for what ranIn gives
+  packages/dalbo/tests/integration/factsCopyFill.test.ts:41: no name for what slices gives
+  packages/dalbo/tests/integration/factsCopyFill.test.ts:58: no name for what slices gives
+  packages/dalbo/tests/integration/factsCopyFill.test.ts:94: no name for what slices gives
+  packages/dalbo/tests/integration/factsCopyFill.test.ts:110: no name for what readdir gives
+  packages/dalbo/tests/integration/initJson.test.ts:27: no name for what run gives
+  packages/dalbo/tests/integration/initJson.test.ts:28: no name for what run gives
+  packages/dalbo/tests/integration/jsonStoreAdded.test.ts:63: no name for what run gives
+  packages/dalbo/tests/integration/jsonStoreBroken.test.ts:38: no name for what dalbo gives
+  packages/dalbo/tests/integration/jsonStoreBroken.test.ts:95: no name for what loggedIn gives
+  packages/dalbo/tests/integration/jsonStoreBroken.test.ts:207: no name for what dalbo gives
+  packages/dalbo/tests/integration/jsonStoreHeld.test.ts:44: no name for what initJson gives
+  packages/dalbo/tests/integration/jsonStoreHeld.test.ts:78: no name for what dalbo gives
+  packages/dalbo/tests/integration/jsonStoreHeld.test.ts:79: no name for what dalbo gives
+  packages/dalbo/tests/integration/jsonStoreHeld.test.ts:85: no name for what refusedBySchema gives
+  packages/dalbo/tests/integration/jsonStoreHeld.test.ts:86: it would run before each.line
+  packages/dalbo/tests/integration/jsonStoreHeld.test.ts:109: no name for what dalbo gives
+  packages/dalbo/tests/integration/jsonStoreHeld.test.ts:117: no name for what dalbo gives
+  packages/dalbo/tests/integration/jsonStoreHeld.test.ts:148: no name for what dalbo gives
+  packages/dalbo/tests/integration/jsonStoreHeld.test.ts:155: no name for what dalbo gives
+  packages/dalbo/tests/integration/jsonStoreHeld.test.ts:156: no name for what loggedIn gives
+  packages/dalbo/tests/integration/jsonStoreHeld.test.ts:189: no name for what dalbo gives
+  packages/dalbo/tests/integration/jsonStoreHeld.test.ts:210: no name for what dalbo gives
+  packages/dalbo/tests/integration/jsonStoreHeld.test.ts:229: no name for what dalbo gives
+  packages/dalbo/tests/integration/jsonStoreHeld.test.ts:230: no name for what loggedIn gives
+  packages/dalbo/tests/integration/jsonStoreHeld.test.ts:231: no name for what dalbo gives
+  packages/dalbo/tests/integration/storeNothingLost.test.ts:77: no name for what keptZip gives
+  packages/dalbo/tests/integration/storeNothingLost.test.ts:78: no name for what keptZip gives
+  packages/dalbo/tests/integration/storeRefusalsHeld.test.ts:101: no name for what dalbo gives
+  packages/dalbo/tests/integration/storeRefusalsHeld.test.ts:185: no name for what otherIds gives
+  packages/dalbo/tests/integration/storeRefusalsHeld.test.ts:195: no name for what otherIds gives
+  packages/dalbo/tests/integration/storeRefusalsHeld.test.ts:204: no name for what otherIds gives
+  packages/dalbo/tests/integration/storeReviewHeld.test.ts:43: no name for what reviewedRun gives
+  packages/dalbo/tests/integration/storeReviewHeld.test.ts:61: no name for what reviewedRun gives
+  packages/dalbo/tests/integration/storeReviewHeld.test.ts:79: no name for what reviewedRun gives
+  packages/dalbo/tests/integration/storeReviewHeld.test.ts:98: no name for what reviewRun gives
+  packages/dalbo/tests/integration/storeReviewHeld.test.ts:117: no name for what reviewRun gives
+  packages/dalbo/tests/property/classifierAccounts.test.ts:74: it would run before ...fields
+  packages/dalbo/tests/property/parityLooks.test.ts:100: no name for what strand gives
+  packages/dalbo/tests/property/parityLooks.test.ts:105: no name for what listing gives
+  packages/dalbo/tests/property/parityLooks.test.ts:117: no name for what bodyOver gives
+  packages/dalbo/tests/helpers/across/partsInMemory.ts:65: no name for it
+  packages/dalbo/tests/helpers/fakeFolder/fakeList.ts:43: no name for what sqliteList gives
+  packages/dalbo/tests/helpers/locks/ran.ts:58: it would run before ...fields
+  packages/dalbo/tests/helpers/older/versionOne.ts:83: no name for what versionOneMigrations gives
+  packages/dalbo/tests/helpers/sets/rowsCompared.ts:47: no name for what ofSqlite gives
+  packages/dalbo/tests/helpers/sets/rowsCompared.ts:48: it would run before await ofSqlite(store, textsIn)
+  packages/dalbo/tests/helpers/sets/rowsCompared.ts:49: it would run before await ofSqlite(store, textsIn)
+  packages/dalbo/tests/helpers/sets/shown.ts:9: no name for what expanded gives
+  packages/dalbo/tests/helpers/sets/storesRead.ts:69: it would run before existsSync(authors)
+  packages/dalbo/tests/helpers/sets/storesRead.ts:74: no name for what closedAfter gives
+  packages/dalbo/tests/integration/bins/bin.test.ts:102: no name for what freshWorkspace gives
+  packages/dalbo/tests/integration/bins/built.test.ts:77: no name for what filesIn gives
+  packages/dalbo/tests/integration/bins/built.test.ts:79: it would run before one.files
+  packages/dalbo/tests/integration/bins/built.test.ts:126: no name for what installed gives
+  packages/dalbo/tests/integration/bins/built.test.ts:127: it would run before await installed()
+  packages/dalbo/tests/integration/bins/built.test.ts:128: it would run before await installed()
+  packages/dalbo/tests/integration/bins/built.test.ts:138: no name for what dalboAt gives
+  packages/dalbo/tests/integration/bins/built.test.ts:140: no name for what dalboAt gives
+  packages/dalbo/tests/integration/bins/built.test.ts:157: no name for what installed gives
+  packages/dalbo/tests/integration/bins/built.test.ts:157: it would run before await installed()
+  packages/dalbo/tests/integration/bins/built.test.ts:183: no name for what installed gives
+  packages/dalbo/tests/integration/bins/built.test.ts:183: it would run before await installed()
+  packages/dalbo/tests/integration/bins/built.test.ts:200: no name for what installed gives
+  packages/dalbo/tests/integration/bins/built.test.ts:200: it would run before await installed()
+  packages/dalbo/tests/integration/bins/compileCache.test.ts:265: no name for what realpath gives
+  packages/dalbo/tests/integration/exports/measureWords.test.ts:46: no name for what dalbo gives
+  packages/dalbo/tests/integration/exports/measureWords.test.ts:113: no name for what older gives
+  packages/dalbo/tests/integration/exports/measureWords.test.ts:129: no name for what freshFolder gives
+  packages/dalbo/tests/integration/exports/measureWords.test.ts:144: no name for what dalbo gives
+  packages/dalbo/tests/integration/exports/measureWords.test.ts:147: no name for what dalbo gives
+  packages/dalbo/tests/integration/exports/measureWords.test.ts:163: no name for what throughStore gives
+  packages/dalbo/tests/integration/pairs/boxesFirst.test.ts:100: no name for what sentWorld gives
+  packages/dalbo/tests/integration/pairs/boxesFirst.test.ts:166: no name for what everyMoment gives
+  packages/dalbo/tests/integration/pairs/boxesFirst.test.ts:174: no name for what everyMoment gives
+  packages/dalbo/tests/integration/pairs/otherAuthors.test.ts:76: no name for what storeOf gives
+  packages/dalbo/tests/integration/pairs/otherAuthors.test.ts:102: no name for what storeOf gives
+  packages/dalbo/tests/integration/pairs/otherAuthors.test.ts:128: no name for what storeOf gives
+  packages/dalbo/tests/integration/pairs/workspaceConfig.test.ts:75: no name for what pages gives
+  packages/dalbo/tests/integration/pairs/workspaceConfig.test.ts:75: it would run before await pages()
+  packages/dalbo/tests/integration/pairs/workspaceConfig.test.ts:84: no name for what pages gives
+  packages/dalbo/tests/integration/pairs/workspaceConfig.test.ts:84: it would run before await pages()
+  packages/dalbo/tests/integration/pairs/workspaceConfig.test.ts:86: no name for what pages gives
+  packages/dalbo/tests/integration/pairs/workspaceConfig.test.ts:86: it would run before await pages()
+  packages/dalbo/tests/integration/pairs/workspaceConfig.test.ts:93: no name for what backup gives
+  packages/dalbo/tests/integration/pairs/workspaceConfig.test.ts:95: no name for what pages gives
+  packages/dalbo/tests/integration/pairs/workspaceConfig.test.ts:95: it would run before await pages()
+  packages/dalbo/tests/integration/scrubbed/block.test.ts:75: no name for what exportedRows gives
+  packages/dalbo/tests/integration/scrubbed/block.test.ts:102: no name for what exportedRows gives
+  packages/dalbo/tests/integration/scrubbed/block.test.ts:106: no name for what ranIn gives
+  packages/dalbo/tests/integration/scrubbed/check.test.ts:94: no name for what scrubCheck gives
+  packages/dalbo/tests/integration/scrubbed/check.test.ts:95: no name for what scrubCheck gives
+  packages/dalbo/tests/integration/scrubbed/check.test.ts:96: no name for what scrubCheck gives
+  packages/dalbo/tests/integration/scrubbed/check.test.ts:97: no name for what scrubCheck gives
+  packages/dalbo/tests/integration/scrubbed/checkFixtures.ts:53: no name for what dalbo gives
+  packages/dalbo/tests/integration/scrubbed/drain.test.ts:41: no name for what ranIn gives
+  packages/dalbo/tests/integration/scrubbed/drain.test.ts:61: no name for what dalbo gives
+  packages/dalbo/tests/integration/scrubbed/drain.test.ts:64: no name for what ranIn gives
+  packages/dalbo/tests/integration/scrubbed/drain.test.ts:65: no name for what ranIn gives
+  packages/dalbo/tests/integration/scrubbed/fields.test.ts:197: no name for what ranIn gives
+  packages/dalbo/tests/integration/steps/storeSteps.ts:57: it would run before existsSync(folder)
+  packages/dalbo/tests/stress/killing/fsCalls.ts:38: it would run before z.looseObject({})
+  packages/dalbo/tests/stress/running/heldNow.ts:27: it would run before for (const type of FACT_TYPES)
+  packages/dalbo/tests/stress/running/heldNow.ts:47: no name for what rowsIn gives
+  packages/dalbo/tests/stress/running/heldNow.ts:65: it would run before for (const store of storesOf(storeSetNameSchema.parse(set)))
+  packages/dalbo/tests/stress/steps/stressSteps.ts:45: no name for what run gives
+  packages/dalbo/tests/stress/steps/stressSteps.ts:61: no name for what run gives
+  packages/dalbo/tests/stress/steps/stressSteps.ts:63: it would run before ...together
+  packages/dalbo/tests/stress/steps/stressSteps.ts:105: no name for what run gives
+  packages/dalbo/tests/stress/steps/stressSteps.ts:106: it would run before await one.run(["label", answers, "accepted", "--author", sent.by])
+  packages/dalbo/tests/stress/steps/stressSteps.ts:109: no name for what atOnce gives
+  packages/dalbo/tests/stress/steps/stressWorld.ts:50: no name for what storeMade gives
+  packages/dalbo/tests/stress/steps/stressWorld.ts:72: no name for what rowKept gives
+  packages/dalbo/tests/helpers/git/standIn/gitProcess.ts:177: it would run before if (words === "write-tree") return writeTree(await afterPause(folder, state));
+  packages/dalbo/tests/helpers/git/standIn/gitProcess.ts:194: it would run before args.join(" ")
+  packages/dalbo/tests/helpers/git/starts/compared.ts:67: it would run before stepsOf(repo)
+  packages/dalbo/tests/helpers/git/starts/starting.ts:100: it would run before at === "plan" || at === "row"
+  packages/dalbo/tests/helpers/git/starts/starting.ts:101: it would run before await heldReadOnly(repo, at, words)
+  packages/dalbo/tests/helpers/git/starts/startRepo.ts:95: no name for what freshWorkspace gives
+  packages/dalbo/tests/helpers/git/starts/startRepo.ts:100: no name for what realpath gives
+  packages/dalbo/tests/helpers/git/starts/startRepo.ts:119: no name for what realpath gives
+  packages/dalbo/tests/helpers/locks/pending/pendingFiles.ts:17: no name for what readdir gives
+  packages/dalbo/tests/helpers/pages/render/movedOn.ts:134: it would run before made.success
+  packages/dalbo/tests/helpers/pages/render/movedOn.ts:138: it would run before made.success
+  packages/dalbo/tests/helpers/pages/render/movedOn.ts:139: it would run before made.success
+  packages/dalbo/tests/helpers/pages/render/records.ts:111: no name for what made gives
+  packages/dalbo/tests/helpers/pages/render/renderWorld.ts:90: no name for what made gives
+  packages/dalbo/tests/helpers/pages/render/renderWorld.ts:213: no name for what made gives
+  packages/dalbo/tests/integration/pairs/checkpoints/commits.test.ts:93: no name for what lastFiles gives
+  packages/dalbo/tests/integration/pairs/checkpoints/stagings.test.ts:62: no name for what state gives
+  packages/dalbo/tests/integration/pairs/checkpoints/stagings.test.ts:206: it would run before state.staged
+  packages/dalbo/tests/integration/pairs/parity/listsAtOnce.test.ts:31: no name for what endsWithin gives
+  packages/dalbo/tests/integration/steps/records/checkpointSteps.ts:107: no name for what madeByLast gives
+  packages/dalbo/tests/integration/steps/records/checkpointSteps.ts:144: no name for what naming gives
+  packages/dalbo/tests/integration/steps/records/checkpointWorld.ts:35: it would run before if (repo !== undefined) before.set(world, await repo.git.commits());
+  packages/dalbo/tests/integration/steps/records/checkpointWorld.ts:105: no name for it
+  packages/dalbo/tests/integration/steps/secretsScan/secretsScanBuildSteps.ts:62: it would run before accepted === "nothing"
+  packages/dalbo/tests/integration/steps/secretsScan/secretsScanSteps.ts:105: no name for what runCheck gives
+  packages/dalbo/tests/integration/steps/sliks/migrateSteps.ts:102: it would run before logOf(world)
+  packages/dalbo/tests/integration/steps/sliks/migrateSteps.ts:141: no name for what loggedRows gives
+  packages/dalbo/tests/integration/steps/sliks/oldRowsSteps.ts:136: it would run before (zip ?? "") === ""
+  packages/dalbo/tests/integration/steps/sliks/pollHookSteps.ts:27: no name for what pollHook gives
+  packages/dalbo/tests/integration/steps/sliks/txSteps.ts:46: it would run before if (world.info.steps.includes(NOTHING_SEEN)) seenBefore.set(world, (await seenIn(world)).length);
+  packages/dalbo/tests/integration/steps/storeHeld/heldSteps.ts:53: no name for what sqliteHeld gives
+  packages/dalbo/tests/integration/steps/storeHeld/heldSteps.ts:57: no name for what sqliteHeld gives
+  packages/dalbo/tests/integration/steps/storeHeld/heldSteps.ts:63: no name for what sqliteHeld gives
+  packages/dalbo/tests/integration/steps/storeHeld/unwritableSteps.ts:41: no name for what lockHolder gives
+  packages/dalbo/tests/integration/steps/tags/testsListed.test.ts:127: it would run before for (const config of configs) runs.push(await reallyRun(root, config));
+  packages/dalbo/tests/integration/steps/records/starts/startSteps.ts:183: no name for what meanwhile gives
+  packages/dalbo/tests/integration/steps/records/starts/startThens.ts:89: it would run before for (const { repo, before, run } of triedIn(world))
+  packages/dalbo/tests/integration/steps/records/starts/startThens.ts:102: no name for what standing gives
+  packages/dalbo/tests/integration/steps/records/starts/startThens.ts:103: no name for what standing gives
+left for want of a name, by function:
+  dalbo: 18
+  ranIn: 9
+  run: 6
+  freshWorkspace: 4
+  installed: 4
+  pages: 4
+  scrubCheck: 4
+  slices: 3
+  loggedIn: 3
+  otherIds: 3
+  reviewedRun: 3
+  realpath: 3
+  storeOf: 3
+  made: 3
+  sqliteHeld: 3
+  storeCounts: 2
+  initJson: 2
+  readdir: 2
+  keptZip: 2
+  reviewRun: 2
+  dalboAt: 2
+  everyMoment: 2
+  exportedRows: 2
+  standing: 2
+  stored: 1
+  filesUnder: 1
+  refusedBySchema: 1
+  strand: 1
+  listing: 1
+  bodyOver: 1
+  sqliteList: 1
+  versionOneMigrations: 1
+  ofSqlite: 1
+  expanded: 1
+  closedAfter: 1
+  filesIn: 1
+  older: 1
+  freshFolder: 1
+  throughStore: 1
+  sentWorld: 1
+  backup: 1
+  rowsIn: 1
+  atOnce: 1
+  storeMade: 1
+  rowKept: 1
+  lastFiles: 1
+  state: 1
+  endsWithin: 1
+  madeByLast: 1
+  naming: 1
+  runCheck: 1
+  loggedRows: 1
+  pollHook: 1
+  lockHolder: 1
+  meanwhile: 1

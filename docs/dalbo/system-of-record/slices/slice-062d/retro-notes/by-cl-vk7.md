@@ -66,3 +66,7 @@ none so far
 none written
 
 ## Once it's landed
+
+- **Landed 2026-12-29T21:29:11Z,** at `fb5da3f1`, with slice-041.
+- **Built on the same day:** slice-066's suite takes its list, its tag and its check as they are. The form held for something that isn't a store; the only place I've had to look twice is `neededBy`, which has no word for a check that isn't a command.
+- **The merge plan:** I waited for nothing in it. I merged the candidate into slice-066 once, with one clash, in `testTags.ts`, which put that file over its ten imports, so its listing went to a file of its own.

@@ -1,0 +1,27 @@
+// Only reads. Each global that dalbo's packages use in src/ that the language doesn't have: asked of the compiler, by where the name is declared (not lib.es*), so a name of our own isn't counted.
+import { createRequire } from "node:module";
+import { existsSync } from "node:fs";
+const root = process.cwd();
+const { Project, SyntaxKind } = createRequire(`${root}/packages/codemods/package.json`)("ts-morph");
+for (const pkg of ["brands", "facts", "store-interface", "store-json", "limits", "dalbo"]) {
+  const cfg = `${root}/packages/${pkg}/tsconfig.json`;
+  if (!existsSync(cfg)) continue;
+  const project = new Project({ tsConfigFilePath: cfg });
+  const found = new Map<string, Set<string>>();
+  for (const f of project.getSourceFiles()) {
+    const path = f.getFilePath();
+    if (!path.startsWith(`${root}/packages/${pkg}/src/`)) continue;
+    for (const id of f.getDescendantsOfKind(SyntaxKind.Identifier)) {
+      const parent = id.getParent();
+      if (parent.getKind() === SyntaxKind.PropertyAccessExpression && parent.getNameNode() === id) continue;
+      if (id.getFirstAncestor((a: any) => a.getKind() === SyntaxKind.ImportDeclaration)) continue;
+      const ds = id.getSymbol()?.getDeclarations() ?? [];
+      if (ds.length === 0) continue;
+      const from = ds.map((d: any) => d.getSourceFile().getFilePath());
+      if (!from.every((p: string) => /node_modules\/(@types\/node|undici-types)|lib\.(dom|webworker)/.test(p))) continue;
+      const k = id.getText(); found.set(k, (found.get(k) ?? new Set()).add(path.split("/src/")[1]!));
+    }
+  }
+  console.log(`${pkg}:`, found.size === 0 ? "nothing" : "");
+  for (const [k, v] of [...found].sort((a, b) => b[1].size - a[1].size)) console.log(`  ${k} ${v.size}: ${[...v].slice(0, 7).join(" ")}`);
+}

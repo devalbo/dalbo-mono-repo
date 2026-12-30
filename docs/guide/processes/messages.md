@@ -239,7 +239,7 @@ till devalbo has answered, and gives it in devalbo's words. **Nothing goes back 
 
 - **Where:** a row of an approved list; an ask's `Answered`; a plan's State and its story; `--because`, where they said go for that command; a landing's go, in `landing.md` and in its message; a leftover they let be left; a dependency they agreed to.
 - **The time is when they said it,** copied and never remembered. From the main checkout, `node ../dalbo-mono-repo-records/docs/dalbo/system-of-record/said-at/said-at.ts` prints the last three things they typed in your own session, each with its time. One given in another clanker's session is asked of that clanker.
-- **What's written already stays as it is.** The approved lists' old ones are given noon by slice-047d.
+- **What's written already stays as it is.** The approved lists' old ones are given noon by slice-047d, and the secrets scan's 46 by slice-066a (devalbo, 2026-12-29T22:38:48.088Z: "yes"). **Noon exactly, `T12:00:00.000Z`, in one from before 2026-12-29 is a stand-in:** the day is right, and the time wasn't kept.
 - **Held** in the approved lists by the check `lists-held` (slice-047d); elsewhere by hand, and at reviews.
 
 ## Something to be run

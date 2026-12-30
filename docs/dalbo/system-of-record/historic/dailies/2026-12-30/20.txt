@@ -1,0 +1,2 @@
+1 faults; 11 groups in the table, 12 in the code; 22 examples tried
+in the code, not in the table: not-built

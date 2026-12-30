@@ -2823,3 +2823,39 @@ pnpm dalbo slice add --name "a message is looked up, never searched for" --autho
   ```
 
 - **Outcome:** run by cl-albo1: `slice-075 added SZ7OwQnc to sqlite, evolu and jsonl-fs`. When it ran is in `dalbo usage`.
+
+## 153. 2026-12-29 (UTC), devalbo: add slice-049's second step
+
+- **Asked:** ask 293, with the plan's approval.
+- **Shown to devalbo, and their go:** devalbo, 2026-12-29T21:38:25.581Z: "yes".
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  pnpm dalbo slice add --name "messages has its own edge: one folder, one way in, usable from anywhere in dalbo, its refusals as data" --parent slice-049 --author cl-albo1 --asked-by devalbo --because "devalbo, 2026-12-29T21:38:25.581Z: yes"
+  ```
+
+- **Outcome:** run by cl-albo1: `slice-049b added LebJkge- to sqlite, evolu and jsonl-fs`. When it ran is in `dalbo usage`.
+
+## 154. 2026-12-29 (UTC), devalbo: add a spike on what dalbo decides by and what it only reasons over
+
+- **Asked:** devalbo, "this might be worth considering as a spike", of their words of 2026-12-29T21:39:26.533Z.
+- **Shown to devalbo, and their go:** devalbo, 2026-12-29T21:40:46.354Z: "yes, and link it to the fossil spike".
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  pnpm dalbo slice add --name "spike: what dalbo decides by and what it only reasons over, told apart, and whether each wants a store of its own" --author cl-albo1 --asked-by devalbo --because "devalbo, 2026-12-29T21:40:46.354Z: yes, and link it to the fossil spike"
+  ```
+
+- **Outcome:** run by cl-albo1: `slice-076 added wbOSDO3c to sqlite, evolu and jsonl-fs`. When it ran is in `dalbo usage`.
+
+## 155. 2026-12-29 (UTC), devalbo: add slice-066's second part
+
+- **Asked:** ask 294.
+- **Shown to devalbo, and their go:** devalbo, 2026-12-29T22:33:11.915Z: "if you need to create subslices because of discovered work, do so, just link it back to the source slice and reference/decision docs and messages".
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  pnpm dalbo slice add --name "the checks ask version control through the same interface, and a list's row that nobody approved is refused" --parent slice-066 --author cl-albo1 --asked-by devalbo --because "devalbo, 2026-12-29T22:33:11.915Z: if you need to create subslices because of discovered work, do so, just link it back to the source slice and reference/decision docs and messages"
+  ```
+
+- **Outcome:** run by cl-albo1: `slice-066a added FT5tul7q to sqlite, evolu and jsonl-fs`. When it ran is in `dalbo usage`.

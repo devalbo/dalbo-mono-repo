@@ -1,0 +1,104 @@
+{"is":"stage","run":"ychepXR0dAH0Vxlo33LYFg","at":"2026-12-29T06:28:42.335Z","stage":"tests","how":"passed"}
+{"is":"ended","run":"ychepXR0dAH0Vxlo33LYFg","at":"2026-12-29T06:28:42.414Z","how":{"is":"passed","partial":false},"exited":0,"treeMoved":false}
+{"run":"namMoMLCaDhH6kSKPm1UGA","who":"cl-ops1","at":"2026-12-29T15:32:49.277Z","commit":"6aed73c1394adde261e31c73e397e38067268b0b","filesUncommitted":false,"machineName":"unnamed","worktreeName":"dalbo-mono-repo-candidate","before":"main","runFor":"the candidate of slices 023l, 047d and 070a","startedCommand":["node","packages/vitest-preset/bin/checks.ts","--before","main","--cached"],"typedInFolder":".","loadAtStart":39.7900390625,"coreCount":14,"is":"began","leftOut":[],"cache":"not-for-this-step"}
+{"is":"stage","run":"namMoMLCaDhH6kSKPm1UGA","at":"2026-12-29T15:32:49.890Z","stage":"static","how":"began"}
+{"is":"stage","run":"namMoMLCaDhH6kSKPm1UGA","at":"2026-12-29T15:32:54.544Z","stage":"static","how":"passed"}
+{"is":"stage","run":"namMoMLCaDhH6kSKPm1UGA","at":"2026-12-29T15:32:54.544Z","stage":"tests","how":"began"}
+{"is":"stage","run":"namMoMLCaDhH6kSKPm1UGA","at":"2026-12-29T15:56:25.281Z","stage":"tests","how":"passed"}
+{"is":"ended","run":"namMoMLCaDhH6kSKPm1UGA","at":"2026-12-29T15:56:25.418Z","how":{"is":"passed","partial":false},"exited":0,"treeMoved":false}
+{"run":"iItv7kyavENoJhBm2xdSGg","who":"cl-rp1","at":"2026-12-29T17:34:47.010Z","commit":"42e5b741f341070488c80f8f9ab1ff3bfaca3996","filesUncommitted":false,"machineName":"unnamed","worktreeName":"dalbo-mono-repo-062d","before":"review","runFor":"slice-062d's hand-off","startedCommand":["node","packages/vitest-preset/bin/checks.ts","--before","review"],"typedInFolder":".","loadAtStart":58.9169921875,"coreCount":14,"is":"began","leftOut":[],"cache":"allowed"}
+{"is":"stage","run":"iItv7kyavENoJhBm2xdSGg","at":"2026-12-29T17:34:47.823Z","stage":"static","how":"began"}
+{"is":"stage","run":"iItv7kyavENoJhBm2xdSGg","at":"2026-12-29T17:34:55.358Z","stage":"static","how":"passed"}
+{"is":"stage","run":"iItv7kyavENoJhBm2xdSGg","at":"2026-12-29T17:34:55.358Z","stage":"tests","how":"began"}
+{"is":"stage","run":"iItv7kyavENoJhBm2xdSGg","at":"2026-12-29T17:38:32.125Z","stage":"tests","how":"failed"}
+{"is":"ended","run":"iItv7kyavENoJhBm2xdSGg","at":"2026-12-29T17:38:32.208Z","how":{"is":"failed","stage":"tests","failed":[]},"exited":1,"treeMoved":false}
+{"run":"YQ1OjW5AM2AAsRSwyenGng","who":"cl-rp1","at":"2026-12-29T17:39:02.793Z","commit":"749744a9379a6d09486916a39249596fc45a887e","filesUncommitted":false,"machineName":"unnamed","worktreeName":"dalbo-mono-repo-062d","before":"review","runFor":"slice-062d's hand-off","startedCommand":["node","packages/vitest-preset/bin/checks.ts","--before","review"],"typedInFolder":".","loadAtStart":38.16845703125,"coreCount":14,"is":"began","leftOut":[],"cache":"allowed"}
+{"is":"stage","run":"YQ1OjW5AM2AAsRSwyenGng","at":"2026-12-29T17:39:03.421Z","stage":"static","how":"began"}
+{"is":"stage","run":"YQ1OjW5AM2AAsRSwyenGng","at":"2026-12-29T17:39:09.481Z","stage":"static","how":"passed"}
+{"is":"stage","run":"YQ1OjW5AM2AAsRSwyenGng","at":"2026-12-29T17:39:09.481Z","stage":"tests","how":"began"}
+{"is":"stage","run":"YQ1OjW5AM2AAsRSwyenGng","at":"2026-12-29T17:58:43.869Z","stage":"tests","how":"passed"}
+{"is":"ended","run":"YQ1OjW5AM2AAsRSwyenGng","at":"2026-12-29T17:58:44.014Z","how":{"is":"passed","partial":false},"exited":0,"treeMoved":false}
+{"run":"bjaVTkMW3gcaoMGCjaUf-A","who":"cl-rp1","at":"2026-12-29T18:10:12.291Z","commit":"64ea177dc6dc340fab7b9f8b67f83b51f470fb5e","filesUncommitted":false,"machineName":"unnamed","worktreeName":"dalbo-mono-repo-041","before":"review","runFor":"slice-041's hand-off","startedCommand":["node","packages/vitest-preset/bin/checks.ts","--before","review"],"typedInFolder":".","loadAtStart":14.33740234375,"coreCount":14,"is":"began","leftOut":[],"cache":"allowed"}
+{"is":"stage","run":"bjaVTkMW3gcaoMGCjaUf-A","at":"2026-12-29T18:10:12.699Z","stage":"static","how":"began"}
+{"is":"stage","run":"bjaVTkMW3gcaoMGCjaUf-A","at":"2026-12-29T18:10:14.927Z","stage":"static","how":"passed"}
+{"is":"stage","run":"bjaVTkMW3gcaoMGCjaUf-A","at":"2026-12-29T18:10:14.927Z","stage":"tests","how":"began"}
+{"run":"zjx0mMThsZcILwybU5zsYQ","who":"cl-ops1","at":"2026-12-29T18:24:59.484Z","commit":"41ee85dcd0307c281852fdd5197e5f51c21ae2a3","filesUncommitted":false,"machineName":"unnamed","worktreeName":"dalbo-mono-repo-candidate","before":"main","runFor":"the candidate of slices 031h6 and 031i","startedCommand":["node","packages/vitest-preset/bin/checks.ts","--before","main","--cached"],"typedInFolder":".","loadAtStart":44.44873046875,"coreCount":14,"is":"began","leftOut":[],"cache":"not-for-this-step"}
+{"is":"stage","run":"zjx0mMThsZcILwybU5zsYQ","at":"2026-12-29T18:25:00.302Z","stage":"static","how":"began"}
+{"is":"stage","run":"zjx0mMThsZcILwybU5zsYQ","at":"2026-12-29T18:25:07.587Z","stage":"static","how":"passed"}
+{"is":"stage","run":"zjx0mMThsZcILwybU5zsYQ","at":"2026-12-29T18:25:07.589Z","stage":"tests","how":"began"}
+{"is":"stage","run":"bjaVTkMW3gcaoMGCjaUf-A","at":"2026-12-29T18:33:29.025Z","stage":"tests","how":"failed"}
+{"is":"ended","run":"bjaVTkMW3gcaoMGCjaUf-A","at":"2026-12-29T18:33:30.151Z","how":{"is":"failed","stage":"tests","failed":["scenarios"]},"exited":1,"treeMoved":false}
+{"run":"nQ30o73O7766VwXA3hQVnA","who":"cl-vk7","at":"2026-12-29T18:50:23.811Z","commit":"26294f2d33145f1bc19712aa00ef6c64696266c7","filesUncommitted":false,"machineName":"unnamed","worktreeName":"dalbo-mono-repo-066","before":"review","runFor":"slice-066's hand-off","startedCommand":["node","packages/vitest-preset/bin/checks.ts","--before","review"],"typedInFolder":".","loadAtStart":30.375,"coreCount":14,"is":"began","leftOut":[],"cache":"allowed"}
+{"is":"stage","run":"nQ30o73O7766VwXA3hQVnA","at":"2026-12-29T18:50:24.695Z","stage":"static","how":"began"}
+{"is":"stage","run":"nQ30o73O7766VwXA3hQVnA","at":"2026-12-29T18:50:33.211Z","stage":"static","how":"passed"}
+{"is":"stage","run":"nQ30o73O7766VwXA3hQVnA","at":"2026-12-29T18:50:33.212Z","stage":"tests","how":"began"}
+{"is":"stage","run":"zjx0mMThsZcILwybU5zsYQ","at":"2026-12-29T19:02:00.675Z","stage":"tests","how":"passed"}
+{"is":"ended","run":"zjx0mMThsZcILwybU5zsYQ","at":"2026-12-29T19:02:00.765Z","how":{"is":"passed","partial":false},"exited":0,"treeMoved":false}
+{"run":"KaxqHEl8EafGkrxmV35sxg","who":"cl-rp1","at":"2026-12-29T19:12:13.742Z","commit":"f289d42d930dfd10b85e1191f10f9d23f9286b0d","filesUncommitted":false,"machineName":"unnamed","worktreeName":"dalbo-mono-repo-041","before":"review","runFor":"slice-041, beside its review","startedCommand":["node","packages/vitest-preset/bin/checks.ts","--before","review"],"typedInFolder":".","loadAtStart":28.17578125,"coreCount":14,"is":"began","leftOut":[],"cache":"allowed"}
+{"is":"stage","run":"KaxqHEl8EafGkrxmV35sxg","at":"2026-12-29T19:12:14.358Z","stage":"static","how":"began"}
+{"is":"stage","run":"KaxqHEl8EafGkrxmV35sxg","at":"2026-12-29T19:12:17.594Z","stage":"static","how":"passed"}
+{"is":"stage","run":"KaxqHEl8EafGkrxmV35sxg","at":"2026-12-29T19:12:17.595Z","stage":"tests","how":"began"}
+{"is":"stage","run":"nQ30o73O7766VwXA3hQVnA","at":"2026-12-29T19:15:41.795Z","stage":"tests","how":"passed"}
+{"is":"ended","run":"nQ30o73O7766VwXA3hQVnA","at":"2026-12-29T19:15:42.055Z","how":{"is":"passed","partial":false},"exited":0,"treeMoved":false}
+{"is":"stage","run":"KaxqHEl8EafGkrxmV35sxg","at":"2026-12-29T19:28:08.708Z","stage":"tests","how":"passed"}
+{"is":"ended","run":"KaxqHEl8EafGkrxmV35sxg","at":"2026-12-29T19:28:08.813Z","how":{"is":"passed","partial":false},"exited":0,"treeMoved":false}
+{"run":"WALZ5yzicu9kj_UocylNFw","who":"cl-rp1","at":"2026-12-29T19:59:30.635Z","commit":"935c4dc8649b5d0583141f93939d89beb469fd7b","filesUncommitted":false,"machineName":"unnamed","worktreeName":"dalbo-mono-repo-062d","before":"review","runFor":"slice-062d with main merged in","startedCommand":["node","packages/vitest-preset/bin/checks.ts","--before","review"],"typedInFolder":".","loadAtStart":19.56982421875,"coreCount":14,"is":"began","leftOut":[],"cache":"allowed"}
+{"is":"stage","run":"WALZ5yzicu9kj_UocylNFw","at":"2026-12-29T19:59:31.042Z","stage":"static","how":"began"}
+{"is":"stage","run":"WALZ5yzicu9kj_UocylNFw","at":"2026-12-29T19:59:33.264Z","stage":"static","how":"passed"}
+{"is":"stage","run":"WALZ5yzicu9kj_UocylNFw","at":"2026-12-29T19:59:33.264Z","stage":"tests","how":"began"}
+{"is":"stage","run":"WALZ5yzicu9kj_UocylNFw","at":"2026-12-29T20:10:13.688Z","stage":"tests","how":"passed"}
+{"is":"ended","run":"WALZ5yzicu9kj_UocylNFw","at":"2026-12-29T20:10:13.791Z","how":{"is":"passed","partial":false},"exited":0,"treeMoved":false}
+{"run":"GnTyoZ369jxT3tMQH1fePg","who":"cl-rp1","at":"2026-12-29T20:31:19.439Z","commit":"be0db714551394f261fbe7734c15e9fa2361c903","filesUncommitted":false,"machineName":"unnamed","worktreeName":"dalbo-mono-repo-041","before":"review","runFor":"slice-041 with slice-062d merged in","startedCommand":["node","packages/vitest-preset/bin/checks.ts","--before","review"],"typedInFolder":".","loadAtStart":48.1943359375,"coreCount":14,"is":"began","leftOut":[],"cache":"allowed"}
+{"is":"stage","run":"GnTyoZ369jxT3tMQH1fePg","at":"2026-12-29T20:31:20.050Z","stage":"static","how":"began"}
+{"is":"stage","run":"GnTyoZ369jxT3tMQH1fePg","at":"2026-12-29T20:31:23.083Z","stage":"static","how":"passed"}
+{"is":"stage","run":"GnTyoZ369jxT3tMQH1fePg","at":"2026-12-29T20:31:23.083Z","stage":"tests","how":"began"}
+{"is":"stage","run":"GnTyoZ369jxT3tMQH1fePg","at":"2026-12-29T20:34:24.919Z","stage":"tests","how":"failed"}
+{"is":"ended","run":"GnTyoZ369jxT3tMQH1fePg","at":"2026-12-29T20:34:24.991Z","how":{"is":"failed","stage":"tests","failed":[]},"exited":1,"treeMoved":false}
+{"run":"N2W4HnWF_NN9mG1fmUR-FA","who":"cl-ops1","at":"2026-12-29T20:48:27.890Z","commit":"fb5da3f1d1239750d10ac333ed9410150c78fbe6","filesUncommitted":false,"machineName":"unnamed","worktreeName":"dalbo-mono-repo-candidate","before":"main","runFor":"the candidate of slices 062d and 041","startedCommand":["node","packages/vitest-preset/bin/checks.ts","--before","main","--cached"],"typedInFolder":".","loadAtStart":47.00830078125,"coreCount":14,"is":"began","leftOut":[],"cache":"not-for-this-step"}
+{"is":"stage","run":"N2W4HnWF_NN9mG1fmUR-FA","at":"2026-12-29T20:48:28.915Z","stage":"static","how":"began"}
+{"is":"stage","run":"N2W4HnWF_NN9mG1fmUR-FA","at":"2026-12-29T20:48:37.914Z","stage":"static","how":"passed"}
+{"is":"stage","run":"N2W4HnWF_NN9mG1fmUR-FA","at":"2026-12-29T20:48:37.916Z","stage":"tests","how":"began"}
+{"is":"stage","run":"N2W4HnWF_NN9mG1fmUR-FA","at":"2026-12-29T21:23:50.223Z","stage":"tests","how":"passed"}
+{"is":"ended","run":"N2W4HnWF_NN9mG1fmUR-FA","at":"2026-12-29T21:23:50.292Z","how":{"is":"passed","partial":false},"exited":0,"treeMoved":false}
+{"run":"VCIuSYStxbnKPog16hn6Ww","who":"cl-vk7","at":"2026-12-29T22:08:11.958Z","commit":"61e0d109d342ebb67dda8c59b47249875f268142","filesUncommitted":false,"machineName":"unnamed","worktreeName":"dalbo-mono-repo-066","before":"review","runFor":"slice-066's step 4, its hand-off: slice-049b waits for it","startedCommand":["node","packages/vitest-preset/bin/checks.ts","--before","review"],"typedInFolder":".","loadAtStart":11.3134765625,"coreCount":14,"is":"began","leftOut":[],"cache":"allowed"}
+{"is":"stage","run":"VCIuSYStxbnKPog16hn6Ww","at":"2026-12-29T22:08:12.366Z","stage":"static","how":"began"}
+{"is":"stage","run":"VCIuSYStxbnKPog16hn6Ww","at":"2026-12-29T22:08:27.180Z","stage":"static","how":"passed"}
+{"is":"stage","run":"VCIuSYStxbnKPog16hn6Ww","at":"2026-12-29T22:08:27.180Z","stage":"tests","how":"began"}
+{"is":"stage","run":"VCIuSYStxbnKPog16hn6Ww","at":"2026-12-29T22:20:26.319Z","stage":"tests","how":"passed"}
+{"is":"ended","run":"VCIuSYStxbnKPog16hn6Ww","at":"2026-12-29T22:20:26.470Z","how":{"is":"passed","partial":false},"exited":0,"treeMoved":false}
+{"run":"99JrAhGAVun4bS7DNcAOJQ","who":"cl-vk7","at":"2026-12-29T23:49:41.946Z","commit":"2d77d5d6ccb41f2e97def131cf3896d864d28276","filesUncommitted":false,"machineName":"unnamed","worktreeName":"dalbo-mono-repo-vk7-066-checks","before":"review","runFor":"slice-066a's hand-off","startedCommand":["node","packages/vitest-preset/bin/checks.ts","--before","review"],"typedInFolder":".","loadAtStart":29.2861328125,"coreCount":14,"is":"began","leftOut":[],"cache":"allowed"}
+{"is":"stage","run":"99JrAhGAVun4bS7DNcAOJQ","at":"2026-12-29T23:49:42.557Z","stage":"static","how":"began"}
+{"is":"stage","run":"99JrAhGAVun4bS7DNcAOJQ","at":"2026-12-29T23:49:53.542Z","stage":"static","how":"passed"}
+{"is":"stage","run":"99JrAhGAVun4bS7DNcAOJQ","at":"2026-12-29T23:49:53.544Z","stage":"tests","how":"began"}
+{"is":"stage","run":"99JrAhGAVun4bS7DNcAOJQ","at":"2026-12-30T00:05:58.241Z","stage":"tests","how":"failed"}
+{"is":"ended","run":"99JrAhGAVun4bS7DNcAOJQ","at":"2026-12-30T00:05:58.395Z","how":{"is":"failed","stage":"tests","failed":["integration"]},"exited":1,"treeMoved":false}
+{"run":"CMjEgghnW0CvewUM1dxgDA","who":"cl-rv1","at":"2026-12-30T00:26:50.116Z","commit":"8e638f1f01488a343e95a75f825af0778501216c","filesUncommitted":false,"machineName":"unnamed","worktreeName":"dalbo-mono-repo-062f","before":"review","runFor":"slice-062f's hand-off","startedCommand":["node","packages/vitest-preset/bin/checks.ts","--before","review"],"typedInFolder":".","loadAtStart":57.6708984375,"coreCount":14,"is":"began","leftOut":[],"cache":"allowed"}
+{"is":"stage","run":"CMjEgghnW0CvewUM1dxgDA","at":"2026-12-30T00:26:50.524Z","stage":"static","how":"began"}
+{"is":"stage","run":"CMjEgghnW0CvewUM1dxgDA","at":"2026-12-30T00:26:56.028Z","stage":"static","how":"passed"}
+{"is":"stage","run":"CMjEgghnW0CvewUM1dxgDA","at":"2026-12-30T00:26:56.029Z","stage":"tests","how":"began"}
+{"run":"BqrYA5yCxWXwZF1vRXrAZQ","who":"cl-vk7","at":"2026-12-30T00:44:42.993Z","commit":"71b158d02df92d0db33ec10146d5b665dff59fca","filesUncommitted":false,"machineName":"unnamed","worktreeName":"dalbo-mono-repo-vk7-066-checks","before":"review","runFor":"slice-066a's hand-off, again after two stand-ins","startedCommand":["node","packages/vitest-preset/bin/checks.ts","--before","review"],"typedInFolder":".","loadAtStart":34.828125,"coreCount":14,"is":"began","leftOut":[],"cache":"allowed"}
+{"is":"stage","run":"BqrYA5yCxWXwZF1vRXrAZQ","at":"2026-12-30T00:44:44.216Z","stage":"static","how":"began"}
+{"is":"stage","run":"BqrYA5yCxWXwZF1vRXrAZQ","at":"2026-12-30T00:45:10.682Z","stage":"static","how":"passed"}
+{"is":"stage","run":"BqrYA5yCxWXwZF1vRXrAZQ","at":"2026-12-30T00:45:10.683Z","stage":"tests","how":"began"}
+{"is":"stage","run":"CMjEgghnW0CvewUM1dxgDA","at":"2026-12-30T01:21:21.652Z","stage":"tests","how":"failed"}
+{"is":"ended","run":"CMjEgghnW0CvewUM1dxgDA","at":"2026-12-30T01:21:21.802Z","how":{"is":"failed","stage":"tests","failed":["integration","scenarios"]},"exited":1,"treeMoved":false}
+{"run":"lDKSgL0k95N29HpO2Q4Ftw","who":"cl-rv1","at":"2026-12-30T01:23:36.290Z","commit":"8e638f1f01488a343e95a75f825af0778501216c","filesUncommitted":false,"machineName":"unnamed","worktreeName":"dalbo-mono-repo-062f","before":"review","runFor":"slice-062f's hand-off, again after the computer slept","startedCommand":["node","packages/vitest-preset/bin/checks.ts","--before","review"],"typedInFolder":".","loadAtStart":70.55712890625,"coreCount":14,"is":"began","leftOut":[],"cache":"allowed"}
+{"is":"stage","run":"lDKSgL0k95N29HpO2Q4Ftw","at":"2026-12-30T01:23:36.900Z","stage":"static","how":"began"}
+{"is":"stage","run":"lDKSgL0k95N29HpO2Q4Ftw","at":"2026-12-30T01:23:41.415Z","stage":"static","how":"passed"}
+{"is":"stage","run":"lDKSgL0k95N29HpO2Q4Ftw","at":"2026-12-30T01:23:41.416Z","stage":"tests","how":"began"}
+{"is":"stage","run":"BqrYA5yCxWXwZF1vRXrAZQ","at":"2026-12-30T01:28:45.718Z","stage":"tests","how":"failed"}
+{"is":"ended","run":"BqrYA5yCxWXwZF1vRXrAZQ","at":"2026-12-30T01:28:45.837Z","how":{"is":"failed","stage":"tests","failed":["coverage"]},"exited":1,"treeMoved":false}
+{"run":"DtzVbe78q9n19sL52wxGcA","who":"cl-vk7","at":"2026-12-30T01:34:16.636Z","commit":"71b158d02df92d0db33ec10146d5b665dff59fca","filesUncommitted":false,"machineName":"unnamed","worktreeName":"dalbo-mono-repo-vk7-066-checks","before":"review","runFor":"slice-066a's hand-off, dalbo's unit tests again","startedCommand":["node","packages/vitest-preset/bin/checks.ts","--before","review"],"typedInFolder":".","loadAtStart":24.0322265625,"coreCount":14,"is":"began","leftOut":[],"cache":"allowed"}
+{"is":"stage","run":"DtzVbe78q9n19sL52wxGcA","at":"2026-12-30T01:34:17.248Z","stage":"static","how":"began"}
+{"is":"stage","run":"DtzVbe78q9n19sL52wxGcA","at":"2026-12-30T01:34:20.689Z","stage":"static","how":"passed"}
+{"is":"stage","run":"DtzVbe78q9n19sL52wxGcA","at":"2026-12-30T01:34:20.690Z","stage":"tests","how":"began"}
+{"is":"stage","run":"DtzVbe78q9n19sL52wxGcA","at":"2026-12-30T01:35:21.316Z","stage":"tests","how":"passed"}
+{"is":"ended","run":"DtzVbe78q9n19sL52wxGcA","at":"2026-12-30T01:35:21.419Z","how":{"is":"passed","partial":false},"exited":0,"treeMoved":false}
+{"is":"stage","run":"lDKSgL0k95N29HpO2Q4Ftw","at":"2026-12-30T01:38:07.177Z","stage":"tests","how":"passed"}
+{"is":"ended","run":"lDKSgL0k95N29HpO2Q4Ftw","at":"2026-12-30T01:38:07.270Z","how":{"is":"passed","partial":false},"exited":0,"treeMoved":false}
+{"run":"f6DQR8Fp8OZg5JR9mELRew","who":"cl-ops1","at":"2026-12-30T02:14:26.626Z","commit":"0244aaf1711cfb77bc933974b1f64221640b9337","filesUncommitted":false,"machineName":"unnamed","worktreeName":"dalbo-mono-repo-candidate","before":"main","runFor":"candidate 7 partway: slices 062e, 066 and 056","startedCommand":["node","packages/vitest-preset/bin/checks.ts","--before","main","--cached"],"typedInFolder":".","loadAtStart":2.5234375,"coreCount":14,"is":"began","leftOut":[],"cache":"not-for-this-step"}
+{"is":"stage","run":"f6DQR8Fp8OZg5JR9mELRew","at":"2026-12-30T02:14:27.033Z","stage":"static","how":"began"}
+{"is":"stage","run":"f6DQR8Fp8OZg5JR9mELRew","at":"2026-12-30T02:14:30.258Z","stage":"static","how":"passed"}
+{"is":"stage","run":"f6DQR8Fp8OZg5JR9mELRew","at":"2026-12-30T02:14:30.258Z","stage":"tests","how":"began"}
+{"is":"stage","run":"f6DQR8Fp8OZg5JR9mELRew","at":"2026-12-30T02:41:46.103Z","stage":"tests","how":"passed"}
+{"is":"ended","run":"f6DQR8Fp8OZg5JR9mELRew","at":"2026-12-30T02:41:46.189Z","how":{"is":"passed","partial":false},"exited":0,"treeMoved":false}
