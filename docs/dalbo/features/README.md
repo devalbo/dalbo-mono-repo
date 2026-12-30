@@ -77,7 +77,7 @@ times over, by `pnpm stress` and each daily.
   four vitest projects, a set each: `scenarios-on-sqlite-store`, `scenarios-on-evolu-store`, `scenarios-on-jsonl-fs-store`
   and `scenarios-on-paired-stores`, which has all three. Each runs dalbo with that `DALBO_STORE`, so a failure names its
   store. Which sets a scenario runs in is by its `@store-setup:` and the run (`setsFor`,
-  [`setsFor.ts`](../../../packages/dalbo/tests/helpers/sets/setsFor.ts)): an ordinary check has it once;
+  [`setsFor.ts`](../../../packages/dalbo/tests/helpers/sets/which/setsFor.ts)): an ordinary check has it once;
   `DALBO_TEST_RUN=whole`, and a daily, on every store it could differ on. Each feature's
   Background says so, `Given the store is the set's`, which sets the scenario's store up with `dalbo
   init --store` and the set's store (slice-003a2c): the JSON store at `records/` in the scenario's

@@ -1,12 +1,8 @@
 import { shownWords } from "dalbo-brands";
-import type { NotForThisRun } from "dalbo-vitest-preset";
+import type { NotForThisRun, testInRunSchema } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import {
-  type Ended,
-  endedSchema,
-  type testInRunSchema,
-} from "#src/expected/skipsItself.contract.ts";
+import { type Ended, endedSchema } from "#src/expected/skipsItself.contract.ts";
 import { skipsJudged, skipsSaid } from "#src/expected/skipsItself.ts";
 
 /** What's judged and said of a run's skips, by the plain functions (src/expected/skipsItself.ts; slice-040b). */

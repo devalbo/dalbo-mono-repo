@@ -4,7 +4,7 @@ import {
   type StoreSetup,
   storeSetupSchema,
   STORE_SETS,
-} from "./sets.contract.ts";
+} from "#tests/helpers/sets/sets.contract.ts";
 
 /**
  * Which store sets a scenario runs on, by its `store-setup` tag and the run (slice-031d): all the stores
