@@ -31,7 +31,7 @@ describe("dalbo init, the real binary (slice-003a2c, Design 1)", () => {
       expect(
         runs.map(({ code }) => code),
         both,
-      ).toEqual([0, 0]);
+      ).toStrictEqual([0, 0]);
       // The one that made its store writes the config and names the repo, under one hold (A16).
       const said = runs.map((run) => run.stdout.split("\n").filter(Boolean));
       const wrote = said.filter((lines) => lines.some((line) => line.startsWith("dalbo: wrote ")));

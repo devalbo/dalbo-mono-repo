@@ -71,7 +71,7 @@ Given("another dalbo holds the store's folder", async (world: Scenario) => {
 Given("a dalbo was killed with SQLite open", async (world: Scenario) => {
   const file = sqliteOf(world);
   await killedWithOpen(file);
-  expect({ wal: existsSync(`${file}-wal`), shm: existsSync(`${file}-shm`) }).toEqual({
+  expect({ wal: existsSync(`${file}-wal`), shm: existsSync(`${file}-shm`) }).toStrictEqual({
     wal: true,
     shm: true,
   });

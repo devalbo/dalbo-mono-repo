@@ -51,12 +51,12 @@ describe("V30: init writes the repo's name (names.md, repoNamed)", () => {
     async (kind) => {
       const workspace = await freshWorkspace();
       await init(workspace, kind);
-      expect(namesIn(workspace)).toEqual(["dalbo-mono-repo"]);
+      expect(namesIn(workspace)).toStrictEqual(["dalbo-mono-repo"]);
       await init(workspace, kind);
-      expect(namesIn(workspace)).toEqual(["dalbo-mono-repo"]);
+      expect(namesIn(workspace)).toStrictEqual(["dalbo-mono-repo"]);
       await writeFile(join(workspace, "package.json"), JSON.stringify({ name: "another-name" }));
       await init(workspace, kind);
-      expect(namesIn(workspace)).toEqual(["dalbo-mono-repo", "another-name"]);
+      expect(namesIn(workspace)).toStrictEqual(["dalbo-mono-repo", "another-name"]);
       await agreed(workspace);
     },
     SPAWNS_MS,
@@ -69,9 +69,9 @@ describe("V30: init writes the repo's name (names.md, repoNamed)", () => {
       await makeVersionOne(storeOf(workspace), "parity", NO_RELAY);
       await init(workspace, "parity");
       await migrateEach(workspace, "parity");
-      expect(namesIn(workspace)).toEqual([]);
+      expect(namesIn(workspace)).toStrictEqual([]);
       await init(workspace, "parity");
-      expect(namesIn(workspace)).toEqual(["dalbo-mono-repo"]);
+      expect(namesIn(workspace)).toStrictEqual(["dalbo-mono-repo"]);
       await agreed(workspace);
     },
     SPAWNS_MS,

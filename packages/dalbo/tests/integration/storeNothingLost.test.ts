@@ -35,7 +35,7 @@ const keptZip = async (workspace: FilePath, name: KeptZip): Promise<Uint8Array> 
   const [first, ...rest] = found;
   if (first === undefined) throw new Error(`no ${name} kept in backups/`);
   const bytes = await readFile(first);
-  for (const other of rest) await expect(readFile(other), other).resolves.toEqual(bytes);
+  for (const other of rest) await expect(readFile(other), other).resolves.toStrictEqual(bytes);
   return bytes;
 };
 
@@ -85,12 +85,12 @@ describe("V13: nothing lost (migration.md 5)", () => {
         expect(run.code, `${store}: ${run.stdout}${run.stderr}`).toBe(0);
         const contents = await readFile(zip);
         const again = textsOf(contents);
-        expect(withoutCommands(again), store).toEqual(classified);
+        expect(withoutCommands(again), store).toStrictEqual(classified);
         const held = everyId(again);
         expect(
           [...old].filter((id) => !held.has(id)),
           store,
-        ).toEqual([]);
+        ).toStrictEqual([]);
       }
     },
     SPAWNS_MS,

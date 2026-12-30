@@ -65,7 +65,7 @@ Given("the store is made writable again", async (world: Scenario) => {
 
 Then("SQLite has left nothing beside its file", (world: Scenario) => {
   const file = sqliteIn(storeOf(world.folder));
-  expect({ wal: existsSync(`${file}-wal`), shm: existsSync(`${file}-shm`) }).toEqual({
+  expect({ wal: existsSync(`${file}-wal`), shm: existsSync(`${file}-shm`) }).toStrictEqual({
     wal: false,
     shm: false,
   });

@@ -69,10 +69,10 @@ describe("facts export, on real stores (slice-003a2d, done-when 1)", () => {
         const contents = await readFile(join(workspace, zip));
         zips.push(contents);
       }
-      expect(zips[1]).toEqual(zips[0]);
-      expect(zips[2]).toEqual(zips[0]);
+      expect(zips[1]).toStrictEqual(zips[0]);
+      expect(zips[2]).toStrictEqual(zips[0]);
       // A test's folder has no repo id: its rows are under 000000000000 (slice-003a2a).
-      expect(addedIn(zips[0])).toEqual([
+      expect(addedIn(zips[0])).toStrictEqual([
         ["author", "repoId", "sliceId", "sliceName"],
         ["devalbo", "000000000000", "slice-001", "one"],
         ["cl-vk7", "000000000000", "slice-002", "two"],
@@ -111,8 +111,8 @@ describe("facts export, the JSON store among them (slice-003a3, cl-rv1's verific
         const contents = await readFile(join(workspace, zip));
         zips.push(contents);
       }
-      for (const zip of zips.slice(1)) expect(zip).toEqual(zips[0]);
-      expect(addedIn(zips[0]).slice(1, 3)).toEqual([
+      for (const zip of zips.slice(1)) expect(zip).toStrictEqual(zips[0]);
+      expect(addedIn(zips[0]).slice(1, 3)).toStrictEqual([
         ["devalbo", "000000000000", "slice-001", "one"],
         ["cl-vk7", "000000000000", "slice-002", "two"],
       ]);
@@ -151,7 +151,7 @@ describe("facts export of Evolu alone, never synced (slice-003a2d, cl-rv1's find
           zips.push(contents);
         }
       }
-      for (const zip of zips) expect(zip).toEqual(zips[0]);
+      for (const zip of zips) expect(zip).toStrictEqual(zips[0]);
     },
     SPAWNS_MS,
   );

@@ -138,7 +138,7 @@ Then(
   "its headings are, in order:",
   reading(wordsOf([textSchema]), (world, headings) => {
     const expected = headings.split("\n");
-    expect(printed(world).filter((line) => expected.includes(line))).toEqual(expected);
+    expect(printed(world).filter((line) => expected.includes(line))).toStrictEqual(expected);
   }),
 );
 

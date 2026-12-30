@@ -65,7 +65,7 @@ describe("R1: every command dalbo has, reads too, kept as it ends (Done when 1; 
       for (const name of commands) {
         await dalbo(workspace, [...name.split(" "), ...(ENDING[name] ?? [])], { ...AS, ...git.on });
       }
-      await expect(git.asked(), "git was run").resolves.toEqual([]);
+      await expect(git.asked(), "git was run").resolves.toStrictEqual([]);
       // Its own runs alone: the workspace's set-up ran `init` before them.
       const ran = await ranIn(workspace);
       const rows = ran.filter(({ startedAt }) => (startedAt ?? "") >= since);

@@ -44,7 +44,7 @@ type Two = readonly [first: FileText, second: FileText];
 const linesOf = async (workspace: FilePath): Promise<Two> => {
   const contents = await readFile(logOf(workspace), "utf8");
   const [first = "", second = "", ...rest] = contents.split("\n");
-  expect(rest).toEqual([""]);
+  expect(rest).toStrictEqual([""]);
   return [fileTextSchema.parse(first), fileTextSchema.parse(second)];
 };
 
@@ -92,7 +92,7 @@ describe("a journal left by a stopped write (J3)", () => {
       await writeFile(logOf(workspace), `${first}\n`);
       const read = await dalbo(workspace, ["slices"], AS);
       expect(read.stdout, saidBy(read)).toMatch(/slice-001 .*building/u);
-      expect(withoutRan(await loggedIn(workspace)), saidBy(read)).toEqual(before);
+      expect(withoutRan(await loggedIn(workspace)), saidBy(read)).toStrictEqual(before);
       expect(existsSync(journalOf(workspace)), saidBy(read)).toBe(false);
     },
     SPAWNS_MS,
@@ -214,7 +214,7 @@ describe("a bad line before the last (J8)", () => {
         expect(run.stdout).toContain("facts copy");
       }
       const files = await filesUnder(rootOf(workspace));
-      expect(files, saidBy(...runs)).toEqual(before);
+      expect(files, saidBy(...runs)).toStrictEqual(before);
     },
     SPAWNS_MS,
   );

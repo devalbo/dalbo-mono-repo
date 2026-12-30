@@ -44,7 +44,7 @@ describe("V28: only what was reviewed is rebuilt (migration.md 3)", () => {
         "MIGRATE_NOT_REVIEWED",
         `${other} isn't the review in `,
       );
-      await expect(storeFilesOf(workspace)).resolves.toEqual(before);
+      await expect(storeFilesOf(workspace)).resolves.toStrictEqual(before);
     },
     SPAWNS_MS,
   );
@@ -62,7 +62,7 @@ describe("V28: only what was reviewed is rebuilt (migration.md 3)", () => {
         "MIGRATE_STORE_CHANGED",
         "sqlite was written to since the review made at ",
       );
-      await expect(storeFilesOf(workspace)).resolves.toEqual(before);
+      await expect(storeFilesOf(workspace)).resolves.toStrictEqual(before);
       await expect(reviewHash(workspace)).resolves.not.toBe(hash);
     },
     SPAWNS_MS,
@@ -80,7 +80,7 @@ describe("V28: no review yet, and a pair rebuilt from one (migration.md 3)", () 
         "MIGRATE_NOT_STARTED",
         "there's nothing reviewed to build from in ",
       );
-      await expect(storeFilesOf(workspace)).resolves.toEqual(before);
+      await expect(storeFilesOf(workspace)).resolves.toStrictEqual(before);
     },
     SPAWNS_MS,
   );
@@ -99,7 +99,7 @@ describe("V28: no review yet, and a pair rebuilt from one (migration.md 3)", () 
         "MIGRATE_HALF_DONE",
         "sqlite is rebuilt already, from the review made at ",
       );
-      await expect(storeFilesOf(workspace)).resolves.toEqual(before);
+      await expect(storeFilesOf(workspace)).resolves.toStrictEqual(before);
       await rebuild(workspace, "evolu", hash);
     },
     SPAWNS_MS,
@@ -118,7 +118,7 @@ describe("V29: a pair whose two stores hold different rows", () => {
         "MIGRATE_STORES_DIFFER",
         "sqlite and evolu don't hold the same rows: 0 only in sqlite, 1 only in evolu",
       );
-      await expect(storeFilesOf(workspace)).resolves.toEqual(before);
+      await expect(storeFilesOf(workspace)).resolves.toStrictEqual(before);
     },
     SPAWNS_MS,
   );
@@ -151,7 +151,7 @@ describe("V12: a store behind version 1's last migration, rebuilt as any version
       const workspace = await versionOneIn("sqlite", VERSION_1.length - 1);
       await migrateEach(workspace, "sqlite");
       const reads = await readsOf(workspace, "sqlite", AUTHORS);
-      expect(reads).toEqual(readsExpected(ROWS, "sqlite", AUTHORS));
+      expect(reads).toStrictEqual(readsExpected(ROWS, "sqlite", AUTHORS));
     },
     SPAWNS_MS,
   );

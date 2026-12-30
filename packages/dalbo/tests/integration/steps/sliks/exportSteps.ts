@@ -79,7 +79,9 @@ Then("every id a row of the store's export names is a row there", async (world: 
       .filter((field) => typeof row[field] === "string")
       .map((field) => `${String(row.type)}.${field} ${String(row[field])}`),
   );
-  expect(named.filter((each) => !ids.has(fieldTextSchema.parse(each.split(" ")[1])))).toEqual([]);
+  expect(named.filter((each) => !ids.has(fieldTextSchema.parse(each.split(" ")[1])))).toStrictEqual(
+    [],
+  );
 });
 
 Then(
@@ -88,13 +90,13 @@ Then(
     const { rows } = await exported(world);
     const written = rows.filter((row) => row.type === "slikWritten");
     expect(written).not.toEqual([]);
-    expect(written.filter((row) => String(row.id).startsWith("slik"))).toEqual([]);
+    expect(written.filter((row) => String(row.id).startsWith("slik"))).toStrictEqual([]);
     const labelled = new Set(
       rows
         .filter((row) => row.type === "rowLabelled" && row.label === "migrated")
         .map((row) => row.aboutId),
     );
-    expect(written.filter((row) => !labelled.has(row.id))).toEqual([]);
+    expect(written.filter((row) => !labelled.has(row.id))).toStrictEqual([]);
   },
 );
 
@@ -115,7 +117,7 @@ Then("the JSON store's logs hold the export's slik ids", async (world: Scenario)
     .filter((row) => String(row.type).startsWith("slik"))
     .map((row) => String(row.id));
   expect(sliks).not.toEqual([]);
-  expect(sliks.filter((id) => !logged.has(id))).toEqual([]);
+  expect(sliks.filter((id) => !logged.has(id))).toStrictEqual([]);
 });
 
 // B at import (H4): a label's row in an export, one cell made otherwise, the store built again from it.

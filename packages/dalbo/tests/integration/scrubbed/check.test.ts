@@ -161,7 +161,7 @@ describe("bin/scrubCheck.ts, the files a run waits in (slice-033a, case 19)", ()
         pending.replaceAll(IN_PENDING, NAMED_WORD),
       );
       const twice = await scrubCheck([clean, "--pending", asked, "--pending", waiting]);
-      expect(twice, "as with it named once, and no other store's beside it").toEqual(once);
+      expect(twice, "as with it named once, and no other store's beside it").toStrictEqual(once);
     },
     SPAWNS_MS,
   );

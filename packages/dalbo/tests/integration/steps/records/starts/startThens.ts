@@ -27,7 +27,7 @@ const expectSame = async (world: Scenario, what: keyof Left) => {
   for (const { run } of triedIn(world)) expect(run.code, saidBy(run)).toBe(0);
   const branch = branchIn(world);
   const [one, other] = await Promise.all(triedIn(world).map(({ repo }) => left(repo, branch)));
-  expect(other?.[what], `${what}, the second's`).toEqual(one?.[what]);
+  expect(other?.[what], `${what}, the second's`).toStrictEqual(one?.[what]);
 };
 
 Then("both took the same git steps, in the same order", (world: Scenario) =>
@@ -41,8 +41,8 @@ Then(
 );
 Then("the main checkout of the one started by --in is as it was", (world: Scenario) => {
   const { repo, before } = lastTried(world);
-  expect(repo.state().folders[0]).toEqual(before.git.folders[0]);
-  expect(filesAt(repo.main)).toEqual(before.files.main);
+  expect(repo.state().folders[0]).toStrictEqual(before.git.folders[0]);
+  expect(filesAt(repo.main)).toStrictEqual(before.files.main);
 });
 Then(
   /^the two are found to differ in their (.+)$/u,
@@ -86,25 +86,31 @@ Then(
 
 const unchanged = async (world: Scenario) => {
   for (const { repo, before, run } of triedIn(world))
-    expect(await standing(repo, folders.get(world)), saidBy(run)).toEqual(before);
+    expect(await standing(repo, folders.get(world)), saidBy(run)).toStrictEqual(before);
 };
 Then(/^both are refused ([A-Z_]+), exiting 2$/u, (world: Scenario, code: FeatureWord) => {
   for (const { run } of triedIn(world))
-    expect({ code: codeOf(run.stdout), exit: run.code }, saidBy(run)).toEqual({ code, exit: 2 });
+    expect({ code: codeOf(run.stdout), exit: run.code }, saidBy(run)).toStrictEqual({
+      code,
+      exit: 2,
+    });
 });
 Then("neither changed anything", async (world: Scenario) => {
   // By hand, the folder is made before `slice start` is asked, and it's a person's: only `--in` answers for it.
   const [hand, own] = triedIn(world);
   if (hand === undefined || own === undefined) throw new Error("there aren't two");
-  expect((await standing(hand.repo)).rows).toEqual(hand.before.rows);
-  expect(await standing(own.repo), saidBy(own.run)).toEqual(own.before);
+  expect((await standing(hand.repo)).rows).toStrictEqual(hand.before.rows);
+  expect(await standing(own.repo), saidBy(own.run)).toStrictEqual(own.before);
 });
 Then("nothing changed", unchanged);
 Then(
   /^it's refused ([A-Z_]+)(?:, (naming the folder|naming the first folder|saying the branch has an earlier version of the plan))?$/u,
   (world: Scenario, code: FeatureWord, more: FeatureWord | null) => {
     const { repo, run } = lastTried(world);
-    expect({ code: codeOf(run.stdout), exit: run.code }, saidBy(run)).toEqual({ code, exit: 2 });
+    expect({ code: codeOf(run.stdout), exit: run.code }, saidBy(run)).toStrictEqual({
+      code,
+      exit: 2,
+    });
     if (typeof more !== "string") return;
     const named = more === "naming the folder" ? (folders.get(world) ?? repo.folder) : repo.folder;
     expect(run.stdout).toContain(more.startsWith("naming") ? named : "earlier");
@@ -130,7 +136,7 @@ Then("the install was run once, in the new folder, with CI set to true", (world:
   expect(installs(tried), saidBy(tried.run)).toMatchObject([{ at: tried.repo.folder, ci: "true" }]);
 });
 Then("no install was run", (world: Scenario) => {
-  expect(installs(lastTried(world))).toEqual([]);
+  expect(installs(lastTried(world))).toStrictEqual([]);
 });
 Then("what it says names sliceStart.install", (world: Scenario) => {
   expect(saidBy(lastTried(world).run)).toContain("sliceStart.install");
@@ -143,7 +149,7 @@ Then("the new folder has no mark left on it", (world: Scenario) => {
   ).toMatchObject({ mark: null });
 });
 Then("no git step was run", (world: Scenario) => {
-  expect(lastTried(world).repo.state().ran).toEqual([]);
+  expect(lastTried(world).repo.state().ran).toStrictEqual([]);
 });
 Then("the branch is from the commit main was at before", (world: Scenario) => {
   const { commits, branches, folders: all } = lastTried(world).repo.state();

@@ -32,5 +32,5 @@ Then("each of them exits 0", (world: Scenario) => {
   expect(
     runs.filter(({ code }) => code !== 0).map(({ command }) => command),
     story,
-  ).toEqual([]);
+  ).toStrictEqual([]);
 });

@@ -112,7 +112,7 @@ describe("the words dalbo and percent (slice-033a, case 10)", () => {
     async (kind) => {
       const { zip, lines } = await withNewWords(textsOf(await older()));
       const again = await throughStore(zip, kind);
-      expect(rowsOf(again)).toEqual(
+      expect(rowsOf(again)).toStrictEqual(
         expect.arrayContaining(lines.map((line) => `measured.csv: ${line}`)),
       );
     },
@@ -161,11 +161,11 @@ describe("an export from before the migration (slice-033a, case 21)", () => {
       const given = rowsOf(textsOf(zip));
       expect(given.length).toBeGreaterThan(20);
       const again = rowsOf(await throughStore(zip, kind));
-      expect(again).toEqual(expect.arrayContaining([...given]));
+      expect(again).toStrictEqual(expect.arrayContaining([...given]));
       // Only runs are new: the import's own.
-      expect(again.filter((row) => !given.includes(row) && !row.startsWith("commandRan"))).toEqual(
-        [],
-      );
+      expect(
+        again.filter((row) => !given.includes(row) && !row.startsWith("commandRan")),
+      ).toStrictEqual([]);
     },
     SPAWNS_MS,
   );

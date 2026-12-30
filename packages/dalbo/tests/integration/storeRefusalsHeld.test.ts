@@ -100,12 +100,12 @@ describe("a refusal changes nothing but the lock file (V5, V7, V18, V42)", () =>
         // Older is what `facts migrate` is for, so there the pair unnamed is what it refuses.
         await dalbo(workspace, ["facts", "migrate"], code === "STORE_OLDER" ? AS : sqlite),
       ];
-      expect(runs.map((run) => run.code)).toEqual([2, 2, 2]);
+      expect(runs.map((run) => run.code)).toStrictEqual([2, 2, 2]);
       const said = code === "STORE_OLDER" ? runs.slice(0, 2) : runs;
       for (const run of said) expect(run.stdout).toMatch(new RegExp(`^dalbo: ${code}: `, "u"));
       for (const run of runs) expect(run.stderr).not.toMatch(/\n\s+at /u);
-      expect(held(storeOf(workspace))).toEqual(before);
-      await expect(backupsIn(workspace)).resolves.toEqual(backups);
+      expect(held(storeOf(workspace))).toStrictEqual(before);
+      await expect(backupsIn(workspace)).resolves.toStrictEqual(backups);
     },
     SPAWNS_MS,
   );
@@ -122,7 +122,7 @@ describe("a refusal changes nothing but the lock file (V5, V7, V18, V42)", () =>
       const before = held(store);
       const listed = await slices(workspace);
       expect(listed.stdout).toMatch(/no dalbo-store\.json, and no store\n/u);
-      expect(held(store)).toEqual(before);
+      expect(held(store)).toStrictEqual(before);
     },
     SPAWNS_MS,
   );
@@ -139,12 +139,12 @@ describe("init, on real files (V6, V14, V20)", () => {
       const facts = await sqliteFacts(storeOf(workspace));
       await expect(init(workspace, "parity")).resolves.toMatchObject({ code: 0 });
       const config = await configOf(workspace);
-      expect(config.stores.map((entry) => entry.type).toSorted()).toEqual([
+      expect(config.stores.map((entry) => entry.type).toSorted()).toStrictEqual([
         "evolu",
         "parity",
         "sqlite",
       ]);
-      await expect(sqliteFacts(storeOf(workspace))).resolves.toEqual(facts);
+      await expect(sqliteFacts(storeOf(workspace))).resolves.toStrictEqual(facts);
     },
     SPAWNS_MS,
   );

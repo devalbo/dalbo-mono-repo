@@ -37,10 +37,12 @@ describe.each(WORLDS)(
       await git.beforeCommit(() => git.stage(name("theirs.md")));
 
       // Act, Assert
-      await expect(checkpoints.commit(top, subject(), tree)).resolves.toEqual({ is: "changed" });
+      await expect(checkpoints.commit(top, subject(), tree)).resolves.toStrictEqual({
+        is: "changed",
+      });
       const staged = await git.staged();
-      expect(staged).toEqual(names("mine.md", "theirs.md"));
-      await expect(git.commits()).resolves.toEqual([]);
+      expect(staged).toStrictEqual(names("mine.md", "theirs.md"));
+      await expect(git.commits()).resolves.toStrictEqual([]);
     });
 
     it("commit: a file changed in the folder since it was staged: committed as it was staged", async () => {
@@ -58,7 +60,7 @@ describe.each(WORLDS)(
       const commits = await git.commits();
       expect(commits.at(-1)?.files.get(name("mine.md"))).toContain("as first written");
       const changed = await checkpoints.changed(top, paths("mine.md"));
-      expect(changed).toEqual(paths("mine.md"));
+      expect(changed).toStrictEqual(paths("mine.md"));
     });
   },
 );
@@ -83,14 +85,14 @@ describe.each(WORLDS)(
       // Assert
       expect(refusalOf(refused)).toBe(words);
       const staged = await git.staged();
-      expect(staged).toEqual(names("mine.md"));
+      expect(staged).toStrictEqual(names("mine.md"));
 
       // Act, Assert
       await expect(checkpoints.unstage(top)).resolves.toBe("unstaged");
-      await expect(git.staged()).resolves.toEqual([]);
-      expect(await lastFiles(git)).toEqual(names("kept.md"));
+      await expect(git.staged()).resolves.toStrictEqual([]);
+      expect(await lastFiles(git)).toStrictEqual(names("kept.md"));
       const changed = await checkpoints.changed(top, paths("mine.md", "kept.md"));
-      expect(changed).toEqual(paths("mine.md"));
+      expect(changed).toStrictEqual(paths("mine.md"));
     });
   },
 );
@@ -107,14 +109,14 @@ describe.each(WORLDS)(
       await git.busy(true);
 
       // Act, Assert
-      await expect(checkpoints.stage(top, paths("mine.md"), anyFile)).resolves.toEqual({
+      await expect(checkpoints.stage(top, paths("mine.md"), anyFile)).resolves.toStrictEqual({
         is: "busy",
         stillStaged: false,
       });
-      await expect(git.staged()).resolves.toEqual([]);
+      await expect(git.staged()).resolves.toStrictEqual([]);
       // Looking takes no lock of git's.
       const changed = await checkpoints.changed(top, paths("mine.md"));
-      expect(changed).toEqual(paths("mine.md"));
+      expect(changed).toStrictEqual(paths("mine.md"));
 
       // Arrange
       await git.busy(false);
@@ -122,10 +124,10 @@ describe.each(WORLDS)(
       await git.busy(true);
 
       // Act, Assert
-      await expect(checkpoints.commit(top, subject(), tree)).resolves.toEqual({ is: "busy" });
+      await expect(checkpoints.commit(top, subject(), tree)).resolves.toStrictEqual({ is: "busy" });
       await expect(checkpoints.unstage(top)).resolves.toBe("busy");
       const staged = await git.staged();
-      expect(staged).toEqual(names("mine.md"));
+      expect(staged).toStrictEqual(names("mine.md"));
 
       // Arrange
       await git.busy(false);

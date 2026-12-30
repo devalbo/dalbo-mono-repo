@@ -147,7 +147,7 @@ const sentAt = (words: Words, moment: Moment) => sentBeside(words, moment, null)
 /** Just before and just after each look `words` makes, both kinds of look among them. */
 const everyMoment = async (words: Words) => {
   const looks = await looksOf(words);
-  expect(new Set(looks), "it looks at both").toEqual(new Set<At>(["files", "rows"]));
+  expect(new Set(looks), "it looks at both").toStrictEqual(new Set<At>(["files", "rows"]));
   return looks.flatMap((at, nth) =>
     WHENS.map((when) => ({
       nth: nthSchema.parse(nth),

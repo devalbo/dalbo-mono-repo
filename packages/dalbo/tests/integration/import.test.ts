@@ -94,7 +94,7 @@ describe("facts import, on real stores (slice-003a2d, done-when 2, 3 and 5)", ()
         if (store !== "evolu") {
           const again = await dalbo(into, ["facts", "export", "again.zip", ...viaRelay()], env);
           expect(again).toMatchObject({ code: 0 });
-          await expect(readFile(join(into, "again.zip"))).resolves.toEqual(given);
+          await expect(readFile(join(into, "again.zip"))).resolves.toStrictEqual(given);
         }
         const refused = await dalbo(into, ["facts", "import", "given.zip", ...viaRelay()], env);
         expect(refused).toMatchObject({ code: 2 });
@@ -131,7 +131,7 @@ describe("facts import, every kind into real Evolu (cl-rp1's finding 5 on slice-
       expect(again).toMatchObject({ code: 0 });
       // Its files: the manifest names the fake's repo, where a test's folder has none.
       const contents = await readFile(join(into, "again.zip"));
-      expect(textsOf(new Uint8Array(contents))).toEqual(textsOf(zip));
+      expect(textsOf(new Uint8Array(contents))).toStrictEqual(textsOf(zip));
     },
     SPAWNS_MS,
   );

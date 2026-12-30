@@ -40,7 +40,7 @@ describe("V12, V14: a version-1 store rebuilt (migration.md 1 to 5)", () => {
       const workspace = await timed.step("a version-1 store made", () => versionOneIn(kind));
       const hash = await migrateEach(workspace, kind);
       const reads = await readsOf(workspace, kind, AUTHORS);
-      expect(reads).toEqual(readsExpected(ROWS, kind, AUTHORS));
+      expect(reads).toStrictEqual(readsExpected(ROWS, kind, AUTHORS));
       await expect(zipsUnder(workspace)).resolves.not.toHaveLength(0);
       const settled = await snapshotOf(workspace);
       for (const store of storesOfKind(kind)) {
@@ -48,11 +48,11 @@ describe("V12, V14: a version-1 store rebuilt (migration.md 1 to 5)", () => {
         const again = await dalbo(workspace, ["facts", "migrate", "--author", "devalbo"], {
           DALBO_STORE: store,
         });
-        expect([again.code, again.stdout.includes(current)]).toEqual([0, true]);
+        expect([again.code, again.stdout.includes(current)]).toStrictEqual([0, true]);
         const reviewed = await reviewedRun(workspace, store, hash);
-        expect([reviewed.code, reviewed.stdout.includes(current)]).toEqual([0, true]);
+        expect([reviewed.code, reviewed.stdout.includes(current)]).toStrictEqual([0, true]);
       }
-      await expect(snapshotOf(workspace)).resolves.toEqual(settled);
+      await expect(snapshotOf(workspace)).resolves.toStrictEqual(settled);
     },
     SPAWNS_MS,
   );

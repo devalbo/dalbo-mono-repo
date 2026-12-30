@@ -71,10 +71,10 @@ describe("a build", { timeout: SPAWNS_MS, tags: ["slice:045b"] }, () => {
     // Assert
     const one = await buildIn(DIST);
     const two = await buildIn(again);
-    expect(two).toEqual({ ...one, builtAt: two.builtAt });
+    expect(two).toStrictEqual({ ...one, builtAt: two.builtAt });
     expect(one).toMatchObject({ commit: COMMIT, from: "landed" });
     const files = await filesIn(again);
-    expect(files).toEqual(await filesIn(DIST));
+    expect(files).toStrictEqual(await filesIn(DIST));
     expect(one.files, "every file but build.json is hashed").toBe(
       (await onlyFilesIn(DIST)).length - 1,
     );
@@ -104,7 +104,7 @@ describe("a build", { timeout: SPAWNS_MS, tags: ["slice:045b"] }, () => {
     // Assert
     expect(code).toBe(1);
     expect(stderr).toContain("isn't empty");
-    await expect(readdir(folder)).resolves.toEqual(["mine.txt"]);
+    await expect(readdir(folder)).resolves.toStrictEqual(["mine.txt"]);
   });
 });
 
@@ -141,8 +141,8 @@ describe(
 
         // Assert
         expect(slices.stdout).toBe("slice-001  -  -  one\n");
-        await expect(filesIn(dist)).resolves.toEqual(before);
-        await expect(git.asked(), "git was run").resolves.toEqual([]);
+        await expect(filesIn(dist)).resolves.toStrictEqual(before);
+        await expect(git.asked(), "git was run").resolves.toStrictEqual([]);
       },
     );
   },

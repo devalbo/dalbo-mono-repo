@@ -60,7 +60,7 @@ describe.each(OVERS)(
       await expect(listing).rejects.toBeInstanceOf(StoreParityError);
       const gaps = Array.from({ length: storesIn(over) - 1 }, () => ({ id }));
       await expect(listing).rejects.toMatchObject({ gaps });
-      expect({ listed: total(listed), taken: taken() }).toEqual({
+      expect({ listed: total(listed), taken: taken() }).toStrictEqual({
         listed: 2 * storesIn(over),
         taken: 1,
       });
@@ -79,7 +79,7 @@ describe.each(OVERS)(
 
       // Act, Assert
       await expect(parity.list("sliceAdded")).resolves.toHaveLength(1);
-      expect({ listed: total(listed), taken: taken() }).toEqual({
+      expect({ listed: total(listed), taken: taken() }).toStrictEqual({
         listed: storesIn(over),
         taken: 0,
       });
@@ -141,7 +141,7 @@ describe("parity's hold", { tags: ["joins:its-stores+parity"] }, () => {
 
     // Assert
     expect(given).toHaveLength(1);
-    expect({ looks: looked.length, tries: storage.lock.tries() - before }).toEqual({
+    expect({ looks: looked.length, tries: storage.lock.tries() - before }).toStrictEqual({
       looks: 2,
       tries: 1,
     });
@@ -191,6 +191,6 @@ describe("parity's open", { tags: ["joins:its-stores+parity"] }, () => {
 
     // Act, Assert
     await expect(parityOver(facts).open(judged, choice)).rejects.toBe(refused);
-    expect(order).toEqual(["sqlite opened", "json opened", "json closed", "sqlite closed"]);
+    expect(order).toStrictEqual(["sqlite opened", "json opened", "json closed", "sqlite closed"]);
   });
 });

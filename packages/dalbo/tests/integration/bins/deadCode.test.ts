@@ -90,7 +90,7 @@ describe("pnpm dead-code", () => {
     const { version } = packageSchema.parse(JSON.parse(readFileSync(knip, "utf8")));
     const at = "packages/one";
     const everything = { foundBy: "everything" };
-    expect(JSON.parse(stdout)).toEqual({
+    expect(JSON.parse(stdout)).toStrictEqual({
       knipVersion: version,
       found: [
         { kind: "unlisted", file: `${at}/bin/run.ts`, name: "not-listed", ...everything },

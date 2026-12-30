@@ -74,7 +74,7 @@ Then("only these pages changed:", async (world: Scenario, table: DataTable) => {
   const changed = [...new Set([...Object.keys(was), ...Object.keys(now)])]
     .filter((path) => was[path] !== now[path])
     .toSorted();
-  expect(changed).toEqual(
+  expect(changed).toStrictEqual(
     table
       .raw()
       .slice(1)
@@ -85,7 +85,7 @@ Then("only these pages changed:", async (world: Scenario, table: DataTable) => {
 
 Then("no page changed", async (world: Scenario) => {
   const pages = await pagesOf(world);
-  expect(pages).toEqual(before.get(world));
+  expect(pages).toStrictEqual(before.get(world));
 });
 
 Then(

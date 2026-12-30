@@ -55,7 +55,7 @@ describe("a feature's scenarios", () => {
     // Assert
     const under = ["slice:012d", "store-setup:none"];
     const outline = [...under, "command:label", "test-phase:check+"];
-    expect(tests.map(({ status, tags }) => ({ status, tags }))).toEqual([
+    expect(tests.map(({ status, tags }) => ({ status, tags }))).toStrictEqual([
       { status: "passed", tags: ["slice:012d", "test-id:AB-01"] },
       { status: "passed", tags: [...outline, "test-id:AB-02"] },
       { status: "passed", tags: [...outline, "test-id:AB-02"] },
@@ -72,7 +72,7 @@ describe("a feature's scenarios", () => {
     const tests = await small.ran([`features/small.feature:${lineOf(words)}`]);
 
     // Assert
-    expect(passedIn(tests)).toEqual(titles);
+    expect(passedIn(tests)).toStrictEqual(titles);
   });
 });
 
@@ -82,7 +82,7 @@ describe("a feature's scenarios, by a Rule's line or an Outline's", () => {
     const tests = await small.ran([`features/small.feature:${lineOf("Rule: a rule")}`]);
 
     // Assert
-    expect(passedIn(tests)).toEqual([
+    expect(passedIn(tests)).toStrictEqual([
       "Scenario Outline: row 1",
       "Scenario Outline: row 2",
       "Scenario Outline: row 3",
@@ -95,6 +95,8 @@ describe("a feature's scenarios, by a Rule's line or an Outline's", () => {
     const tests = await small.ran([`features/small.feature:${lineOf("Scenario Outline")}`]);
 
     // Assert
-    expect(passedIn(tests)).toEqual(["1", "2", "3"].map((row) => `Scenario Outline: row ${row}`));
+    expect(passedIn(tests)).toStrictEqual(
+      ["1", "2", "3"].map((row) => `Scenario Outline: row ${row}`),
+    );
   });
 });

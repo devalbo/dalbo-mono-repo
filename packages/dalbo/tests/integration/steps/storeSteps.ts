@@ -54,7 +54,7 @@ After({
 // scenario's store folder empty, then set up by `init --store` with the set's store (slice-003a2c).
 Given("the store is the set's", async (world: Scenario) => {
   const folder = storeOf(world.folder);
-  expect(existsSync(folder) ? await readdir(folder) : []).toEqual([]);
+  expect(existsSync(folder) ? await readdir(folder) : []).toStrictEqual([]);
   expect(existsSync(logsOf(world.folder))).toBe(false);
   await world.setUp(`pnpm dalbo init ${world.initStore()} --author devalbo`);
 });
@@ -91,7 +91,7 @@ Then(
     const sqlite = await heldIn(world, "sqlite", type);
     const evolu = await heldIn(world, "evolu", type);
     const json = await heldIn(world, JSONL_FS, type);
-    expect({ sqlite, evolu, json }).toEqual({
+    expect({ sqlite, evolu, json }).toStrictEqual({
       sqlite: world.holds("sqlite") ? count : 0,
       evolu: world.holds("evolu") ? count : 0,
       json: world.holds(JSONL_FS) ? count : 0,
@@ -117,7 +117,7 @@ Then(
   reading(wordsOf([filePathSchema, filePathSchema]), async (world, one, other) => {
     const first = await readFile(world.path(one));
     const second = await readFile(world.path(other));
-    expect(first).toEqual(second);
+    expect(first).toStrictEqual(second);
   }),
 );
 

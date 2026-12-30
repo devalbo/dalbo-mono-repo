@@ -103,7 +103,7 @@ Then("it prints these rows:", (world: Scenario, table: DataTable) => {
     .split("\n")
     .filter((line) => line !== "")
     .map((line): unknown => JSON.parse(line));
-  expect(printed, shown(world)).toEqual(
+  expect(printed, shown(world)).toStrictEqual(
     table.hashes().map(({ file = "", secret = "" }) => ({
       file,
       sha256: hashOf(secretNameSchema.parse(secret)),

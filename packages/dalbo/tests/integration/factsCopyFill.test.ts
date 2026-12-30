@@ -109,7 +109,7 @@ describe("facts copy on real files: Evolu lost, one store (choice 9)", () => {
         code: 0,
         stdout: "dalbo: nothing to copy between: the store is one\n",
       });
-      expect((await readdir(storeOf(workspace))).toSorted()).toEqual(before);
+      expect((await readdir(storeOf(workspace))).toSorted()).toStrictEqual(before);
     },
     SPAWNS_MS,
   );

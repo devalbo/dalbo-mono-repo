@@ -76,7 +76,7 @@ Given(
 
 Then("the making folder is as it was", (world: Scenario) => {
   const { at, was } = makingOf(world);
-  expect(snapshot(at)).toEqual(was);
+  expect(snapshot(at)).toStrictEqual(was);
 });
 
 Then("the making folder is gone", (world: Scenario) => {
@@ -93,7 +93,7 @@ Then(
     if (count === 1) {
       const names = await readdir(folder);
       const left = names.filter((name) => name.startsWith("making-"));
-      expect(left).toEqual([]);
+      expect(left).toStrictEqual([]);
     }
   }),
 );
@@ -142,13 +142,13 @@ Then(
   reading(authorSchema, async (world, author) => {
     const at = join(storeOf(world.folder), "..", "backups");
     const [backup, ...more] = await readdir(at);
-    expect(more).toEqual([]);
+    expect(more).toStrictEqual([]);
     const evolu = filePathSchema.parse(join(at, backup ?? "", STORE_FILES.evolu));
     const databases = await databasesOf(evolu, author);
     expect(databases).toHaveLength(1);
     const names = await readdir(evolu);
     const left = names.filter((name) => name.startsWith("making-"));
-    expect(left).toEqual([]);
+    expect(left).toStrictEqual([]);
   }),
 );
 

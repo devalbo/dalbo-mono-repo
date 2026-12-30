@@ -72,7 +72,7 @@ describe.each(WAYS)(
       const { pages, backup, said } = opened(make());
 
       // Act, Assert
-      expect([await pages(), await backup(), said]).toEqual([true, null, []]);
+      expect([await pages(), await backup(), said]).toStrictEqual([true, null, []]);
     });
 
     it("is read as it's changed, refused while it's wrong or gone, its last right copy kept as it was", async () => {
@@ -81,9 +81,9 @@ describe.each(WAYS)(
       await write(flag(false));
 
       // Act, Assert
-      expect([await pages(), await backup()]).toEqual([false, flag(false)]);
+      expect([await pages(), await backup()]).toStrictEqual([false, flag(false)]);
       await write(flag(true));
-      expect([await pages(), await backup(), said]).toEqual([true, flag(true), []]);
+      expect([await pages(), await backup(), said]).toStrictEqual([true, flag(true), []]);
       await write(flag(false));
       await pages();
       await write(flag("maybe"));
@@ -92,7 +92,7 @@ describe.each(WAYS)(
       await expect(pages()).rejects.toBeInstanceOf(ConfigInvalid);
       expect(await backup()).toBe(flag(false));
       await write("{}");
-      expect([await pages(), await backup(), said]).toEqual([true, "{}", []]);
+      expect([await pages(), await backup(), said]).toStrictEqual([true, "{}", []]);
     });
 
     it.each([

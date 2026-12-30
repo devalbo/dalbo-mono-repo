@@ -172,7 +172,7 @@ Then(/^every id a row in (\S+\.zip) names is a row there$/u, async (world: Scena
     [...NAMING].flatMap((name) => (typeof fact[name] === "string" ? [fact[name]] : [])),
   );
   expect(named.length).toBeGreaterThan(0);
-  expect(named.filter((id) => !held.has(id))).toEqual([]);
+  expect(named.filter((id) => !held.has(id))).toStrictEqual([]);
 });
 
 // slice-012c, part 9: a message for `label` to label, brought in by `facts import` as no command

@@ -196,7 +196,7 @@ Then(
   /^it refuses, ([A-Z_]+)(?:, naming (\S+))?$/u,
   reading(wordsOf([errorCodeSchema, saidSchema.nullable()]), (world, code, thing) => {
     const [first = ""] = withoutCommandsRan(world.ran.stdout).split("\n");
-    expect({ code: world.ran.code, first: first.startsWith(`dalbo: ${code}: `) }).toEqual({
+    expect({ code: world.ran.code, first: first.startsWith(`dalbo: ${code}: `) }).toStrictEqual({
       code: 2,
       first: true,
     });

@@ -179,13 +179,13 @@ describe.each(WAYS)("Code.filesAt, by %s", { tags: ["joins:code+its-fake"] }, (_
 
     // Assert
     const inFolder = byteOrdered([...TREE.keys()].filter((path) => path.startsWith(`${BOXES}/`)));
-    expect(files).toEqual(inFolder.map((path) => ({ path, text: TREE.get(path) })));
+    expect(files).toStrictEqual(inFolder.map((path) => ({ path, text: TREE.get(path) })));
   });
 
   it("gives a folder with no files none", async () => {
     // Act, Assert
     const made = await make();
-    await expect(made(KNOWN, filePathSchema.parse("docs/none-here"))).resolves.toEqual([]);
+    await expect(made(KNOWN, filePathSchema.parse("docs/none-here"))).resolves.toStrictEqual([]);
   });
 
   it("refuses a commit it doesn't know: COMMIT_UNKNOWN", async () => {

@@ -147,7 +147,7 @@ describe("bin/dalbo.ts: validation's commands", { timeout: PROGRAM_LIMIT_MS }, (
     // Assert
     expect([listed, bySqlite, byEvolu]).toStrictEqual([LISTED, LISTED, LISTED]);
     const names = await readdir(join(workspace, "store"));
-    expect(names.toSorted()).toEqual([
+    expect(names.toSorted()).toStrictEqual([
       "dalbo-db-evolu",
       "dalbo-db.sqlite",
       "dalbo-store.json",
@@ -184,7 +184,7 @@ describe("bin/dalbo.ts: refusals", { timeout: PROGRAM_LIMIT_MS }, () => {
     const unsigned = ["slice", "set", "slice-001", "--state", "planned"];
 
     // Act, Assert
-    await expect(dalbo(workspace, unsigned)).resolves.toEqual({
+    await expect(dalbo(workspace, unsigned)).resolves.toStrictEqual({
       code: 2,
       stdout:
         "dalbo: AUTHOR_REQUIRED: no author: neither --author nor DALBO_AUTHOR names one\n  set DALBO_AUTHOR for this shell: export DALBO_AUTHOR=<you>\n",
@@ -202,12 +202,14 @@ describe("bin/dalbo.ts: refusals", { timeout: PROGRAM_LIMIT_MS }, () => {
     const missing = ["slice", "set", "slice-999", "--state", "building", "--author", "devalbo"];
 
     // Act, Assert
-    await expect(dalbo(workspace, [...missing, ...viaRelay()])).resolves.toEqual({
+    await expect(dalbo(workspace, [...missing, ...viaRelay()])).resolves.toStrictEqual({
       code: 2,
       stdout: "dalbo: SLICE_NOT_FOUND: no slice slice-999\n  add it before setting it\n",
       stderr: "",
     });
-    await expect(dalbo(workspace, [...setTo("landed-on-parent"), ...viaRelay()])).resolves.toEqual({
+    await expect(
+      dalbo(workspace, [...setTo("landed-on-parent"), ...viaRelay()]),
+    ).resolves.toStrictEqual({
       code: 2,
       stdout:
         "dalbo: SLICE_MOVE_INVALID: slice-001 has no parent to land on\n  a slice at the top lands on main\n",

@@ -46,7 +46,7 @@ describe("init makes a JSON store at its root (J1)", () => {
       expect(JSON.parse(config)).toMatchObject({
         stores: [{ type: JSONL_FS, config: { root: rootOf(workspace) } }],
       });
-      await expect(besideConfig(workspace)).resolves.toEqual([]);
+      await expect(besideConfig(workspace)).resolves.toStrictEqual([]);
       // There when `<root>/store/` is (Design 6): the next command finds it.
       const ran = await dalbo(workspace, ["slices"], AS);
       passed(ran);
@@ -61,8 +61,8 @@ describe("init makes a JSON store at its root (J1)", () => {
       const refused = await dalbo(workspace, ["init", "--store", "jsonl-fs"], AS);
       expect(refused.code, saidBy(refused)).toBe(2);
       expect(refused.stdout, saidBy(refused)).toMatch(/^dalbo: ROOT_REQUIRED: .*--root <folder>/su);
-      await expect(filesUnder(rootOf(workspace))).resolves.toEqual({});
-      await expect(filesUnder(storeOf(workspace))).resolves.toEqual({});
+      await expect(filesUnder(rootOf(workspace))).resolves.toStrictEqual({});
+      await expect(filesUnder(storeOf(workspace))).resolves.toStrictEqual({});
     },
     SPAWNS_MS,
   );
@@ -90,12 +90,12 @@ describe("the logs on disk (J2)", () => {
             : `days/${String(fact["atTime"]).slice(0, 10)}.log.jsonl`,
         );
       }
-      expect(logged.map(({ fact }) => fact.type)).toEqual(
+      expect(logged.map(({ fact }) => fact.type)).toStrictEqual(
         expect.arrayContaining(["sliceAdded", "sliceStateSet", "sliceOwnerSet", "commandRan"]),
       );
       const files = await filesUnder(logsOf(workspace));
       const others = Object.keys(files).filter((name) => !name.endsWith(".log.jsonl"));
-      expect(others).toEqual([]);
+      expect(others).toStrictEqual([]);
     },
     SPAWNS_MS,
   );
@@ -121,7 +121,7 @@ describe("every command's row in the logs (J6)", () => {
       );
       expect(
         ran.map(({ fact }) => `${String(fact["commandName"])}, ${String(fact["commandOutcome"])}`),
-      ).toEqual(expect.arrayContaining(["slice set, refused", "slices, done"]));
+      ).toStrictEqual(expect.arrayContaining(["slice set, refused", "slices, done"]));
       expect(ran).toHaveLength(2);
     },
     SPAWNS_MS,
@@ -153,8 +153,8 @@ describe("the trio (J4)", () => {
       expect(gap.stdout).toMatch(/STORE_MISSING: store isn't in .*records/u);
       expect(gap.stdout).toMatch(/facts copy/u);
       passed(await dalbo(workspace, ["facts", "copy", ...viaRelay()], AS));
-      expect(withoutRan(await loggedIn(workspace))).toEqual(before);
-      await expect(dalbo(workspace, ["slices", ...viaRelay()], AS)).resolves.toEqual(read);
+      expect(withoutRan(await loggedIn(workspace))).toStrictEqual(before);
+      await expect(dalbo(workspace, ["slices", ...viaRelay()], AS)).resolves.toStrictEqual(read);
     },
     SPAWNS_MS,
   );
@@ -227,7 +227,7 @@ describe("a store moved aside and filled again (J8, the second way out)", () => 
       const before = withoutRan(logged);
       await rename(logsOf(workspace), join(workspace, "store-aside"));
       passed(await dalbo(workspace, ["facts", "copy", ...viaRelay()], AS));
-      expect(withoutRan(await loggedIn(workspace))).toEqual(before);
+      expect(withoutRan(await loggedIn(workspace))).toStrictEqual(before);
       passed(await dalbo(workspace, ["slices", ...viaRelay()], AS));
     },
     SPAWNS_MS,

@@ -64,7 +64,7 @@ describe("slice-012a, V10: the drain (Design 4)", () => {
       const [inSqlite] = rowsOf(await ranIn(workspace, { DALBO_STORE: "sqlite" }, []), "slice add");
       const [inEvolu] = rowsOf(await ranIn(workspace, { DALBO_STORE: "evolu" }, []), "slice add");
       expect(inSqlite, "the row in SQLite").toBeDefined();
-      expect(inEvolu, "the row drained into Evolu").toEqual(inSqlite);
+      expect(inEvolu, "the row drained into Evolu").toStrictEqual(inSqlite);
       expect(leaked(JSON.stringify(inEvolu), [TOKEN])).toBeNull();
     },
     SPAWNS_MS,

@@ -83,7 +83,7 @@ When(
 );
 
 Then("the hook lets the prompt through, silent", (world: Scenario) => {
-  expect({ code: world.ran.code, stdout: world.ran.stdout }).toEqual({ code: 0, stdout: "" });
+  expect({ code: world.ran.code, stdout: world.ran.stdout }).toStrictEqual({ code: 0, stdout: "" });
 });
 
 // `systemMessage` alone: plain text on stdout, or any other field, could reach the model.
@@ -92,13 +92,13 @@ Then(
   reading(wordsOf([saidSchema]), (world, line) => {
     expect(world.ran.code).toBe(0);
     expect(world.ran.stdout).not.toBe("");
-    expect(JSON.parse(world.ran.stdout)).toEqual({ systemMessage: line });
+    expect(JSON.parse(world.ran.stdout)).toStrictEqual({ systemMessage: line });
   }),
 );
 
 Then("the hook blocks the prompt, showing:", (world: Scenario, shown: DocString) => {
   expect(world.ran.code).toBe(0);
-  expect(JSON.parse(world.ran.stdout)).toEqual({
+  expect(JSON.parse(world.ran.stdout)).toStrictEqual({
     decision: "block",
     reason: shown.toString(),
     hookSpecificOutput: { hookEventName: "UserPromptSubmit", suppressOriginalPrompt: true },

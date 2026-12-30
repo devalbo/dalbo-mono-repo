@@ -259,7 +259,7 @@ Then(
 
 Then(NOTHING_WRITTEN, async (world: Scenario) => {
   const storeCounts = await world.storeCounts();
-  expect(storeCounts).toEqual(world.counted);
+  expect(storeCounts).toStrictEqual(world.counted);
 });
 
 // A read needs an author since slice-002a2: the maintainer's.

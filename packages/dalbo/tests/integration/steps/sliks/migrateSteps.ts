@@ -152,7 +152,7 @@ Then("every id a row in its logs names is a row there", async (world: Scenario) 
       .filter((field) => typeof row[field] === "string")
       .map((field) => `${String(row.type)}.${field} ${String(row[field])}`),
   );
-  expect(named.filter((each) => !ids.has(each.split(" ")[1]))).toEqual([]);
+  expect(named.filter((each) => !ids.has(each.split(" ")[1]))).toStrictEqual([]);
 });
 
 // R8's 24: an export older than the migration, its sliks' rows in the old schema's columns, imported.
@@ -197,7 +197,9 @@ Given("an export from before slice-012c is imported", async (world: Scenario) =>
 
 Then("no row in its logs carries replacesSlikId or is a slikAnswers", async (world: Scenario) => {
   const rows = await loggedRows(world);
-  expect(rows.filter((row) => "replacesSlikId" in row || row.type === "slikAnswers")).toEqual([]);
+  expect(rows.filter((row) => "replacesSlikId" in row || row.type === "slikAnswers")).toStrictEqual(
+    [],
+  );
 });
 
 Then(
@@ -212,7 +214,7 @@ Then(
 );
 
 Then("the JSON store still claims the version before slice-012c's", async (world: Scenario) => {
-  await expect(jsonClaim(world)).resolves.toEqual(BEFORE_012C);
+  await expect(jsonClaim(world)).resolves.toStrictEqual(BEFORE_012C);
 });
 
 // Each of the set's stores brought up, one a run as a pair or trio has it, stopping at the first refused (G9).
@@ -235,7 +237,7 @@ Given("facts migrate has been run", async (world: Scenario) => {
 Then("every slikWritten in its logs has a new id, labelled migrated", async (world: Scenario) => {
   const rows = await loggedRows(world);
   const written = rows.filter((row) => row.type === "slikWritten");
-  expect(written.filter((row) => String(row.id).startsWith("slik"))).toEqual([]);
+  expect(written.filter((row) => String(row.id).startsWith("slik"))).toStrictEqual([]);
   const labelled = new Set(
     rows
       .filter(
@@ -244,7 +246,7 @@ Then("every slikWritten in its logs has a new id, labelled migrated", async (wor
       )
       .map((row) => row.aboutId),
   );
-  expect(written.filter((row) => !labelled.has(row.id))).toEqual([]);
+  expect(written.filter((row) => !labelled.has(row.id))).toStrictEqual([]);
 });
 
 // Part 3c's words (cl-albo1 msg 492): after the line it said before, `rewrote <n> rows an older dalbo wrote, each

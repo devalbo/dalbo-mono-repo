@@ -59,7 +59,7 @@ describe("pnpm tests:kept, the first time", () => {
     expect(exit).toBe("0");
     expect(said).toMatch(/3 tests at aaaaaaaa.*none were kept/u);
     expect(said).not.toContain("gone from");
-    expect([...recordsIn(repo).keys()]).toEqual([`landings/${FIRST}.json`, "tests.json"]);
+    expect([...recordsIn(repo).keys()]).toStrictEqual([`landings/${FIRST}.json`, "tests.json"]);
     expect(repo.asked()).toMatch(/^[^\n]* status [^\n]*\nrev-parse HEAD\n$/u);
     for (const name of ["one", "two"])
       expect(existsSync(join(repo.root, "packages", name, "ran.txt"))).toBe(false);
@@ -113,7 +113,7 @@ describe("pnpm tests:kept, where a landing has its record, or hasn't", () => {
     // Assert
     expect(exit).toBe("0");
     expect(said).not.toContain("gone from");
-    expect(recordsIn(repo)).toEqual(before);
+    expect(recordsIn(repo)).toStrictEqual(before);
   });
 
   it("names a landing that went by with no record of its own", async () => {
@@ -195,9 +195,9 @@ describe("pnpm tests:kept, where it can't look", () => {
     const { exit, said, refused } = await testsKept(repo, ...wordsFor(repo));
 
     // Assert
-    expect({ exit, said }).toEqual({ exit: "2", said: "" });
+    expect({ exit, said }).toStrictEqual({ exit: "2", said: "" });
     expect(refused).toMatch(refusal.says);
-    expect(recordsIn(repo)).toEqual(before);
+    expect(recordsIn(repo)).toStrictEqual(before);
   });
 
   it("exits 2 where no folder is named, and says to name one", async () => {
@@ -224,6 +224,6 @@ describe("pnpm tests:kept, where it can't look", () => {
     // Assert
     expect(exit).toBe("2");
     expect(refused).toContain("Vitest config");
-    expect([...recordsIn(repo).keys()]).toEqual([]);
+    expect([...recordsIn(repo).keys()]).toStrictEqual([]);
   });
 });
