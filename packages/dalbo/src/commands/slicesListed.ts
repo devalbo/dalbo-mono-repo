@@ -52,12 +52,13 @@ const branchSeenOf = async (
  * A view with what its branch holds, when it's started with a plan and still open; a start with no
  * plan has no first commit to tell (a purpose's, part 6).
  */
-const withBranch = async (ctx: Context, root: FilePath, view: SliceView): Promise<SliceView> =>
-  view.started === null ||
-  view.started.plan === null ||
-  (view.state !== null && ENDED.includes(view.state))
-    ? view
-    : { ...view, branch: await branchSeenOf(ctx, root, view.started, view.started.plan) };
+const withBranch = async (ctx: Context, root: FilePath, view: SliceView): Promise<SliceView> => {
+  const { started, state } = view;
+  if (started === null || started.plan === null) return view;
+  if (state !== null && ENDED.includes(state)) return view;
+  const branch = await branchSeenOf(ctx, root, started, started.plan);
+  return { ...view, branch };
+};
 
 /** `dalbo slices`: every slice as it is now, or those in a state or with an owner. */
 export const listSlices = async (

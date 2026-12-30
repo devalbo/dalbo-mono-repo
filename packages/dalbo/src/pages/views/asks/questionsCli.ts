@@ -67,7 +67,8 @@ const asksHere = async (
     );
   }
   const folder = filePathSchema.parse(`${place.data.root}/${ASKS_FOLDER}`);
-  return succeeded(await asksUnder(ctx.files, folder));
+  const asks = await asksUnder(ctx.files, folder);
+  return succeeded(asks);
 };
 
 export const VIEW_QUESTIONS = recorded(

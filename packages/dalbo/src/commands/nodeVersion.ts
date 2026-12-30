@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { type Context } from "#src/adapters/ports.ts";
-import { type FilePath, filePathSchema } from "dalbo-facts";
+import { type FilePath, filePathSchema, type FileText } from "dalbo-facts";
 import { findRoot } from "./repoRoot.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 
@@ -22,18 +22,22 @@ export const nodeVersionSchema = defaultBranded(
 ).schema();
 export type NodeVersion = Inferred<typeof nodeVersionSchema>;
 
-/**
- * The version an `.nvmrc` asks for, as written (`26`, `v26`, `26.15`, `26.15.1`), without its `v`;
- * null for one that isn't a version.
- */
-const versionAsked = (nvmrc: string): string | null =>
-  /^v?(?<asked>\d+(?:\.\d+){0,2})$/u.exec(nvmrc.trim())?.groups?.["asked"] ?? null;
+/** The version an `.nvmrc` asks for, as written (`26`, `26.15`, `26.15.1`), without its `v`. */
+const askedVersionSchema = defaultBranded(
+  "AskedNodeVersion",
+  z.string().regex(/^\d+(?:\.\d+){0,2}$/u),
+).schema();
+type AskedVersion = Inferred<typeof askedVersionSchema>;
+
+/** Null for one that isn't a version. */
+const versionAsked = (nvmrc: FileText): AskedVersion | null =>
+  askedVersionSchema.safeParse(nvmrc.trim().replace(/^v/u, "")).data ?? null;
 
 /**
  * A version as one number, compared whole (slice-029, Design 4): its major, minor and patch, a part
  * left out read as 0 and a pre-release's tag left off, so `.nvmrc`'s `26` asks for 26.0.0, any 26 at all, as before.
  */
-const ordinal = (version: string): number =>
+const ordinal = (version: NodeVersion | AskedVersion) =>
   `${version}.0.0`
     .split(/[.-]/u)
     .slice(0, 3)
@@ -43,9 +47,9 @@ const ordinal = (version: string): number =>
 export const nodeFits = async (ctx: Context, from: FilePath): Promise<CommandResult<null>> => {
   const root = await findRoot(ctx, from);
   const nvmrc = root === null ? null : filePathSchema.parse(join(root, ".nvmrc"));
-  if (nvmrc === null || !(await ctx.files.exists(nvmrc))) {
-    return succeeded(null);
-  }
+  if (nvmrc === null) return succeeded(null);
+  const exists = await ctx.files.exists(nvmrc);
+  if (!exists) return succeeded(null);
   const text = await ctx.files.readText(nvmrc);
   const asked = versionAsked(text);
   return asked === null || ordinal(ctx.env.node) >= ordinal(asked)

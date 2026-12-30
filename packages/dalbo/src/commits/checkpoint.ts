@@ -47,7 +47,8 @@ interface Records {
 const unchangedOf = async ({ ctx, top, from, store }: Records, { paths }: CheckpointAsked) => {
   const files = { from, fileIs: store.fileIs };
   const may = mayStage(files, new Set());
-  const changed = new Set(await ctx.checkpoints.changed(top, paths));
+  const found = await ctx.checkpoints.changed(top, paths);
+  const changed = new Set(found);
   return [...new Set(paths)].filter(
     (path) =>
       !isTakenAnyway(files, path) && !(changed.has(path) && may(changedFileSchema.parse(path))),
@@ -65,7 +66,8 @@ const stagedUnder = async (
   if (refused !== null) return refused;
   // Only a page git says has changed can be staged, so no other page's file is read under the lock.
   const paged = pages.map((page) => pageFrom(from, page));
-  const changed = new Set(await ctx.checkpoints.changed(top, paged));
+  const found = await ctx.checkpoints.changed(top, paged);
+  const changed = new Set(found);
   const kept = await keptAmong(pages.filter((page) => changed.has(pageFrom(from, page))));
   const asked = new Set(paths);
   const left = kept.map((page) => pageFrom(from, page)).filter((path) => !asked.has(path));
@@ -78,7 +80,19 @@ const stagedUnder = async (
 /** What this staged, taken out: null, or what's still there when another git holds the index. */
 const takenOut = async ({ ctx, top }: Records): Promise<CommandResult<never> | null> => {
   const unstage = await ctx.checkpoints.unstage(top);
-  return unstage === "unstaged" ? null : gitBusy((await ctx.checkpoints.state(top)).staged);
+  if (unstage === "unstaged") return null;
+  const { staged } = await ctx.checkpoints.state(top);
+  return gitBusy(staged);
+};
+
+/** Another git had the index: what's staged still is read again, where any was. */
+const busyWith = async (
+  { ctx, top }: Records,
+  { stillStaged }: Extract<Staging, { readonly is: "busy" }>,
+): Promise<CommandResult<never>> => {
+  if (!stillStaged) return gitBusy([]);
+  const { staged } = await ctx.checkpoints.state(top);
+  return gitBusy(staged);
 };
 
 /** A commit not made, said, and nothing of this one left staged but what another staged beside it. */
@@ -106,9 +120,7 @@ const checkpointed = async (
   const staged = await store.staging((found) => stagedUnder(records, asked, found));
   if (!staged.success) return staged;
   if (staged.data.is === "nothing") return nothingToCommit();
-  if (staged.data.is === "busy") {
-    return gitBusy(staged.data.stillStaged ? (await ctx.checkpoints.state(top)).staged : []);
-  }
+  if (staged.data.is === "busy") return busyWith(records, staged.data);
   const { tree, files } = staged.data;
   const done = await ctx.checkpoints.commit(top, asked.subject, tree);
   return done.is === "committed"

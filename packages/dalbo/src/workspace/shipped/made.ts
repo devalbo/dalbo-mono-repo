@@ -27,8 +27,10 @@ export const contentOf = async (
       return [path, blob];
     }),
   );
-  const all = JSON.stringify({ files: hashed, lockfile: await blobOf("SHA-256", lockfile) });
-  return builtContentSchema.parse(await blobOf("SHA-256", new TextEncoder().encode(all)));
+  const lockfileBlob = await blobOf("SHA-256", lockfile);
+  const all = JSON.stringify({ files: hashed, lockfile: lockfileBlob });
+  const content = await blobOf("SHA-256", new TextEncoder().encode(all));
+  return builtContentSchema.parse(content);
 };
 
 /** Where what's built stands: by the check a source has, or a lockfile that isn't committed (Design 9). None in no checkout. */

@@ -126,12 +126,13 @@ const factsOf = async (
     ...(isRequest(asked, sent.to) ? [REQUEST] : []),
     ...(asked.label === null ? [] : [asked.label]),
   ];
+  const labelledRows = await Promise.all(labels.map((label) => labelled(label)));
   return [
     written,
     ...sent.to.map((toAgent) =>
       FACT.parse({ type: "slikAddressedTo", atTime: at, slikId, toAgent }),
     ),
-    ...(await Promise.all(labels.map((label) => labelled(label)))),
+    ...labelledRows,
     ...sent.relations.map(({ relation, of }) =>
       FACT.parse({ type: "slikRelatesTo", atTime: at, slikId, toSlikId: of.id, relation }),
     ),

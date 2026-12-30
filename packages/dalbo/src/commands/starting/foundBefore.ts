@@ -111,7 +111,8 @@ const folderOwn = async (
   if (tree.main) return folderTaken(folder, shownWords("is the main checkout"));
   if (!there) return folderGone(looking, tree);
   if (tree.branch === branch) return succeeded(tree);
-  return tree.branch === null && own === null && (await asLeft(ctx, looking, tree))
+  const isLeft = await (tree.branch === null && own === null && asLeft(ctx, looking, tree));
+  return isLeft
     ? succeeded(tree)
     : folderTaken(folder, shownWords("is there, and isn't this start's"));
 };
@@ -148,7 +149,8 @@ const planDone = async (
   const file = filePathSchema.parse(join(folder, plan.path));
   const exists = await ctx.files.exists(file);
   if (!exists) return succeeded([]);
-  const blob = await ctx.depths.hashOf(root, await ctx.files.readText(file));
+  const text = await ctx.files.readText(file);
+  const blob = await ctx.depths.hashOf(root, text);
   return blob === plan.blob ? succeeded(["write-plan"]) : planTaken(plan.path, slice);
 };
 

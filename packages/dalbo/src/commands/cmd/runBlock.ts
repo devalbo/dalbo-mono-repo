@@ -122,7 +122,10 @@ const stepRun = async (ctx: Context, step: Step, folder: FilePath, run: InRun) =
     const there = await folderThere(ctx, step.folder);
     return { code: there ? 0 : 1, folder: there ? step.folder : folder, rows: none };
   }
-  if (step.kind === "git") return { ...(await gitLine(ctx, step.words, folder, run)), folder };
+  if (step.kind === "git") {
+    const ran = await gitLine(ctx, step.words, folder, run);
+    return { ...ran, folder };
+  }
   const { recording: _own, ...bare } = ctx;
   const code = await run.running.runLine({ ...bare, inRun: run.runId }, step.words, folder);
   return {

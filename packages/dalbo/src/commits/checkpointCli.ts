@@ -33,24 +33,22 @@ export const RECORDS_CHECKPOINT = recorded(
     }),
     WHY,
   ),
-  async (ctx, asked, cwd) =>
-    settle(
-      ctx,
-      await recordsCheckpoint(ctx, cwd, writeOf(asked), asked),
-      ({ commit, files, pages }) => {
-        const said = {
-          commit: shortCommitSchema.parse(commit.slice(0, 8)),
-          files,
-          subject: asked.subject,
-        };
-        const written = pages.pages.filter(({ found }) => found === "written").length;
-        if (written > 0) {
-          ctx.print(shownWords(RENDERED_LINE.say({ pages: measureValueSchema.parse(written) })));
-        }
-        ctx.print(shownWords(COMMITTED_LINE.say(said)));
-        return PASSED;
-      },
-    ),
+  async (ctx, asked, cwd) => {
+    const made = await recordsCheckpoint(ctx, cwd, writeOf(asked), asked);
+    return settle(ctx, made, ({ commit, files, pages }) => {
+      const said = {
+        commit: shortCommitSchema.parse(commit.slice(0, 8)),
+        files,
+        subject: asked.subject,
+      };
+      const written = pages.pages.filter(({ found }) => found === "written").length;
+      if (written > 0) {
+        ctx.print(shownWords(RENDERED_LINE.say({ pages: measureValueSchema.parse(written) })));
+      }
+      ctx.print(shownWords(COMMITTED_LINE.say(said)));
+      return PASSED;
+    });
+  },
 );
 
 /** The `records` commands, read as one. */

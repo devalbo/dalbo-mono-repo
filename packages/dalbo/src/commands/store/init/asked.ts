@@ -83,15 +83,10 @@ const rootAsked = async (
       message`the JSON store's root isn't given, and there's no terminal to ask in${lineBreak()}say it, the system of record's folder: ${optionNamed("root")} <folder>`,
     );
   }
-  return rootOf(
-    ctx,
-    from,
-    await ctx.ask.text(
-      shownWords(
-        "which folder is this repo's system of record? the JSON store goes in its store/:",
-      ),
-    ),
+  const typed = await ctx.ask.text(
+    shownWords("which folder is this repo's system of record? the JSON store goes in its store/:"),
   );
+  return rootOf(ctx, from, typed);
 };
 
 /** What to keep, and the JSON store's root with it; a root given for no JSON store is refused. */

@@ -70,7 +70,8 @@ type RowPending = Pick<PendingRow, "fact" | "author">;
 /** A pending row as the store would list it: its id worked out as a write gives it. */
 const storedOf = async ({ fact, author }: RowPending): Promise<RanStored> => {
   const { type, ...fields } = fact;
-  return { ...fields, id: await factId({ type, ...fields }, author), author };
+  const id = await factId({ type, ...fields }, author);
+  return { ...fields, id, author };
 };
 
 /**
@@ -199,10 +200,10 @@ export const readUsage = (
   asked: UsageAsked,
 ): Promise<CommandResult<readonly UsageLine[]>> =>
   withStore(ctx, from, args, async (store, { repoId }) => {
-    const pending = (await runsWaiting(ctx, pendingFileOf(ctx.env, repoId))).filter(
-      ({ fact }) => fact.repoId === repoId,
-    );
+    const everyRun = await runsWaiting(ctx, pendingFileOf(ctx.env, repoId));
+    const pending = everyRun.filter(({ fact }) => fact.repoId === repoId);
     const rows = await store.list("commandRan");
     const stored = ofRepo(rows, repoId);
-    return succeeded(usageOf(await withPending(stored, pending), asked));
+    const all = await withPending(stored, pending);
+    return succeeded(usageOf(all, asked));
   });

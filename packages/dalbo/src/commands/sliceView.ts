@@ -117,12 +117,15 @@ export const sliceFactsIn = (
 
 /** This repo's slice rows, listed. */
 export const sliceFactsOf = async (list: Lister, repoId: RepoId): Promise<SliceFacts> => {
-  const rows = await list("sliceAdded");
+  const added = await list("sliceAdded");
+  const states = await list("sliceStateSet");
+  const owners = await list("sliceOwnerSet");
+  const started = await list("sliceStartedOnBranch");
   return {
-    sliceAdded: ofRepo(rows, repoId),
-    sliceStateSet: ofRepo(await list("sliceStateSet"), repoId),
-    sliceOwnerSet: ofRepo(await list("sliceOwnerSet"), repoId),
-    sliceStartedOnBranch: ofRepo(await list("sliceStartedOnBranch"), repoId),
+    sliceAdded: ofRepo(added, repoId),
+    sliceStateSet: ofRepo(states, repoId),
+    sliceOwnerSet: ofRepo(owners, repoId),
+    sliceStartedOnBranch: ofRepo(started, repoId),
   };
 };
 

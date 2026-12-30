@@ -90,6 +90,6 @@ export const storeUp = async (store: RewritesRows, up: StoreUp): Promise<Brought
   const isToRewrite = rewrite.gone.length > 0;
   if (isToRewrite) await up.keeps({ ...up.by, rows });
   const opened = await store.broughtUp();
-  const made = isToRewrite ? await leftDone(store, up, { rewrite, rows }) : [];
+  const made = await (isToRewrite ? leftDone(store, up, { rewrite, rows }) : []);
   return { authors: [...opened, ...made], ids: rewrite.ids };
 };

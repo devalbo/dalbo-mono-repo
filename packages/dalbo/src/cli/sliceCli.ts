@@ -105,7 +105,8 @@ export const SLICE_ADD = recorded(
       plan: asked.plan ?? null,
       owner: asked.owner ?? null,
     };
-    return settle(ctx, await defineSlice(ctx, cwd, writeOf(asked), given), (added) => {
+    const defined = await defineSlice(ctx, cwd, writeOf(asked), given);
+    return settle(ctx, defined, (added) => {
       ctx.print(renderSigned(shownWords(`${idOf(ctx, added.slice)} added`), added));
       if (added.owned !== null) {
         ctx.print(renderSigned(shownWords(`${idOf(ctx, added.slice)} assigned`), added.owned));
@@ -122,17 +123,14 @@ export const SLICE_ASSIGN = recorded(
   async (ctx, asked, cwd) => {
     const { slice } = asked;
     const agent = agentOf(asked.agent ?? null, asked.owner ?? null);
-    return agent.success
-      ? wrote(
-          ctx,
-          shownWords(`${idOf(ctx, slice)} assigned`),
-          await assignSlice(ctx, cwd, writeOf(asked), {
-            slice,
-            agent: agent.data,
-            note: asked.note ?? null,
-          }),
-        )
-      : refuse(ctx, agent.error);
+    if (!agent.success) return refuse(ctx, agent.error);
+    const said = shownWords(`${idOf(ctx, slice)} assigned`);
+    const assigned = await assignSlice(ctx, cwd, writeOf(asked), {
+      slice,
+      agent: agent.data,
+      note: asked.note ?? null,
+    });
+    return wrote(ctx, said, assigned);
   },
 );
 

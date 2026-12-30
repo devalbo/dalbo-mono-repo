@@ -41,6 +41,7 @@ const inputOf = () => {
 };
 
 const input = inputOf();
-const decision =
-  input === null ? null : await hookDecision(input, nodeContext(process.env).env, poll);
-if (decision !== null) process.stdout.write(JSON.stringify(decision));
+if (input !== null) {
+  const decision = await hookDecision(input, nodeContext(process.env).env, poll);
+  if (decision !== null) process.stdout.write(JSON.stringify(decision));
+}

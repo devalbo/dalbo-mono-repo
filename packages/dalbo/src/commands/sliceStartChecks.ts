@@ -170,7 +170,8 @@ const planThere = async (
   if (!exists) {
     return null;
   }
-  const hash = await ctx.depths.hashOf(root, await ctx.files.readText(at));
+  const text = await ctx.files.readText(at);
+  const hash = await ctx.depths.hashOf(root, text);
   return hash === given.planBlob;
 };
 
@@ -250,9 +251,10 @@ export const againOf = async (
         : message`its facts and its plan file are all there: nothing to finish`,
     );
   }
+  const head = await ctx.history.headOf(root, given.branch);
   return succeeded({
     ...same.data,
     planKept: plan === true,
-    made: (await ctx.history.headOf(root, given.branch)) !== null,
+    made: head !== null,
   });
 };

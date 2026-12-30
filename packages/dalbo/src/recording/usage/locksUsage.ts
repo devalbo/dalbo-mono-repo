@@ -135,11 +135,12 @@ const measuresWaiting = async ({
   author,
   locks,
 }: PendingRow): Promise<readonly MeasuredStored[]> => {
-  const rows = locks === null ? [] : await measuredRows(fact, author, locks.measures);
+  const rows = await (locks === null ? [] : measuredRows(fact, author, locks.measures));
   return Promise.all(
     rows.map(async (row) => {
       const { type: _type, ...fields } = row;
-      return { ...fields, id: await factId(row, author), author };
+      const id = await factId(row, author);
+      return { ...fields, id, author };
     }),
   );
 };
@@ -147,9 +148,8 @@ const measuresWaiting = async ({
 /** The lines, from what's waiting and then the repo's store, so a run on its way between is seen. */
 export const readLocksUsage: ReadLocksUsage = (ctx, from, args, asked) =>
   withStore(ctx, from, args, async (store, { repoId }) => {
-    const pending = (await runsWaiting(ctx, pendingFileOf(ctx.env, repoId))).filter(
-      ({ fact }) => fact.repoId === repoId,
-    );
+    const everyRun = await runsWaiting(ctx, pendingFileOf(ctx.env, repoId));
+    const pending = everyRun.filter(({ fact }) => fact.repoId === repoId);
     const waiting = await Promise.all(pending.map((row) => measuresWaiting(row)));
     const rows = await store.list("commandRan");
     const runs = await withPending(ofRepo(rows, repoId), pending);

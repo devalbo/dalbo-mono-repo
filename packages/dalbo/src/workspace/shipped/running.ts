@@ -26,7 +26,10 @@ export const runningOver =
     sourceCommit: (folder: FilePath) => Promise<Commit | null>,
   ): Itself["running"] =>
   async (folder) => {
-    if (!built) return { kind: "source", commit: await sourceCommit(folder) };
+    if (!built) {
+      const commit = await sourceCommit(folder);
+      return { kind: "source", commit };
+    }
     const file = filePathSchema.parse(join(folder, BUILD_FILE));
     try {
       const text = await readText(file);
