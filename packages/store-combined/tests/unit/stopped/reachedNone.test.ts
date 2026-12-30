@@ -1,5 +1,5 @@
-import type { HeldStore } from "dalbo-facts";
-import { idOf } from "dalbo-facts/shared-test";
+import { factTypeNameSchema, type HeldStore } from "dalbo-facts";
+import { idOf, stateSetFact } from "dalbo-facts/shared-test";
 import { noteSchema } from "dalbo-store-interface";
 import { describe, expect, it } from "vitest";
 import { ALL, goingBy, NEXT, notedAs, rowBy, stoppedBy, THIRD } from "#tests/helpers/stopped.ts";
@@ -52,5 +52,26 @@ describe("a write that no store had, one of its rows there from before", () => {
     expect(notes.met).toStrictEqual([{ is: "finished", note: NOTE }]);
     expect(notes.settled).toStrictEqual([{ process, at, had: ["jsonl-fs"] }]);
     await expect(holders()).resolves.toStrictEqual(TRIO);
+  });
+});
+
+describe("a write that no store had, a row of another kind there from before", () => {
+  it("isn't told as finished, though that kind is there whole", async () => {
+    // Arrange
+    const fact = stateSetFact();
+    const earlier = { id: idOf(fact, ME), author: ME, fact };
+    const { id, author } = earlier;
+    const type = factTypeNameSchema.parse(fact.type);
+    const note = noteSchema.parse({ ...NOTE, rows: [notedAs(rowBy(ME)), { type, id, author }] });
+    const { parity, notes, alone, holders } = await stoppedBy(ME, [], ALL);
+    await Promise.all(TRIO.map((store) => alone[store].keep([earlier])));
+    notes.leave({ is: "note", note });
+
+    // Act
+    await parity.write([NEXT]);
+
+    // Assert
+    expect(notes.settled).toStrictEqual([{ process, at, had: [] }]);
+    await expect(holders()).resolves.toStrictEqual([]);
   });
 });
