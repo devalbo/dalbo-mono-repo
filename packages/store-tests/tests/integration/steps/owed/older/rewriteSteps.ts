@@ -52,7 +52,7 @@ Given(
   },
 );
 Given(
-  "another brought the second up to this dalbo's version, and was stopped before it wrote a row again",
+  "another was doing the same in the second, and had only brought the store up",
   async ({ scene }: Told) => {
     const second = scene.other.get();
     await broughtUp(second.top, onlyOf(second));

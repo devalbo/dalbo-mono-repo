@@ -202,34 +202,21 @@ Feature: What every store on disk owes
   @slice:062d @test-id:STORE-20 @guarantee:store/rewritten-whole
   Scenario Outline: <store>: Old rows are written again whole, and where that was stopped, the same asked again ends the same
 
-    Given two <store> stores as an older dalbo left them, the same old rows in each, some signed cl-vk7 and some cl-rv1
+    Given two <kept in> stores as an older dalbo left them, the same old rows in each, some signed cl-vk7 and some cl-rv1
     And another dalbo has written the old rows of the first again, from beginning to end
-    And another was doing the same in the second, and was killed once a new row was seen on the disk
+    And another was doing the same in the second, and <was stopped>
     When I ask the second for the same again
     Then neither store has an old row left
     And the two hold the same rows, each once
 
     Examples: every store on disk
-      | id        | store  |
-      | STORE-20a | sqlite |
-      | STORE-20b | evolu  |
-      | STORE-20c | json   |
-
-  @slice:057f @test-id:STORE-40
-  Scenario Outline: <store>: Old rows are written again whole, where the last to try was stopped before it had written one
-
-    Given two <store> stores as an older dalbo left them, the same old rows in each, some signed cl-vk7 and some cl-rv1
-    And another dalbo has written the old rows of the first again, from beginning to end
-    And another brought the second up to this dalbo's version, and was stopped before it wrote a row again
-    When I ask the second for the same again
-    Then neither store has an old row left
-    And the two hold the same rows, each once
-
-    Examples: every store on disk
-      | id        | store  |
-      | STORE-40a | sqlite |
-      | STORE-40b | evolu  |
-      | STORE-40c | json   |
+      | id        | store                   | kept in | was stopped                                    |
+      | STORE-20a | sqlite                  | sqlite  | was killed once a new row was seen on the disk |
+      | STORE-20b | evolu                   | evolu   | was killed once a new row was seen on the disk |
+      | STORE-20c | json                    | json    | was killed once a new row was seen on the disk |
+      | STORE-20d | sqlite, only brought up | sqlite  | had only brought the store up                  |
+      | STORE-20e | evolu, only brought up  | evolu   | had only brought the store up                  |
+      | STORE-20f | json, only brought up   | json    | had only brought the store up                  |
 
   @slice:062d @test-id:STORE-21 @guarantee:store/trouble-names-the-store
   Scenario Outline: <store>: A store that can't be read or written says which store it is and why, and is unchanged
