@@ -69,7 +69,7 @@ describe("sliks with none to list (SLIKS-01)", () => {
     const before = countOf(fake);
 
     // Act, Assert
-    expect(await sliks(fake)).toEqual({ code: 0, printed: ["no messages"] });
+    await expect(sliks(fake)).resolves.toEqual({ code: 0, printed: ["no messages"] });
     expect(countOf(fake)).toBe(before);
   });
 });
@@ -87,21 +87,21 @@ describe("sliks' filters (SLIKS-03 to SLIKS-05)", () => {
     };
 
     // Act, Assert
-    expect(await firsts("--from", "cl-albo1")).toEqual(["cl-albo1/1"]);
-    expect(await firsts("--to", "devalbo")).toEqual(["cl-vk7/2"]);
-    expect(await firsts("--to", "cl-rv1", "--unseen")).toEqual(["cl-vk7/3"]);
+    await expect(firsts("--from", "cl-albo1")).resolves.toEqual(["cl-albo1/1"]);
+    await expect(firsts("--to", "devalbo")).resolves.toEqual(["cl-vk7/2"]);
+    await expect(firsts("--to", "cl-rv1", "--unseen")).resolves.toEqual(["cl-vk7/3"]);
     expect((await sliks(fake, "--to", "cl-rv1", "--owed")).printed).toEqual(["no messages"]);
 
     // Arrange
     await rx(fake, "cl-rv1", "--author", "cl-rv1");
 
     // Act, Assert
-    expect(await firsts("--to", "cl-rv1", "--owed")).toEqual(["cl-vk7/3"]);
+    await expect(firsts("--to", "cl-rv1", "--owed")).resolves.toEqual(["cl-vk7/3"]);
   });
 
   it.each(["--unseen", "--owed"])("%s without --to: AGENT_REQUIRED, naming --to", async (word) => {
     // Act, Assert
-    expect(await sliks(await txWorld(), word)).toEqual({
+    await expect(sliks(await txWorld(), word)).resolves.toEqual({
       code: 2,
       printed: [`dalbo: AGENT_REQUIRED: ${word} needs --to: the agent whose messages it means`],
     });

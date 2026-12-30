@@ -81,7 +81,7 @@ describe("--about refused at the order's step 4 (TX-11, TX-10)", () => {
     const before = countOf(fake);
 
     // Act, Assert
-    expect(await tx(fake, "hi", "--to", "cl-rv1", "--about", reference)).toEqual({
+    await expect(tx(fake, "hi", "--to", "cl-rv1", "--about", reference)).resolves.toEqual({
       code: 2,
       printed: [said],
     });
@@ -97,7 +97,7 @@ describe("--about refused at the order's step 4 (TX-11, TX-10)", () => {
       (await tx(fake, "hi", "--to", "cl-rv1", ...words)).printed[0]?.split(":")[1]?.trim();
 
     // Assert
-    expect(await first("--re", "x/1", "--about", "slice-009")).toBe("SLIK_NOT_FOUND");
-    expect(await first("--about", "slice-009", "--label", "nope")).toBe("SLICE_NOT_FOUND");
+    await expect(first("--re", "x/1", "--about", "slice-009")).resolves.toBe("SLIK_NOT_FOUND");
+    await expect(first("--about", "slice-009", "--label", "nope")).resolves.toBe("SLICE_NOT_FOUND");
   });
 });

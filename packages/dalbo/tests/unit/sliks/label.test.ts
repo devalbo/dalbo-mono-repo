@@ -133,15 +133,15 @@ describe("label, said twice", () => {
     const said = async (given: LabelAsked) => codeOf(await labelSlik(fake.ctx, IN_REPO, by, given));
 
     // Act, Assert
-    expect(await said(asked("questioned"))).toBe("written");
+    await expect(said(asked("questioned"))).resolves.toBe("written");
 
     // Arrange
     const noted = askedWhy("comment", "noted");
 
     // Act, Assert
     expect(codeOf(await labelSlik(fake.ctx, IN_REPO, as("cl-albo1"), noted))).toBe("written");
-    expect(await said(asked("questioned"))).toBe("ALREADY_SAID");
-    expect(await said(askedWhy("declined", "not mine"))).toBe("ALREADY_SAID");
+    await expect(said(asked("questioned"))).resolves.toBe("ALREADY_SAID");
+    await expect(said(askedWhy("declined", "not mine"))).resolves.toBe("ALREADY_SAID");
   });
 });
 

@@ -111,6 +111,6 @@ describe("the rows waiting, as a write sees them", () => {
     const drain = filePathSchema.parse(`${file}.draining-123-a`);
     await fake.ctx.files.rename(filePathSchema.parse(kept), drain);
     fake.files.set(`${file}.other`, String(fake.files.get(drain)));
-    expect(await rowsWaiting(fake.ctx, file)).toEqual(rows);
+    await expect(rowsWaiting(fake.ctx, file)).resolves.toEqual(rows);
   });
 });

@@ -18,7 +18,7 @@ describe("a message to one agent (TX-01)", () => {
     const fake = await txWorld();
 
     // Act, Assert
-    expect(await tx(fake, "hello\n\nthe body", "--to", "cl-rv1")).toEqual({
+    await expect(tx(fake, "hello\n\nthe body", "--to", "cl-rv1")).resolves.toEqual({
       code: 0,
       printed: [`cl-vk7 → cl-rv1 ${HEADER} [msg 1]: hello\n  poll cl-rv1`],
     });

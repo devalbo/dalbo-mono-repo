@@ -63,7 +63,7 @@ describe("poll, its four parts (POLL-01, as a unit)", () => {
     const fake = await asked();
 
     // Act, Assert
-    expect(await poll(fake, "cl-vk7")).toEqual({ code: 0, printed: [FIRST] });
+    await expect(poll(fake, "cl-vk7")).resolves.toEqual({ code: 0, printed: [FIRST] });
     expect(rowsOf(fake, "slikSeen")).toEqual([expect.objectContaining({ seenByAgent: "cl-vk7" })]);
   });
 
@@ -72,7 +72,7 @@ describe("poll, its four parts (POLL-01, as a unit)", () => {
     const fake = await asked();
 
     // Act, Assert
-    expect(await poll(fake, "--self")).toEqual({
+    await expect(poll(fake, "--self")).resolves.toEqual({
       code: 0,
       printed: ["--self is cl-vk7, from DALBO_CLANKER", `\n${FIRST}`],
     });
@@ -84,7 +84,7 @@ describe("poll, its four parts (POLL-01, as a unit)", () => {
     await poll(fake, "cl-vk7");
 
     // Act, Assert
-    expect(await poll(fake, "cl-vk7")).toEqual({ code: 0, printed: [AGAIN] });
+    await expect(poll(fake, "cl-vk7")).resolves.toEqual({ code: 0, printed: [AGAIN] });
   });
 });
 
@@ -95,7 +95,7 @@ describe("poll with nothing to do (POLL-04, as a unit)", () => {
     const before = countOf(fake);
 
     // Act, Assert
-    expect(await poll(fake, "--self")).toEqual({
+    await expect(poll(fake, "--self")).resolves.toEqual({
       code: 0,
       printed: ["--self is cl-vk7, from DALBO_CLANKER", "nothing new for cl-vk7, none seen yet"],
     });
@@ -109,7 +109,7 @@ describe("poll with nothing to do (POLL-04, as a unit)", () => {
     await tx(fake, "done", "--to", "cl-rv1", "--re", "cl-rv1/1");
 
     // Act, Assert
-    expect(await poll(fake, "cl-vk7")).toEqual({
+    await expect(poll(fake, "cl-vk7")).resolves.toEqual({
       code: 0,
       printed: ["nothing new for cl-vk7 since cl-rv1/1"],
     });
@@ -145,7 +145,7 @@ describe("poll --exit-code (POLL-05, as a unit)", () => {
     const before = countOf(fake);
 
     // Act, Assert
-    expect(await poll(fake, "--exit-code")).toEqual({
+    await expect(poll(fake, "--exit-code")).resolves.toEqual({
       code: 2,
       printed: [
         "dalbo: AGENT_REQUIRED: poll needs an agent: name one, or --self\n  did you mean: dalbo poll --self",
@@ -161,7 +161,7 @@ describe("poll --check (POLL-09, as a unit)", () => {
     const fake = await asked();
 
     // Act, Assert
-    expect(await poll(fake, "cl-vk7", "--check")).toEqual({ code: 0, printed: [FIRST] });
+    await expect(poll(fake, "cl-vk7", "--check")).resolves.toEqual({ code: 0, printed: [FIRST] });
     expect(rowsOf(fake, "slikSeen")).toEqual([]);
     expect((await poll(fake, "cl-vk7")).printed).toEqual([FIRST]);
   });

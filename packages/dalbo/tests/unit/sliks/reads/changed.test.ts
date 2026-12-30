@@ -38,7 +38,7 @@ const CHANGES = [
 describe("slices --changed", () => {
   it("each fact of the agent's slices, oldest first, in answer 2's words", async () => {
     // Act, Assert
-    expect(await cli(await given(), "slices", "--changed", "cl-vk7")).toEqual({
+    await expect(cli(await given(), "slices", "--changed", "cl-vk7")).resolves.toEqual({
       code: 0,
       printed: [CHANGES],
     });
@@ -150,7 +150,7 @@ describe("slices --changed refused (answer 26)", () => {
 describe("slices --changed refused for its agent (answer 26)", () => {
   it("--changed with neither: AGENT_REQUIRED, said as slices --changed", async () => {
     // Act, Assert
-    expect(await cli(await given(), "slices", "--changed")).toEqual({
+    await expect(cli(await given(), "slices", "--changed")).resolves.toEqual({
       code: 2,
       printed: [
         "dalbo: AGENT_REQUIRED: slices --changed needs an agent: name one, or --self\n  did you mean: dalbo slices --changed --self",

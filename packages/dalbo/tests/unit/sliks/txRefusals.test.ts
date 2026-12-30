@@ -83,7 +83,7 @@ describe("each refusal alone, nothing written (TX-04)", () => {
     fake.files.set("/long.md", "😀".repeat(64_001));
 
     // Act, Assert
-    expect(await refusedWith(fake, "--file", "/long.md", "--to", "cl-rv1")).toEqual({
+    await expect(refusedWith(fake, "--file", "/long.md", "--to", "cl-rv1")).resolves.toEqual({
       code: 2,
       printed: ["dalbo: TEXT_TOO_LONG: the text is 64,001 characters, over 64,000"],
     });
@@ -107,7 +107,7 @@ describe("the writer's box imported (TX-07)", () => {
     fake.files.set(`${BOX}/inbox.md`, "not a message");
 
     // Act, Assert
-    expect(await refusedWith(fake, "hi", "--to", "cl-rv1")).toEqual({
+    await expect(refusedWith(fake, "hi", "--to", "cl-rv1")).resolves.toEqual({
       code: 2,
       printed: [
         "dalbo: BOX_NOT_IMPORTED: cl-vk7's box holds msg-3.md, and the store has no row for it\n  its messages are imported first (slice-012f)",
@@ -149,13 +149,17 @@ describe("the first refusal of the order alone (TX-10)", () => {
       (await refusedWith(fake, ...words)).printed[0]?.split(":")[1]?.trim();
 
     // Assert
-    expect(await firstOf("--to", "cl-vk7")).toBe("TEXT_REQUIRED");
-    expect(await firstOf("hi", "--to", "cl-vk7", "--re", "x/1")).toBe("TX_TO_SELF");
-    expect(await firstOf("hi", "--to", "nobody", "--asks", "--re", "x/1")).toBe("ASKS_NOBODY");
-    expect(await firstOf("hi", "--to", "cl-rv1", "--re", "x/1", "--label", "nope")).toBe(
+    await expect(firstOf("--to", "cl-vk7")).resolves.toBe("TEXT_REQUIRED");
+    await expect(firstOf("hi", "--to", "cl-vk7", "--re", "x/1")).resolves.toBe("TX_TO_SELF");
+    await expect(firstOf("hi", "--to", "nobody", "--asks", "--re", "x/1")).resolves.toBe(
+      "ASKS_NOBODY",
+    );
+    await expect(firstOf("hi", "--to", "cl-rv1", "--re", "x/1", "--label", "nope")).resolves.toBe(
       "SLIK_NOT_FOUND",
     );
-    expect(await firstOf("hi", "--to", "cl-rv1", "--label", "nope")).toBe("BOX_NOT_IMPORTED");
+    await expect(firstOf("hi", "--to", "cl-rv1", "--label", "nope")).resolves.toBe(
+      "BOX_NOT_IMPORTED",
+    );
   });
 });
 

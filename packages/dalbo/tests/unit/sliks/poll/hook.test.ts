@@ -42,7 +42,7 @@ describe("the poll hook at poll's 0 (POLL-08)", () => {
       const { ran, poll } = pollGiving(0);
 
       // Act, Assert
-      expect(await hookDecision(prompt(typed), SESSION, poll)).toEqual(BLOCK);
+      await expect(hookDecision(prompt(typed), SESSION, poll)).resolves.toEqual(BLOCK);
       expect(ran()).toEqual([["poll", "--self", "--exit-code", "--check"]]);
     },
   );
@@ -97,7 +97,7 @@ describe("the poll hook lets the prompt through (POLL-08)", () => {
     const { poll } = pollGiving(code);
 
     // Act, Assert
-    expect(await hookDecision(prompt("/dalbo poll --self"), SESSION, poll)).toEqual({
+    await expect(hookDecision(prompt("/dalbo poll --self"), SESSION, poll)).resolves.toEqual({
       systemMessage: line,
     });
   });
@@ -115,7 +115,7 @@ describe("the poll hook lets the prompt through (POLL-08)", () => {
     const { ran, poll } = pollGiving(0);
 
     // Act, Assert
-    expect(await hookDecision(prompt(typed), SESSION, poll)).toBeNull();
+    await expect(hookDecision(prompt(typed), SESSION, poll)).resolves.toBeNull();
     expect(ran()).toEqual([]);
   });
 });
@@ -127,7 +127,7 @@ describe("the poll hook with no agent or author (POLL-08)", () => {
     const session = { clanker: null, author: VK7 };
 
     // Act, Assert
-    expect(await hookDecision(prompt("/dalbo poll --self"), session, poll)).toBeNull();
+    await expect(hookDecision(prompt("/dalbo poll --self"), session, poll)).resolves.toBeNull();
     expect(ran()).toEqual([]);
   });
 
@@ -137,7 +137,7 @@ describe("the poll hook with no agent or author (POLL-08)", () => {
     const session = { clanker: VK7, author: null };
 
     // Act, Assert
-    expect(await hookDecision(prompt("/dalbo poll --self"), session, poll)).toEqual({
+    await expect(hookDecision(prompt("/dalbo poll --self"), session, poll)).resolves.toEqual({
       systemMessage: "poll hook fired: DALBO_AUTHOR is unset, passed to cl-vk7",
     });
     expect(ran()).toEqual([]);
@@ -148,6 +148,8 @@ describe("the poll hook with no agent or author (POLL-08)", () => {
     const session = { clanker: VK7, author: null };
 
     // Act, Assert
-    expect(await hookDecision(prompt("please poll"), session, pollGiving(0).poll)).toBeNull();
+    await expect(
+      hookDecision(prompt("please poll"), session, pollGiving(0).poll),
+    ).resolves.toBeNull();
   });
 });
