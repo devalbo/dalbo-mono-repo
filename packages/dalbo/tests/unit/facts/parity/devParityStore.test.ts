@@ -141,7 +141,8 @@ describe("DevParityStore on the real stores", () => {
     // Act, Assert
     // The same words by agent-a and agent-b are two rows, each its author's (slice-003a2a, Design 3):
     // agent-a's isn't in Evolu, agent-b's isn't in SQLite.
-    expect(byGapId(await gapsSeen(stores))).toStrictEqual(
+    const both = await gapsSeen(stores);
+    expect(byGapId(both)).toStrictEqual(
       byGapId([
         { type: "sliceAdded", id: idOf(onlyEvolu, AGENT_B), missingFrom: "sqlite" },
         { type: "sliceAdded", id: idOf(sliceAddedFact(), AGENT_B), missingFrom: "sqlite" },
@@ -158,7 +159,8 @@ describe("DevParityStore on the real stores", () => {
     await kept[Symbol.asyncDispose]();
 
     // Act, Assert
-    expect(await gapsSeen(stores)).toContainEqual({
+    const after = await gapsSeen(stores);
+    expect(after).toContainEqual({
       type: "sliceAdded",
       id: idOf(onlyEvolu, AGENT_B),
       missingFrom: "neither",
@@ -171,7 +173,8 @@ describe("DevParityStore on the real stores: another author's database", () => {
     // Arrange
     const stores = await freshStores();
     const here = process.cwd();
-    await (await evoluAlone(stores.evoluFolder, AGENT_B))[Symbol.asyncDispose]();
+    const theirs = await evoluAlone(stores.evoluFolder, AGENT_B);
+    await theirs[Symbol.asyncDispose]();
     const reader = await openEvoluReader(DALBO_EVOLU, {
       folder: stores.evoluFolder,
       author: AGENT_B,
@@ -205,7 +208,8 @@ describe("DevParityStore on the real stores: an author with no database", () => 
   it("leaves out an author with a secret and no database, making no file for them", async () => {
     // Arrange
     const stores = await freshStores();
-    await (await evoluAlone(stores.evoluFolder, AGENT_A))[Symbol.asyncDispose]();
+    const own = await evoluAlone(stores.evoluFolder, AGENT_A);
+    await own[Symbol.asyncDispose]();
     const ghost = agentSchema.parse("agent-ghost");
     await writeFile(`${stores.evoluFolder}/authors/agent-ghost.secret`, "x".repeat(43));
     await writeFile(`${stores.evoluFolder}/authors/notes.txt`, "not a secret");
@@ -224,8 +228,11 @@ describe("DevParityStore on the real stores: an author with no database", () => 
 
 describe("an author's Evolu database, found by its name", () => {
   it("is none, for any author, in a folder no author has opened", async () => {
+    // Arrange
+    const stores = await freshStores();
+
     // Act, Assert
-    await expect(evoluAuthorsIn((await freshStores()).evoluFolder)).resolves.toStrictEqual([]);
+    await expect(evoluAuthorsIn(stores.evoluFolder)).resolves.toStrictEqual([]);
   });
 
   it("is the author's own, not one whose name only begins with theirs", async () => {

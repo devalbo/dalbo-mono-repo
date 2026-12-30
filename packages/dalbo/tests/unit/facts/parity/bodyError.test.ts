@@ -41,6 +41,7 @@ describe("a body's error, its stores closed after it", () => {
     // Act, Assert
     const thrown = await thrownBy(worked, "the only one");
     expect(closesSaid(thrown)).toBe("Error: the only one");
-    expect(closesSaid(await thrownBy(worked, "first", "last"))).toBe("Error: last\nError: first");
+    const both = await thrownBy(worked, "first", "last");
+    expect(closesSaid(both)).toBe("Error: last\nError: first");
   });
 });

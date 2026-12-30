@@ -39,7 +39,8 @@ const holding = async ({ sqlite, evolu, json }: Trio): Promise<readonly HeldStor
   if (rows.length > 0) held.push("sqlite");
   const list = await evolu.list("sliceAdded");
   if (list.length > 0) held.push("evolu");
-  if ((await json.list("sliceAdded")).length > 0) held.push(JSONL_FS);
+  const lines = await json.list("sliceAdded");
+  if (lines.length > 0) held.push(JSONL_FS);
   return held;
 };
 
@@ -146,7 +147,8 @@ describe("an undo that fails too (slice-003a3, chosen 1)", () => {
       expect(refused).toMatchObject({ store: "evolu", heldBy: failed ? [JSONL_FS] : [] });
       const again = await trio.storage.open(AUTHOR);
       const rows = await again.list("sliceAdded");
-      held.push(rowsHeld.parse(rows.length + (await again.list("sliceStateSet")).length));
+      const states = await again.list("sliceStateSet");
+      held.push(rowsHeld.parse(rows.length + states.length));
     }
     // stopped before its journal is gone, all of them; after, none; never one of the two
     expect(held).toStrictEqual([2, 2, 2, 2, 2, 2, 2, 0, 0]);
