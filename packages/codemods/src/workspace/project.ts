@@ -42,6 +42,8 @@ export const projectAt = (root: FolderPath): Project => {
 export const pathOf = (root: FolderPath, file: Pick<SourceFile, "getFilePath">): RepoPath =>
   repoPathSchema.parse(relative(root, file.getFilePath()));
 
+export const isThere = (root: FolderPath, path: RepoPath): boolean => existsSync(join(root, path));
+
 /** Whether `path` is `under`, a folder or a file, or in it. */
 export const isUnder = (path: RepoPath, under: RepoPath): boolean => {
   const folder = posix.normalize(`${under}/`);
