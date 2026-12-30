@@ -25,7 +25,8 @@ describe("the pending file, gone since it was looked for", () => {
     const fake = await takenAs(Object.assign(new Error("no such file"), { code: "ENOENT" }));
 
     // Act, Assert
-    expect((await cli(fake, "slice", "add", "--name", "one")).code).toBe(0);
+    const told = await cli(fake, "slice", "add", "--name", "one");
+    expect(told.code).toBe(0);
     expect(ranIn(fake)).toEqual(["slice add"]);
   });
 

@@ -66,10 +66,13 @@ describe("a lock held past its wait, met once the store is open", () => {
     const fake = workspace();
     const facts: typeof fake.ctx.facts = {
       ...fake.ctx.facts,
-      open: async (judged, choice) => ({
-        ...(await fake.ctx.facts.open(judged, choice)),
-        write: () => Promise.reject(LOCKED),
-      }),
+      open: async (judged, choice) => {
+        const opened = await fake.ctx.facts.open(judged, choice);
+        return {
+          ...opened,
+          write: () => Promise.reject(LOCKED),
+        };
+      },
     };
 
     // Act
@@ -92,9 +95,8 @@ describe("how a throw is said", () => {
     const short = lockedBySomebody(FOLDER, waitOf(40).ms(), "folder");
 
     // Act, Assert
-    expect((await cli(throwing("look", short), "slices")).printed.join("\n")).toContain(
-      "for more than 0.04 s",
-    );
+    const told = await cli(throwing("look", short), "slices");
+    expect(told.printed.join("\n")).toContain("for more than 0.04 s");
     await expect(cli(throwing("look", new Error("broke")), "slices")).rejects.toThrow("broke");
   });
 });

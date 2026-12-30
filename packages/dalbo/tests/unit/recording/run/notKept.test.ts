@@ -52,7 +52,8 @@ describe("runs that keep nothing, or can't keep it", () => {
     const fake = workspace({ readOnly: ["/home/me/.local/share/dalbo/pending"] });
 
     // Act, Assert
-    expect((await cli(fake, "slices")).code).toBe(0);
+    const told = await cli(fake, "slices");
+    expect(told.code).toBe(0);
     expect(fake.printedError).toEqual([
       expect.stringMatching(
         /^dalbo: this command wasn't recorded: Error: EACCES: permission denied, open '\S+\/0123456789ab\.jsonl\.writing-\S+'$/u,

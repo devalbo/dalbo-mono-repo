@@ -222,7 +222,8 @@ describe("what a view sees", () => {
 
   it("not a line still being written; and a file it can't read is thrown", async () => {
     // Act, Assert
-    await expect(rowsWaiting((await leftIn(".writing-1-a", {})).ctx, PENDING)).resolves.toEqual([]);
+    const left = await leftIn(".writing-1-a", {});
+    await expect(rowsWaiting(left.ctx, PENDING)).resolves.toEqual([]);
 
     // Arrange
     const fake = await leftIn(".waiting-1-a", {});

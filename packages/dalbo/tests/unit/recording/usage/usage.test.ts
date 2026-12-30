@@ -17,8 +17,9 @@ const ALL: UsageAsked = { command: null, agent: null, since: null };
 describe("the table, a line a command", () => {
   it("counts each command's runs by how they ended, its median the lower middle and its longest, a block's git lines as git", async () => {
     // Arrange
+    const kept = await stored("slices", DONE, 4);
     const rows = [
-      await stored("slices", DONE, 4),
+      kept,
       await stored("slices", DONE, 9),
       await stored("slices", { outcome: "refused", refusalCode: "STORE_LOCKED" }, 1),
       await stored("slices", { outcome: "failed", refusalCode: null }, 30),
@@ -38,8 +39,9 @@ describe("the table, a line a command", () => {
 
   it("lays the table out a column each, names flush left and numbers right", async () => {
     // Arrange
+    const kept = await stored("slices", DONE, 4);
     const rows = [
-      await stored("slices", DONE, 4),
+      kept,
       await stored("slices", { outcome: "failed", refusalCode: null }, 30),
       await stored(null, { outcome: "refused", refusalCode: null }, 2),
     ];
@@ -60,8 +62,9 @@ describe("what the table keeps to, and what it counts once", () => {
   it("keeps to one command, one agent's runs, and those started since a time", async () => {
     // Arrange
     const cl = agentSchema.parse("cl-vk7");
+    const kept = await stored("slices", DONE, 4);
     const rows = [
-      await stored("slices", DONE, 4),
+      kept,
       await stored("init", DONE, 7, { by: cl }),
       await stored("slices", DONE, 5, { day: 1 }),
     ];
@@ -110,7 +113,8 @@ describe("dalbo usage, through the CLI", () => {
     const fake = workspace();
 
     // Act, Assert
-    expect((await cli(fake, "usage")).code).toBe(0);
+    const told = await cli(fake, "usage");
+    expect(told.code).toBe(0);
     expect(fake.printed).toEqual(["dalbo: no commands run"]);
   });
 
@@ -122,7 +126,8 @@ describe("dalbo usage, through the CLI", () => {
     fake.printed.length = 0;
 
     // Act, Assert
-    expect((await cli(fake, "usage", "--since", "2026-12-01")).code).toBe(0);
+    const told = await cli(fake, "usage", "--since", "2026-12-01");
+    expect(told.code).toBe(0);
 
     // Assert
     const [table] = fake.printed;

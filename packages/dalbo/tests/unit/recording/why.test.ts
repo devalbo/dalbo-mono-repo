@@ -54,7 +54,8 @@ describe("why a command was run, and who asked", () => {
     const why = ["--because", "to see what's open", "--prompted-by", SLIK, "--asked-by", "devalbo"];
 
     // Act, Assert
-    expect((await cli(fake, "slices", ...why)).code).toBe(0);
+    const told = await cli(fake, "slices", ...why);
+    expect(told.code).toBe(0);
     expect(fake.printed).toEqual(plain.printed);
     expect(factsIn(fake)).toMatchObject([
       { invokedBecause: "to see what's open", promptedBySlikId: SLIK, askedByAgent: "devalbo" },
@@ -69,7 +70,8 @@ describe("why a command was run, and who asked", () => {
     const fake = workspace();
 
     // Act, Assert
-    expect((await cli(fake, "slices", "--prompted-by", "msg-93")).code).toBe(2);
+    const told = await cli(fake, "slices", "--prompted-by", "msg-93");
+    expect(told.code).toBe(2);
     expect(factsIn(fake)).toMatchObject([{ commandName: "slices", promptedBySlikId: null }]);
   });
 });

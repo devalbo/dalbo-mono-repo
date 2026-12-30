@@ -49,7 +49,8 @@ describe("a run called by hand: its writes, and a throw", () => {
       TRY_IT,
       {},
       async (ctx) => {
-        carried.push(await joinedBy(ctx), await joinedBy(ctx));
+        const joined = await joinedBy(ctx);
+        carried.push(joined, await joinedBy(ctx));
         return 0;
       },
       refuse,

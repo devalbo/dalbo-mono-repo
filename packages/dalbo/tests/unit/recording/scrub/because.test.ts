@@ -15,7 +15,8 @@ describe("why it was run, scrubbed and cut (cl-rv1's implementation review, 1)",
     const because = `${"a".repeat(3985)} ${wsAt(joined("x:y", "@z"))}`;
 
     // Act, Assert
-    expect((await cli(fake, "slices", "--because", because)).code).toBe(0);
+    const told = await cli(fake, "slices", "--because", because);
+    expect(told.code).toBe(0);
 
     // Assert
     const kept = pendingIn(fake)[0]?.fact.invokedBecause;

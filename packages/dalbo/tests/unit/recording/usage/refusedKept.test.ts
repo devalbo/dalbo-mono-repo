@@ -23,7 +23,8 @@ describe("a run waiting, taken by a write that's refused", () => {
     await cli(fake, "slices", "--because", "the read");
 
     // Act, Assert
-    expect((await cli(fake, "slice", "add", "--name", "one")).code).not.toBe(0);
+    const told = await cli(fake, "slice", "add", "--name", "one");
+    expect(told.code).not.toBe(0);
     expect(fake.rows.sqlite.size).toBe(0);
     expect((await cli(fake, "slice", "add", "--name", "two")).code).toBe(0);
 

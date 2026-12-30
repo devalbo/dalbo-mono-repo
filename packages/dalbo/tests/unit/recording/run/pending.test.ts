@@ -33,7 +33,8 @@ describe("a read's row, pending until its author's next write", () => {
     ]);
 
     // Act, Assert
-    expect((await cli(fake, "slice", "add", "--name", "one")).code).toBe(0);
+    const told = await cli(fake, "slice", "add", "--name", "one");
+    expect(told.code).toBe(0);
 
     // Assert
     const both = ["slice add done", "slices done"];
@@ -50,7 +51,8 @@ describe("a read's row, pending until its author's next write", () => {
     await cli(fake, "slices", "--author", "cl-rv1");
 
     // Act, Assert
-    expect((await cli(fake, "slice", "set", "slice-404", "--state", "building")).code).toBe(2);
+    const told = await cli(fake, "slice", "set", "slice-404", "--state", "building");
+    expect(told.code).toBe(2);
 
     // Act
     await cli(fake, "slice", "add", "--name", "one");

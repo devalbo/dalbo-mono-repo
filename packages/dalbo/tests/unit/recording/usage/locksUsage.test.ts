@@ -52,8 +52,9 @@ type Told = readonly [run: RanStored, tell: ReturnType<typeof took>];
 describe("the lines", () => {
   it("one a command and lock: its runs, those refused, the lower middle and the longest of each", async () => {
     // Arrange
+    const kept = await stored("sliks tx", DONE, 1);
     const told: readonly Told[] = [
-      [await stored("sliks tx", DONE, 1), took("sqlite", 0, 31)],
+      [kept, took("sqlite", 0, 31)],
       [await stored("sliks tx", DONE, 2), took("sqlite", 3, 40)],
       [await stored("sliks tx", DONE, 3), took("sqlite", 200, null)],
       [await stored("init", DONE, 4), took("folder", 9, 8)],
@@ -173,7 +174,8 @@ describe("dalbo usage --locks, through the CLI", () => {
     const asked = ["usage", "--locks", "--command", "slice add"];
 
     // Act
-    const before = (await cli(fake, ...asked)).printed;
+    const told = await cli(fake, ...asked);
+    const before = told.printed;
 
     // Assert
     expect(before[0]).toContain("slice add  folder     1        0         5 ms");
@@ -193,7 +195,8 @@ describe("dalbo usage --locks, through the CLI", () => {
     fake.printed.length = 0;
 
     // Act, Assert
-    expect((await cli(fake, "usage", "--locks")).printed).toEqual([NONE]);
+    const told = await cli(fake, "usage", "--locks");
+    expect(told.printed).toEqual([NONE]);
   });
 
   it("isn't asked with --block: a usage error", async () => {
@@ -221,8 +224,9 @@ describe("the id a measure names", () => {
     const [row] = await measuredRows(fact, by, take());
 
     // Assert
+    const id = await factId(fact, by);
     expect(row).toMatchObject({
-      aboutId: await factId(fact, by),
+      aboutId: id,
       atTime: fact.atTime,
       repoId: fact.repoId,
     });
