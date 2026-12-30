@@ -1,10 +1,11 @@
-import { lockedBySomebody, timedBy, toldBy } from "#shared-test/locks/timed.ts";
+import { lockedBySomebody, timedBy, toldBy, UNTOLD } from "#shared-test/locks/timed.ts";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { holdLock, lockedOver, type LockHold } from "#src/stores/lockHeld.ts";
 import { StoreLocked } from "#src/stores/storeLocked.ts";
 import { storeFolderSchema } from "#src/stores/storeWhere.ts";
 import { memoryLock, steppedClock, waitOf } from "#shared-test/locks/memoryLock.ts";
 import { TEN_SECONDS } from "#src/stores/lockWait.ts";
+import type { LockTiming } from "#src/basics/lockTiming.ts";
 
 const folder = storeFolderSchema.parse("/stores/a");
 
@@ -162,6 +163,29 @@ describe("the folder's lock, told (slice-033a)", () => {
       { what: "waited", lock: "folder", ms: 40 },
       { what: "refused", lock: "folder", ms: null },
     ]);
+  });
+});
+
+describe("the folder's lock, as its hold is told (slice-033a)", () => {
+  it("is told once nobody has the lock any more", async () => {
+    // Arrange
+    const lock = memoryLock();
+    const heldAsTold = new Set<number>();
+    const timing: LockTiming = {
+      ...timedBy(steppedClock()),
+      times: {
+        ...UNTOLD,
+        held: () => {
+          heldAsTold.add(lock.held.size);
+        },
+      },
+    };
+
+    // Act
+    await holdLock({ lock: lock.port, timing, folder, lockWait: TEN_SECONDS }, ran);
+
+    // Assert
+    expect([...heldAsTold]).toStrictEqual([0]);
   });
 });
 
