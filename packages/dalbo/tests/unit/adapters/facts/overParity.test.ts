@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { filePathSchema, JSONL_FS } from "dalbo-facts";
 import { sliceAddedFact, snapshot } from "dalbo-facts/shared-test";
 import { StoreListDiffersError } from "dalbo-store-interface";
-import { parityOver } from "#src/adapters/parity.ts";
+import { parityOver } from "#src/adapters/opening/parity.ts";
 import { storeConfigSchema } from "#src/facts/layout/config.ts";
 import { judgedStoreOf } from "#src/facts/layout/version.ts";
 import { fakeContext } from "#tests/helpers/fakeContext.ts";
@@ -73,6 +73,24 @@ describe("parityOver, over two of the three (slice-003a3, Design 5)", () => {
       expect(opened.map(({ choice }) => choice.kind)).toStrictEqual(inOrder);
     },
   );
+});
+
+describe("parityOver, a config with Evolu before SQLite", () => {
+  it("is said in the config's order, not the lock's", async () => {
+    // Arrange
+    const pair = configOf("parity");
+    const turned = { ...pair, stores: pair.stores.toReversed() };
+    const judged = judgedStoreOf(freshFolder(), { is: "current" }, turned);
+
+    // Act
+    const { writesTo } = await fakeContext().ctx.facts.open(judged, {
+      ...JSON_CHOICE,
+      kind: "parity",
+    });
+
+    // Assert
+    expect(writesTo.stores).toStrictEqual([{ shown: "evolu" }, { shown: "sqlite" }]);
+  });
 });
 
 describe("factsOver, under parityOver: the trio (slice-003a3, Design 5)", () => {

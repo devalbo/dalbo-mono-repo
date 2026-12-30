@@ -25,7 +25,7 @@ describe("the rule", () => {
     // Assert
     expect([plugin.meta.name, Object.keys(plugin.rules)]).toStrictEqual([
       "parts",
-      ["what-it-uses"],
+      ["what-it-uses", "store-named"],
     ]);
   });
 

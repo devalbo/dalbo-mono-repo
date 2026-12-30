@@ -20,13 +20,19 @@ type Look<S extends FactSchemas<S>> = <T extends FactType<S>>(type: T) => Promis
 export type Looks<S extends FactSchemas<S>> = Pick<FactStore<S>, "list" | "exclusive">;
 
 /** Whatever gaps there are, thrown: one place for every look that finds them. */
-export const refuseGaps = (gaps: readonly ParityGap[]): void => {
-  if (gaps.length > 0) throw new StoreParityError(gaps);
+export const refuseGaps = (
+  gaps: readonly ParityGap[],
+  compared: StoreParityError["compared"],
+): void => {
+  if (gaps.length > 0) throw new StoreParityError(gaps, compared);
 };
 
 /** The look's facts, or its gaps thrown. */
-const agreed = <S extends FactSchemas<S>, T extends FactType<S>>({ rows, gaps }: Looked<S, T>) => {
-  refuseGaps(gaps);
+const agreed = <S extends FactSchemas<S>, T extends FactType<S>>(
+  { rows, gaps }: Looked<S, T>,
+  compared: StoreParityError["compared"],
+) => {
+  refuseGaps(gaps, compared);
   return rows;
 };
 
@@ -38,6 +44,7 @@ const agreed = <S extends FactSchemas<S>, T extends FactType<S>>({ rows, gaps }:
 export const looksOver = <S extends FactSchemas<S>>(
   look: Look<S>,
   exclusive: FactStore<S>["exclusive"],
+  compared: StoreParityError["compared"],
 ): Looks<S> => {
   let last: Promise<unknown> = Promise.resolve();
   /** `work` once every turn before it has ended, however each ended. */
@@ -49,8 +56,8 @@ export const looksOver = <S extends FactSchemas<S>>(
   return {
     list: async (type) => {
       const first = await look(type);
-      if (first.gaps.length === 0) return agreed(first);
-      return inTurn(() => exclusive(async () => agreed(await look(type))));
+      if (first.gaps.length === 0) return agreed(first, compared);
+      return inTurn(() => exclusive(async () => agreed(await look(type), compared)));
     },
     exclusive: (body) => inTurn(() => exclusive(body)),
   };

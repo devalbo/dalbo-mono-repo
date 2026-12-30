@@ -87,8 +87,7 @@ const filling = async (
   });
   if (!filled.success) return filled;
   const { done, judged } = filled.data;
-  if (judged?.holds.includes(JSONL_FS) === true)
-    await pagesLeft(ctx, judged, { author: place.me, held: null, stillCurrent });
+  if (judged !== null) await pagesLeft(ctx, judged, { author: place.me, held: null, stillCurrent });
   return succeeded(done);
 };
 

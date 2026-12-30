@@ -17,6 +17,7 @@ import {
   type KeptOf,
   writtenOf,
 } from "dalbo-facts";
+import { EVOLU_SAYS } from "#src/faults/says.ts";
 import type { WorkerWatch } from "#src/faults/workerFaults.ts";
 import { groupSynced } from "#src/syncing/groupSynced.ts";
 
@@ -67,6 +68,7 @@ const openedFor = async <S extends FactSchemas<S>>(
   const writeFresh = writerOver<S>(evolu, tables, group, author);
   return {
     batches: "all-or-none",
+    ...EVOLU_SAYS,
     write: async (facts) => {
       checkFacts(schema.facts, facts, schema.lists);
       const byId = await withIds(facts, author, schema.idOf);

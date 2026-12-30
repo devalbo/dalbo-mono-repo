@@ -31,7 +31,11 @@ describe("slice add", () => {
     // Assert
     expect(first).toMatchObject({
       success: true,
-      data: { slice: "slice-001", into: ["sqlite", "evolu"], written: true },
+      data: {
+        slice: "slice-001",
+        into: { stores: [{ shown: "sqlite" }, { shown: "evolu" }], pages: false },
+        written: true,
+      },
     });
 
     // Act, Assert

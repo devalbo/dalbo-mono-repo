@@ -3,6 +3,7 @@
  * Only here is Evolu imported. For its tests and dalbo's, `dalbo-store-evolu/shared-test`.
  */
 export { everyEvoluStore, openEvoluReader } from "./evoluReader.ts";
+export { evoluFailedWhere } from "#src/faults/says.ts";
 export { evoluUnreadable } from "#src/faults/evoluUnreadable.ts";
 export { type EvoluDatabase } from "./evoluLook.ts";
 export { DALBO_EVOLU, type EvoluSchema, openEvoluStore } from "./evoluStore.ts";

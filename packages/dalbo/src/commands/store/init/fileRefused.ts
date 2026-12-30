@@ -1,9 +1,8 @@
 import { lineBreak, message, value } from "@optique/core/message";
 import { filePathSchema, STORE_FILES, type StoreFolder } from "dalbo-facts";
-import { type ListFound, listHeldTo } from "dalbo-store-interface";
+import { type ListFound, listHeldTo, ONE_DATABASE } from "dalbo-store-interface";
 import type { Context } from "#src/adapters/ports.ts";
 import { type CommandResult, failed, faulted } from "#src/commands/result.ts";
-import { SQLITES } from "#src/commands/signed/faultWhere.ts";
 import { movedAside } from "#src/commands/signed/setAside.ts";
 import { NEWER_ADVICE } from "#src/commands/store/refusals.ts";
 import { besideIn } from "#src/commands/store/refusing/verdictRefused.ts";
@@ -21,7 +20,7 @@ export const fileRefused = async (
     return faulted(
       "STORE_UNREADABLE",
       message`${value(file)} isn't a SQLite database: ${differs.why}${lineBreak()}${movedAside([file, ...beside], ctx.now())}`,
-      { stores: ["sqlite"], problem: differs.problem, where: SQLITES, writing: null },
+      { stores: ["sqlite"], problem: differs.problem, where: ONE_DATABASE, writing: null },
     );
   }
   return differs?.is === "diverged"

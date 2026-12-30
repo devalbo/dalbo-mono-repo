@@ -3,7 +3,10 @@ import type { Words } from "#tests/unit/sliks/words.ts";
 import type { z } from "zod";
 import type { agentSchema, slikNumberSchema } from "dalbo-facts";
 import { cli } from "#tests/helpers/cli.ts";
-import type { Fake } from "#tests/helpers/fakeContext.ts";
+import { readConfig } from "#src/facts/layout/configRead.ts";
+import { boxFiles } from "#src/sliks/reads/boxes.ts";
+import { type Fake, fakeContext, path, workspaceFiles } from "#tests/helpers/fakeContext.ts";
+import { NOTHING } from "#tests/helpers/fakeLayout.ts";
 import { countOf, ROOT, tx, txWorld } from "#tests/helpers/across/txWorld.ts";
 
 /**
@@ -132,5 +135,21 @@ describe("a message sent while a read runs (slice-033, C20; case 19)", () => {
   it.each(UNLOCKED)("%s %s %s: taken, sent just after its box is listed", async (...words) => {
     // Act, Assert
     expect((await cli(await sendingWorld("after"), ...words)).code).toBe(0);
+  });
+});
+
+describe("the boxes of a store that says no folder for them", () => {
+  it("are none, where its config can't be read", async () => {
+    // Arrange
+    const { ctx } = fakeContext({
+      files: workspaceFiles(),
+      seen: { ...NOTHING, config: readConfig("{") },
+    });
+
+    // Act
+    const files = await boxFiles(ctx, path("/repo"));
+
+    // Assert
+    expect(files).toStrictEqual([]);
   });
 });

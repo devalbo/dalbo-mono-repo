@@ -1,7 +1,8 @@
 import { type DalboFacts, FACTS, type FactId, type Written } from "dalbo-facts";
-import { heldOver, memoryStore, type Row, sliceAddedFact } from "dalbo-facts/shared-test";
+import { memoryStore, type Row, sliceAddedFact } from "dalbo-facts/shared-test";
 import { describe, expect, it, vi } from "vitest";
 import { devParityStore } from "#src/facts/devParityStore.ts";
+import { saidAs, sqliteInMemory } from "#shared-test/saidAs.ts";
 import { StoreParityError } from "#src/facts/parity/gaps.ts";
 import { shortReadsOver } from "#src/facts/parity/shortReads.ts";
 import type { ParityParts } from "#src/facts/parity/writes.ts";
@@ -30,7 +31,7 @@ const stored = () => {
     new Map<FactId, Row<DalboFacts>>(),
   ];
   const locks = vi.fn<() => null>(() => null);
-  const held = heldOver(memoryStore(FACTS, inSqlite, AUTHOR), inSqlite);
+  const held = sqliteInMemory(inSqlite, AUTHOR);
   const sqlite: typeof held = {
     ...held,
     exclusive: (body) => {
@@ -38,7 +39,13 @@ const stored = () => {
       return held.exclusive(body);
     },
   };
-  return { sqlite, evolu: memoryStore(FACTS, inEvolu, AUTHOR), inSqlite, inEvolu, locks };
+  return {
+    sqlite,
+    evolu: saidAs("evolu", memoryStore(FACTS, inEvolu, AUTHOR)),
+    inSqlite,
+    inEvolu,
+    locks,
+  };
 };
 
 describe("the combined store, its kinds read together", () => {
@@ -240,7 +247,7 @@ describe("the combined store's readings with Evolu alone", () => {
     const { evolu, sqlite } = stored();
 
     // Act
-    const made = () => shortReadsOver({ sqlite: null, evolu, json: null }, sqlite.exclusive);
+    const made = () => shortReadsOver({ sqlite: null, evolu, json: null }, sqlite.exclusive, []);
 
     // Assert
     expect(made).toThrow("can't happen: the combined store with Evolu alone");

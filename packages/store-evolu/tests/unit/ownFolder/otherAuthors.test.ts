@@ -1,33 +1,26 @@
 import { join } from "node:path";
 import { tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
-import { evoluFolderSchema } from "#src/node/files.ts";
 import { otherAuthorsIn } from "#src/otherAuthors.ts";
-import { everyEvoluStore } from "#src/evoluReader.ts";
-import { DALBO_EVOLU, openEvoluStore } from "#src/evoluStore.ts";
 import {
-  relayAddressSchema,
-  type DalboFacts,
-  type FactId,
-  FACTS,
-  type Agent,
-  agentSchema,
-  STORE_FILES,
-  realClock,
-} from "dalbo-facts";
-import type { OtherAuthors } from "#src/given.ts";
-import { memoryStore, type Row, wsAt, sliceAddedFact } from "dalbo-facts/shared-test";
+  DALBO_EVOLU,
+  everyEvoluStore,
+  evoluFolderSchema,
+  openEvoluStore,
+  type OtherAuthors,
+} from "dalbo-store-evolu";
+import { relayAddressSchema, type Agent, agentSchema, STORE_FILES, realClock } from "dalbo-facts";
+import { databaseInMemory } from "#tests/helpers/inMemory.ts";
+import { wsAt, sliceAddedFact } from "dalbo-facts/shared-test";
 
 /** The other authors' databases, looked for at each list (slice-033, Design 4; cases 4, 5 and 15). */
 
 const VK7 = agentSchema.parse("cl-vk7");
 const RV1 = agentSchema.parse("cl-rv1");
-const databaseOf = (author: Agent) =>
-  memoryStore(FACTS, new Map<FactId, Row<DalboFacts>>(), author);
 
 /** Another author, there once told, whose open can be made to fail; what was opened and closed, kept. */
 const arriving = () => {
-  const theirs = databaseOf(RV1);
+  const theirs = databaseInMemory(RV1);
   const log: `${"opened" | "closed"} ${Agent}`[] = [];
   const is = { there: false, fails: false };
   const others: OtherAuthors = {
@@ -52,7 +45,7 @@ describe("an author who first writes while a store is open", () => {
     async () => {
       // Arrange
       const { theirs, log, is, others } = arriving();
-      const store = everyEvoluStore(databaseOf(VK7), others);
+      const store = everyEvoluStore(databaseInMemory(VK7), others);
 
       // Act, Assert
       await expect(store.list("sliceAdded")).resolves.toStrictEqual([]);
@@ -89,7 +82,7 @@ describe("an author whose database can't be opened", () => {
       await theirs.write([sliceAddedFact()]);
       is.there = true;
       is.fails = true;
-      const store = everyEvoluStore(databaseOf(VK7), others);
+      const store = everyEvoluStore(databaseInMemory(VK7), others);
 
       // Act, Assert
       await expect(store.list("sliceAdded")).rejects.toThrow("can't be read");

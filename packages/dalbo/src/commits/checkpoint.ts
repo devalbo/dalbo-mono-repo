@@ -1,10 +1,10 @@
 import type { PagesStaged } from "dalbo-store-interface";
 import type { Context } from "#src/adapters/ports.ts";
 import { type FilePath, filePathSchema, type JsonRoot } from "dalbo-facts";
-import type { PagesStore } from "#src/facts/layout/keeping.ts";
 import { type CommandResult, succeeded } from "#src/commands/result.ts";
 import { withOpened, type WriteArgs } from "#src/commands/storeAccess.ts";
-import { type PagesStoreAt, pagesStoreAt } from "#src/pages/render.ts";
+import type { PagesStoreAt } from "#src/adapters/folderPorts.ts";
+import { pagesStoreAt } from "#src/pages/render.ts";
 import {
   type CheckpointAsked,
   type CheckpointMade,
@@ -40,7 +40,7 @@ interface Records {
   readonly top: FilePath;
   /** The store's root from there, `/` after it. */
   readonly from: RootFromTop;
-  readonly store: PagesStore;
+  readonly store: PagesStoreAt;
 }
 
 /** The paths asked for with nothing to commit at them: no change, or a file the store never commits. */

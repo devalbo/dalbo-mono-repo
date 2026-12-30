@@ -9,6 +9,7 @@ export const gitUsesIn = (printed: LintOutput, held: readonly RepoPath[]): RuleF
   ruleFound(printed, held, {
     checker: shownWords("starts-git"),
     rule: shownWords("versions(starts-git)"),
+    beside: [],
     readAs: (at, said) => {
       const { data } = gitUseSchema.safeParse({ ...at, is: said });
       return data === undefined ? null : [data];

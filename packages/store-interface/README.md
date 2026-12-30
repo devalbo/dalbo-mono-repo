@@ -6,6 +6,11 @@ What dalbo asks of a store, and no store (slice-062a).
   author, brought up, its rows read as they were written, each with where it is, rewritten, every row to export, and opened. What it opens,
   and for whom, are its type's parameters. `KeepsItsList` is a store that has a list of
   migrations too, as SQLite's does (slice-062b), and `CopiesItself` one that can be copied for a backup (slice-062c).
+- **What an opened store says of itself** (`src/storeSays.contract.ts`, slice-062e), so no command asks which store it has. Each answers two:
+  `writesTo`, the stores a write goes into and whether pages are kept beside it; and `writeFailed`, what came of a write that threw: which
+  refused it and where, what each store has of it, and what's to be done. `saysOfOne` (`src/saying/`) makes both for a store alone, given only where
+  its own failures are; `dalbo` asks each, and says it of them together. A store's name comes as a `StoreNamed`, to be printed, and never compared: `namedInBoth` finds
+  those in two lists.
 - **What only some stores can do** (`src/someStores.contract.ts`, slice-062c): a write another store's failure undoes, `WriteUndoingStore`;
   pages kept as files beside the facts, `KeepsPages`; and what a file under its root is to it, `fileIs`.
 - **What a page says** (`src/pagesOfRows.contract.ts`, slice-062c): facts in and markdown out, whichever store they're from.

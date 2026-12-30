@@ -74,8 +74,8 @@ describe("rows a store is still missing, and what's carried", () => {
     // Assert
     expect(ranIn(fake, "sqlite")).toEqual(["slice add done", "slice add done"]);
     expect(pendingIn(fake)).toMatchObject([
-      { fact: { commandName: "slice add" }, missing: ["evolu"] },
-      { fact: { commandName: "slice add" }, missing: ["evolu"] },
+      { fact: { commandName: "slice add" }, missing: [{ shown: "evolu" }] },
+      { fact: { commandName: "slice add" }, missing: [{ shown: "evolu" }] },
     ]);
   });
 

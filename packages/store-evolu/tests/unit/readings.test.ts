@@ -1,7 +1,6 @@
-import { agentSchema, FACTS, storeFolderSchema } from "dalbo-facts";
+import { agentSchema, storeFolderSchema } from "dalbo-facts";
 import {
   memoryLock,
-  memoryStore,
   READING_CASES,
   sliceAddedFact,
   steppedClock,
@@ -11,6 +10,7 @@ import {
 import { describe, expect, it } from "vitest";
 import { othersOf } from "#shared-test/othersOf.ts";
 import { everyEvoluStore } from "#src/evoluReader.ts";
+import { databaseInMemory } from "#tests/helpers/inMemory.ts";
 import { folderLocked } from "#src/folderLocked.ts";
 
 /** Evolu's kinds read by its ids, every author's together (slice-033c, Designs 3 and 4). */
@@ -19,7 +19,7 @@ const [ME, OTHER] = [agentSchema.parse("agent-a"), agentSchema.parse("agent-b")]
 
 /** This author's database, and another's. */
 const opened = () => {
-  const [own, other] = [memoryStore(FACTS, new Map(), ME), memoryStore(FACTS, new Map(), OTHER)];
+  const [own, other] = [databaseInMemory(ME), databaseInMemory(OTHER)];
   const store = folderLocked(everyEvoluStore(own, othersOf([other])), {
     folder: storeFolderSchema.parse("/stores/a"),
     held: null,
@@ -60,7 +60,7 @@ describe("Evolu, with another author's database beside", () => {
 describe("Evolu's rows looked at again by id", () => {
   it("are every author's, one two of them have given twice, for a gap to be seen in", async () => {
     // Arrange
-    const [own, other] = [memoryStore(FACTS, new Map(), ME), memoryStore(FACTS, new Map(), OTHER)];
+    const [own, other] = [databaseInMemory(ME), databaseInMemory(OTHER)];
     const store = everyEvoluStore(own, othersOf([other]));
     await other.write([sliceAddedFact()]);
     const theirs = await other.list("sliceAdded");
@@ -77,7 +77,7 @@ describe("Evolu's rows looked at again by id", () => {
 describe("Evolu, written to at every look", () => {
   it("is read under the folder's lock, once", async () => {
     // Arrange
-    const own = everyEvoluStore(memoryStore(FACTS, new Map(), ME), othersOf([]));
+    const own = everyEvoluStore(databaseInMemory(ME), othersOf([]));
     const lock = memoryLock();
     const numbers = [1, 2, 3, 4, 5, 6];
     const busy: typeof own = {

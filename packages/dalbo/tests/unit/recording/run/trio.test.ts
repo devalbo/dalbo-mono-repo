@@ -16,7 +16,7 @@ describe("a run's rows over the trio (slice-003a3, part 5)", () => {
 
     // Assert
     expect(pendingIn(alone)).toMatchObject([
-      { fact: { commandName: "slice add" }, missing: ["evolu", JSONL_FS] },
+      { fact: { commandName: "slice add" }, missing: [{ shown: "evolu" }, { shown: JSONL_FS }] },
     ]);
 
     // Arrange
