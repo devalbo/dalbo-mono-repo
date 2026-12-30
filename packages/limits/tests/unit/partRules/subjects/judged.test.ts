@@ -73,12 +73,35 @@ describe("a pair among others", () => {
   });
 });
 
+describe("a row that's too high, among others", () => {
+  it("is said by its own pair's files alone", () => {
+    // Arrange
+    const looked = lookedOver(
+      [],
+      importOf("runs/a.ts", 1, "stores/a.ts"),
+      importOf("runs/a.ts", 2, "stores/b.ts"),
+      importOf("runs/a.ts", 3, "stores/c.ts"),
+      importOf("slices/a.ts", 1, "stores/a.ts"),
+    );
+    const rows = rowsOf(["runs", "stores", 3], ["slices", "stores", 2]);
+
+    // Act
+    const { lines } = subjectsReport({ ...looked, gone: [] }, rows, []);
+
+    // Assert
+    expect(lines).toStrictEqual([
+      `✗ slices uses 1 file of stores, below the 2 of ${LIST}: \`pnpm lists:today\` lowers it`,
+      "subject-uses ✗: 1 to put right, of 0 files",
+    ]);
+  });
+});
+
 describe("the imports it's given", () => {
   it("are put by file, then line, whatever order the lint gave them in", () => {
     // Act
     const { found } = lookedOver(
       [],
-      importOf("runs/a.ts", 3, "stores/a.ts"),
+      importOf("runs/a.ts", 10, "stores/a.ts"),
       importOf("runs/b.ts", 1, "stores/a.ts"),
       importOf("runs/a.ts", 2, "stores/a.ts"),
     );
@@ -86,7 +109,7 @@ describe("the imports it's given", () => {
     // Assert
     expect(found.map(({ file, line }) => [file, line])).toStrictEqual([
       [`${SRC}/runs/a.ts`, 2],
-      [`${SRC}/runs/a.ts`, 3],
+      [`${SRC}/runs/a.ts`, 10],
       [`${SRC}/runs/b.ts`, 1],
     ]);
   });
