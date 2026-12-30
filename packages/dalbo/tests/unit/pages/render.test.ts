@@ -35,7 +35,7 @@ describe("pages render (slice-012c, R1)", () => {
     const before = fake.json.files.get(SLICES);
 
     // Act, Assert
-    expect(await cli(fake, "pages", "render")).toMatchObject({
+    await expect(cli(fake, "pages", "render")).resolves.toMatchObject({
       code: 0,
       printed: ["0 written, 2 current"],
     });
@@ -111,7 +111,7 @@ describe("pages render --check: what's current, and what's kept by hand (slice-0
     const fake = await withSlice();
 
     // Act, Assert
-    expect(await cli(fake, "pages", "render", "--check")).toMatchObject({
+    await expect(cli(fake, "pages", "render", "--check")).resolves.toMatchObject({
       code: 0,
       printed: ["2 current"],
     });
