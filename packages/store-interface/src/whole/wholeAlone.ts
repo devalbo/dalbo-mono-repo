@@ -10,3 +10,8 @@ export const wholeAlone = (
   missing: () => (isThere() ? [] : [store]),
   madeWhole: () => Promise.resolve({ is: "one" }),
 });
+
+/** What a store answers that takes anybody's rows, of any size. */
+export const takesAnything: { readonly cantTake: () => Promise<readonly never[]> } = {
+  cantTake: () => Promise.resolve([]),
+};

@@ -111,7 +111,7 @@ export {
 } from "#src/whole/wholeStore.contract.ts";
 export type { CopiedWhole, Filled, HeldRowOf, SeveralKeptWhole } from "#src/whole/filled.ts";
 export { CopyStoppedError, type SoFar } from "#src/errors/copyStopped.ts";
-export { wholeAlone } from "#src/whole/wholeAlone.ts";
+export { takesAnything, wholeAlone } from "#src/whole/wholeAlone.ts";
 export { problemSaid } from "#src/saying/problemSaid.ts";
 export { storesSaid } from "#src/saying/storesSaid.ts";
 export { writesToOf } from "#src/saying/writesTo.ts";

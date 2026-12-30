@@ -6,6 +6,7 @@ import {
   leftSchema,
   madeWholeSchema,
   rowOfASchema,
+  takesAnything,
   wholeAlone,
 } from "dalbo-store-interface";
 import { agentSchema } from "dalbo-facts";
@@ -125,5 +126,15 @@ describe("one store by itself", () => {
     // Assert
     expect(store.missing()).toStrictEqual(missing);
     expect(made).toStrictEqual({ is: "one" });
+  });
+});
+
+describe("a store that takes anybody's rows", () => {
+  it("can't take none of them", async () => {
+    // Act
+    const cant = await takesAnything.cantTake();
+
+    // Assert
+    expect(cant).toStrictEqual([]);
   });
 });

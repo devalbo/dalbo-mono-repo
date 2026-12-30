@@ -52,6 +52,18 @@ const secretMade = async (making: FilePath, file: FilePath): Promise<void> => {
   await linkedAs(made, file);
 };
 
+/** The tables of an app's database made, by its first read. */
+export const tablesMade = async (
+  tables: AnyTables,
+  { evolu }: Pick<Awaited<ReturnType<typeof appAt>>, "evolu">,
+): Promise<void> => {
+  for (const type of Object.keys(tables).slice(0, 1)) {
+    await evolu.loadQuery(
+      createQueryBuilder(tables)((db) => db.selectFrom(type).select("id").limit(1)),
+    );
+  }
+};
+
 /**
  * The author's database made in `making`, by an Evolu platform of its own, ended before the file is
  * linked, so nothing here still has it open. Its tables are made by the first read, not by the open.
@@ -67,11 +79,7 @@ const databaseMade = async (
     await using platform = platformApart(databaseOf(folder, author), making);
     const owners = await ownersIn(folder, author);
     await using app = await appAt(tables, author, owners, platform.deps);
-    for (const type of Object.keys(tables).slice(0, 1)) {
-      await app.evolu.loadQuery(
-        createQueryBuilder(tables)((db) => db.selectFrom(type).select("id").limit(1)),
-      );
-    }
+    await tablesMade(tables, app);
   }
   for (const name of (await readdir(making)).filter((each) => each.endsWith(".db"))) {
     const made = filePathSchema.parse(join(making, name));

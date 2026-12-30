@@ -11,6 +11,8 @@ import {
   type KeepsPages,
   type KeptWhole,
   type StoreKeeping,
+  type SaysWhatItCantTake,
+  takesAnything,
   wholeAlone,
   type WriteUndoingStore,
 } from "dalbo-store-interface";
@@ -29,7 +31,7 @@ import { rowsOnceIn } from "./rowsAsWritten.ts";
 export interface JsonOpened<S extends FactSchemas<S>> extends WriteUndoingStore<S>, KeepsPages {}
 
 export interface JsonKeeping<S extends FactSchemas<S>>
-  extends StoreKeeping<S, JsonOpened<S>, Agent>, KeptWhole {}
+  extends StoreKeeping<S, JsonOpened<S>, Agent>, KeptWhole, SaysWhatItCantTake<S> {}
 
 /** What it touches: what an open store does, and its logs' folder. */
 export interface JsonKeepingPorts extends JsonPorts {
@@ -60,11 +62,15 @@ const NOBODYS: readonly Agent[] = [];
 const folderOf = <S extends FactSchemas<S>>({
   ports,
   files,
-}: Kept<S>): Pick<JsonKeeping<S>, "isThere" | "madeFor" | "broughtUp" | keyof KeptWhole> => {
+}: Kept<S>): Pick<
+  JsonKeeping<S>,
+  "isThere" | "madeFor" | "broughtUp" | "cantTake" | keyof KeptWhole
+> => {
   const isThere = () => ports.isFolder(files.store);
   return {
     isThere,
     ...wholeAlone(JSONL_FS, isThere),
+    ...takesAnything,
     madeFor: () => ports.madeFolder(files.store),
     broughtUp: () => Promise.resolve(NOBODYS),
   };

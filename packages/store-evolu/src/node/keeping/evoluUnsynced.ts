@@ -6,7 +6,7 @@ import { madeWhole } from "#src/node/madeWhole.ts";
 import { authorsBroughtUp } from "./authorsBroughtUp.ts";
 import { evoluCopied } from "#src/node/evoluCopied.ts";
 import { evoluEveryRow } from "./evoluEveryRow.ts";
-import { evoluRewritten } from "./evoluRewritten.ts";
+import { evoluCantTake, evoluRewritten } from "./evoluRewritten.ts";
 import { evoluRowsAsWritten } from "./evoluRowsAsWritten.ts";
 
 /** All that's asked of Evolu's store in one folder which reaches no relay: so whoever makes it, reads it whole or migrates it names none (slice-062b). */
@@ -23,6 +23,7 @@ export const evoluUnsynced =
       copiedTo: (to) => evoluCopied(folder, evoluFolderIn(to), given),
       rowsAsWritten: (kinds) => evoluRowsAsWritten(tables, folder, kinds),
       rewritten: (rewriting) => evoluRewritten({ tables, folder, running }, rewriting),
+      cantTake: (runner, rows) => evoluCantTake({ tables, folder }, runner, rows),
       everyRow: () => evoluEveryRow(schema, folder),
     };
   };
