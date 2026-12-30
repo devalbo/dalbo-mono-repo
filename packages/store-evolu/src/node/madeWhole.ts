@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import { link, mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { createQueryBuilder } from "@evolu/common";
-import { appAt, ownersIn, secretFilesOf } from "./app.ts";
+import { appAt, type OpenApp, ownersIn, secretFilesOf } from "./app.ts";
 import { platformApart } from "./evoluNode.ts";
 import type { AnyTables } from "#src/evoluTables.ts";
 import { databaseOf, type EvoluFolder, evoluFileOf, isThere } from "./files.ts";
@@ -24,8 +24,10 @@ export const MAKING = "making-";
  * never misleads it: `making-<author>-<pid>-<unique>`, `<unique>` letters and digits alone.
  */
 const madeBy = (name: FilePath) => {
-  const [, author, pid] = /^making-(.+)-([1-9]\d*)-[a-z0-9]+$/u.exec(name) ?? [];
-  return pid === undefined ? null : { author, pid: pidSchema.parse(Number(pid)) };
+  const named = /^making-(?<author>.+)-(?<pid>[1-9]\d*)-[a-z0-9]+$/u.exec(name)?.groups;
+  return named === undefined
+    ? null
+    : { author: named.author, pid: pidSchema.parse(Number(named.pid)) };
 };
 
 /** This author's making folders whose process is gone, removed: killed before it could, it left them. */
@@ -57,7 +59,7 @@ const secretMade = async (making: FilePath, file: FilePath): Promise<void> => {
 /** The tables of an app's database made, by its first read. */
 export const tablesMade = async (
   tables: AnyTables,
-  { evolu }: Pick<Awaited<ReturnType<typeof appAt>>, "evolu">,
+  { evolu }: Pick<OpenApp, "evolu">,
 ): Promise<void> => {
   for (const type of Object.keys(tables).slice(0, 1)) {
     await evolu.loadQuery(
@@ -73,14 +75,13 @@ export const tablesMade = async (
 const databaseMade = async (
   tables: AnyTables,
   making: FilePath,
-  folder: EvoluFolder,
-  author: Agent,
+  { folder, author }: Whose,
 ): Promise<void> => {
   {
     // Both ended here, before the linking: the app, then its platform.
     await using platform = platformApart(databaseOf(folder, author), making);
     const owners = await ownersIn(folder, author);
-    await using app = await appAt(tables, author, owners, platform.deps);
+    await using app = await appAt(tables, { author, owners }, platform.deps);
     await tablesMade(tables, app);
   }
   const names = await readdir(making);
@@ -88,6 +89,12 @@ const databaseMade = async (
     const made = filePathSchema.parse(join(making, name));
     await linkedAs(made, filePathSchema.parse(join(folder, name)));
   }
+};
+
+/** The files of the two secrets a database is opened with: the author's, then the group's. */
+const bothSecrets = (folder: EvoluFolder, author: Agent): readonly FilePath[] => {
+  const { own, group } = secretFilesOf(folder, author);
+  return [own, group];
 };
 
 /** What `madeWhole` does, whatever fails thrown as it is. */
@@ -98,7 +105,7 @@ const madeIn = async (
 ): Promise<void> => {
   await mkdir(join(folder, "authors"), { recursive: true });
   await clearLeft(folder, author, running);
-  const files = Object.values(secretFilesOf(folder, author));
+  const files = bothSecrets(folder, author);
   const there = await Promise.all(files.map((file) => isThere(folder, file)));
   const database = await evoluFileOf(folder, author);
   if (there.every(Boolean) && database !== null) return;
@@ -112,7 +119,7 @@ const madeIn = async (
       const isMade = await isThere(folder, file);
       if (!isMade) await secretMade(making, file);
     }
-    await databaseMade(tables, making, folder, author);
+    await databaseMade(tables, making, { folder, author });
   } finally {
     await rm(making, { recursive: true, force: true });
   }

@@ -22,14 +22,19 @@ import { settlesBatch } from "#src/faults/settles.ts";
  * upserted in one batch, all or none (slice-003a1, Design 3).
  */
 
+/** The app a store's rows are written with, and its tables. */
+interface WrittenIn {
+  readonly evolu: FactsEvolu;
+  readonly tables: AnyTables;
+  readonly group: SharedOwner;
+}
+
 /**
  * The ids among these that the group holds already, looked for in the tables of the kinds being
  * written alone (slice-003a2a): a fact's id is its kind's too, so it's in no other table.
  */
 const heldIds = async <S extends FactSchemas<S>>(
-  evolu: FactsEvolu,
-  tables: AnyTables,
-  group: SharedOwner,
+  { evolu, tables, group }: WrittenIn,
   ids: ReadonlyMap<FactId, FactOf<S>>,
 ): Promise<ReadonlySet<FactId>> => {
   const wanted = [...ids.keys()];
@@ -99,45 +104,56 @@ const checkSizes = <S extends FactSchemas<S>>(
   if (never !== null) throw never;
 };
 
+/** What one Evolu batch does: the rows it marks deleted, and `author`'s facts it writes. */
+interface OneBatch<S extends FactSchemas<S>> {
+  readonly gone: readonly GoneRow[];
+  readonly fresh: readonly (readonly [FactId, FactOf<S>])[];
+  readonly author: Agent;
+}
+
+/** `batch` done, all or none: its last mutation settles it. */
+const batchDone = <S extends FactSchemas<S>>(
+  { evolu, group }: Pick<WrittenIn, "evolu" | "group">,
+  { gone, fresh, author }: OneBatch<S>,
+): Promise<void> => {
+  const count = gone.length + fresh.length;
+  return new Promise<void>((resolve, reject) => {
+    if (count === 0) {
+      resolve();
+    }
+    gone.forEach(({ type, id }, index) => {
+      evolu.update(
+        type,
+        { id: FACT_ROW_ID.orThrow(id), isDeleted: sqliteTrue },
+        { owner: group, ...settlesBatch({ index, count }, { resolve, reject }) },
+      );
+    });
+    fresh.forEach(([id, { type, ...fields }], at) => {
+      const index = gone.length + at;
+      evolu.upsert(
+        type,
+        { ...toEvolu(fields), id: FACT_ROW_ID.orThrow(id), author },
+        { owner: group, ...settlesBatch({ index, count }, { resolve, reject }) },
+      );
+    });
+  });
+};
+
 /**
  * Marks `gone` deleted, then writes the facts the group doesn't hold yet, by the ids given, worked
  * out or kept, in one Evolu batch, all or none; gives the ids it wrote. A migration's rewrite marks
  * an older dalbo's rows deleted (slice-012c, R8: in place, behind the backup); a write marks none.
  */
 export const rewriterOver =
-  <S extends FactSchemas<S>>(
-    evolu: FactsEvolu,
-    tables: AnyTables,
-    group: SharedOwner,
-    author: Agent,
-  ) =>
+  <S extends FactSchemas<S>>(into: WrittenIn, author: Agent) =>
   async (
     gone: readonly GoneRow[],
     ids: ReadonlyMap<FactId, FactOf<S>>,
   ): Promise<readonly FactId[]> => {
-    const held = await heldIds(evolu, tables, group, ids);
+    const held = await heldIds(into, ids);
     const fresh = [...ids].filter(([id]) => !held.has(id));
-    checkSizes(evolu, fresh, author);
-    const count = gone.length + fresh.length;
-    await new Promise<void>((resolve, reject) => {
-      if (count === 0) {
-        resolve();
-      }
-      gone.forEach(({ type, id }, index) => {
-        evolu.update(
-          type,
-          { id: FACT_ROW_ID.orThrow(id), isDeleted: sqliteTrue },
-          { owner: group, ...settlesBatch(index, count, resolve, reject) },
-        );
-      });
-      fresh.forEach(([id, { type, ...fields }], index) => {
-        evolu.upsert(
-          type,
-          { ...toEvolu(fields), id: FACT_ROW_ID.orThrow(id), author },
-          { owner: group, ...settlesBatch(gone.length + index, count, resolve, reject) },
-        );
-      });
-    });
+    checkSizes(into.evolu, fresh, author);
+    await batchDone<S>(into, { gone, fresh, author });
     return fresh.map(([id]) => id);
   };
 
@@ -146,11 +162,6 @@ export const rewriterOver =
  * batch, all or none; gives the ids it wrote.
  */
 export const writerOver =
-  <S extends FactSchemas<S>>(
-    evolu: FactsEvolu,
-    tables: AnyTables,
-    group: SharedOwner,
-    author: Agent,
-  ) =>
+  <S extends FactSchemas<S>>(into: WrittenIn, author: Agent) =>
   (ids: ReadonlyMap<FactId, FactOf<S>>): Promise<readonly FactId[]> =>
-    rewriterOver<S>(evolu, tables, group, author)([], ids);
+    rewriterOver<S>(into, author)([], ids);

@@ -6,8 +6,6 @@ import { EVOLU_SAYS } from "#src/faults/says.ts";
 import type { Whose } from "#src/faults/thrownFrom.ts";
 import type { OtherAuthors } from "./given.ts";
 
-export { evoluAuthorsIn } from "#src/node/files.ts";
-
 /**
  * Another author's Evolu database, opened to read it (slice-002a2, Design 1): no relay, no sync,
  * and no write, so nothing goes into a file its own author may be writing (a sync would; tried
@@ -42,12 +40,15 @@ export const openEvoluReader = <S extends FactSchemas<S>>(
 ): Promise<EvoluDatabase<S>> => openedAs(() => readerFor(schema, options), options);
 
 /** Two authors compared by their characters' codes, as no locale changes; none last. */
-const byAuthor = (a: Pick<StoredHead, "author">, b: Pick<StoredHead, "author">) =>
-  a.author === b.author
-    ? 0
-    : a.author === null || (b.author !== null && a.author > b.author)
-      ? 1
-      : -1;
+const byAuthor = (
+  { author: one }: Pick<StoredHead, "author">,
+  { author: other }: Pick<StoredHead, "author">,
+) => {
+  if (one === other) return 0;
+  if (one === null) return 1;
+  if (other === null) return -1;
+  return one > other ? 1 : -1;
+};
 
 /**
  * Every row of `stores` once, by its id: what every author's Evolu databases hold together. The
@@ -63,6 +64,18 @@ export const together = <R extends StoredHead>(lists: readonly (readonly R[])[])
   return [...byId.values()];
 };
 
+/** Ends once `opening` has, however it ended: `failed` called where it failed. */
+const triedToOpen = async <S extends FactSchemas<S>>(
+  opening: ReturnType<OtherAuthors<S>["opened"]>,
+  failed: () => void,
+): Promise<void> => {
+  try {
+    await opening;
+  } catch {
+    failed();
+  }
+};
+
 /**
  * The other authors' databases, each opened once, when a list first finds it, and kept till the store
  * closes: one after another. One that fails to open isn't kept, so the next list tries it again (slice-033, case 15).
@@ -70,16 +83,18 @@ export const together = <R extends StoredHead>(lists: readonly (readonly R[])[])
 const openedOnce = <S extends FactSchemas<S>>(others: OtherAuthors<S>) => {
   const opened = new AsyncDisposableStack();
   const kept = new Map<Agent, ReturnType<OtherAuthors<S>["opened"]>>();
-  let last: Promise<unknown> = Promise.resolve();
+  const turn = { last: Promise.resolve() };
   const opening = (author: Agent): ReturnType<OtherAuthors<S>["opened"]> => {
     const already = kept.get(author);
     if (already !== undefined) return already;
-    const store = last.then(async () => {
+    const store = turn.last.then(async () => {
       const theirs = await others.opened(author);
       return opened.use(theirs);
     });
     kept.set(author, store);
-    last = store.catch(() => kept.delete(author));
+    turn.last = triedToOpen<S>(store, () => {
+      kept.delete(author);
+    });
     return store;
   };
   return {
@@ -88,7 +103,7 @@ const openedOnce = <S extends FactSchemas<S>>(others: OtherAuthors<S>) => {
       return Promise.all(authors.map((author) => opening(author)));
     },
     [Symbol.asyncDispose]: async () => {
-      await last;
+      await turn.last;
       await opened.disposeAsync();
     },
   };

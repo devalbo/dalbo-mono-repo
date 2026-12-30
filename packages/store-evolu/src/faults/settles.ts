@@ -12,12 +12,22 @@ export interface Settles {
 const mutationsSchema = counted("mutations of a batch", z.int().nonnegative());
 type Mutations = Inferred<typeof mutationsSchema>;
 
+/** Which mutation of a batch one is, from none, and how many the batch has. */
+interface InBatch {
+  readonly index: Mutations;
+  readonly count: Mutations;
+}
+
+/** How a batch's promise is settled. */
+interface BatchPromise {
+  readonly resolve: () => void;
+  readonly reject: (error: Error) => void;
+}
+
 /** The options for mutation `index` of `count`: the last resolves or rejects the batch's promise. */
 export const settlesBatch = (
-  index: Mutations,
-  count: Mutations,
-  resolve: () => void,
-  reject: (error: Error) => void,
+  { index, count }: InBatch,
+  { resolve, reject }: BatchPromise,
 ): Settles =>
   index < count - 1
     ? {}

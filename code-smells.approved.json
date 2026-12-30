@@ -175,26 +175,8 @@
     {
       "package": "packages/store-evolu",
       "part": "src",
-      "smell": "let",
-      "most": 1
-    },
-    {
-      "package": "packages/store-evolu",
-      "part": "src",
       "smell": "loose-shape",
       "most": 1
-    },
-    {
-      "package": "packages/store-evolu",
-      "part": "src",
-      "smell": "stray-re-export",
-      "most": 1
-    },
-    {
-      "package": "packages/store-evolu",
-      "part": "src",
-      "smell": "unknown",
-      "most": 3
     },
     {
       "package": "packages/store-sqlite",

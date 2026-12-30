@@ -11,6 +11,7 @@ import {
   createWorker,
   testCreateLockManager,
   ok,
+  type Result,
 } from "@evolu/common";
 import {
   createEvoluDeps,
@@ -39,7 +40,7 @@ installPolyfills();
  * every author has their own and they meet through a relay.
  */
 /** Evolu asks the platform to delete a database's files; dalbo never does (snapshots copy the folder). */
-export const keepDatabaseFiles = () => () => Promise.resolve(ok());
+export const keepDatabaseFiles = (): (() => Promise<Result<void>>) => () => Promise.resolve(ok());
 
 /** Evolu asks a page to reload when another build of the app takes over; a process has no page. */
 export const noPageToReload = (): void => undefined;
@@ -58,6 +59,32 @@ const silent = () => {
   return { output, console: createConsole({ output, level: "silent" }) };
 };
 
+/** What a platform's tasks run in: its channels named for it alone, its locks its own, and its worker's stop told to the stores of `whose`. */
+const runFor = (whose: FilePath, ended?: () => void) => {
+  const name = crypto.randomUUID();
+  const stopping = new AbortController();
+  const channel: typeof createBroadcastChannel = (each) =>
+    createBroadcastChannel(`${name}:${each}`);
+  const { output, console } = silent();
+  const shared = {
+    console,
+    lockManager: testCreateLockManager(),
+    createBroadcastChannel: channel,
+    createMessageChannel,
+  };
+  const run = createRun({
+    ...shared,
+    consoleStoreOutputEntry: output.entry,
+    reportDefect: workerStopped(whose, () => {
+      stopping.abort();
+      ended?.();
+    }),
+    createWebSocket,
+    createMessagePort,
+  });
+  return { run, shared, stopped: stopping.signal };
+};
+
 /**
  * A platform that keeps its databases in `at`, whose channels are named for it alone, and whose locks are its own, by the lock manager Evolu
  * gives its tests for that: so none takes another in this process for another build, nor waits for the locks of one whose worker
@@ -68,44 +95,23 @@ const createPlatform = (
   whose: FilePath,
   ended?: () => void,
 ): Platform => {
-  const name = crypto.randomUUID();
-  const lockManager = testCreateLockManager();
-  const stopping = new AbortController();
-  const channel: typeof createBroadcastChannel = (each) =>
-    createBroadcastChannel(`${name}:${each}`);
-  const { output, console } = silent();
-  const run = createRun({
-    console,
-    consoleStoreOutputEntry: output.entry,
-    lockManager,
-    reportDefect: workerStopped(whose, () => {
-      stopping.abort();
-      ended?.();
-    }),
-    createWebSocket,
-    createBroadcastChannel: channel,
-    createMessageChannel,
-    createMessagePort,
-  });
+  const { run, shared, stopped } = runFor(whose, ended);
   const dbWorkerDeps = {
     ...run.deps,
     createSqliteDriver: notingDriver(drivenIn(at, createNodeJsSqliteDriver)),
     deleteDatabaseFiles: keepDatabaseFiles,
   };
   const deps = createEvoluDeps({
-    console,
+    ...shared,
     createDbWorker: () =>
       createWorker((self) => {
         void run(startDbWorker(self), dbWorkerDeps);
       }),
     createStoredWorker: () =>
       createSharedWorker((self) => {
-        void run(initSharedWorker(untilStopped(self, stopping.signal)));
+        void run(initSharedWorker(untilStopped(self, stopped)));
       }),
-    createBroadcastChannel: channel,
-    createMessageChannel,
     getDevicePersistence: () => Promise.resolve("Persisted"),
-    lockManager,
     reloadApp: noPageToReload,
   });
   return { deps, [Symbol.asyncDispose]: () => run[Symbol.asyncDispose]() };

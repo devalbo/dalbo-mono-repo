@@ -1,26 +1,31 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
+  type AppOwner,
   AppName,
   createAppOwner,
   createEvolu,
   createRun,
   createSharedOwner,
   OwnerSecret,
+  type SharedOwner,
 } from "@evolu/common";
 import { type FilePath, filePathSchema, type Agent } from "dalbo-facts";
 import { evoluUnreadable } from "#src/faults/evoluUnreadable.ts";
 import { SecretCutShortError } from "#src/faults/secretCutShortError.ts";
 import { nodeEvoluDeps } from "./evoluNode.ts";
-import type { AnyTables } from "#src/evoluTables.ts";
+import type { AnyTables, FactsEvolu } from "#src/evoluTables.ts";
 import type { EvoluDeps } from "@evolu/common/local-first";
 import { APP_PREFIX, type EvoluFolder } from "./files.ts";
 
+/** The files of an author's secret and of the group's. */
+interface SecretFiles {
+  readonly own: FilePath;
+  readonly group: FilePath;
+}
+
 /** Where an author's secret and the group's are, in the store's folder: each made whole (`madeWhole.ts`). */
-export const secretFilesOf = (
-  folder: EvoluFolder,
-  author: Agent,
-): { readonly own: FilePath; readonly group: FilePath } => ({
+export const secretFilesOf = (folder: EvoluFolder, author: Agent): SecretFiles => ({
   own: filePathSchema.parse(join(folder, "authors", `${author}.secret`)),
   group: filePathSchema.parse(join(folder, "group.secret")),
 });
@@ -40,22 +45,39 @@ const secretIn = async (
   throw evoluUnreadable(folder, { is: "secret", author, file }, why);
 };
 
+/** Who an author's app is opened as: their own owner, and the machine's group. */
+export interface Owners {
+  readonly appOwner: AppOwner;
+  readonly group: SharedOwner;
+}
+
 /** The author's own owner, and the machine's group, from their secrets in the store's folder. */
-export const ownersIn = async (folder: EvoluFolder, author: Agent) => {
+export const ownersIn = async (folder: EvoluFolder, author: Agent): Promise<Owners> => {
   const files = secretFilesOf(folder, author);
   const own = await secretIn(folder, author, files.own);
   const shared = await secretIn(folder, null, files.group);
   return { appOwner: createAppOwner(own), group: createSharedOwner(shared) };
 };
-export type Owners = Awaited<ReturnType<typeof ownersIn>>;
+
+/** An author, and the owners their app is opened as. */
+interface OpenedAs {
+  readonly author: Agent;
+  readonly owners: Owners;
+}
+
+/** An author's Evolu app, open: the platform it's on, and the group its rows go into. */
+export interface OpenApp extends AsyncDisposable {
+  readonly evolu: FactsEvolu;
+  readonly deps: EvoluDeps;
+  readonly group: SharedOwner;
+}
 
 /** An author's Evolu app over their database, on the platform that keeps it, their owners given; ended by `await using`. */
 export const appAt = async (
   tables: AnyTables,
-  author: Agent,
-  { appOwner, group }: Owners,
+  { author, owners: { appOwner, group } }: OpenedAs,
   deps: EvoluDeps,
-) => {
+): Promise<OpenApp> => {
   // Ended in the reverse of this, and so when making the app fails partway.
   await using opening = new AsyncDisposableStack();
   const run = createRun(deps);
@@ -76,7 +98,11 @@ export const appAt = async (
 };
 
 /** An author's Evolu app over their own database in the store's folder, there already: `madeWhole` makes it. */
-export const appIn = async (tables: AnyTables, folder: EvoluFolder, author: Agent) => {
+export const appIn = async (
+  tables: AnyTables,
+  folder: EvoluFolder,
+  author: Agent,
+): Promise<OpenApp> => {
   const owners = await ownersIn(folder, author);
-  return appAt(tables, author, owners, nodeEvoluDeps(folder, author));
+  return appAt(tables, { author, owners }, nodeEvoluDeps(folder, author));
 };

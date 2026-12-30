@@ -12,6 +12,14 @@ export interface TimedWait {
   readonly clock: Pick<AlarmClock, "later">;
 }
 
+/** When a watched value is done. */
+interface DoneWhen<T> {
+  /** Asked at each change. */
+  readonly isDone: (value: T) => boolean;
+  /** Asked once, of the value as it is when the wait begins. */
+  readonly isDoneNow: (value: T) => boolean;
+}
+
 /** How a wait ended: the value done, or `waitMs` passed first (slice-022a, A17). */
 export type Waited = "done" | "timed out";
 
@@ -22,9 +30,8 @@ export type Waited = "done" | "timed out";
  */
 export const waitFor = <T>(
   watched: Watched<T>,
-  isDone: (value: T) => boolean,
+  { isDone, isDoneNow }: DoneWhen<T>,
   { waitMs, clock }: TimedWait,
-  isDoneNow: (value: T) => boolean = isDone,
 ): Promise<Waited> =>
   new Promise((resolve) => {
     // Ending unsubscribes and clears the timer, so a wait ends once.
