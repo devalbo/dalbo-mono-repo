@@ -26,7 +26,9 @@ import { printSteps } from "#src/commands/starting/printSteps.ts";
 import { landedBy } from "#src/workspace/shipped/landed.ts";
 import { commitByFiles } from "dalbo-version-control-git/node";
 import { thisCommand } from "#src/adapters/node/thisCommand.ts";
+import { dalboVersionOf } from "#src/recording/conditions.ts";
 import { bothLockTimes, gatheredLockTimes } from "#src/recording/usage/lockTimes.ts";
+import type { FactsTimed } from "#src/recording/usage/lockTimings.contract.ts";
 
 export { nodeProcesses };
 
@@ -142,6 +144,15 @@ const versionsBy = ({
   };
 };
 
+/** How long a store waits for a lock, and Evolu for its relay: dalbo's own, but where a test says. */
+const waitsBy = (
+  { testStoreDir }: Pick<Environment, "testStoreDir">,
+  vars: Readonly<NodeJS.ProcessEnv>,
+): Pick<FactsTimed, "lockWait" | "syncWaitMs"> => ({
+  lockWait: lockWaitOf(testStoreDir, setIn(vars, "TEST_DALBO_LOCK_WAIT_MS")),
+  syncWaitMs: syncWaitOf(testStoreDir, setIn(vars, "TEST_DALBO_SYNC_WAIT_MS")),
+});
+
 /**
  * dalbo on Node. `DALBO_TIMINGS` set (to anything) times each store and git command (Design 1);
  * `NO_COLOR` set, or output that isn't a terminal, keeps the words plain (Design 3).
@@ -154,7 +165,6 @@ export const nodeContext = (vars: Readonly<NodeJS.ProcessEnv>): Context => {
   const timing = timedOn(setIn(vars, "DALBO_TIMINGS"));
   const processes = timing.processes(nodeProcesses);
   const env = environmentFrom(vars);
-  const syncWaitMs = syncWaitOf(env.testStoreDir, setIn(vars, "TEST_DALBO_SYNC_WAIT_MS"));
   // Each taken always: the run's own times, DALBO_TIMINGS' lines, printed when it's set (slice-033a), and what a report's made from (slice-033d).
   const { times, take } = gatheredLockTimes();
   const { naming, asCommand } = thisCommand(processes, env);
@@ -162,24 +172,25 @@ export const nodeContext = (vars: Readonly<NodeJS.ProcessEnv>): Context => {
     inTest: env.testStoreDir !== null,
     limitMs: troubleLimitOf(setIn(vars, "TEST_DALBO_TROUBLE_MS")),
   });
+  const versions = versionsBy({ processes, env, paint });
   const facts = factsOver({
     stopper: process,
     said: (words) => {
       printError(sayError(words));
     },
-    lockWait: lockWaitOf(env.testStoreDir, setIn(vars, "TEST_DALBO_LOCK_WAIT_MS")),
+    ...waitsBy(env, vars),
     clock: realClock,
     lockTimes: bothLockTimes(times, bothLockTimes(timing.lockTimes, watched.times)),
     naming: watched.naming,
     running: processes.running,
-    syncWaitMs,
+    version: () => dalboVersionOf({ itself: versions.itself, env }),
   });
   return {
     lockTimes: { take },
     asCommand,
     ...ranBy(processes, env, vars),
     files: nodeFiles,
-    ...versionsBy({ processes, env, paint }),
+    ...versions,
     facts: parityOver(timing.facts(facts)),
     now: () => (env.testNow === null ? Date.now() : Date.parse(env.testNow)),
     env,

@@ -1,6 +1,7 @@
 import {
   type CommandName,
   type HeldLock,
+  type DalboVersion,
   type HolderNaming,
   type LockTimes,
   type LockTiming,
@@ -81,6 +82,8 @@ export interface FactsTimed extends FactsGiven {
   readonly lockTimes: LockTimes;
   /** Who has each lock, and who this command is (slice-033d1). */
   readonly naming: HolderNaming;
+  /** Which dalbo this is, for a write's note (slice-062g). */
+  readonly version: () => Promise<DalboVersion>;
 }
 
 /** slice-033's, each given a `LockTiming`: in place of the clock where it had one, last where it had none. */

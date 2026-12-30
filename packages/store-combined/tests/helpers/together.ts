@@ -41,6 +41,8 @@ export interface Steps {
   readonly undoing: () => Promise<void>;
   /** Whether SQLite's COMMIT fails. */
   readonly failingCommit: () => boolean;
+  /** What Evolu would never take of a write. */
+  readonly neverInEvolu: () => Error | null;
 }
 
 const goesOn = (): Promise<void> => Promise.resolve();
@@ -51,6 +53,7 @@ const ALL_WELL: Steps = {
   afterOthers: goesOn,
   undoing: goesOn,
   failingCommit: () => false,
+  neverInEvolu: () => null,
 };
 
 export interface Together {
@@ -75,9 +78,10 @@ const sqliteAsked = (held: Sqlite, { atSqlite, afterOthers }: Steps): Sqlite => 
   exclusive: (body) => atSqlite().then(() => held.exclusive(body)),
 });
 
-type Evolu = MemoryStore<DalboFacts> & SaysOfItself;
-const evoluAsked = (own: Evolu, { atEvolu }: Steps): Evolu => ({
+type Evolu = ReturnType<typeof ownRowsOnly>;
+const evoluAsked = (own: Evolu, { atEvolu, neverInEvolu }: Steps): Evolu => ({
   ...own,
+  neverTakes: neverInEvolu,
   write: (facts) => atEvolu().then(() => own.write(facts)),
   keep: (rows) => atEvolu().then(() => own.keep(rows)),
 });

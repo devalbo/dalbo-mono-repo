@@ -31,7 +31,7 @@ export interface UndoableWrite extends Written {
 }
 /** A store whose write can be taken back once it's done. `WriteHoldingStore` is the other way: a write held open. The trio asks for one of each. */
 export interface WriteUndoingStore<S extends FactSchemas<S>>
-  extends FactStore<S>, Readings<S>, AskedById<S>, SaysOfItself {
+  extends FactStore<S>, Readings<S>, AskedById<S>, SaysOfItself, SaysWhatItNeverTakes<S> {
   readonly writeHeld: (facts: readonly FactOf<S>[], hold: LockHold) => Promise<UndoableWrite>;
   readonly keepHeld: (rows: readonly KeptOf<S>[], hold: LockHold) => Promise<UndoableWrite>;
   /** `body` under the lock of the store's folder: the hold it was opened with, the running `exclusive`'s, or one taken for it. **Taken before a store that holds its write open is asked to write,** or two writers could each wait for the other. */

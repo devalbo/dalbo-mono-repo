@@ -45,6 +45,7 @@ import type { JudgedStore } from "#src/facts/layout/version.ts";
 import { nodeFileOps } from "#src/adapters/node/fileOps.ts";
 import { pagesOpenedBy } from "#src/adapters/opening/pagesOpened.ts";
 import { failedWhereOf } from "#src/adapters/opening/failedWhere.ts";
+import { writeNotesBy } from "#src/adapters/opening/writeNotes.ts";
 import type { Facts, JsonChoice } from "./ports.ts";
 
 /** What a person, or a computer, stops a program with. */
@@ -193,6 +194,7 @@ export const factsOver = (asGiven: FactsTimed): Facts => {
     sqliteList: (folder) => sqliteIn(folder).listFound(),
     holdingLock: holdingOver(lockWait, timing),
     lockedIn: (folder, held) => lockedOver(lockingBy(given)(folder, held)),
+    writeNotesIn: writeNotesBy(given, nodeFileOps),
     makeJson,
     importing: importingInto,
     backups: backupsOf,

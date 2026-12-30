@@ -27,7 +27,7 @@ export interface Noting<S extends FactSchemas<S>> {
   readonly notes: NotesUnderTheLock;
   /** Whose the rows of a write are. */
   readonly by: Agent;
-  readonly begun: () => Omit<GoingNote, "is" | "by" | "rows" | "into">;
+  readonly begun: () => Promise<Omit<GoingNote, "is" | "by" | "rows" | "into">>;
   /** The fact again that a gap is of, by its kind's own schema. */
   readonly factIn: (gap: ParityGap) => FactOf<S>;
   readonly kinds: readonly FactType<S>[];
@@ -107,7 +107,7 @@ class Noted<S extends FactSchemas<S>> implements NotesWrites<S> {
 
   async #begin(rows: readonly RowToTake<S>[]): Promise<NoteName> {
     const { notes, begun, by } = this.#noting;
-    const about = begun();
+    const about = await begun();
     await notes.begin({
       ...about,
       is: "going",
@@ -135,11 +135,13 @@ class Noted<S extends FactSchemas<S>> implements NotesWrites<S> {
   }
 }
 
-/** Writes noted by `noting`; with none, as a store opened alone has, each just made. */
+/** Writes noted nowhere, as those of stores put together with no notes are: each just made. */
+export const UNNOTED: Pick<NotesWrites<never>, "body"> & {
+  readonly write: <R>(write: Pick<ToNote<never, R>, "put">) => Promise<R>;
+} = { write: ({ put }) => put(), body: (_hold, body) => body() };
+
+/** Writes noted by `noting`. */
 export const notedBy = <S extends FactSchemas<S>>(
-  noting: Noting<S> | null,
+  noting: Noting<S>,
   notedFor: NotedFor,
-): NotesWrites<S> =>
-  noting === null
-    ? { write: ({ put }) => put(), body: (_hold, body) => body() }
-    : new Noted<S>(noting, notedFor);
+): NotesWrites<S> => new Noted<S>(noting, notedFor);

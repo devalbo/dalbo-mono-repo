@@ -35,8 +35,14 @@ const commitKeptOf = (running: RunningDalbo): DalboVersion => {
   );
 };
 
+/** Which dalbo is asked about: where its code is, and what says which that is. */
+interface AskedWhich {
+  readonly itself: Pick<Context["itself"], "running">;
+  readonly env: Pick<Context["env"], "dalboFolder">;
+}
+
 /** Which dalbo runs, as it's kept. */
-export const dalboVersionOf = async (ctx: Context): Promise<DalboVersion> => {
+export const dalboVersionOf = async (ctx: AskedWhich): Promise<DalboVersion> => {
   const running = await ctx.itself.running(ctx.env.dalboFolder);
   return commitKeptOf(running);
 };

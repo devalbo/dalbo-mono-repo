@@ -21,6 +21,7 @@ import type { Scenario } from "#tests/helpers/featureWorld.ts";
 import { setStoreId } from "#tests/helpers/sets/setStore.ts";
 import { storeOf } from "#tests/helpers/realDalbo.ts";
 import { SAID_NOTHING } from "#shared-test/opening.ts";
+import { NO_VERSION } from "#src/recording/conditions.ts";
 
 /**
  * A store held open in the test's own process while the binary writes to it (slice-033's contract,
@@ -58,6 +59,7 @@ Given(
         clock: realClock,
         lockTimes: UNTOLD,
         naming: UNNAMED,
+        version: () => Promise.resolve(NO_VERSION),
       }),
     );
     const folder = storeFolderSchema.parse(storeOf(world.folder));

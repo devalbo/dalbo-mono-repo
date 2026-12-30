@@ -41,6 +41,21 @@ describe("my own write, stopped", () => {
   });
 });
 
+describe("my own write, stopped, with no SQLite among the stores", () => {
+  it("is in both after my next write", async () => {
+    // Arrange
+    const over: readonly HeldStore[] = ["evolu", JSONL_FS];
+    const { parity, notes, holders } = await stoppedBy(ME, [JSONL_FS], { ...ALL, over });
+
+    // Act
+    await parity.write([NEXT]);
+
+    // Assert
+    await expect(holders()).resolves.toStrictEqual(over);
+    expect(notes.found()).toStrictEqual([]);
+  });
+});
+
 describe("my own write, stopped, as my next command's body begins", () => {
   it("is there before the body reads", async () => {
     // Arrange

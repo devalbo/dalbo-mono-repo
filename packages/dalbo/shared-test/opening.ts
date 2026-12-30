@@ -2,6 +2,7 @@ import { realClock, TEN_SECONDS } from "dalbo-facts";
 import { UNNAMED, UNTOLD } from "dalbo-facts/shared-test";
 import { nodeProcesses } from "#src/adapters/node.ts";
 import { JUST_BUILT } from "#src/commands/store/judged.ts";
+import { NO_VERSION } from "#src/recording/conditions.ts";
 import type { FactsTimed } from "#src/recording/usage/lockTimings.contract.ts";
 
 /** What a test gives to open a store as a command does (slice-031b). */
@@ -19,6 +20,7 @@ export const factsGiven = (but: Partial<FactsTimed> = {}): FactsTimed => ({
   naming: UNNAMED,
   running: nodeProcesses.running,
   syncWaitMs: null,
+  version: () => Promise.resolve(NO_VERSION),
   ...but,
 });
 

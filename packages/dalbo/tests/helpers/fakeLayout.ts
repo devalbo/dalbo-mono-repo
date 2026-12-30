@@ -20,6 +20,7 @@ import {
 import type { ShownWords } from "dalbo-brands";
 import type { FolderPorts } from "#src/adapters/folderPorts.ts";
 import type { Ask, Facts } from "#src/adapters/ports.ts";
+import { fakeNotes } from "#tests/helpers/fakeFolder/fakeNotes.ts";
 import type { Migration } from "dalbo-store-interface";
 import type { StoreConfig } from "#src/facts/layout/config.ts";
 import { readConfig } from "#src/facts/layout/configRead.ts";
@@ -227,6 +228,7 @@ export const fakeLayout = (
       },
       lockedIn: (folder, held) =>
         lockedOver({ folder, held, lock, timing: timedBy(steppedClock()), lockWait: TEN_SECONDS }),
+      writeNotesIn: fakeNotes(),
       make: fakeMake(layout),
       fillSqlite: fakeFill(layout),
       makeJson: fakeMakeJson(options, layout),

@@ -26,6 +26,7 @@ import {
 } from "dalbo-facts";
 import { z } from "zod";
 import { storeProblemSchema } from "./storeProblem.ts";
+import type { SaysWhatItNeverTakes } from "./someStores.contract.ts";
 import type { SaysOfItself } from "./storeSays.contract.ts";
 
 /**
@@ -185,7 +186,7 @@ export type KeepingIn<
  * It's what `SqliteStore` has, but `rewrite`, which is `StoreKeeping`'s.
  */
 export interface WriteHoldingStore<S extends FactSchemas<S>>
-  extends FactStore<S>, Readings<S>, AskedById<S>, SaysOfItself {
+  extends FactStore<S>, Readings<S>, AskedById<S>, SaysOfItself, SaysWhatItNeverTakes<S> {
   readonly writeHeld: (facts: readonly FactOf<S>[], then: () => Promise<void>) => Promise<Written>;
   readonly keepHeld: (rows: readonly KeptOf<S>[], then: () => Promise<void>) => Promise<Written>;
 }

@@ -51,7 +51,7 @@ const ANY_FACT = factOfSchema(FACTS);
 /** What a note says of the command that writes, by its place among the notes. */
 export const begunAs = (
   at: Parameters<typeof String>[0],
-): ReturnType<Noting<DalboFacts>["begun"]> => ({
+): Awaited<ReturnType<Noting<DalboFacts>["begun"]>> => ({
   format: 1,
   name: noteNameSchema.parse(`20261229t161900-${String(at)}`),
   command: commandNameSchema.parse("slice add"),
@@ -77,7 +77,7 @@ export const notesInMemory = (steps: Partial<NoteSteps>): NotesInMemory => {
     found: () => [...there.values()],
     noting: {
       by: ME,
-      begun: () => begunAs(begun.length),
+      begun: () => Promise.resolve(begunAs(begun.length)),
       kinds: FACT_TYPES,
       factIn: ({ type, fact: { id: _id, author: _author, ...fields } }) =>
         ANY_FACT.parse({ type, ...fields }),

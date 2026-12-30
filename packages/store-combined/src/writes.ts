@@ -22,7 +22,8 @@ import {
 } from "dalbo-store-interface";
 import { type Blame, heldError, type IsNotTheStores, refusedAs } from "#src/blamed.ts";
 import { finishingBy } from "#src/stopped/finishing.ts";
-import { notedBy, type Noting, type NotesWrites } from "#src/stopped/noted.ts";
+import { refuseNeverTaken } from "#src/stopped/neverTaken.ts";
+import { notedBy, type Noting, type NotesWrites, UNNOTED } from "#src/stopped/noted.ts";
 import type { UnderTheLock } from "#src/looks.ts";
 import { type Others, othersTake } from "#src/others.ts";
 import { nameOf, type ParityParts } from "#src/parts.ts";
@@ -74,6 +75,7 @@ const takenBy =
   ): Through<S> =>
   async (taking, inOthers) => {
     const rows = await taking.rows();
+    await refuseNeverTaken([takenBack, last && last.store, heldOpen], rows);
     const through = async (first: Others["takenBack"]): Promise<Written> => {
       const others = async (): Promise<readonly FactId[]> => {
         const inLast = last && { name: nameOf(last.store), take: () => taking.last(last.store) };
@@ -144,11 +146,12 @@ const notedOf = <S extends FactSchemas<S>>(
   parts: ParityParts<S>,
   noting: Noting<S> | null,
 ): NotesWrites<S> => {
+  if (noting === null) return UNNOTED;
   const { heldOpen } = parts;
   return notedBy(noting, {
     into: [...othersOf(parts), ...(heldOpen === null ? [] : [nameOf(heldOpen)])],
     keptAtTheEnd: heldOpen !== null,
-    finish: noting === null ? () => Promise.resolve() : finishingBy(parts, noting),
+    finish: finishingBy(parts, noting),
   });
 };
 

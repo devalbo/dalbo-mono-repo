@@ -2,28 +2,66 @@ import {
   type Combining,
   devParityStore,
   type LastStore,
+  type Noting,
   type ParityParts,
 } from "dalbo-store-combined";
+import type { StoreChoice } from "#src/adapters/folderPorts.ts";
+import type { JudgedStore } from "#src/facts/layout/version.ts";
+import type { WriteNotes } from "#src/adapters/opening/writeNotes.ts";
 import type { Facts } from "#src/adapters/ports.ts";
-import { type DalboFacts, JSONL_FS } from "dalbo-facts";
+import {
+  type Agent,
+  type DalboFacts,
+  FACT_TYPES,
+  factOfSchema,
+  FACTS,
+  JSONL_FS,
+} from "dalbo-facts";
 import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 
 /** The workspace's own refusal, which the JSON store meets as it reads what its pages are to have (slice-043). */
 const isNotTheStores = (thrown: Error): boolean => thrown instanceof ConfigInvalid;
+
+const ANY_FACT = factOfSchema(FACTS);
+
+/** How each write through them is noted, of dalbo's own kinds (slice-062g). */
+const notingOf = (notes: WriteNotes, by: Agent): Noting<DalboFacts> => ({
+  ...notes,
+  by,
+  kinds: FACT_TYPES,
+  factIn: ({ type, fact: { id: _id, author: _author, ...fields } }) =>
+    ANY_FACT.parse({ type, ...fields }),
+  met: () => {
+    // said by the command, from slice-062g's step 4 on
+  },
+});
 
 /** The stores opened. */
 interface Opened extends Omit<ParityParts<DalboFacts>, "last"> {
   readonly evolu: LastStore<DalboFacts>["store"] | null;
 }
 
-/** They as one, said in the order `told`. Evolu keeps each author's facts in a database of their own, so only they can copy one into it. */
+/** What they were opened by. */
+interface OpenedBy extends Pick<Combining<DalboFacts>, "stillCurrent"> {
+  readonly facts: Facts;
+  readonly judged: JudgedStore;
+  readonly choice: StoreChoice;
+}
+
+/** They as one, said in the config's order. Evolu keeps each author's facts in a database of their own, so only they can copy one into it. */
 const togetherOf = (
   { evolu, ...first }: Opened,
-  told: Omit<Combining<DalboFacts>, "isNotTheStores" | "noting">,
+  { facts, judged, choice, stillCurrent }: OpenedBy,
 ) =>
   devParityStore(
     { ...first, last: evolu && { store: evolu, copiedBy: "its-author" } },
-    { ...told, isNotTheStores, noting: null },
+    {
+      order: judged.holds,
+      isNotTheStores,
+      locked: facts.lockedIn(judged.folder, choice.held),
+      stillCurrent,
+      noting: notingOf(facts.writeNotesIn(judged.folder), choice.author),
+    },
   );
 
 /**
@@ -64,7 +102,7 @@ export const parityOver = (facts: Facts): Facts => ({
       : null;
     // All open: they're the parity store's to close now.
     opened.move();
-    const told = { order: holds, locked: facts.lockedIn(judged.folder, choice.held), stillCurrent };
-    return togetherOf({ heldOpen: sqlite, takenBack: json, evolu }, told);
+    const by = { facts, judged, choice, stillCurrent };
+    return togetherOf({ heldOpen: sqlite, takenBack: json, evolu }, by);
   },
 });

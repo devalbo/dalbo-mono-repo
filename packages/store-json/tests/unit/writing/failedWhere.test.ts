@@ -48,8 +48,9 @@ describe("where the JSON store refused a write", () => {
     expect(jsonFailedWhere(thrown, ME)).toStrictEqual(where);
   });
 
-  it("is of a store that keeps pages", () => {
+  it("is of a store that keeps pages, and takes any row", () => {
     // Act, Assert
+    expect(JSON_SAYS.neverTakes()).toBeNull();
     expect(JSON_SAYS.writesTo).toStrictEqual({ stores: [{ shown: "jsonl-fs" }], pages: true });
   });
 });

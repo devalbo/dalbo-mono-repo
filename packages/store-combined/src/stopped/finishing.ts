@@ -4,6 +4,7 @@ import {
   type FactType,
   type FactTypeName,
   factTypeNameSchema,
+  type HeldStore,
   type KeptOf,
   type LockHold,
 } from "dalbo-facts";
@@ -30,6 +31,14 @@ interface Had {
   readonly gaps: readonly ParityGap[];
   readonly isAnywhere: boolean;
 }
+
+/** A gap that one store can be given the row of. */
+interface Lacked extends ParityGap {
+  readonly missingFrom: HeldStore;
+}
+/** The gap, where a store lacks the row; none where two hold it as two authors'. */
+const lackedIn = ({ missingFrom, ...gap }: ParityGap): readonly Lacked[] =>
+  missingFrom === "neither" ? [] : [{ ...gap, missingFrom }];
 
 const nothing = (): void => {
   // what it's a note of is as it is: the next to have the lock finds it the same
@@ -78,8 +87,9 @@ class Finishing<S extends FactSchemas<S>> {
       return null;
     }
     // Two stores that hold it as two authors' is no stopped write: it's refused as any such gap is.
-    if (gaps.some(({ missingFrom }) => missingFrom === "neither")) return null;
-    const lacking = await this.#fill(gaps, hold);
+    const lacked = gaps.flatMap((gap) => lackedIn(gap));
+    if (lacked.length < gaps.length) return null;
+    const lacking = await this.#fill(lacked, hold);
     if (lacking.length > 0) return this.#waits(note, lacking);
     return this.#isIn(note, gaps.length > 0);
   }
@@ -122,7 +132,7 @@ class Finishing<S extends FactSchemas<S>> {
   }
 
   /** Each store given what it lacks, in turn, and what's left for a row's own author. */
-  async #fill(gaps: readonly ParityGap[], hold: LockHold): Promise<readonly ParityGap[]> {
+  async #fill(gaps: readonly Lacked[], hold: LockHold): Promise<readonly Lacked[]> {
     for (const { store, keep } of this.#sides) {
       const rows = gaps
         .filter((gap) => gap.missingFrom === store)
@@ -139,10 +149,11 @@ class Finishing<S extends FactSchemas<S>> {
     return [{ id, author, fact: this.#noting.factIn(gap) }];
   }
 
-  async #waits(note: Note, gaps: readonly ParityGap[]): Promise<Met> {
-    const lacking: EndedNote["lacking"] = gaps.flatMap(({ type, id, author, missingFrom }) =>
-      missingFrom === "neither" ? [] : [{ row: { type, id, author }, notIn: missingFrom }],
-    );
+  async #waits(note: Note, gaps: readonly Lacked[]): Promise<Met> {
+    const lacking: EndedNote["lacking"] = gaps.map(({ type, id, author, missingFrom }) => ({
+      row: { type, id, author },
+      notIn: missingFrom,
+    }));
     const ended: EndedNote = { ...headOf(note), is: "ended", lacking };
     await this.#lookedAt(ended);
     return { is: "waits-for-its-author", note: ended };
