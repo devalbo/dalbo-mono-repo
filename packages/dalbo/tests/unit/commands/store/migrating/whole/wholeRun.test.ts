@@ -1,4 +1,3 @@
-import { JSONL_FS } from "dalbo-facts";
 import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
 import { backupOf, MADE_AT } from "#tests/helpers/fakeFolder/fakeBackups.ts";
@@ -46,8 +45,8 @@ describe("one run over every store", () => {
 
     // Assert
     expect(fake.layout.migrated).toStrictEqual([
+      "read the JSON store's rows",
       "kept what each is brought to",
-      `brought up ${JSONL_FS}`,
       "took away what was kept",
     ]);
     expect(dataOf(result).backups).toStrictEqual(new Map());

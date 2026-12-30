@@ -11,8 +11,9 @@ import { migrated, pairWith, seenWith, SQLITE_OLDER } from "./storesBehind.ts";
 /** `facts migrate` where a run that stopped kept what its rewrite comes of (slice-062b, Design 6). */
 
 const LEFT: RewriteLeft = { is: "left", kept: { ...REWRITER, rows: OLD_MESSAGES } };
-const STOPPED: FakeOptions = { store: "sqlite", rewriteLeft: LEFT };
+const STOPPED: FakeOptions = { rewriteLeft: LEFT };
 const TAKEN_AWAY = "took away what a stopped run kept of sqlite";
+const EVOLU_TOO = "took away what a stopped run kept of evolu";
 
 describe("facts migrate, a stopped run's rewrite kept", () => {
   it("finishes it as the stopped run's, and takes it away once the config is written", async () => {
@@ -22,9 +23,14 @@ describe("facts migrate, a stopped run's rewrite kept", () => {
     // Assert
     expect(code).toBe(0);
     expect(fake.layout.migrated).toStrictEqual([
+      "kept what each is brought to",
+      "gave evolu what it lacked",
       "backed up sqlite",
-      `brought up sqlite, what ${REWRITER.runner}'s stopped run kept with it`,
+      "brought up sqlite",
+      "gave sqlite what it lacked",
       TAKEN_AWAY,
+      EVOLU_TOO,
+      "took away what was kept",
     ]);
     expect(fake.layout.written).toStrictEqual([pairWith([])]);
   });
@@ -39,15 +45,6 @@ describe("facts migrate, a stopped run's rewrite kept", () => {
     // Assert
     expect(code).toBe(0);
     expect(fake.layout.migrated).toContain(TAKEN_AWAY);
-  });
-
-  it("only takes it away where the store is current: all of it was done", async () => {
-    // Act
-    const { fake, code, words } = await migrated(seenWith([]), STOPPED);
-
-    // Assert
-    expect([code, words]).toStrictEqual([0, "dalbo: sqlite: already current"]);
-    expect(fake.layout.migrated).toStrictEqual([TAKEN_AWAY]);
   });
 
   it("keeps it where the config can't be written: the next run needs it", async () => {
@@ -73,7 +70,7 @@ describe("facts migrate, what a stopped run kept spoilt", () => {
     const rewriteLeft: RewriteLeft = { is: "unusable", file, why: shownWords("cut short") };
 
     // Act
-    const { fake, code, words } = await migrated(store, { store: "sqlite", rewriteLeft });
+    const { fake, code, words } = await migrated(store, { rewriteLeft });
 
     // Assert
     expect([code, fake.layout.migrated]).toStrictEqual([2, []]);

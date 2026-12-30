@@ -26,7 +26,8 @@ const WORDS: Readonly<Record<HeldStore, StoreWords>> = {
   [JSONL_FS]: { bringingUp: shownWords("the JSON store's logs"), was: "folder" },
 };
 
-const jsonToMigrate = (root: JsonRoot, jsonAt: Migrating["jsonAt"]): StoreToMigrate => {
+/** The JSON store at `root`: each of its lines checked as it's read. */
+export const jsonToMigrate = (root: JsonRoot, jsonAt: Migrating["jsonAt"]): StoreToMigrate => {
   const keeping = jsonAt(root);
   return {
     store: JSONL_FS,

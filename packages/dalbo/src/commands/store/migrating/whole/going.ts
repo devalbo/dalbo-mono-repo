@@ -1,4 +1,6 @@
 import { type CommandResult, succeeded } from "#src/commands/result.ts";
+import { unreleasedOn } from "#src/commands/store/migrating/released.ts";
+import { unreleasedRefusal } from "#src/commands/store/refusals.ts";
 import type { UnderAll } from "#src/commands/store/migrating/under.ts";
 import { stuckRefused, twoAuthorsRefused } from "#src/commands/store/refusing/planRefused.ts";
 import { madeStoreOf } from "#src/facts/layout/version.ts";
@@ -36,6 +38,11 @@ export const goingBy = async (under: UnderAll, steps: Steps): Promise<CommandRes
   const stands = await allStand(under);
   if (!stands.success) return stands;
   const { data: all } = stands;
+  // A dalbo that isn't released brings up no shared store, and is told before any is read (slice-003a2c, Design 4).
+  const unreleased = all.some(({ isOlder }) => isOlder)
+    ? await unreleasedOn(under.ctx, under.where.folder, under.where.repo)
+    : null;
+  if (unreleased !== null) return unreleasedRefusal(unreleased);
   const found = await leftBefore(under, all);
   if (!found.success) return found;
   const { data: left } = found;

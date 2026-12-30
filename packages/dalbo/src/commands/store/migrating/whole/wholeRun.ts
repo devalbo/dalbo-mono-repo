@@ -1,8 +1,6 @@
 import type { HeldStore } from "dalbo-facts";
 import type { BackupPath } from "#src/facts/layout/backup.ts";
 import { type CommandResult, succeeded } from "#src/commands/result.ts";
-import { unreleasedRefusal } from "#src/commands/store/refusals.ts";
-import { unreleasedOn } from "#src/commands/store/migrating/released.ts";
 import type { UnderAll } from "#src/commands/store/migrating/under.ts";
 import { type Brought, broughtInOrder } from "#src/facts/migrating/workedOut/broughtInOrder.ts";
 import { doesOf } from "./doesOf.ts";
@@ -47,10 +45,7 @@ const goneOver = async (
     if (!scope.isPart) await does.forget();
     return succeeded({ ...going, scope, brought: null, backups });
   }
-  const { ctx, where, place } = under;
-  const unreleased = await unreleasedOn(ctx, where.folder, where.repo);
-  if (unreleased !== null) return unreleasedRefusal(unreleased);
-  const by = { runner: place.me, older: olderIn(going.all) };
+  const by = { runner: under.place.me, older: olderIn(going.all) };
   const kept = scope.isPart ? { ...does, notes: nothing, forget: nothing } : does;
   const brought = await broughtInOrder(scope.plan, by, kept);
   return succeeded({ ...going, scope, brought, backups });
