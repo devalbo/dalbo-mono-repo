@@ -1,3 +1,4 @@
+import { lockedInMemory } from "dalbo-store-interface/shared-test";
 import { counted, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { devParityStore, type LastStore } from "dalbo-store-combined";
@@ -71,7 +72,8 @@ const jsonOver = (store: MemoryStore<DalboFacts>, lock: Gate["run"]): PagesStore
   exclusive: lock,
   writeHeld: (facts) => heldWrite(store.write(facts)),
   keepHeld: (rows) => heldWrite(store.keep(rows)),
-  locking: never,
+  // Asked inside `exclusive` alone, which has the lock that's counted: this one is only for the hold it gives.
+  locking: lockedInMemory().locking,
   everyPage: never,
   staging: never,
   pagesLeft: never,
