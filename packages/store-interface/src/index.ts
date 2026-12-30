@@ -48,6 +48,8 @@ export {
   pagesFoundSchema,
   type PagesStaged,
   pathFromRootSchema,
+  type RowToTake,
+  type SaysWhatItNeverTakes,
   type StillCurrent,
   type UndoableWrite,
   type WriteUndoingStore,

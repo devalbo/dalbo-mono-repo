@@ -27,6 +27,7 @@ const readerFor = async <S extends FactSchemas<S>>(
     // It refuses every write, keeping none.
     batches: "all-or-none",
     ...EVOLU_SAYS,
+    neverTakes: () => neverWritten(options.author),
     write: () => Promise.reject(neverWritten(options.author)),
     keep: () => Promise.reject(neverWritten(options.author)),
     ...lookOver(schema, app.evolu, app.group),
@@ -133,6 +134,7 @@ export const everyEvoluStore = <S extends FactSchemas<S>>(
     batches: own.batches,
     writesTo: own.writesTo,
     writeFailed: own.writeFailed,
+    neverTakes: own.neverTakes,
     write: (facts) => own.write(facts),
     keep: (rows) => own.keep(rows),
     ...lookingAtEach(own, theirs.now),

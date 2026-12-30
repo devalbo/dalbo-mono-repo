@@ -1,4 +1,4 @@
-import type { GoneRow } from "dalbo-store-interface";
+import type { GoneRow, RowToTake } from "dalbo-store-interface";
 import { createQueryBuilder, maxMutationSize, type SharedOwner, sqliteTrue } from "@evolu/common";
 import {
   type AnyTables,
@@ -56,24 +56,35 @@ const heldIds = async <S extends FactSchemas<S>>(
 };
 
 /**
- * Each fact measured as Evolu measures a mutation, and refused, naming it, when one is over
- * `maxMutationSize`: Evolu throws at the call for it, after the facts before it were batched, so
- * it's checked before the first (slice-003a1, Design 3, chosen 5). The schemas' own bounds are
- * slice-003a2's.
+ * Each row measured as Evolu measures a mutation, its author with it, and the first over `maxMutationSize` named; null where there's
+ * none. Evolu throws at the call for it, after the facts before it were batched, so it's looked for before the first (slice-003a1,
+ * Design 3, chosen 5), and before a write is noted for any store (slice-062g, Design 5). The schemas' own bounds are slice-003a2's.
  */
+export const neverTakenBy = <S extends FactSchemas<S>>(
+  evolu: FactsEvolu,
+  rows: readonly RowToTake<S>[],
+): Error | null => {
+  const [large] = rows.flatMap(({ id, author, fact: { type, ...fields } }) => {
+    const size = evolu.getMutationSize(type, { ...toEvolu(fields), author });
+    return size > maxMutationSize ? [{ type, id, size }] : [];
+  });
+  if (large === undefined) return null;
+  return new Error(
+    `${large.type} ${large.id.slice(0, 8)} is ${String(large.size)} bytes, over Evolu's maxMutationSize (${String(maxMutationSize)})`,
+  );
+};
+
+/** Refused before the first is written, where Evolu would never take one. */
 const checkSizes = <S extends FactSchemas<S>>(
   evolu: FactsEvolu,
   fresh: readonly (readonly [FactId, FactOf<S>])[],
   author: Agent,
 ): void => {
-  for (const [id, { type, ...fields }] of fresh) {
-    const size = evolu.getMutationSize(type, { ...toEvolu(fields), author });
-    if (size > maxMutationSize) {
-      throw new Error(
-        `${type} ${id.slice(0, 8)} is ${String(size)} bytes, over Evolu's maxMutationSize (${String(maxMutationSize)})`,
-      );
-    }
-  }
+  const never = neverTakenBy<S>(
+    evolu,
+    fresh.map(([id, fact]) => ({ id, author, fact })),
+  );
+  if (never !== null) throw never;
 };
 
 /**

@@ -3,7 +3,7 @@ import { type AnyTables, EVOLU_TABLES, type EvoluTables } from "./evoluTables.ts
 import { madeWhole } from "#src/node/madeWhole.ts";
 import type { EvoluStoreGiven } from "./given.ts";
 import { type EvoluDatabase, lookOver, openedAs } from "./evoluLook.ts";
-import { writerOver } from "./evoluWriter.ts";
+import { neverTakenBy, writerOver } from "./evoluWriter.ts";
 import {
   type Agent,
   type DalboFacts,
@@ -68,6 +68,7 @@ const openedFor = async <S extends FactSchemas<S>>(
   return {
     batches: "all-or-none",
     ...EVOLU_SAYS,
+    neverTakes: (rows) => neverTakenBy(evolu, rows),
     write: async (facts) => {
       checkFacts(schema.facts, facts, schema.lists);
       const added = await writeFresh(await withIds(facts, author, schema.idOf));
