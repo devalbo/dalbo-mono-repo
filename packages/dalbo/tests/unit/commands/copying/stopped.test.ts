@@ -15,6 +15,11 @@ import { stoppedRefusal } from "#src/commands/copying/stoppedRefusal.ts";
 import { writingSchema } from "#src/recording/trouble/storeFault.contract.ts";
 import { IN_JSON, ME, reachedAt } from "./lacking.ts";
 
+/** Where a store refused, which nothing here asks. */
+const noneAsked: Parameters<typeof stoppedRefusal>[2] = () => {
+  throw new Error("no store is to be asked");
+};
+
 /** What a copy that stopped partway knows, and is refused with (slice-033d2, Design 2). */
 
 const LOG = shownWords("store/agents/agents.log.jsonl");
@@ -70,7 +75,8 @@ describe("facts copy, a log gone bad since it was read", () => {
     const stopped = await stoppedAt(JSONL_FS, gone, { copied, filled, sqliteApart: false });
 
     // Assert
-    const refused = stoppedRefusal(stopped, { me: ME, asMe: shownWords("") });
+    // The log says where it was itself, so no store is asked.
+    const refused = stoppedRefusal(stopped, { me: ME, asMe: shownWords("") }, noneAsked);
     expect(refused.error.code).toBe("STORE_UNREADABLE");
     expect(refused.error.fault).toStrictEqual({
       stores: [JSONL_FS],

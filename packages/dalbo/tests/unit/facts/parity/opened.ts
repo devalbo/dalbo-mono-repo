@@ -1,7 +1,7 @@
 import { type Agent, agentSchema, type DalboFacts, type FactStore } from "dalbo-facts";
 import { NO_RELAY } from "dalbo-facts/shared-test";
 import { factsOver } from "#src/adapters/facts.ts";
-import { parityOver } from "#src/adapters/parity.ts";
+import { parityOver } from "#src/adapters/opening/parity.ts";
 import { type ParityGap, StoreParityError } from "#src/facts/parity/gaps.ts";
 import type { FreshStores } from "#tests/helpers/sets/parityStores.ts";
 import { judgedAt } from "#tests/helpers/storeFiles.ts";

@@ -18,6 +18,7 @@ import {
   whyOf,
   type HeldWrite,
 } from "dalbo-facts";
+import { type FailedWhere, ONE_DATABASE, saysOfOne } from "dalbo-store-interface";
 import type { SqliteSchema, SqliteStore } from "./sqliteStore.ts";
 import type { SqliteConnection } from "./sqliteFile.ts";
 import { tableNameOf } from "#src/tables/sqliteTables.ts";
@@ -129,3 +130,13 @@ export const removedFrom = <S extends FactSchemas<S>>(
     for (const id of gone) remove.run(id);
   }
 };
+
+/** Whatever failed was its one database (slice-062e). */
+export const sqliteFailedWhere: FailedWhere = () => ONE_DATABASE;
+
+/** What it says of its own writes: it keeps no pages. */
+export const SQLITE_SAYS = saysOfOne({
+  store: "sqlite",
+  pages: false,
+  failedWhere: sqliteFailedWhere,
+});

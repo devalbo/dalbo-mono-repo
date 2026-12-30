@@ -16,6 +16,7 @@ import {
 } from "dalbo-facts";
 import {
   isForEveryCommand,
+  type SaysOfItself,
   type UndoableWrite,
   type WriteHoldingStore,
   type WriteUndoingStore,
@@ -37,7 +38,7 @@ import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 export interface ParityParts<S extends FactSchemas<S>> {
   /** SQLite, which holds its write open while the others write (`writeHeld`). */
   readonly sqlite: WriteHoldingStore<S> | null;
-  readonly evolu: (FactStore<S> & Look<S> & AskedById<S>) | null;
+  readonly evolu: (FactStore<S> & Look<S> & AskedById<S> & SaysOfItself) | null;
   /** The JSON store, whose lock every write takes first (slice-003a3, chosen 1). */
   readonly json: WriteUndoingStore<S> | null;
 }

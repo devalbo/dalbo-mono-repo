@@ -15,6 +15,7 @@ export const nakedIn: NakedIn = (printed, held) =>
     {
       checker: shownWords("naked-types"),
       rule: shownWords("brands(no-naked-types)"),
+      beside: [],
       readAs: (at, said) => {
         const { data } = nakedTypeSchema.safeParse({ ...at, word: wordIn(said) });
         return data === undefined ? null : [data];

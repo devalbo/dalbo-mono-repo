@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { succeeded } from "#src/commands/result.ts";
-import { asMeOf, authorOf, builtKindOf } from "#src/commands/storeChoice.ts";
+import { asMeOf, authorOf } from "#src/commands/storeChoice.ts";
 import { agentSchema } from "dalbo-facts";
 import { type FakeOptions, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { plainResult } from "#tests/helpers/plainError.ts";
@@ -48,26 +48,5 @@ describe("the author, as DALBO_AUTHOR gives it (slice-002a2, Design 2)", () => {
     // Act, Assert
     expect(asMeOf(ME)).toBe(" --author clanker-d-albo-1");
     expect(asMeOf(null)).toBe("");
-  });
-});
-
-describe("the store import builds (slice-002a2, Design 1; slice-003a3, part 4)", () => {
-  it("is parity unless DALBO_STORE says sqlite or evolu", () => {
-    // Act, Assert
-    expect(builtKindOf(inWorkspace({}).ctx)).toEqual(succeeded("parity"));
-    expect(builtKindOf(inWorkspace({ store: "sqlite" }).ctx)).toEqual(succeeded("sqlite"));
-    expect(builtKindOf(inWorkspace({ store: "evolu" }).ctx)).toEqual(succeeded("evolu"));
-  });
-
-  it("refuses a DALBO_STORE it can't read, naming the five", () => {
-    // Act, Assert
-    expect(plainResult(builtKindOf(inWorkspace({ store: "postgres" }).ctx))).toEqual({
-      success: false,
-      error: {
-        code: "VALUE_INVALID",
-        message:
-          "DALBO_STORE: postgres can't be read as STORE\ngive jsonl-fs, sqlite, evolu, parity, or trio, or leave it unset for parity",
-      },
-    });
   });
 });

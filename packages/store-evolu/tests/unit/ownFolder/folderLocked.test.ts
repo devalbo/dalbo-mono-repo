@@ -4,20 +4,16 @@ import {
   type MemoryLock,
   steppedClock,
   waitOf,
-  memoryStore,
-  type Row,
   sliceAddedFact,
 } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
+import { databaseInMemory } from "#tests/helpers/inMemory.ts";
 import { folderLocked } from "#src/folderLocked.ts";
 import {
   holdLock,
   type LockHold,
   StoreLocked,
   TEN_SECONDS,
-  type DalboFacts,
-  type FactId,
-  FACTS,
   agentSchema,
   storeFolderSchema,
 } from "dalbo-facts";
@@ -28,7 +24,7 @@ const FOLDER = storeFolderSchema.parse("/stores/a");
 const VK7 = agentSchema.parse("cl-vk7");
 
 const lockedUnder = (held: LockHold | null, lock: MemoryLock) => {
-  const inner = memoryStore(FACTS, new Map<FactId, Row<DalboFacts>>(), VK7);
+  const inner = databaseInMemory(VK7);
   const by = {
     folder: FOLDER,
     held,

@@ -16,6 +16,7 @@ import { formatMessage } from "@optique/core/message";
 import type { Paint, Say } from "#src/adapters/ports.ts";
 import { renderSigned, renderSlices } from "#src/cli/renderSlices.ts";
 import type { SliceView } from "#src/commands/sliceView.ts";
+import { storeNamed } from "dalbo-store-interface";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 
 const fact = sliceAddedFact();
@@ -33,7 +34,7 @@ const ADDED = shownWords("slice-001 added");
 const signed = (into: readonly HeldStore[], written: boolean) => ({
   fact,
   id: idOf(fact, null),
-  into,
+  into: { stores: into.map((store) => storeNamed(store)), pages: false },
   written,
 });
 

@@ -1,6 +1,5 @@
 import type { Message } from "@optique/core/message";
 import { commandLine, envVar, lineBreak, message, value } from "@optique/core/message";
-import type { LineUnreadableError } from "dalbo-store-interface";
 import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 import type { BackupPath } from "#src/facts/layout/backup.ts";
 import { jsonRootOf, type StoreConfig, type StoreId } from "#src/facts/layout/config.ts";
@@ -19,11 +18,14 @@ import {
 } from "#src/commands/result.ts";
 import type { NoStore } from "#src/commands/signed/setAside.ts";
 import { evoluRefusal } from "#src/commands/signed/evoluRefusal.ts";
-import { fileWhere } from "#src/commands/signed/faultWhere.ts";
+import { fileWhere, type LineUnreadableError, storeNamed } from "dalbo-store-interface";
 import type { JudgedWhere } from "./judged.ts";
 import type { unreleasedOn } from "#src/commands/store/migrating/released.ts";
 import { lineProblem } from "#src/recording/trouble/problems.ts";
 import { suggested } from "#src/catalog/said.ts";
+
+/** The store whose list is looked at, so the only one a verdict can call no store (slice-062). */
+export const SQLITE = storeNamed("sqlite");
 
 /**
  * What a store folder's refusals say (slice-003a2c, Design 1), each with what to do: the judging's

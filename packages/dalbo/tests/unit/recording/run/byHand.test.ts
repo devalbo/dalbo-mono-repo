@@ -29,8 +29,7 @@ const joinedBy = async (ctx: Inside) => {
   const joining = await ctx.recording?.joining({
     me: agentSchema.parse("devalbo"),
     repoId: repoIdSchema.parse("0123456789ab"),
-    into: ["sqlite"],
-    holds: ["sqlite"],
+    lacks: [],
   });
   await joining?.settle(true);
   return joining;

@@ -1,14 +1,11 @@
 import { type ShownWords, shownWords, shownWordsSchema } from "dalbo-brands";
 import { z } from "zod";
+import { causesOf } from "#src/saying/causes.ts";
 import { sqliteNumberSchema, type StoreProblem } from "./storeProblem.ts";
 
 /** What was wrong in a store, found in what was thrown (slice-033d, Design 3): by a number, a code or a name, never the error's own words, which can quote what it was given. */
 
 type SqliteNumber = Extract<StoreProblem, { readonly is: "sqlite" }>["number"];
-
-/** An error and each it was caused by, the outermost first. */
-const causesOf = (thrown: Error): readonly Error[] =>
-  thrown.cause instanceof Error ? [thrown, ...causesOf(thrown.cause)] : [thrown];
 
 const ERROR_NAME = /^[A-Z][A-Za-z]{0,60}$/u;
 /** An error's name, where it's shaped as one: it can be set to anything. */

@@ -1,6 +1,7 @@
 import { printReport, toolIn } from "dalbo-brands/print-report";
 import { type PartPorts, partRulesRun } from "#src/partRules/command.ts";
 import { PART_TABLE } from "#src/partRules/parts.contract.ts";
+import { STORE_NAMED_TABLE } from "#src/partRules/storeNamed.contract.ts";
 import { nodePortsAt } from "./nodePorts.ts";
 import { lintBy } from "./oxlintBy.ts";
 import { readAt } from "./versions.ts";
@@ -18,5 +19,5 @@ await printReport(
     measuredBy: [toolIn(new URL("../../../", import.meta.url), "oxlint")],
     readAt,
   },
-  (argv) => partRulesRun(argv, ports, PART_TABLE),
+  (argv) => partRulesRun(argv, ports, { parts: PART_TABLE, stores: STORE_NAMED_TABLE }),
 );

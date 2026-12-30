@@ -15,7 +15,7 @@ import {
   storeFolderSchema,
 } from "dalbo-facts";
 import { nodeProcesses } from "#src/adapters/node.ts";
-import { parityOver } from "#src/adapters/parity.ts";
+import { parityOver } from "#src/adapters/opening/parity.ts";
 import { judgedStoreOf } from "#src/facts/layout/version.ts";
 import type { Scenario } from "#tests/helpers/featureWorld.ts";
 import { setStoreId } from "#tests/helpers/sets/setStore.ts";

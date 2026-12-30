@@ -1,9 +1,10 @@
 import type { RepoPath } from "dalbo-limits";
 import { describe, expect, it, vi } from "vitest";
-import { type PartPorts, partRulesRun, USAGE } from "#src/partRules/command.ts";
+import { type PartPorts, partRulesRun, type PartTables, USAGE } from "#src/partRules/command.ts";
 import { type LintAt, lintOutputSchema } from "#src/reading/ruleOutput.ts";
 import { type FakeFiles, fakePorts, fakePortsAt } from "#tests/helpers/fakePorts.ts";
 import type { Keeps, Words } from "#tests/helpers/written.ts";
+import { tableOf as storesOf } from "#tests/unit/partRules/storeNamed/given.ts";
 import { A, ADAPTER, JSON_STORE, LOADER, TABLE, TABLE_AT } from "./asked.ts";
 
 /** part-rules over a repo, git, the files and the lint stood in (src/partRules/command.ts; slice-063). */
@@ -31,6 +32,15 @@ const REPO = {
 };
 const LOOKED_AT = [A, ADAPTER, LOADER, "packages/dalbo/src/commands/b.mjs"];
 
+/** The adapter alone may name a store, and does. */
+const TABLES: PartTables = { parts: TABLE, stores: storesOf(ADAPTER) };
+const NAMING = {
+  message: "value: sqlite",
+  code: "parts(store-named)",
+  filename: ADAPTER,
+  labels: [{ span: { line: 1, column: 1 } }],
+};
+
 /** A lint that reads every file it's asked, and finds `A` imports `said`. */
 const lintSaying =
   (said: readonly Words[], asked: Keeps<readonly RepoPath[]>): LintAt =>
@@ -43,7 +53,11 @@ const lintSaying =
       labels: [{ span: { line: 4, column: 1 } }],
     }));
     return lintOutputSchema.parse(
-      JSON.stringify({ diagnostics, number_of_files: files.length, number_of_rules: 1 }),
+      JSON.stringify({
+        diagnostics: [...diagnostics, NAMING],
+        number_of_files: files.length,
+        number_of_rules: 2,
+      }),
     );
   };
 
@@ -56,7 +70,7 @@ const ran = async (argv: readonly Words[], files: FakeFiles, said: readonly Word
     portsAt: fakePortsAt(fakePorts(files)),
     lintAt: lintSaying(said, asked),
   };
-  const report = await partRulesRun(argv, ports, TABLE);
+  const report = await partRulesRun(argv, ports, TABLES);
   return { report, asked };
 };
 
@@ -70,7 +84,10 @@ describe("part-rules, over a repo", () => {
     expect(report).toStrictEqual({
       exit: 0,
       counts: [],
-      lines: ["part-rules ✓: 4 files in 3 parts, each using what its part may"],
+      lines: [
+        "part-rules ✓: 4 files in 3 parts, each using what its part may",
+        "store-named ✓: 4 files, none naming a store but where it may",
+      ],
     });
   });
 
@@ -117,6 +134,7 @@ describe("part-rules, a file beside the package's folders", () => {
         (file) => `✗ ${file}: in no row, so what it may use isn't decided (${TABLE_AT})`,
       ),
       "part-rules ✗: 2 refused, of 6 files",
+      "store-named ✓: 4 files, none naming a store but where it may",
     ]);
   });
 });
@@ -155,11 +173,38 @@ describe("part-rules, where git or the lint can't be asked", () => {
     };
 
     // Act
-    const report = await partRulesRun([], ports, TABLE);
+    const report = await partRulesRun([], ports, TABLES);
 
     // Assert
     expect(report.lines).toStrictEqual(["✗ git couldn't list the root's files"]);
     expect(ports.lintAt).not.toHaveBeenCalled();
+  });
+});
+
+describe("part-rules, where what the lint says can't be read", () => {
+  it("can't judge where what it says of a store's name can't be read", async () => {
+    // Arrange
+    const asked: (readonly RepoPath[])[] = [];
+    const said = lintSaying(ALLOWED, asked);
+    const lintAt: LintAt = (root, files) =>
+      lintOutputSchema.parse(said(root, files).replace("value: sqlite", "something else"));
+
+    // Act
+    const report = await partRulesRun(
+      [],
+      { portsAt: fakePortsAt(fakePorts(REPO)), lintAt },
+      TABLES,
+    );
+
+    // Assert
+    expect(report).toStrictEqual({
+      exit: 2,
+      counts: [],
+      lines: [
+        `✗ ${ADAPTER}: the lint said something else: something else`,
+        "store-named ✗: not judged",
+      ],
+    });
   });
 
   it("can't judge where the lint can't be believed", async () => {

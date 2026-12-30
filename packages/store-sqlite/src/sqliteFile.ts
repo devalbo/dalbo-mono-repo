@@ -73,7 +73,7 @@ export const checkWritable = (file: OpenableSqlite, asking: Asking = askingNode)
   const checked = (each: FilePath): ReturnType<Asking> => {
     const said = asking(each);
     if (said === "yes" || said === "not there") return said;
-    throw new StoreUnwritableError(unwritablePathSchema.parse(each), said);
+    throw new StoreUnwritableError("sqlite", unwritablePathSchema.parse(each), said);
   };
   checked(path);
   const beside = [

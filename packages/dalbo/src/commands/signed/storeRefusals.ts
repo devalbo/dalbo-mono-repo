@@ -1,34 +1,23 @@
 import { lineBreak, message } from "@optique/core/message";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import type { ParityGap, StoreParityError } from "#src/facts/parity/gaps.ts";
-import {
-  type HeldStore,
-  type RowAt,
-  rowAt,
-  rowRefusedIn,
-  StoreWriteError,
-  whyOf,
-} from "dalbo-facts";
+import { type RowAt, rowAt, rowRefusedIn, whyOf } from "dalbo-facts";
 import type { CommandError, Refused } from "#src/commands/result.ts";
-import type { Writer } from "#src/commands/storeAccess.ts";
+import type { SignedAs } from "#src/commands/storeAccess.ts";
 import { differing, gapWords } from "./faultsFound.ts";
-import { mayHaveKept, refusedFault, type Refusing } from "./refusedFault.ts";
+import { refusedFault, type Refusing } from "./refusedFault.ts";
 import { suggested } from "#src/catalog/said.ts";
 import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 
 /** What a command says when its stores differ, or one didn't take its write, and what to do. */
 
-/** Stores as a sentence names them: `sqlite`, `sqlite and evolu`, `sqlite, evolu and jsonl-fs`. */
-export const storesSaid = (stores: readonly HeldStore[]): ShownWords =>
-  shownWords(stores.join(", ").replace(/, (?=[^,]+$)/u, " and "));
-
 /**
- * Who copies a gap closed: anyone, into SQLite or the JSON store; into Evolu, only the fact's
- * author, since `facts copy` writes no other author's database (Design 5). A fact with no author is
+ * Who copies a gap closed: anyone, or only the fact's author, where the store that lacks it takes no other's (`copiedBy`,
+ * slice-062e; Design 5). A fact with no author is
  * the runner's to try, and `facts copy` says what then.
  */
-const copierOf = (writer: Writer, { author, missingFrom }: ParityGap): ShownWords =>
-  missingFrom !== "evolu" || author === null || author === writer.me
+const copierOf = (writer: SignedAs, { author, copiedBy }: ParityGap): ShownWords =>
+  copiedBy === "anybody" || author === null || author === writer.me
     ? suggested("facts copy", [], writer.asMe)
     : suggested("facts copy", [["author", author]]);
 
@@ -44,25 +33,17 @@ const firstOf = ({ gaps: [gap] }: StoreParityError): Pick<CommandError, "row"> =
  * each by whoever can (slice-002a2, Designs 1 and 5; cl-rv1's validation, 2026-12-11: the copy
  * once named only, so another author's gap sent the runner round in a circle).
  */
-export const parityRefusal = (error: StoreParityError, writer: Writer): Refused => ({
+export const parityRefusal = (error: StoreParityError, writer: SignedAs): Refused => ({
   success: false,
   error: {
     code: "STORE_PARITY",
     message: error.gaps.some((gap) => gap.missingFrom === "neither")
       ? message`the stores differ: ${error.gaps.map((gap) => gapWords(gap)).join("; ")}${lineBreak()}a fact under two authors is a store gone wrong: start the stores again`
       : message`the stores differ: ${error.gaps.map((gap) => gapWords(gap)).join("; ")}${lineBreak()}copy what each is missing: ${[...new Set(error.gaps.map((gap) => copierOf(writer, gap)))].join(", then ")}`,
-    fault: differing(error, writer),
+    fault: differing(error),
     ...firstOf(error),
   },
 });
-
-/** What to do about a write other stores hold all the same, or may (slice-003a3, chosen 1). */
-const completing = ({ store, heldBy }: StoreWriteError, asMe: ShownWords): ShownWords =>
-  shownWords(
-    store === "sqlite"
-      ? `${storesSaid(heldBy)} took them, so copying them to sqlite completes the write: ${suggested("facts copy", [], asMe)}`
-      : `the JSON store's undo failed too, so it may hold them after its next open: make the stores the same before running it again: ${suggested("facts copy", [], asMe)}`,
-  );
 
 /**
  * A write refused, said with what to do (slice-003a1, implementation, chosen 3): held by the other
@@ -75,7 +56,7 @@ const completing = ({ store, heldBy }: StoreWriteError, asMe: ShownWords): Shown
 export const refusalOf = (error: unknown, asMe: ShownWords, write: Refusing): Refused => {
   if (error instanceof ConfigInvalid) return { success: false, error: error.refusal };
   const thrown = error instanceof Error ? error : new Error("not an error");
-  const fault = refusedFault(thrown, write);
+  const { after, fault } = refusedFault(thrown, write);
   const refused = (advice: ShownWords, more: Pick<CommandError, "partly" | "row">): Refused => ({
     success: false,
     error: {
@@ -85,13 +66,19 @@ export const refusalOf = (error: unknown, asMe: ShownWords, write: Refusing): Re
       ...more,
     },
   });
-  // Held by another store, or perhaps the JSON store alone: written in part, for a command that
-  // goes on after its facts to say so.
-  if (error instanceof StoreWriteError && error.heldBy.length > 0)
-    return refused(completing(error, asMe), { partly: true });
-  if (mayHaveKept(thrown)) {
-    const look = suggested("slices", [], asMe);
-    return refused(shownWords(`look for them before running it again: ${look}`), { partly: true });
+  // Held, or perhaps: written in part, for a command that goes on after its facts to say so.
+  switch (after.is) {
+    case "copy-over": {
+      const copying = suggested("facts copy", [], asMe);
+      return refused(shownWords(`${after.since}: ${copying}`), { partly: true });
+    }
+    case "look-first": {
+      const look = suggested("slices", [], asMe);
+      return refused(shownWords(`look for them before running it again: ${look}`), {
+        partly: true,
+      });
+    }
+    case "run-again":
+      return refused(shownWords("they weren't written: run it again"), over(rowRefusedIn(thrown)));
   }
-  return refused(shownWords("they weren't written: run it again"), over(rowRefusedIn(thrown)));
 };

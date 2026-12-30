@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { devParityStore } from "#src/facts/devParityStore.ts";
+import { saidAs } from "#shared-test/saidAs.ts";
 import {
   type DalboFacts,
   type FactId,
@@ -45,7 +46,7 @@ const pair = (
   let read: Promise<unknown> = Promise.resolve();
   const store = devParityStore<DalboFacts>({
     sqlite: {
-      ...heldOver(sqlite, rows.sqlite),
+      ...saidAs("sqlite", heldOver(sqlite, rows.sqlite)),
       list: (type) => {
         log.push("list");
         const listed = sqlite.list(type);
@@ -65,7 +66,7 @@ const pair = (
       },
     },
     evolu: {
-      ...evolu,
+      ...saidAs("evolu", evolu),
       list: async (type) => {
         await Promise.all([read, given.gate]);
         if (now.held === 0) await given.between?.();

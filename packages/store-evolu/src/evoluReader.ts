@@ -2,6 +2,7 @@ import { appIn } from "#src/node/app.ts";
 import { type EvoluDatabase, lookOver, openedAs } from "./evoluLook.ts";
 import type { EvoluSchema } from "./evoluStore.ts";
 import type { FactSchemas, Agent, FactId, AskedById, Look, StoredHead } from "dalbo-facts";
+import { EVOLU_SAYS } from "#src/faults/says.ts";
 import type { Whose } from "#src/faults/thrownFrom.ts";
 import type { OtherAuthors } from "./given.ts";
 
@@ -25,6 +26,7 @@ const readerFor = async <S extends FactSchemas<S>>(
   return {
     // It refuses every write, keeping none.
     batches: "all-or-none",
+    ...EVOLU_SAYS,
     write: () => Promise.reject(neverWritten(options.author)),
     keep: () => Promise.reject(neverWritten(options.author)),
     ...lookOver(schema, app.evolu, app.group),
@@ -129,6 +131,8 @@ export const everyEvoluStore = <S extends FactSchemas<S>>(
   const theirs = openedOnce(others);
   return {
     batches: own.batches,
+    writesTo: own.writesTo,
+    writeFailed: own.writeFailed,
     write: (facts) => own.write(facts),
     keep: (rows) => own.keep(rows),
     ...lookingAtEach(own, theirs.now),

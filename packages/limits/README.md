@@ -54,6 +54,12 @@ A `/// <reference …>` is seen, though it's a comment. **`node:module` is refus
 of it loads by a name nobody can follow; one more is let by in `LOADS_NOTHING`, in `partRulesPlugin.ts`. A store's package under another name is `package-rules`' to refuse, or
 `config-by-convention`'s where it's a `#` name.
 
+**store-named** (slice-062e) is `part-rules`' other rule, run with it and said in the same report: no code in `packages/dalbo/src` or
+`packages/dalbo/bin` asks which store it has. It finds a store's name as a value or a type, or as a key; `JSONL_FS`; the ports that open a store; and
+the names that ask where the JSON store's root is, each where it's only imported too. A name in a longer text is let be. `STORE_NAMED_TABLE`
+(`src/partRules/storeNamed.contract.ts`) has each file or folder that may, with why and till when, and a row that lets nothing by fails.
+**What it doesn't see:** code that asks how many stores there are, as `stores.length === 1`, and a name put together from parts. Reviews hold those.
+
 **starts-git** (`node packages/limits/bin/startsGit.ts`, slice-066) lets only `packages/version-control-git` start git or know it by name:
 everything else asks what's committed through `dalbo-version-control`. In each package's `src/`, `bin/` and `shared-test/`, its configs, the
 root's, and dalbo's `tests/tags/` and `tests/stress/`, it refuses git's name as a text, or a path that ends in it; `git` as a key; a name of
