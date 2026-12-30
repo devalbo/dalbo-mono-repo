@@ -11,7 +11,8 @@ import { configOf } from "./storeConfigs.ts";
 
 /** An author's Evolu database made by a second process, one slice in it, as an older dalbo made it. */
 export const evoluAuthorMade = async (folder: EvoluFolder, author: Agent): Promise<void> => {
-  await (await startedIn(import.meta.dirname, "older/evoluAuthor.ts", [folder, author])).release();
+  const started = await startedIn(import.meta.dirname, "older/evoluAuthor.ts", [folder, author]);
+  await started.release();
 };
 
 /**
@@ -23,9 +24,12 @@ export const evoluOldAuthorMade = async (
   author: Agent,
   holds: "old" | "synced" = "old",
 ): Promise<void> => {
-  await (
-    await startedIn(import.meta.dirname, "older/evoluAuthor.ts", [folder, author, holds])
-  ).release();
+  const started = await startedIn(import.meta.dirname, "older/evoluAuthor.ts", [
+    folder,
+    author,
+    holds,
+  ]);
+  await started.release();
 };
 
 /**

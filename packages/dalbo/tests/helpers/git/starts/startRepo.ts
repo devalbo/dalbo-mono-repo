@@ -92,7 +92,8 @@ const typedIn = (env: NodeJS.ProcessEnv) => async (at: FilePath, line: FeatureCo
 };
 
 export const startRepo = async (world: Scenario): Promise<StartRepo> => {
-  const main = filePathSchema.parse(await realpath(await freshWorkspace()));
+  const real = await realpath(await freshWorkspace());
+  const main = filePathSchema.parse(real);
   const plans = join(main, "docs", "dalbo", "plans");
   await mkdir(plans, { recursive: true });
   await copyFile(TEMPLATE, join(plans, "TEMPLATE.md"));
@@ -111,7 +112,8 @@ export const startRepo = async (world: Scenario): Promise<StartRepo> => {
     return dalboAt(BIN, at, [...args, ...relay], { ...more, ...vars });
   };
   const store = world.initStore().replace(rootOf(world.folder), rootOf(main));
-  passed(await dalbo(main, commandSchema.parse(`pnpm dalbo init ${store} --author devalbo`)));
+  const ran = await dalbo(main, commandSchema.parse(`pnpm dalbo init ${store} --author devalbo`));
+  passed(ran);
   return {
     main,
     folder: filePathSchema.parse(join(await realpath(tempFolder("dalbo-start-in-")), "folder")),

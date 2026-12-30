@@ -114,7 +114,8 @@ export class Scenario extends QuickPickleWorld {
 
   async leaveTheRepo(): Promise<void> {
     await this.remove();
-    this.at = await freshFolder();
+    const folder = await freshFolder();
+    this.at = folder;
   }
 
   path(within: z.input<typeof filePathSchema>): FilePath {
@@ -239,15 +240,17 @@ export class Scenario extends QuickPickleWorld {
       this.before = await this.storeCounts();
     }
     for (const read of beforeCommands) await read(this);
-    this.last = await this.run(command);
+    const ran = await this.run(command);
+    this.last = ran;
   }
 
   /** Runs the scenario's `scrubCheck` in its folder (slice-024, Design 5). */
   async runCheck(args: readonly z.input<typeof cliWordSchema>[]): Promise<void> {
-    this.last = await scrubCheckIn(
+    const scrubCheck = await scrubCheckIn(
       this.folder,
       args.map((word) => cliWordSchema.parse(word)),
     );
+    this.last = scrubCheck;
   }
 
   /** Every fact type's count in each store, as `storeCounts` reads them, and the JSON store's root. */

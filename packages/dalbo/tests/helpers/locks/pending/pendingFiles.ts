@@ -20,11 +20,14 @@ export const pendingFilesOf = async (
   return Promise.all(
     names.toSorted().map(async (name) => {
       const path = join(dirname(pending), name);
-      return { path, text: await readFile(path, "utf8") };
+      const contents = await readFile(path, "utf8");
+      return { path, text: contents };
     }),
   );
 };
 
 /** The lines waiting, whichever file each is in. */
-export const pendingTextOf = async (workspace: FilePath): Promise<string> =>
-  (await pendingFilesOf(workspace)).map(({ text }) => text).join("");
+export const pendingTextOf = async (workspace: FilePath): Promise<string> => {
+  const pendingFiles = await pendingFilesOf(workspace);
+  return pendingFiles.map(({ text }) => text).join("");
+};

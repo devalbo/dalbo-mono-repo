@@ -35,7 +35,8 @@ const textOf = (row: object): string =>
 const textsIn = async (store: FactStore<DalboFacts>): Promise<Texts> => {
   const texts = new Map<string, string>();
   for (const type of FACT_TYPES) {
-    for (const row of await store.list(type)) texts.set(row.id, textOf({ ...row, type }));
+    const rows = await store.list(type);
+    for (const row of rows) texts.set(row.id, textOf({ ...row, type }));
   }
   return texts;
 };

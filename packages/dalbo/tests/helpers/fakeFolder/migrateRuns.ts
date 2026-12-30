@@ -33,5 +33,7 @@ export const ANOTHERS_HASH = reviewHashSchema.parse("0123456789ab");
 export const NO_HASH = cliWordSchema.parse("0".repeat(64));
 
 /** The first run, then the hash it printed. */
-export const reviewed = async (fake: Fake): Promise<ReviewHash> =>
-  hashIn((await migrating(fake, null)).words);
+export const reviewed = async (fake: Fake): Promise<ReviewHash> => {
+  const done = await migrating(fake, null);
+  return hashIn(done.words);
+};

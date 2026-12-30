@@ -22,18 +22,18 @@ export const stored = async <F extends { readonly type: keyof V1Facts }>(
 ) => ({ ...fields, id: await versionOneIdOf({ type, ...fields }), author });
 
 /** Two slices, one of them picked up: three rows, one of them a note read. */
-export const oldRows = async (): Promise<OldRows> => ({
-  slice: [
-    await stored(v1SliceFact()),
-    await stored(v1SliceFact({ slice: "slice-002", name: "second" })),
-  ],
-  sliceUpdate: [
-    await stored(
-      v1SliceUpdateFact({ state: "building", owner: null, note: "picked up by cl-vk7" }),
-    ),
-  ],
-  sliceStarted: [],
-});
+export const oldRows = async (): Promise<OldRows> => {
+  const kept = await stored(v1SliceFact());
+  return {
+    slice: [kept, await stored(v1SliceFact({ slice: "slice-002", name: "second" }))],
+    sliceUpdate: [
+      await stored(
+        v1SliceUpdateFact({ state: "building", owner: null, note: "picked up by cl-vk7" }),
+      ),
+    ],
+    sliceStarted: [],
+  };
+};
 
 /** A folder set up by version 1, for `kind`. */
 export const versionOneSeen = (kind: "sqlite" | "evolu" | "parity"): StoreSeen => ({

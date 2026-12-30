@@ -111,7 +111,8 @@ const changesOver = (
     if (about(path)) {
       await operation(() => under.writeText(path, torn(text)));
       await operation(async () => {
-        if (await under.exists(path)) await under.writeText(path, text);
+        const exists = await under.exists(path);
+        if (exists) await under.writeText(path, text);
       });
     } else await under.writeText(path, text);
   },

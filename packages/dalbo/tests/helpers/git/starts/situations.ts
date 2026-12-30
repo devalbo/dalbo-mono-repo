@@ -27,12 +27,11 @@ const PLAN_AT = filePathSchema.parse(`docs/dalbo/plans/${OWN}.md`);
 const dalbo =
   (words: TemplateStringsArray): Made =>
   async (repo) => {
-    passed(
-      await repo.dalbo(
-        repo.main,
-        commandSchema.parse(`pnpm dalbo ${words.join("")} --author devalbo`),
-      ),
+    const ran = await repo.dalbo(
+      repo.main,
+      commandSchema.parse(`pnpm dalbo ${words.join("")} --author devalbo`),
     );
+    passed(ran);
   };
 
 const inTurn =
@@ -84,7 +83,8 @@ const drafted =
 
 /** The draft in the main checkout put on `main`, so a folder made from it has it. */
 const draftCommitted: Made = async (repo) => {
-  const text = fileTextSchema.parse(await readFile(join(repo.main, "draft.md"), "utf8"));
+  const contents = await readFile(join(repo.main, "draft.md"), "utf8");
+  const text = fileTextSchema.parse(contents);
   await committedOn(repo, MAIN, filePathSchema.parse("draft.md"), text);
 };
 

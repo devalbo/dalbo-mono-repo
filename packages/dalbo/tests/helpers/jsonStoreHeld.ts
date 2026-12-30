@@ -56,21 +56,22 @@ export const setUpJson = async (store: typeof JSONL_FS | "trio" = JSONL_FS): Pro
 export const filesUnder = async (folder: FilePath): Promise<Readonly<Record<string, string>>> => {
   const entries = await readdir(folder, { withFileTypes: true, recursive: true }).catch(() => []);
   const files = entries.filter((entry) => entry.isFile());
-  return Object.fromEntries(
-    await Promise.all(
-      files.map(async (entry): Promise<readonly [string, string]> => {
-        const path = join(entry.parentPath, entry.name);
-        return [relative(folder, path), await readFile(path, "utf8")];
-      }),
-    ),
+  const all = await Promise.all(
+    files.map(async (entry): Promise<readonly [string, string]> => {
+      const path = join(entry.parentPath, entry.name);
+      return [relative(folder, path), await readFile(path, "utf8")];
+    }),
   );
+  return Object.fromEntries(all);
 };
 
 /** What's in the store's own folder, by name: the JSON store keeps only its config and lock there. */
-export const besideConfig = async (workspace: FilePath): Promise<readonly string[]> =>
-  Object.keys(await filesUnder(storeOf(workspace))).filter(
+export const besideConfig = async (workspace: FilePath): Promise<readonly string[]> => {
+  const files = await filesUnder(storeOf(workspace));
+  return Object.keys(files).filter(
     (name) => name !== "dalbo-store.json" && !name.startsWith("dalbo-store.lock"),
   );
+};
 
 const lineSchema = z.looseObject({ type: z.string(), id: z.string(), author: z.string() });
 
@@ -82,8 +83,9 @@ export interface Logged {
 }
 
 /** Every line of every log, each a whole JSON fact, or this throws naming the log and the line. */
-export const loggedIn = async (workspace: FilePath): Promise<readonly Logged[]> =>
-  Object.entries(await filesUnder(logsOf(workspace)))
+export const loggedIn = async (workspace: FilePath): Promise<readonly Logged[]> => {
+  const files = await filesUnder(logsOf(workspace));
+  return Object.entries(files)
     .filter(([log]) => log.endsWith(".log.jsonl"))
     .flatMap(([log, text]) => {
       if (!text.endsWith("\n")) throw new Error(`${log} doesn't end with a newline: ${text}`);
@@ -104,6 +106,7 @@ export const loggedIn = async (workspace: FilePath): Promise<readonly Logged[]> 
           }
         });
     });
+};
 
 /** The lines but `commandRan`'s, which every command adds to. */
 export const withoutRan = (logged: readonly Logged[]): readonly LogLine[] =>
@@ -120,11 +123,13 @@ export const jsonCounts = async (
   workspace: FilePath,
 ): Promise<Readonly<Record<string, number | string>>> => {
   const counts: Record<string, number | string> = {};
-  for (const { fact } of await loggedIn(workspace)) {
+  const logged = await loggedIn(workspace);
+  for (const { fact } of logged) {
     if (fact.type === "commandRan") continue;
     counts[`${JSONL_FS} ${fact.type}`] = Number(counts[`${JSONL_FS} ${fact.type}`] ?? 0) + 1;
   }
-  for (const [name, text] of Object.entries(await filesUnder(rootOf(workspace)))) {
+  const files = await filesUnder(rootOf(workspace));
+  for (const [name, text] of Object.entries(files)) {
     if (!name.endsWith(".log.jsonl")) counts[`json file ${name}`] = text;
   }
   return counts;

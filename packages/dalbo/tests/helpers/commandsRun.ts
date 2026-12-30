@@ -81,13 +81,15 @@ export const ranIn = async (
   writtenBy: readonly string[] = ["devalbo"],
 ): Promise<readonly RanRow[]> => {
   await writeIn(workspace, writtenBy, more);
-  const zip = join(await freshFolder(), "rows.zip");
+  const folder = await freshFolder();
+  const zip = join(folder, "rows.zip");
   const exported = await dalbo(workspace, ["facts", "export", zip], {
     DALBO_AUTHOR: "devalbo",
     ...more,
   });
   expect(exported.code, exported.stdout + exported.stderr).toBe(0);
-  const read = filesOf(new Uint8Array(await readFile(zip)));
+  const contents = await readFile(zip);
+  const read = filesOf(new Uint8Array(contents));
   if (read.is === "refused") throw new Error(`the export can't be read: ${read.why}`);
   const file = read.files.find(({ name }) => name === "commandRan.csv");
   if (file === undefined) throw new Error("the export has no commandRan.csv");

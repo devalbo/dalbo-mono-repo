@@ -27,7 +27,8 @@ const textNamed = async (name: string): Promise<string> => {
   if (!existsSync(file)) {
     throw new Error(`no named text ${name}: there's no ${file}`);
   }
-  return (await readFile(file, "utf8")).replace(/\n$/u, "");
+  const contents = await readFile(file, "utf8");
+  return contents.replace(/\n$/u, "");
 };
 
 /**

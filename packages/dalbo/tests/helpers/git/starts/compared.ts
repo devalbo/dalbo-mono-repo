@@ -23,13 +23,13 @@ const HOW_ASKED = new Set([
 /** Every row the store holds, by its type, all but its id and its time; in an order of its own words. */
 export const rowsKept = async (repo: StartRepo) => {
   const zip = join(tempFolder("dalbo-start-rows-"), "rows.zip");
-  passed(
-    await repo.dalbo(
-      repo.main,
-      commandSchema.parse(`pnpm dalbo facts export ${zip} --author devalbo`),
-    ),
+  const ran = await repo.dalbo(
+    repo.main,
+    commandSchema.parse(`pnpm dalbo facts export ${zip} --author devalbo`),
   );
-  const read = filesOf(new Uint8Array(await readFile(zip)));
+  passed(ran);
+  const contents = await readFile(zip);
+  const read = filesOf(new Uint8Array(contents));
   if (read.is === "refused") throw new Error(`the export can't be read: ${read.why}`);
   return read.files
     .filter(({ name }) => name.endsWith(".csv") && !HOW_ASKED.has(name))
@@ -77,5 +77,6 @@ export type Left = Awaited<ReturnType<typeof left>>;
 export const standing = async (repo: StartRepo, asked: StartRepo["folder"] = repo.folder) => {
   const { ran: _ran, stop: _stop, ...git } = repo.state();
   const files = { main: filesAt(repo.main), asked: filesAt(asked) };
-  return { git, rows: await rowsKept(repo), files };
+  const rows = await rowsKept(repo);
+  return { git, rows, files };
 };

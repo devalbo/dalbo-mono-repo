@@ -68,8 +68,14 @@ const reading = (files: Files) => {
     return { rows, made };
   };
   return {
-    rows: async () => (await read()).rows,
-    made: async () => (await read()).made,
+    rows: async () => {
+      const text = await read();
+      return text.rows;
+    },
+    made: async () => {
+      const text = await read();
+      return text.made;
+    },
   };
 };
 

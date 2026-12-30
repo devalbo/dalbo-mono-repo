@@ -33,7 +33,8 @@ export const snapshotOf = async (folder: string): Promise<Snapshot> => {
       const hash = createHash("sha256")
         .update(await readFile(file))
         .digest("hex");
-      const mode = ((await stat(file)).mode & 0o777).toString(8);
+      const stats = await stat(file);
+      const mode = (stats.mode & 0o777).toString(8);
       return [relative(folder, file), `${hash} ${mode}`];
     }),
   );
@@ -62,13 +63,17 @@ const STARTS: Readonly<Record<OneStore, string>> = {
 };
 
 /** One store's own files, without the config: what a person would lose were they lost. */
-export const ownFilesOf = async (workspace: FilePath, store: OneStore): Promise<Snapshot> =>
-  new Map([...(await storeFilesOf(workspace))].filter(([path]) => path.startsWith(STARTS[store])));
+export const ownFilesOf = async (workspace: FilePath, store: OneStore): Promise<Snapshot> => {
+  const storeFiles = await storeFilesOf(workspace);
+  return new Map([...storeFiles].filter(([path]) => path.startsWith(STARTS[store])));
+};
 
 /** One store's own files and the config as they stand: what its move aside is to keep whole. */
 export const asItStands = async (workspace: FilePath, store: OneStore): Promise<Snapshot> => {
-  const config = [...(await storeFilesOf(workspace))].filter(([path]) => path === CONFIG);
-  return new Map([...(await ownFilesOf(workspace, store)), ...config]);
+  const storeFiles = await storeFilesOf(workspace);
+  const config = [...storeFiles].filter(([path]) => path === CONFIG);
+  const ownFiles = await ownFilesOf(workspace, store);
+  return new Map([...ownFiles, ...config]);
 };
 
 const holdsWhole = (found: Snapshot, before: Snapshot): boolean =>
@@ -83,7 +88,8 @@ export const asideOf = async (workspace: FilePath, before: Snapshot): Promise<st
   const entries = await readdir(backups, { withFileTypes: true }).catch(() => []);
   for (const entry of entries.filter((each) => each.isDirectory())) {
     const folder = join(backups, entry.name);
-    if (holdsWhole(await snapshotOf(folder), before)) return folder;
+    const snapshot = await snapshotOf(folder);
+    if (holdsWhole(snapshot, before)) return folder;
   }
   return null;
 };
@@ -103,8 +109,10 @@ export const changedSince = async (
 };
 
 /** The zips under `workspace`: the export the rebuild was made from (migration.md 1). */
-export const zipsUnder = async (workspace: FilePath): Promise<readonly string[]> =>
-  (await filesUnder(workspace)).filter((file) => file.endsWith(".zip"));
+export const zipsUnder = async (workspace: FilePath): Promise<readonly string[]> => {
+  const files = await filesUnder(workspace);
+  return files.filter((file) => file.endsWith(".zip"));
+};
 
 /** The stores `facts migrate` brings up, one a run (slice-003a2c): the pair's two, or the one. */
 export const storesOfKind = (kind: Kind): readonly OneStore[] =>
@@ -173,7 +181,8 @@ export const readsOf = async (
   kind: Kind,
   authors: readonly string[],
 ): Promise<readonly string[]> => {
-  const reads = [await listedBy(workspace, "devalbo")];
+  const listed = await listedBy(workspace, "devalbo");
+  const reads = [listed];
   for (const store of storesOfKind(kind)) {
     for (const author of authors) reads.push(await listedBy(workspace, author, store));
   }

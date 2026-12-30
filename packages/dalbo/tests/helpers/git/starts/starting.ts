@@ -55,12 +55,11 @@ export const byHand = async (
   for (const line of linesOf(run))
     if (leaving !== "commit" || !line.startsWith("git commit")) await repo.typed(at, line);
   const state = leaving === "building" ? "planned" : "building";
-  passed(
-    await repo.dalbo(
-      at,
-      commandSchema.parse(`pnpm dalbo slice set ${slice(words)} --state ${state} --author devalbo`),
-    ),
+  const ran = await repo.dalbo(
+    at,
+    commandSchema.parse(`pnpm dalbo slice set ${slice(words)} --state ${state} --author devalbo`),
   );
+  passed(ran);
   return run;
 };
 
@@ -82,11 +81,10 @@ const neededBy = async (
   if (at === "plan") return [filePathSchema.parse(join(folder, "docs", "dalbo", "plans"))];
   const tops = [storeOf(main), logsOf(main)].filter((top) => existsSync(top));
   const under = await Promise.all(
-    tops.map(async (top) =>
-      (await readdir(top, { recursive: true })).map((name) =>
-        filePathSchema.parse(join(top, name)),
-      ),
-    ),
+    tops.map(async (top) => {
+      const names = await readdir(top, { recursive: true });
+      return names.map((name) => filePathSchema.parse(join(top, name)));
+    }),
   );
   return [...tops, ...under.flat()];
 };

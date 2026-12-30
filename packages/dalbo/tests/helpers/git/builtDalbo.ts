@@ -66,8 +66,10 @@ export const buildInto = async (
 };
 
 /** What the build in `dist` says of itself. */
-export const buildIn = async (dist: FilePath): Promise<Build> =>
-  buildSchema.parse(JSON.parse(await readFile(join(dist, "build.json"), "utf8")));
+export const buildIn = async (dist: FilePath): Promise<Build> => {
+  const contents = await readFile(join(dist, "build.json"), "utf8");
+  return buildSchema.parse(JSON.parse(contents));
+};
 
 /** The libraries that aren't ours, as dalbo's own `package.json` names them: what an install puts beside dalbo (slice-045d). */
 export const outsideLibraries = async (): Promise<readonly ShownWords[]> => {

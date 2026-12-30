@@ -42,8 +42,10 @@ type Config = z.infer<typeof configSchema>;
 
 export const configAt = (workspace: FilePath): FilePath =>
   filePathSchema.parse(join(storeOf(workspace), "dalbo-store.json"));
-export const configOf = async (workspace: FilePath): Promise<Config> =>
-  configSchema.parse(JSON.parse(await readFile(configAt(workspace), "utf8")));
+export const configOf = async (workspace: FilePath): Promise<Config> => {
+  const contents = await readFile(configAt(workspace), "utf8");
+  return configSchema.parse(JSON.parse(contents));
+};
 export const changed = async (
   workspace: FilePath,
   change: (config: Config) => void,
