@@ -1,7 +1,11 @@
 import { type FilePath, filePathSchema } from "dalbo-facts";
 import type { z } from "zod";
 import type { KilledReport } from "#src/recording/trouble/killed/killed.contract.ts";
-import { type Report, reportSchema } from "#src/recording/trouble/trouble.contract.ts";
+import {
+  type Report,
+  reportSchema,
+  workedSchema,
+} from "#src/recording/trouble/trouble.contract.ts";
 
 /** Reports as a command in trouble leaves them, made up for a test (slice-033d). */
 
@@ -9,6 +13,15 @@ type Written = z.input<typeof reportSchema>;
 type Waited = Written["waits"][number];
 
 const AT = "2026-12-27T21:00:00.000Z";
+
+/** What a command that was kept waiting had of the computer. */
+export const WORKED = workedSchema.parse({
+  mostly: "kept-waiting",
+  processorMs: 1200,
+  inProgramsMs: 0,
+  mostMemoryMb: 412,
+  waitsForMemory: 3,
+});
 
 /** A `label` of cl-vk7's, refused the folder's lock, and nobody seen. */
 const REFUSED: Written = {

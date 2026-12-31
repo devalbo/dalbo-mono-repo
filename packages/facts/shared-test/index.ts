@@ -20,6 +20,7 @@ export {
   timedBy,
   toldBy,
   UNNAMED,
+  unparted,
   UNTOLD,
   waitUnseen,
 } from "#shared-test/locks/timed.ts";

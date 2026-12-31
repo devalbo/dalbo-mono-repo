@@ -190,6 +190,7 @@ export const nodeContext = (vars: Readonly<NodeJS.ProcessEnv>): Context => {
     ...waitsBy(env, vars),
     clock: realClock,
     lockTimes: bothLockTimes(times, bothLockTimes(timing.lockTimes, watched.times)),
+    part: timing.part,
     running: processes.running,
     ...killed,
     naming: watched.naming,

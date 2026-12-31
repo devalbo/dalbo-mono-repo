@@ -15,18 +15,19 @@ interface WatchedAndSaid extends WatchedBy {
 }
 
 /** dalbo's own timings on Node: always taken, since a report's made from them (slice-033d), and said when `DALBO_TIMINGS` asks. */
-interface TimedOn extends Pick<Timing, "facts" | "processes" | "lockTimes"> {
+interface TimedOn extends Pick<Timing, "facts" | "processes" | "lockTimes" | "part"> {
   readonly watched: (naming: HolderNaming, watching: Watching) => WatchedAndSaid;
 }
 
 export const timedOn = (asked: EnvValue | null): TimedOn => {
   const timing = timingOn(() => performance.now());
-  const { facts, processes, lockTimes } = timing;
+  const { facts, processes, lockTimes, part } = timing;
   const said = asked === null ? NO_TIMINGS : timing.timings;
   return {
     facts,
     processes,
     lockTimes,
+    part,
     watched: (naming, watching) => {
       const watched = watchedBy(timing, naming, watching);
       const whole = asked === WITH_HOLDS ? withHolds(said, watched.seen) : said;

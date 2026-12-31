@@ -34,7 +34,7 @@ export const reportOf = async (
   { ctx, ports, command }: Watched,
   { went, troubles, ...told }: Telling,
 ): Promise<Report> => {
-  const { tookMs, waits, holds, outside, outsideInNoStepMs } = went;
+  const { tookMs, waits, holds, outside, outsideInNoStepMs, worked } = went;
   const dalbo = await dalboVersionOf(ctx).catch(() => NO_VERSION);
   return {
     ...told,
@@ -48,6 +48,7 @@ export const reportOf = async (
     outside,
     outsideInNoStepMs,
     computer: { ...ports.computer(), diskWriteMs: null },
+    worked,
   };
 };
 

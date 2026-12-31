@@ -1,5 +1,5 @@
 import { realClock, type Clock } from "#src/basics/clock.ts";
-import type { HeldLock, LockTimes, LockTiming } from "#src/basics/lockTiming.ts";
+import type { HeldLock, LockTimes, LockTiming, TimesPart } from "#src/basics/lockTiming.ts";
 import {
   type HolderNaming,
   holderSchema,
@@ -22,6 +22,9 @@ export const UNTOLD: LockTimes = {
   held: untold,
   refused: untold,
 };
+
+/** A hold's parts done, and none timed: for a test that isn't about where a hold's time went (slice-033d3). */
+export const unparted: TimesPart = (...[, body]) => body();
 
 const nothing = (): Promise<void> => Promise.resolve();
 
@@ -53,10 +56,20 @@ export const lockedBySomebody = (
   new StoreLocked(folder, waitMs, waitSeenSchema.parse({ lock, waitedMs: waitMs, seen: [] }));
 
 /** Node's clock, and nobody told (slice-033a). */
-export const NODE_TIMING: LockTiming = { clock: realClock, times: UNTOLD, naming: UNNAMED };
+export const NODE_TIMING: LockTiming = {
+  clock: realClock,
+  times: UNTOLD,
+  naming: UNNAMED,
+  part: unparted,
+};
 
 /** `clock`, and nobody told. */
-export const timedBy = (clock: Clock): LockTiming => ({ clock, times: UNTOLD, naming: UNNAMED });
+export const timedBy = (clock: Clock): LockTiming => ({
+  clock,
+  times: UNTOLD,
+  naming: UNNAMED,
+  part: unparted,
+});
 
 interface ToldBy extends Pick<TakenLocks, "told"> {
   readonly timing: LockTiming;
@@ -65,5 +78,5 @@ interface ToldBy extends Pick<TakenLocks, "told"> {
 /** `clock`, and what was told, in order. */
 export const toldBy = (clock: Clock): ToldBy => {
   const { times, told } = takenLocks();
-  return { timing: { clock, times, naming: UNNAMED }, told };
+  return { timing: { clock, times, naming: UNNAMED, part: unparted }, told };
 };

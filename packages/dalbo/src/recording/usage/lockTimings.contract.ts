@@ -20,6 +20,7 @@ import {
   type Agent,
   heldStoreSchema,
   type StoreFolder,
+  type TimesPart,
 } from "dalbo-facts";
 import { z } from "zod";
 import type { Inferred } from "dalbo-brands";
@@ -81,6 +82,8 @@ export type BothLockTimes = (one: LockTimes, other: LockTimes) => LockTimes;
 /** `factsOver` is given it, and gives it to all that takes a lock. */
 export interface FactsTimed extends FactsGiven {
   readonly lockTimes: LockTimes;
+  /** What times each part of a hold (slice-033d3). */
+  readonly part: TimesPart;
   /** Who has each lock, and who this command is (slice-033d1). */
   readonly naming: HolderNaming;
   /** Which dalbo this is, for a write's note (slice-062g). */

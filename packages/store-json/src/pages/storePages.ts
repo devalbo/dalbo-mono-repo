@@ -70,11 +70,13 @@ export const pagesAfterPorts = (
   ...ports,
   holdingPages,
   readForPages: () =>
-    current(async () => {
-      const read = await rows();
-      const left = await leftThere(ports.ops, files);
-      return { rows: read, left };
-    }),
+    current(() =>
+      ports.timing.part("pages read", async () => {
+        const read = await rows();
+        const left = await leftThere(ports.ops, files);
+        return { rows: read, left };
+      }),
+    ),
 });
 
 /** All of it, over the two locks. */

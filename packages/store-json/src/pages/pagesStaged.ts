@@ -3,7 +3,7 @@ import type { PagePath, PagesStaged } from "dalbo-store-interface";
 import type { JsonFiles } from "#src/jsonFiles.ts";
 import { sameTexts } from "#src/jsonRead.ts";
 import type { RenderDone } from "./pagesShared.ts";
-import { rowsOf, textsHeld } from "./toDo.ts";
+import { rowsRead, textsHeld } from "./toDo.ts";
 import { pageAt, pagesOwed } from "./pagesWritten.ts";
 import { leftThere } from "./leftToPage.ts";
 import { pagesOf } from "./pagesAfter.ts";
@@ -38,17 +38,20 @@ export const stagingOver = <R>(
   ports.locking(async (holding) => {
     const texts = await textsHeld(ports, files);
     const keptAmong = keptIn(ports, files);
-    const left = await leftThere(ports.ops, files);
+    const { part } = ports.timing;
+    const left = await part("pages read", () => leftThere(ports.ops, files));
     const stale = await pagesOwed(ports, files, { touching: [], rows: [] });
     const same = last !== null && sameTexts(texts, last.texts);
     if (same && stale.length === 0 && left.size === 0)
       return body({ pages: last.pages, keptAmong });
-    const rows = rowsOf(ports, files, texts);
+    const rows = await rowsRead(ports, files, texts);
     await pagesOf(ports, files, { holding, read: { rows, left } });
     if (same) return body({ pages: last.pages, keptAmong });
-    const { messagePages } = await ports.featureFlags();
-    const pages = ports.pages
-      .touched(rows, rows)
-      .filter((page) => messagePages || !ports.pages.flagged(page));
+    const pages = await part("pages looked up", async () => {
+      const { messagePages } = await ports.featureFlags();
+      return ports.pages
+        .touched(rows, rows)
+        .filter((page) => messagePages || !ports.pages.flagged(page));
+    });
     return body({ pages, keptAmong });
   });

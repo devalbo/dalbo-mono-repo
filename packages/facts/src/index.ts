@@ -7,9 +7,11 @@ export type { EnumLiteral, FieldValue } from "#src/basics/fieldValue.ts";
 export {
   type HeldLock,
   heldLockSchema,
+  type HoldPart,
   type LockTimes,
   type LockTiming,
   type StoreLockedOf,
+  type TimesPart,
 } from "#src/basics/lockTiming.ts";
 export {
   type OldRow,

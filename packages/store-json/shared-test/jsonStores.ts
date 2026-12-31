@@ -12,6 +12,7 @@ import {
   storeFolderSchema,
   TEN_SECONDS,
   DEFAULT_LISTS,
+  type TimesPart,
 } from "dalbo-facts";
 import type { FileOps } from "#src/fileOps.ts";
 import { jsonFileIs } from "#src/keeping/fileIs.ts";
@@ -25,6 +26,7 @@ import {
   memoryLock,
   memoryLockOf,
   steppedClock,
+  unparted,
 } from "dalbo-facts/shared-test";
 
 /** The JSON store in memory, for its tests (slice-003a3, Design 11): its files, one lock, a clock. */
@@ -45,6 +47,8 @@ export interface OpenOptions {
   readonly stillCurrent?: StillCurrent;
   /** What its waits go by: a clock of its own, unless given. */
   readonly clock?: AlarmClock;
+  /** What times each part of a hold of the pages' lock: nothing, unless given. */
+  readonly part?: TimesPart;
 }
 
 type Refused = Parameters<NonNullable<Parameters<typeof memoryFileOps>[1]>["has"]>[0];
@@ -100,12 +104,12 @@ interface Shared extends Pick<JsonStorage, "lock" | "pagesLock" | "say"> {
 const portsOver = (
   { given, lock, pagesLock, say }: Shared,
   ops: FileOps,
-  { at = USUAL_PLACE, stillCurrent = stillThisDalbos, clock }: OpenOptions,
+  { at = USUAL_PLACE, stillCurrent = stillThisDalbos, clock, part }: OpenOptions,
 ): JsonPorts => ({
   ops,
   lock: lock.port,
   pagesLock: pagesLock.port,
-  timing: timedBy(clock ?? steppedClock(0)),
+  timing: { ...timedBy(clock ?? steppedClock(0)), part: part ?? unparted },
   lockWait: TEN_SECONDS,
   said: say,
   featureFlags: given.flags(ops, at, say),
@@ -152,6 +156,7 @@ export const pagePortsOf =
       ops,
       said,
       pages: given.pages,
+      timing: { part: unparted },
       featureFlags: given.flags(ops, { root: JSON_ROOT, lockFolder: LOCK_FOLDER }, said),
     };
   };

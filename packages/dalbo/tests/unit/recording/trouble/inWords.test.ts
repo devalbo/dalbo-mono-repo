@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { inWords } from "#src/recording/trouble/inWords.ts";
 import { faultSaid } from "#src/recording/trouble/faultWords.ts";
 import type { Report, Trouble } from "#src/recording/trouble/trouble.contract.ts";
-import { reportWith, type TroubleWritten, waitOn } from "./reports.ts";
+import { reportWith, type TroubleWritten, waitOn, WORKED } from "./reports.ts";
 
 /** A report in a sentence or two, and a store's fault in a few words (slice-033d2, Design 3). */
 
@@ -175,5 +175,25 @@ describe("a report in a sentence or two", () => {
   ])("%s", (said, report) => {
     // Act, Assert
     expect(inWords(report)).toBe(said);
+  });
+});
+
+describe("what a command had of the computer, in words (slice-033d3)", () => {
+  it.each([
+    [3, "3 times"],
+    [1, "once"],
+  ])("is said last, its memory too, one that waited for it %s", (waitsForMemory, often) => {
+    // Act
+    const said = inWords(reportWith({ worked: { ...WORKED, waitsForMemory } }));
+
+    // Assert
+    expect(said).toContain(
+      `. it was mostly kept waiting by the computer or the network, at work for 1.2 s of 10.1 s; dalbo had held 412 MB at the most since it started, and waited ${often} for memory to be read from disk`,
+    );
+  });
+
+  it("isn't, of a report an older dalbo wrote", () => {
+    // Act, Assert
+    expect(inWords(reportWith({}))).not.toContain("it was mostly");
   });
 });

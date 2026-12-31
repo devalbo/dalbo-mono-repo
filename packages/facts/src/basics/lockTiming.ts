@@ -34,11 +34,23 @@ export interface LockTimes {
   readonly refused: (lock: HeldLock) => void;
 }
 
-/** What times a lock, and says who has it: given together to whatever waits for one. The clock never goes back, so no time is below 0. */
+/** What a hold of the pages' lock goes on, by its parts (slice-033d3, Design 1): a closed list, and no words but these, so nothing of a message can get into a report by it. */
+export const holdPartSchema = z.enum([
+  "pages read",
+  "pages looked up",
+  "pages made",
+  "pages written",
+]);
+export type HoldPart = Inferred<typeof holdPartSchema>;
+/** `body`, timed as that part of the hold it's done in; what it gives or throws is passed on as it is. */
+export type TimesPart = <R>(part: HoldPart, body: () => Promise<R>) => Promise<R>;
+
+/** What times a lock and what's done under it, and says who has it: given together to whatever waits for one. The clock never goes back, so no time is below 0. */
 export interface LockTiming {
   readonly clock: Clock;
   readonly times: LockTimes;
   readonly naming: HolderNaming;
+  readonly part: TimesPart;
 }
 
 /** What a folder's lock is taken by: which folder's, through which port, what times it, and how long it's waited for. */

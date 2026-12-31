@@ -25,16 +25,28 @@ const readingsOf = (
 const heldByJson = (
   inner: PagesStore,
   { time, timeOver, within }: Steps,
-): Pick<PagesStore, "writeHeld" | "keepHeld" | "staging" | "everyPage"> => ({
+): Pick<PagesStore, "write" | "keep" | "writeHeld" | "keepHeld" | "staging" | "everyPage"> => ({
+  // Alone, its pages are written before either ends (slice-033d3).
+  write: (facts) => {
+    const what = `${JSONL_FS} write`;
+    return timeOver(what, facts, () => within(what, () => inner.write(facts)));
+  },
+  keep: (rows) => {
+    const what = `${JSONL_FS} keep`;
+    return timeOver(what, rows, () => within(what, () => inner.keep(rows)));
+  },
   writeHeld: (facts, hold) =>
     timeOver(`${JSONL_FS} writeHeld`, facts, () => inner.writeHeld(facts, hold)),
   keepHeld: (rows, hold) =>
     timeOver(`${JSONL_FS} keepHeld`, rows, () => inner.keepHeld(rows, hold)),
   staging: (body) => {
     const what = `${JSONL_FS} staging`;
-    return time(what, () => inner.staging((staged) => within(what, () => body(staged))));
+    return time(what, () => within(what, () => inner.staging(body)));
   },
-  everyPage: (check) => time(`${JSONL_FS} everyPage`, () => inner.everyPage(check)),
+  everyPage: (check) => {
+    const what = `${JSONL_FS} everyPage`;
+    return time(what, () => within(what, () => inner.everyPage(check)));
+  },
 });
 
 /** SQLite's part of parity, beyond what every store has. */

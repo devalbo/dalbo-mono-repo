@@ -2,9 +2,16 @@ import type { DurationMs } from "dalbo-facts";
 import { durationMsSchema } from "dalbo-facts";
 import { wentOn } from "#src/recording/trouble/held.ts";
 import { inNoStep, timeIn } from "#src/recording/trouble/steps.ts";
-import type { Moment, Report, Stretch, Trouble } from "#src/recording/trouble/trouble.contract.ts";
-import type { CameTo, Limits } from "./troublePorts.ts";
+import type {
+  Moment,
+  Report,
+  Stretch,
+  Trouble,
+  Worked,
+} from "#src/recording/trouble/trouble.contract.ts";
+import type { CameTo, Counters, Limits } from "./troublePorts.ts";
 import { troublesIn } from "./troublesIn.ts";
+import { type WaitedFor, workedOf } from "./worked.ts";
 
 /** What a run came to, for its report: where its time went, and what was wrong with it by that (slice-033d, Designs 3 and 4). */
 
@@ -27,19 +34,23 @@ export interface WentThrough extends Pick<
   Report,
   "tookMs" | "waits" | "holds" | "outside" | "outsideInNoStepMs"
 > {
+  readonly worked: Worked;
   readonly troubles: readonly Trouble[];
 }
 
-/** What it's held to, and since when it waits for a lock it hasn't got. */
+/** What it's held to, since when it waits for a lock it hasn't got, and what it has had of the computer. */
 interface HeldTo {
   readonly limits: Limits;
   readonly waitingFrom: Moment | null;
+  readonly counters: Counters;
+  /** What it came to with the commands run in it, which its counters have too. */
+  readonly withThoseInIt: WaitedFor;
 }
 
 export const wentThrough = (
   whole: Stretch,
   done: CameTo,
-  { limits, waitingFrom }: HeldTo,
+  { limits, waitingFrom, counters, withThoseInIt }: HeldTo,
 ): WentThrough => {
   const waiting = waitingNow(waitingFrom, whole);
   const { holds, outside } = wentOn(done, done.steps, waiting);
@@ -50,6 +61,11 @@ export const wentThrough = (
     holds: [...holds],
     outside: [...outside],
     outsideInNoStepMs: inNoStep(whole, [...done.holds, ...done.waits, ...waiting, ...done.steps]),
+    worked: workedOf(
+      whole,
+      { waits: [...withThoseInIt.waits, ...waiting], steps: withThoseInIt.steps },
+      counters,
+    ),
     troubles: troublesIn({ waits: done.waits, holds, ownMs }, limits),
   };
 };

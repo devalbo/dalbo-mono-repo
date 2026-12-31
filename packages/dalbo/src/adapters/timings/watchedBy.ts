@@ -4,6 +4,7 @@ import { nodeReports } from "#src/adapters/node/kept/troubleReports.ts";
 import { timeOf } from "#src/recording/row.ts";
 import {
   computerSchema,
+  workedSchema,
   LONG_WAIT_MS,
   type Longest,
   type Moment,
@@ -46,6 +47,22 @@ const loadSchema = computerSchema.pick({ load: true, cores: true });
 const computer: TroublePorts["computer"] = () =>
   loadSchema.parse({ load: loadavg()[0], cores: availableParallelism() });
 
+const countersSchema = workedSchema.pick({
+  processorMs: true,
+  mostMemoryMb: true,
+  waitsForMemory: true,
+});
+
+/** Node gives processor time in microseconds, and memory in kilobytes. */
+const counters: TroublePorts["counters"] = () => {
+  const { userCPUTime, systemCPUTime, maxRSS, majorPageFault } = process.resourceUsage();
+  return countersSchema.parse({
+    processorMs: Math.round((userCPUTime + systemCPUTime) / 1000),
+    mostMemoryMb: Math.round(maxRSS / 1024),
+    waitsForMemory: majorPageFault,
+  });
+};
+
 /** Never what keeps the process alive. */
 const after: TroublePorts["after"] = (ms, run) => {
   const timer = setTimeout(run, ms).unref();
@@ -67,6 +84,19 @@ const sayLast: TroublePorts["sayLast"] = (words) => {
 
 const moment = (): Moment => momentSchema.parse(performance.now());
 
+/** What's the same for every command: the process's own, and the computer's. */
+const OF_THE_PROCESS = {
+  moment,
+  now: () => timeOf(Date.now()),
+  computer,
+  counters,
+  reportsIn: nodeReports,
+  after,
+  drained,
+  crashed,
+  sayLast,
+};
+
 export const watchedBy = (
   { takeSteps, stepsGoing }: Pick<Timing, "takeSteps" | "stepsGoing">,
   naming: HolderNaming,
@@ -76,19 +106,12 @@ export const watchedBy = (
   const { process: pid, clanker } = naming.me();
   const { since, holds } = keptSince(() => ({ ...locks.take(), steps: takeSteps() }));
   const trouble: TroublePorts = {
-    moment,
-    now: () => timeOf(Date.now()),
+    ...OF_THE_PROCESS,
     since,
     going: () => ({ holds: locks.going(), steps: stepsGoing() }),
     waitingFrom: locks.waitingFrom,
     me: { process: pid, clanker },
-    computer,
-    reportsIn: nodeReports,
     limits: (longest) => limitsOf(longest, inTest ? limitMs : null),
-    after,
-    drained,
-    crashed,
-    sayLast,
   };
   return {
     times,

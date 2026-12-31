@@ -8,6 +8,8 @@ import type { CameTo, TroublePorts } from "./troublePorts.ts";
 interface Gathering {
   /** All that's come to it so far. */
   readonly soFar: () => CameTo;
+  /** The same, and what came to each command run in it: its time went on theirs too (slice-033d3). */
+  readonly withThoseInIt: () => CameTo;
   readonly ended: () => void;
 }
 
@@ -41,25 +43,53 @@ export const keptSince = (since: TroublePorts["since"]): HoldsKept => {
   };
 };
 
+/** One going now: what tells it what's come to itself, and to one run in it, as that ends; its own, and all of it. */
+interface Open {
+  readonly ownCame: (came: CameTo) => void;
+  readonly cameInIt: (came: CameTo) => void;
+  readonly own: () => CameTo;
+  readonly all: () => CameTo;
+}
+
+const opened = (): Open => {
+  const own: CameTo[] = [];
+  const inIt: CameTo[] = [];
+  return {
+    ownCame: (came) => {
+      own.push(came);
+    },
+    cameInIt: (came) => {
+      inIt.push(came);
+    },
+    own: () => cameTogether(own),
+    all: () => cameTogether([...own, ...inIt]),
+  };
+};
+
 /** Those going now, the innermost last: whatever's told is that one's. */
-const OPEN: CameTo[][] = [];
+const OPEN: Open[] = [];
 
 export const gathering = ({ since }: Pick<TroublePorts, "since">): Gathering => {
   const settle = (): void => {
     const came = since();
-    OPEN.at(-1)?.push(came);
+    OPEN.at(-1)?.ownCame(came);
   };
   settle();
-  const own: CameTo[] = [];
-  OPEN.push(own);
+  const its = opened();
+  OPEN.push(its);
   return {
     soFar: () => {
       settle();
-      return cameTogether(own);
+      return its.own();
+    },
+    withThoseInIt: () => {
+      settle();
+      return its.all();
     },
     ended: () => {
       settle();
-      OPEN.splice(OPEN.lastIndexOf(own), 1);
+      OPEN.splice(OPEN.lastIndexOf(its), 1);
+      OPEN.at(-1)?.cameInIt(its.all());
     },
   };
 };

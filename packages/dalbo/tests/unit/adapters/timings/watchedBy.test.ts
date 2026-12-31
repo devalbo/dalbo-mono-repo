@@ -6,7 +6,7 @@ import {
   StoreLocked,
   storeFolderSchema,
 } from "dalbo-facts";
-import { UNNAMED, waitUnseen } from "dalbo-facts/shared-test";
+import { UNNAMED, unparted, waitUnseen } from "dalbo-facts/shared-test";
 import { shownWords } from "dalbo-brands";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { nodeReports } from "#src/adapters/node/kept/troubleReports.ts";
@@ -104,11 +104,36 @@ describe("a lock refused (slice-033d, cl-rp1/799#7)", () => {
     };
 
     // Act
-    const run = namedOnce({ clock: realClock, times, naming }, refused);
+    const run = namedOnce({ clock: realClock, times, naming, part: unparted }, refused);
 
     // Assert
     await expect(run).rejects.toThrow(StoreLocked);
     expect(trouble.trouble?.waitingFrom()).toBeNull();
+  });
+});
+
+describe("what the process has had of the computer (slice-033d3)", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("is Node's count of it, in milliseconds and megabytes", () => {
+    // Arrange
+    const { trouble } = watched(REAL).trouble;
+    const usage = {
+      ...process.resourceUsage(),
+      userCPUTime: 2_000_000,
+      systemCPUTime: 500_000,
+      maxRSS: 204_800,
+      majorPageFault: 3,
+    };
+    vi.spyOn(process, "resourceUsage").mockReturnValue(usage);
+
+    // Act
+    const now = trouble?.counters();
+
+    // Assert
+    expect(now).toStrictEqual({ processorMs: 2500, mostMemoryMb: 200, waitsForMemory: 3 });
   });
 });
 

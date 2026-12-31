@@ -19,10 +19,10 @@ import {
   type Report,
   reportSchema,
 } from "#src/recording/trouble/trouble.contract.ts";
-import type { CameTo, TroublePorts } from "#src/recording/trouble/watch/troublePorts.ts";
+import type { CameTo, Counters, TroublePorts } from "#src/recording/trouble/watch/troublePorts.ts";
 import type { Fake } from "#tests/helpers/fakeContext.ts";
 import { IN_REPO, workspace } from "#tests/helpers/sliceCommands.ts";
-import { reportWith } from "#tests/unit/recording/trouble/reports.ts";
+import { reportWith, WORKED } from "#tests/unit/recording/trouble/reports.ts";
 
 /** What a command is watched by, in a test's hands: a clock it moves, a timer it lets go off, and the reports in memory (slice-033d, Design 12). */
 
@@ -48,6 +48,10 @@ export interface Bench extends Waiting {
   readonly ctx: Context & { readonly trouble: TroublePorts };
   /** The clock moved on. */
   readonly pass: (by: Ms) => void;
+  /** The processor time the process has had, more by so much. */
+  readonly works: (by: Ms) => void;
+  /** How often its counters have been read. */
+  readonly read: readonly Counters[];
   /** A wait that's just ended, `by` long; refused, where it says so. */
   readonly waited: (lock: HeldLock, by: Ms, how?: "refused") => void;
   /** A lock had from now on, till `held`; and a step begun, and never ended. */
@@ -146,6 +150,25 @@ const lockBench = () => {
   };
 };
 
+/** What the process has had of the computer: 300 ms of processor time as a test begins, and what it `works` since. */
+const countersBench = () => {
+  const worked: DurationMs[] = [ms(300)];
+  const read: Counters[] = [];
+  const { mostMemoryMb, waitsForMemory } = WORKED;
+  return {
+    read,
+    works: (by: Ms) => {
+      worked.push(ms(by));
+    },
+    counters: () => {
+      const processorMs = ms(worked.reduce((sum, each) => sum + each, 0));
+      const now = { processorMs, mostMemoryMb, waitsForMemory };
+      read.push(now);
+      return now;
+    },
+  };
+};
+
 /** The reports in memory, by a file each. */
 const reportsBench = (keeps: Given["keeps"]) => {
   const files = new Map<FilePath, Report>();
@@ -196,6 +219,7 @@ export const bench = ({ limits, keeps }: Given): Bench => {
   const waiting = waitingBench();
   const last: ShownWords[] = [];
   const { process, clanker, computer } = reportWith({});
+  const { counters, ...had } = countersBench();
   const { load, cores } = computer;
   const trouble: TroublePorts = {
     ...waiting.ports,
@@ -206,6 +230,7 @@ export const bench = ({ limits, keeps }: Given): Bench => {
     now: () => timeAt(moment()),
     me: { process, clanker },
     computer: () => ({ load, cores }),
+    counters,
     reportsIn,
     limits: () => ({ longest: longestSchema.parse(limits ?? TIGHT), waitMs: ms(200) }),
     sayLast: (words) => {
@@ -213,7 +238,7 @@ export const bench = ({ limits, keeps }: Given): Bench => {
     },
   };
   const ctx = { ...fake.ctx, trouble };
-  return { ...locks, ...waiting.bench, ...reports, fake, ctx, last };
+  return { ...locks, ...had, ...waiting.bench, ...reports, fake, ctx, last };
 };
 
 /** The one report a bench has kept; none where there are more. */

@@ -13,17 +13,18 @@ import { staleIn } from "./staleNames.ts";
  * Under the lock: the store asked if it's still this dalbo's, and only then a journal left behind replayed, since one a
  * newer dalbo left reads as torn, and would be dropped with its facts (cl-rp1/245#1); then the logs' text.
  */
-export const textsHeld = async (
-  { ops, stillCurrent }: Pick<SharedRenderPorts, "ops" | "stillCurrent">,
+export const textsHeld = (
+  { ops, stillCurrent, timing }: Pick<SharedRenderPorts, "ops" | "stillCurrent" | "timing">,
   files: JsonFiles,
-): Promise<LogTexts> => {
-  await stillCurrent();
-  await journalFinished(ops, files);
-  return logTexts(ops, files);
-};
+): Promise<LogTexts> =>
+  timing.part("pages read", async () => {
+    await stillCurrent();
+    await journalFinished(ops, files);
+    return logTexts(ops, files);
+  });
 
 /** The logs' rows, as pages are made from them; a torn line said. */
-export const rowsOf = (
+const rowsOf = (
   { said }: Pick<SharedRenderPorts, "said">,
   files: JsonFiles,
   texts: LogTexts,
@@ -38,14 +39,18 @@ export interface Rendering {
   readonly settled: Map<PagePath, PageFound>;
 }
 
-/** The pages made from the logs as they were, and what's still to do with them. */
-export interface ToDo {
-  readonly texts: LogTexts;
-  readonly pages: readonly PagePath[];
+/** What's still to do with the pages made, each looked at. */
+interface LookedAt {
   /** Those whose file isn't what they'd be, by path. */
   readonly left: readonly PageMade[];
   /** Those named stale and right already: their names are to go (cl-rv1/350#2). */
   readonly right: readonly PagePath[];
+}
+
+/** The pages made from the logs as they were, and what's still to do with them. */
+export interface ToDo extends LookedAt {
+  readonly texts: LogTexts;
+  readonly pages: readonly PagePath[];
 }
 
 /** Whether a page is rendered at all, by the flags. */
@@ -54,16 +59,11 @@ export const shownWith =
   (page: PagePath): boolean =>
     messagePages || !flagged(page);
 
-/** The pages the logs make, each looked at but those settled already. */
-export const toDoFrom = async (
-  { ports, files, messagePages, settled }: Rendering,
-  texts: LogTexts,
-): Promise<ToDo> => {
-  const shown = shownWith(ports.pages, messagePages);
-  const made = ports.pages
-    .of(rowsOf(ports, files, texts))
-    .made()
-    .filter(({ page }) => shown(page));
+/** `made`, each looked at but those settled already. */
+const lookedAt = async (
+  { ports, files, settled }: Rendering,
+  made: readonly PageMade[],
+): Promise<LookedAt> => {
   const text = await ports.ops.read(files.pagesStale);
   const stale = new Set(staleIn(text));
   const left: PageMade[] = [];
@@ -73,5 +73,30 @@ export const toDoFrom = async (
     if (present !== each.text) left.push(each);
     else if (stale.has(each.page)) right.push(each.page);
   }
-  return { texts, pages: made.map(({ page }) => page), left, right };
+  return { left, right };
+};
+
+/** `rowsOf`, told as reading them: checking every line is most of what reading the logs takes. */
+export const rowsRead = (
+  ports: Pick<SharedRenderPorts, "said" | "timing">,
+  files: JsonFiles,
+  texts: LogTexts,
+): Promise<readonly HeldRow[]> =>
+  ports.timing.part("pages read", () => Promise.resolve(rowsOf(ports, files, texts)));
+
+/** The pages the logs make, and what's still to do with them. */
+export const toDoFrom = async (render: Rendering, texts: LogTexts): Promise<ToDo> => {
+  const { ports, files, messagePages } = render;
+  const shown = shownWith(ports.pages, messagePages);
+  const rows = await rowsRead(ports, files, texts);
+  const made = await ports.timing.part("pages made", () =>
+    Promise.resolve(
+      ports.pages
+        .of(rows)
+        .made()
+        .filter(({ page }) => shown(page)),
+    ),
+  );
+  const looked = await ports.timing.part("pages looked up", () => lookedAt(render, made));
+  return { texts, pages: made.map(({ page }) => page), ...looked };
 };
