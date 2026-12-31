@@ -32,6 +32,27 @@ describe("a move", () => {
     ]);
   });
 
+  it("asks git of a file gone from any one of what moves", async () => {
+    // Arrange
+    const gone = [repoPathSchema.parse("packages/a/src/old/two.ts")];
+    const files = { ...FILES, "packages/a/src/old/one.ts": "export const old = 1;\n" };
+    const asked = moveAskedSchema.parse({
+      codemod: "move",
+      moves: [
+        { from: FROM, to: TO },
+        { from: "packages/a/src/old", to: "packages/a/src/new" },
+      ],
+    });
+
+    // Act
+    const { askedOfGit } = await movedOn(files, asked, { gone });
+
+    // Assert
+    expect(askedOfGit.flat()).toContain("packages/a/src/old/two.ts");
+  });
+});
+
+describe("a move that's saved", () => {
   it("has all it wrote formatted, what it made too", async () => {
     // Act
     const { formatted } = await movedOn(FILES, MOVE);

@@ -26,9 +26,12 @@ describe("the workspace's packages", () => {
     expect(folders).toStrictEqual(["packages/one"]);
   });
 
-  it("have one that's written with more spaces", () => {
+  it.each([
+    ["one that's written with more spaces", "packages:\n  -   site\n"],
+    ["the last, in a file with no line end after it", "packages:\n  - site"],
+  ])("have %s", (_what, workspace) => {
     // Act
-    const folders = packagesBy("packages:\n  -   site\n");
+    const folders = packagesBy(workspace);
 
     // Assert
     expect(folders).toStrictEqual(["site"]);

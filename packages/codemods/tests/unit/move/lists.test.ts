@@ -84,4 +84,16 @@ describe("a list that's rows alone", () => {
     expect(left).toStrictEqual(rows(to));
     expect(report.rows).toStrictEqual([{ list: "own.approved.json", file: FROM, to, most: null }]);
   });
+
+  it("isn't told of for the old place, which it had and has no more", async () => {
+    // Arrange
+    const files = { [FROM]: ONE, "own.approved.json": JSON.stringify(rows(FROM)) };
+    const moves = [{ from: FROM, to: "packages/a/src/deep/one.ts" }];
+
+    // Act
+    const { report } = await movedWith(files, moves, "own.approved.json");
+
+    // Assert
+    expect(report.mentions).toStrictEqual([]);
+  });
 });
