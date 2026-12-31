@@ -5,7 +5,10 @@ import { z } from "zod";
 /** Which kind of test a package's config for Vitest is of (slice-031e's contract). The daily's own kinds are `DAILY_RUNS`, by the list. */
 
 /** A kind of test a package has, by its config's name: `vitest.config.ts` is `unit`, `vitest.<kind>.config.ts` the rest. */
-export const kindNameSchema = defaultBranded("KindName", z.string().regex(/^[a-z][a-z0-9-]*$/u)).schema();
+export const kindNameSchema = defaultBranded(
+  "KindName",
+  z.string().regex(/^[a-z][a-z0-9-]*$/u),
+).schema();
 export type KindName = Inferred<typeof kindNameSchema>;
 export const configFileSchema = defaultBranded("ConfigFile", z.string().min(1)).schema();
 export type KindOfConfig = (file: Inferred<typeof configFileSchema>) => KindName;

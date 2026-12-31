@@ -13,7 +13,7 @@ import {
   type DevCheckNames,
   type DevCheckPlaces,
   devCheckPlacesSchema,
-  type ownTaskCommandSchema,
+  ownTaskCommandSchema,
   scriptNameFoundSchema,
   scriptTextSchema,
 } from "./devCheck.contract.ts";
@@ -173,13 +173,15 @@ export const placesIn = (files: DevCheckFiles): DevCheckPlaces => placesOfAll(fi
 /** A script that names its own task, in the one form it's read in, whole: with `|| true` after it, or `echo` before, it would still name it. */
 const OWN_TASK =
   /^node packages\/vitest-preset\/bin\/checkRun\.ts (?<command>e2e|stress) -- moon run (?<tasks>[\w-]+:[\w-]+(?: [\w-]+:[\w-]+)*) --$/u;
+const namesTasksSchema = z.object({
+  command: ownTaskCommandSchema,
+  tasks: freeText("the tasks a script names, a space between"),
+});
 /** What such a script has moon run, each without its package: none, where it's in any other form, or its run goes by another's name. */
 const namedIn = (command: OwnTaskCommand, script: Inferred<typeof scriptTextSchema>) => {
-  const read = OWN_TASK.exec(script)?.groups;
-  const tasks = read?.command === command ? read.tasks?.split(" ") : [];
-  return (tasks ?? []).map((word) =>
-    checkNameFoundSchema.parse(word.slice(word.lastIndexOf(":") + 1)),
-  );
+  const { data } = namesTasksSchema.safeParse(OWN_TASK.exec(script)?.groups);
+  const tasks = data?.command === command ? data.tasks.split(" ") : [];
+  return tasks.map((word) => checkNameFoundSchema.parse(word.slice(word.lastIndexOf(":") + 1)));
 };
 
 const keptSchema = z.record(freeText("a check's name, as it was kept"), z.json());
