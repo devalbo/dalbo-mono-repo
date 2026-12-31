@@ -31,8 +31,9 @@ const sent = async (archive: FilePath, path: Copied): Promise<Copied> => {
   return copiedSchema.parse(`http://127.0.0.1:${port}${path}`);
 };
 
-const FROM_GIT = /resolution: \{commit: \w+, path: \/packages\/dalbo, repo: [^,]+, type: git\}/gu;
-const NAMED = /git\+file:\/\/\S+?#\w+&path:\/packages\/dalbo/gu;
+const FROM_GIT =
+  /resolution: \{commit: [0-9a-f]{40}, path: \/packages\/dalbo, repo: [^,]+, type: git\}/gu;
+const NAMED = /git\+file:\/\/\S+?#[0-9a-f]{40}&path:\/packages\/dalbo/gu;
 
 /** `project`'s dalbo, installed by a git address, made one that comes as `archive`, and allowed to be built. */
 export const comesAsArchive = async (
