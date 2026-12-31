@@ -7,7 +7,8 @@ import {
   type FilePath,
   filePathSchema,
 } from "dalbo-facts";
-import type { BranchHas, StartLooks, Worktree } from "dalbo-version-control";
+import type { Answer, BranchHas, StartLooks, Worktree } from "dalbo-version-control";
+import { answered, onward, readAs } from "#src/answering.ts";
 import { headCommit } from "#src/history/commitAt.ts";
 import { asCommitted, headOf, type Runner } from "#src/runner.ts";
 import { addedFrom } from "./added.ts";
@@ -37,10 +38,12 @@ const worktreesIn =
   ({ git }: Runner): StartLooks["worktrees"] =>
   async (cwd) => {
     const listed = await git(cwd, "worktree", "list", "--porcelain", "-z");
-    return listed
-      .split("\0\0")
-      .filter((record) => record !== "")
-      .map((record, at) => worktreeOf(shownWords(record), at === 0));
+    return readAs(listed, (said) =>
+      said
+        .split("\0\0")
+        .filter((record) => record !== "")
+        .map((record, at) => worktreeOf(shownWords(record), at === 0)),
+    );
   };
 
 /** A branch's own line, by first parents, its head first. */
@@ -48,9 +51,9 @@ const lineOf = async (
   { git }: Runner,
   cwd: FilePath,
   branch: BranchName,
-): Promise<readonly Commit[]> => {
+): Promise<Answer<readonly Commit[]>> => {
   const line = await git(cwd, "rev-list", "--first-parent", headOf(branch));
-  return line.split("\n").map((commit) => commitSchema.parse(commit));
+  return readAs(line, (said) => said.split("\n").map((commit) => commitSchema.parse(commit)));
 };
 
 /** A submodule that moved is more than files added, whatever the repo's `.gitmodules` says to ignore. */
@@ -60,24 +63,41 @@ const oneCommit = async (
   { git }: Runner,
   cwd: FilePath,
   [from, head]: readonly [Commit, Commit],
-): Promise<BranchHas> => {
+): Promise<Answer<BranchHas>> => {
   const others = await git(cwd, ...DIFF, "--name-only", "--diff-filter=a", from, head);
-  if (others !== "") return { is: "more" };
+  if (others.is === "failed") return others;
+  if (others.answer !== "") return answered({ is: "more" });
   const added = await git(cwd, ...DIFF, "--diff-filter=A", from, head);
-  return { is: "one-commit", from, files: addedFrom(added) };
+  return readAs(onward(added, addedFrom), (files): BranchHas => ({
+    is: "one-commit",
+    from,
+    files,
+  }));
+};
+
+/** A branch with one commit of its own, and between which two that is; or what else it has, told by the two lines alone. */
+type Began = Exclude<BranchHas, { readonly is: "one-commit" }> | OneCommit;
+interface OneCommit {
+  readonly is: "began";
+  readonly between: readonly [Commit, Commit];
+}
+const beganOn = (onLine: ReadonlySet<Commit>, [head, before]: readonly Commit[]): Began => {
+  if (head !== undefined && onLine.has(head)) return { is: "nothing", from: head };
+  if (head === undefined || before === undefined || !onLine.has(before)) return { is: "more" };
+  return { is: "began", between: [before, head] };
 };
 
 const branchHas =
   (runner: Runner): StartLooks["branchHas"] =>
   async (cwd, branch, onto) => {
     const there = await headCommit(runner, cwd, branch);
-    if (there === null) return { is: "not-there" };
+    if (there.is === "failed") return there;
+    if (there.answer === null) return answered({ is: "not-there" });
     const [line, own] = await Promise.all([lineOf(runner, cwd, onto), lineOf(runner, cwd, branch)]);
-    const onLine = new Set(line);
-    const [head, before] = own;
-    if (head !== undefined && onLine.has(head)) return { is: "nothing", from: head };
-    if (head === undefined || before === undefined || !onLine.has(before)) return { is: "more" };
-    return oneCommit(runner, cwd, [before, head]);
+    if (line.is === "failed") return line;
+    if (own.is === "failed") return own;
+    const its = beganOn(new Set(line.answer), own.answer);
+    return its.is === "began" ? oneCommit(runner, cwd, its.between) : answered(its);
   };
 
 export const startLooks = (runner: Runner): StartLooks => ({

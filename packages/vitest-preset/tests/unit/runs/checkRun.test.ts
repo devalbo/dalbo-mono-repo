@@ -9,7 +9,7 @@ import {
 } from "dalbo-shared-dalbo-folder";
 import { shownWords } from "dalbo-brands";
 import { branchNameSchema, commitSchema, filePathSchema } from "dalbo-facts";
-import { VersionControlFailedError } from "dalbo-version-control";
+import { answers, failsBy } from "dalbo-version-control/shared-test";
 import { describe, expect, it, vi } from "vitest";
 import {
   type Abandoned,
@@ -25,13 +25,13 @@ import {
 const ID = checkRunSchema.shape.id.parse("7f1c7c52-7d0f-4a52-9c39-0f0a1b2c3d4e");
 const HEAD = "a".repeat(40);
 const CWD = filePathSchema.parse("/repo/packages");
-const failed = () => Promise.reject(new VersionControlFailedError(shownWords("it broke")));
+const failed = () => failsBy("it broke");
 /** A repo with all committed, on a branch. */
 const FOLDER: CheckRunNeeds["folder"] = {
-  top: () => Promise.resolve(filePathSchema.parse("/repo")),
-  at: () => Promise.resolve(commitSchema.parse(HEAD)),
-  onBranch: () => Promise.resolve({ is: "named", branch: branchNameSchema.parse("slice-one") }),
-  changed: () => Promise.resolve([]),
+  top: () => answers(filePathSchema.parse("/repo")),
+  at: () => answers(commitSchema.parse(HEAD)),
+  onBranch: () => answers({ is: "named", branch: branchNameSchema.parse("slice-one") }),
+  changed: () => answers([]),
 };
 const TYPED = ["check", "--", "moon", "run", ":lint"];
 
@@ -127,13 +127,13 @@ describe("what a check's run is of", () => {
   it.each<readonly [ReturnType<typeof String.raw>, Partial<typeof FOLDER>, Partial<Checked>]>([
     [
       "something isn't committed",
-      { changed: () => Promise.resolve([filePathSchema.parse("a.ts")]) },
+      { changed: () => answers([filePathSchema.parse("a.ts")]) },
       { uncommitted: 1 },
     ],
-    ["it's on no branch", { onBranch: () => Promise.resolve(null) }, { branch: null }],
+    ["it's on no branch", { onBranch: () => answers(null) }, { branch: null }],
     [
       "its branch has a name that can only be shown",
-      { onBranch: () => Promise.resolve({ is: "in-words", words: shownWords("feat/x#1") }) },
+      { onBranch: () => answers({ is: "in-words", words: shownWords("feat/x#1") }) },
       { branch: null },
     ],
   ])("says so in its row where %s", async (_where, said, row) => {
@@ -151,7 +151,7 @@ describe("what a check's run is of", () => {
 describe("what a check's run asks", () => {
   it("asks of the folder it's run in, and of every file", async () => {
     // Arrange
-    const changed = vi.fn<(typeof FOLDER)["changed"]>(() => Promise.resolve([]));
+    const changed = vi.fn<(typeof FOLDER)["changed"]>(() => answers([]));
     const { needs } = needsWith({ folder: { ...FOLDER, changed } }, []);
 
     // Act
@@ -202,7 +202,7 @@ describe("a check's run that isn't one of its own", () => {
     [
       "a folder that's no repo",
       TYPED,
-      { folder: { ...FOLDER, top: () => Promise.resolve(null) } },
+      { folder: { ...FOLDER, top: () => answers(null) } },
       "it can't be told which repo",
     ],
     [

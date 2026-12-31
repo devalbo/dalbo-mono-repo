@@ -6,7 +6,7 @@ import {
   shownWords,
 } from "dalbo-brands";
 import type { Commit, FilePath, FileText } from "dalbo-facts";
-import { VersionControlFailedError } from "dalbo-version-control";
+import type { Answer as Came } from "dalbo-version-control";
 import type { Checker } from "#src/checkers/checkers.ts";
 import { disagreements } from "#src/counts/approved.ts";
 import type { PackageKnown } from "#src/counts/approvedLists.ts";
@@ -25,7 +25,7 @@ export interface Ran {
 }
 export interface KeepPorts {
   /** The commit checked out. */
-  readonly head: () => Promise<Commit>;
+  readonly head: () => Promise<Came<Commit>>;
   /** Whether the checker's program is in this repo. */
   readonly isHere: (checker: Checker) => boolean;
   readonly run: (checker: Checker) => Promise<Ran>;
@@ -131,13 +131,8 @@ const worstOf = (each: readonly Kept[]): Answer["exit"] => {
 
 /** The commit it's all kept under; null where that can't be told. */
 const headIn = async ({ head }: KeepPorts): Promise<CheckResult["commit"] | null> => {
-  try {
-    const at = await head();
-    return countedCommitSchema.parse(at);
-  } catch (error) {
-    if (error instanceof VersionControlFailedError) return null;
-    throw error;
-  }
+  const at = await head();
+  return at.is === "failed" ? null : countedCommitSchema.parse(at.answer);
 };
 
 /**

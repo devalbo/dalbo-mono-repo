@@ -1,11 +1,13 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { type BranchName, branchNameSchema, type FilePath, type PlanPath } from "dalbo-facts";
 import {
+  type Answer,
   type BranchAsked,
   type BranchAt,
   type BranchesAt,
   programWordSchema,
 } from "dalbo-version-control";
+import { allOf, answered, onward, readAs } from "#src/answering.ts";
 import { headOf, type Runner, type Word } from "#src/runner.ts";
 
 /** What git has of many branches at once (slice-059, Design 6): three commands for `main`, and two for each other branch started on, however many are asked. */
@@ -48,15 +50,14 @@ const whereIs = (asked: BranchAsked, main: Line | null, startedOn: Line | null):
 
 /** What git's asked in `cwd`: these three commands, and no other. */
 interface Asks {
-  readonly there: () => Promise<Lines>;
-  readonly on: (line: BranchName) => Promise<Lines>;
-  readonly plansOn: (line: BranchName, plans: readonly PlanPath[]) => Promise<Lines>;
+  readonly there: () => Promise<Answer<Lines>>;
+  readonly on: (line: BranchName) => Promise<Answer<Lines>>;
+  readonly plansOn: (line: BranchName, plans: readonly PlanPath[]) => Promise<Answer<Lines>>;
 }
 const asksIn = ({ git }: Runner, cwd: FilePath): Asks => {
-  const lines = async (...args: readonly Word[]): Promise<Lines> => {
-    const said = await git(cwd, ...args);
-    const each = said.split("\n");
-    return new Set(each.map((line) => shownWords(line)));
+  const lines = async (...args: readonly Word[]): Promise<Answer<Lines>> => {
+    const printed = await git(cwd, ...args);
+    return readAs(printed, (said) => new Set(said.split("\n").map((line) => shownWords(line))));
   };
   return {
     there: () => lines(FOR_EACH, BY_NAME, HEADS),
@@ -69,21 +70,26 @@ const asksIn = ({ git }: Runner, cwd: FilePath): Asks => {
   };
 };
 
-type LineOf = (line: BranchName, asked: readonly BranchAsked[]) => Promise<Line | null>;
+type LineOf = (line: BranchName, asked: readonly BranchAsked[]) => Promise<Answer<Line | null>>;
 /** A line, asked of the plans of those `asked`; null where it isn't among the branches `there`, or nothing's asked of it. */
 const lineIn = (asks: Asks, there: Lines): LineOf => {
   const lineOf: LineOf = async (line, asked) => {
     const plans = new Set(asked.map(({ plan }) => plan));
-    if (plans.size === 0 || !has(there, line)) return null;
+    if (plans.size === 0 || !has(there, line)) return answered(null);
     const [branches, held] = await Promise.all([asks.on(line), asks.plansOn(line, [...plans])]);
-    return { branches, plans: held };
+    return onward(branches, (its) =>
+      readAs(held, (paths): Line => ({ branches: its, plans: paths })),
+    );
   };
   return lineOf;
 };
 
 type LinesBy = ReadonlyMap<BranchName, Line | null>;
 /** Each branch those `asked` started on, once. */
-const linesStartedOn = async (lineOf: LineOf, asked: readonly BranchAsked[]): Promise<LinesBy> => {
+const linesStartedOn = async (
+  lineOf: LineOf,
+  asked: readonly BranchAsked[],
+): Promise<Answer<LinesBy>> => {
   const ontos = [...new Set(asked.map(({ onto }) => onto))];
   const lines = await Promise.all(
     ontos.map((line) => {
@@ -91,23 +97,31 @@ const linesStartedOn = async (lineOf: LineOf, asked: readonly BranchAsked[]): Pr
       return lineOf(line, its);
     }),
   );
-  return new Map(ontos.map((onto, n) => [onto, lines[n] ?? null]));
+  return readAs(
+    allOf(lines),
+    (each): LinesBy => new Map(ontos.map((onto, n) => [onto, each[n] ?? null])),
+  );
 };
 
 export const branchesAt =
   (runner: Runner): BranchesAt =>
   async (cwd, asked) => {
-    if (asked.length === 0) return [];
+    if (asked.length === 0) return answered([]);
     const asks = asksIn(runner, cwd);
     const there = await asks.there();
-    const found = asked.filter(({ branch }) => has(there, branch));
-    const lineOf = lineIn(asks, there);
+    if (there.is === "failed") return there;
+    const found = asked.filter(({ branch }) => has(there.answer, branch));
+    const lineOf = lineIn(asks, there.answer);
     const main = await lineOf(MAIN, found);
+    if (main.is === "failed") return main;
     // `main` answers for all that's on it, and for all that started there.
-    const left = found.filter((each) => each.onto !== MAIN && !onLine(main, each));
+    const left = found.filter((each) => each.onto !== MAIN && !onLine(main.answer, each));
     const startedOn = await linesStartedOn(lineOf, left);
-    return asked.map((each) => {
-      if (!has(there, each.branch)) return "gone";
-      return whereIs(each, main, startedOn.get(each.onto) ?? null);
-    });
+    return readAs(startedOn, (lines) =>
+      asked.map((each) =>
+        has(there.answer, each.branch)
+          ? whereIs(each, main.answer, lines.get(each.onto) ?? null)
+          : "gone",
+      ),
+    );
   };

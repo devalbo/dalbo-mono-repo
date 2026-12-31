@@ -26,6 +26,7 @@ import {
   type Table,
   type Under,
 } from "#tests/helpers/real/words.ts";
+import { valueOf } from "dalbo-version-control/shared-test";
 
 /** Lines of commits: a branch's own, where two parted, what one has been at, and what was said (slice-066). */
 
@@ -62,8 +63,8 @@ const saying = kept<ReadonlyMap<StepWord, StepWord>>("what each commit says");
 const steps = kept<Readonly<Record<"since" | "all", readonly Step[]>>>("the branch's own line");
 When("I ask for its own line since A, and then from its first commit", async (told: Told) => {
   const [{ history }, { folder }] = [asksOf(told), repoOf(told)];
-  const since = await history.steps(folder, commitOf(told, "A"));
-  const all = await history.steps(folder, null);
+  const since = await valueOf(history.steps(folder, commitOf(told, "A")));
+  const all = await valueOf(history.steps(folder, null));
   steps.set(told, { since, all });
 });
 const namesOr = (names: readonly StepWord[]): StepWord =>
@@ -142,9 +143,9 @@ When(
     const rows = await Promise.all(
       names.map(async (folder) => {
         const cwd = repoCalled(told, folder).folder;
-        const byName = await history.partedFrom(cwd, branchOf("main"));
+        const byName = await valueOf(history.partedFrom(cwd, branchOf("main")));
         const [fromB, fromX] = await Promise.all(
-          ["B", "X"].map((name) => history.leftAt(cwd, commitOf(told, name))),
+          ["B", "X"].map((name) => valueOf(history.leftAt(cwd, commitOf(told, name)))),
         );
         const [b, x] = [fromB, fromX].map((at) => leftSaid(told, at ?? null));
         return {
@@ -166,7 +167,7 @@ When(/^I ask whether "main" has been at each of the five$/u, async (told: Told) 
   const [{ history }, { folder }] = [asksOf(told), repoOf(told)];
   const all = told.scene.commits.all();
   const are = await Promise.all(
-    all.map(([, commit]) => history.beenAt(folder, branchOf("main"), commit)),
+    all.map(([, commit]) => valueOf(history.beenAt(folder, branchOf("main"), commit))),
   );
   been.set(
     told,
@@ -199,7 +200,7 @@ Given(
 const said = kept<readonly Said[]>("what was said");
 When("I ask what M has that A hasn't", async (told: Told) => {
   const [{ history }, { folder }] = [asksOf(told), repoOf(told)];
-  await said.from(told, history.said(folder, commitOf(told, "A"), commitOf(told, "M")));
+  await said.from(told, valueOf(history.said(folder, commitOf(told, "A"), commitOf(told, "M"))));
 });
 Then("I'm given M, B and S, in that order, and not A", (told: Told) => {
   expect(said.get(told).map(({ commit }) => nameOf(told, commit))).toStrictEqual(["M", "B", "S"]);

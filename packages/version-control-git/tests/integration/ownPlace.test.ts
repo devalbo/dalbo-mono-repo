@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { valueOf } from "dalbo-version-control/shared-test";
 import { gitAsks } from "#tests/helpers/real/asks.ts";
 import { asItIs } from "#tests/helpers/real/made/was.ts";
 import { newPlace } from "#tests/helpers/real/place.ts";
@@ -62,7 +63,10 @@ describe("the suite, started as a hook is", () => {
 
     // Act
     const { folder } = gitAsks(ours.place.startsWith({}));
-    const [at, top] = await Promise.all([folder.at(ours.folder), folder.top(ours.folder)]);
+    const [at, top] = await Promise.all([
+      valueOf(folder.at(ours.folder)),
+      valueOf(folder.top(ours.folder)),
+    ]);
 
     // Assert
     expect([at, top]).toStrictEqual([commit, ours.folder]);

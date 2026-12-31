@@ -7,6 +7,7 @@ import type { MovingAround, MovingRefused, MovingReport } from "#src/moving.cont
 import type { RenameAsked } from "#src/rename/places.ts";
 import { renamedIn } from "#src/rename/renaming.ts";
 import { pathOf } from "#src/workspace/project.ts";
+import { cantAsk } from "./cantAsk.ts";
 import { saved } from "./saved.ts";
 
 /** A run of `rename` (slice-064b). */
@@ -33,7 +34,14 @@ export const renameRun = async (
     texts: new Map(),
     says: (line) => wordOf(asked.name).test(line),
   });
-  const report: MovingReport = { asked, saving, changed, schemaKeys, mentions };
+  if (mentions.is === "failed") return cantAsk(mentions);
+  const report: MovingReport = {
+    asked,
+    saving,
+    changed,
+    schemaKeys,
+    mentions: mentions.answer,
+  };
   if (saving === "only-says") return report;
   const paths = changed.map((each) => each.file);
   const unsaved = await saved(project, paths, around);

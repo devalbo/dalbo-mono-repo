@@ -111,6 +111,8 @@ export const refusalSaid = (refusal: CodemodRefused): readonly ShownWords[] => {
         "codemod: nothing's changed, since these have changes not committed, or git doesn't know them",
         refusal.files.map((file) => shownWords(`  ${file}`)),
       );
+    case "cant-ask":
+      return [shownWords(`codemod: ${refusal.said}`)];
     case "unreadable":
       return under(
         "codemod: nothing's changed, since these can't be read as TypeScript",

@@ -8,6 +8,7 @@ import { asItIs } from "#tests/helpers/real/made/was.ts";
 import { spoilsList } from "#tests/helpers/real/made/wrong.ts";
 import { asksOf, begins, repoCalled, repoOf, type Told } from "#tests/helpers/real/scene.ts";
 import type { StepWord } from "#tests/helpers/real/words.ts";
+import { valueOf } from "dalbo-version-control/shared-test";
 
 /** Every question of what's in conflict, asked while the repo is held, of one that's to be left as it was, and of one that can't answer (slice-066). */
 
@@ -33,7 +34,7 @@ When(
   },
 );
 Then(/^"both\.txt" is in conflict still$/u, async (told: Told) => {
-  const found = await asksOf(told).conflicts.inConflict(repoOf(told).folder);
+  const found = await valueOf(asksOf(told).conflicts.inConflict(repoOf(told).folder));
   expect(found?.map(({ file }) => file)).toStrictEqual([BOTH]);
   await expect(repoOf(told).git("diff", "--name-only", "--diff-filter=U")).resolves.toBe(BOTH);
 });

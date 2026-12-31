@@ -29,11 +29,15 @@ const quick = async ({ rest, toldIn }: Handed, run: StepRun) => {
   const asked = askedOf(positionals);
   const base = branchSchema.parse(values.base);
   const changed = await changedSince(base);
-  if (changed === null) {
+  if (changed.is === "failed") {
+    say(shownWords(`quick: ${changed.said}`));
+    return NOT_STARTED;
+  }
+  if (changed.answer === null) {
     say(shownWords(`quick: ${base} is no branch here: --base takes a branch's name, as main`));
     return NOT_STARTED;
   }
-  const { from, files } = changed;
+  const { from, files } = changed.answer;
   if (files.length > 0 || asked.length > 0)
     return runAll({ base, asked, files, runs: run.runs, started }, telling);
   telling.unchanged(from);

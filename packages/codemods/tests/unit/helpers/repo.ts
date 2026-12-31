@@ -7,6 +7,7 @@ import {
   type RepoPath,
   repoPathSchema,
 } from "dalbo-limits";
+import { answers } from "dalbo-version-control/shared-test";
 import { tempFolder } from "dalbo-vitest-preset";
 import type { MovingAround } from "#src/moving.contract.ts";
 import type { Text } from "#src/sweeps/code.ts";
@@ -42,10 +43,10 @@ export const madeRepo = (files: readonly Written[], dirty: readonly RepoPath[]):
     formatted,
     notCommitted: (paths) => {
       asked.push(paths);
-      return Promise.resolve(paths.filter((path) => dirty.includes(path)));
+      return answers(paths.filter((path) => dirty.includes(path)));
     },
-    files: () => Promise.resolve(all.map(([path]) => repoPathSchema.parse(path))),
-    keeps: (path) => Promise.resolve(all.some(([each]) => each === path)),
+    files: () => answers(all.map(([path]) => repoPathSchema.parse(path))),
+    keeps: (path) => answers(all.some(([each]) => each === path)),
     alone: (run) => run(),
     format: (paths) => {
       formatted.push(paths);

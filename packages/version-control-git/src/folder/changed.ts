@@ -1,6 +1,7 @@
 import { filePathSchema } from "dalbo-facts";
 import type { ChangedAsked, WorkingFolder } from "dalbo-version-control";
-import { printedBy, type Runner } from "#src/runner.ts";
+import { readAs } from "#src/answering.ts";
+import type { Runner } from "#src/runner.ts";
 
 /**
  * Which files aren't as committed, asked in one way (slice-066, Design 9): with no lock taken, every new file named and a moved one
@@ -27,12 +28,14 @@ const pathsOf = ({ within, but }: ChangedAsked) => [
 const MARKS = "XY ".length;
 
 export const changedIn =
-  ({ run }: Runner): WorkingFolder["changed"] =>
+  ({ printed }: Runner): WorkingFolder["changed"] =>
   async (cwd, asked) => {
     const ignored = asked.ignoredToo ? ["--ignored"] : [];
-    const { args, result } = await run(cwd, null, [...STATUS, ...ignored, "--", ...pathsOf(asked)]);
-    return printedBy(args, result)
-      .split("\0")
-      .filter((line) => line !== "")
-      .map((line) => filePathSchema.parse(line.slice(MARKS)));
+    const listed = await printed(cwd, null, [...STATUS, ...ignored, "--", ...pathsOf(asked)]);
+    return readAs(listed, (said) =>
+      said
+        .split("\0")
+        .filter((line) => line !== "")
+        .map((line) => filePathSchema.parse(line.slice(MARKS))),
+    );
   };

@@ -10,6 +10,7 @@ import type { DoSteps, SliceStartAsked, StartSteps } from "dalbo-version-control
 import { describe, expect, it } from "vitest";
 import { gitBranches } from "dalbo-version-control-git";
 import { ended, printed, scripted } from "#tests/helpers/scriptedGit.ts";
+import { failureOf, valueOf } from "dalbo-version-control/shared-test";
 
 /** A slice's branch in git: what it began with, and its start's steps given to whoever takes them. */
 
@@ -49,7 +50,7 @@ describe("what a slice's branch began with", () => {
     ["empty", { ...BOTH, [OWN]: printed("") }],
   ])("is %s", async (kind, script) => {
     // Act
-    const began = await beganBy(script);
+    const began = await valueOf(beganBy(script));
 
     // Assert
     expect(began).toStrictEqual({ kind });
@@ -61,7 +62,7 @@ describe("what a slice's branch began with", () => {
     const two = `:000000 100644 ${ZERO} ${OLDEST} A\0with space.md\0`;
 
     // Act
-    const began = await beganBy({ ...BEGUN, [DIFF]: printed(one + two) });
+    const began = await valueOf(beganBy({ ...BEGUN, [DIFF]: printed(one + two) }));
 
     // Assert
     expect(began).toStrictEqual({
@@ -89,12 +90,12 @@ describe("a branch whose beginning can't be read", () => {
       "output that isn't only files added",
     ],
     ["git failing", { [SLICE_HEAD]: ended(128, "fatal: bad object") }, "fatal: bad object"],
-  ])("is a throw: %s", async (_what, script, words) => {
+  ])("fails: %s", async (_what, script, words) => {
     // Act
     const asking = beganBy(script);
 
     // Assert
-    await expect(asking).rejects.toThrow(words);
+    await expect(failureOf(asking)).resolves.toContain(words);
   });
 });
 

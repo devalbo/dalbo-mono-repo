@@ -14,6 +14,7 @@ import {
   writes,
 } from "#tests/helpers/real/repo.ts";
 import { branchOf } from "#tests/helpers/real/words.ts";
+import { failureOf, valueOf } from "dalbo-version-control/shared-test";
 
 /** Two real repos that no scenario of version control's has, since each is of git's own (cl-rp1/979; slice-066). */
 
@@ -31,12 +32,14 @@ describe("a branch that begins at a root, on a line of its own", () => {
     const { looks, branches } = gitAsks(repo.place.startsWith({}));
 
     // Act
-    const has = await looks.branchHas(repo.folder, SLICE, MAIN);
+    const has = await valueOf(looks.branchHas(repo.folder, SLICE, MAIN));
     const began = branches.sliceStart(repo.folder, SLICE, MAIN);
 
     // Assert
     expect(has).toStrictEqual({ is: "more" });
-    await expect(began).rejects.toThrow(`rev-parse --verify ${root}^ failed (exit 128): fatal: `);
+    await expect(failureOf(began)).resolves.toContain(
+      `rev-parse --verify ${root}^ failed (exit 128): fatal: `,
+    );
   });
 });
 
@@ -64,7 +67,7 @@ describe("a repo inside this one, moved to another commit", () => {
     const paths = pathsOf("lib");
 
     // Act
-    const changed = await checkpoints.changed(repo.folder, paths);
+    const changed = await valueOf(checkpoints.changed(repo.folder, paths));
     const made = await checkpointed(checkpoints, repo.folder, {
       paths,
       leavesOut: null,

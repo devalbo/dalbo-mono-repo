@@ -1,7 +1,6 @@
-import { shownWords } from "dalbo-brands";
 import { type Commit, commitSchema, fileTextSchema as heldTextSchema } from "dalbo-facts";
 import { type CheckReport, fileTextSchema, type Ports, repoPathSchema } from "dalbo-limits";
-import { VersionControlFailedError } from "dalbo-version-control";
+import { answers, failsBy } from "dalbo-version-control/shared-test";
 import { LISTS } from "#src/counts/approvedLists.ts";
 import { listsHeldRun } from "#src/counts/held/command.ts";
 import type { AsksLists } from "#src/counts/held/history.ts";
@@ -22,8 +21,7 @@ export const LEFT = commit("c");
 export const ORIGIN = commit("d");
 /** What version control says of itself where it can't answer. */
 export const BROKE = "the history couldn't be read";
-export const fails = (): Promise<never> =>
-  Promise.reject(new VersionControlFailedError(shownWords(BROKE)));
+export const fails = (): ReturnType<typeof failsBy> => failsBy(BROKE);
 export const APPROVERS = "dalbo/approvers.json";
 
 /** An approval in its parts, by its time. */
@@ -79,26 +77,26 @@ const textOf = (held: Json | null | undefined): Words | null => {
 export const leftWhereMainIs =
   (main: Commit): AsksLists["leftAt"] =>
   (_root, from) =>
-    from === main ? Promise.resolve(LEFT) : fails();
+    from === main ? answers(LEFT) : fails();
 
 /** A branch that left `main` with nothing being merged, but where the scene says otherwise. Asked of another commit than the ones it has, it fails. */
-export const asksOver = ({ was, had, answers }: Scene): AsksLists => {
+export const asksOver = ({ was, had, answers: given }: Scene): AsksLists => {
   const then: Files = { ...EMPTY, ...was };
   return {
-    isWhole: () => Promise.resolve(true),
-    at: () => Promise.resolve(HEAD),
-    headOf: () => Promise.resolve(MAIN),
+    isWhole: () => answers(true),
+    at: () => answers(HEAD),
+    headOf: () => answers(MAIN),
     sharedHeadOf: fails,
     leftAt: leftWhereMainIs(MAIN),
     textsAt: (_root, asked, paths) =>
       asked === LEFT
-        ? Promise.resolve(paths.map((path) => heldTextSchema.nullable().parse(textOf(then[path]))))
+        ? answers(paths.map((path) => heldTextSchema.nullable().parse(textOf(then[path]))))
         : fails(),
     everHeld: (_root, { upTo, path, words }) =>
       upTo === LEFT
-        ? Promise.resolve(had?.some(([list, at]) => list === path && at === words) === true)
+        ? answers(had?.some(([list, at]) => list === path && at === words) === true)
         : fails(),
-    ...answers,
+    ...given,
   };
 };
 

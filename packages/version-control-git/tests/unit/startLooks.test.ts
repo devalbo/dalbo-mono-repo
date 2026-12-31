@@ -2,6 +2,7 @@ import { branchNameSchema, filePathSchema } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
 import { startLooks } from "dalbo-version-control-git";
 import { ended, printed, scripted } from "#tests/helpers/scriptedGit.ts";
+import { failureOf, valueOf } from "dalbo-version-control/shared-test";
 
 /** What `slice start --in` asks git first (slice-044, Design 6): what's there of a start, and where git fails, never an answer. */
 
@@ -18,6 +19,9 @@ const DIFF =
 const OTHERS = `${DIFF} --name-only --diff-filter=a ${String(ONE)} ${String(TWO)}`;
 const ADDED = `${DIFF} --diff-filter=A ${String(ONE)} ${String(TWO)}`;
 
+/** A commit alone, as git prints one. */
+const alone = (commit: typeof ONE) => printed(`${String(commit)}\n`);
+
 /** What's found of the start's branch, by a git that answers so. */
 const branchBy = (script: Parameters<typeof scripted>[0]) =>
   startLooks(scripted(script).runner).branchHas(TOP, BRANCH, MAIN);
@@ -25,27 +29,27 @@ const branchBy = (script: Parameters<typeof scripted>[0]) =>
 describe("whether a start's branch is there", () => {
   it("is no, where git says so", async () => {
     // Act
-    const has = await branchBy({ [THERE]: ended(1, "") });
+    const has = await valueOf(branchBy({ [THERE]: ended(1, "") }));
 
     // Assert
     expect(has).toStrictEqual({ is: "not-there" });
   });
 
-  it("is a throw, in git's words, where git failed: never taken for no", async () => {
+  it("fails, in git's words, where git failed: never taken for no", async () => {
     // Act
     const asked = branchBy({ [THERE]: ended(128, "fatal: not a git repository") });
 
     // Assert
-    await expect(asked).rejects.toThrow("not a git repository");
+    await expect(failureOf(asked)).resolves.toContain("not a git repository");
   });
 });
 
 describe("what a start's branch has of its own", () => {
-  const line = printed(`${String(ONE)}\n`);
-
   it("is nothing, at a commit on the line", async () => {
     // Act
-    const has = await branchBy({ [THERE]: printed(`${String(TWO)}\n`), [LINE]: line, [OWN]: line });
+    const has = await valueOf(
+      branchBy({ [THERE]: alone(TWO), [LINE]: alone(ONE), [OWN]: alone(ONE) }),
+    );
 
     // Assert
     expect(has).toStrictEqual({ is: "nothing", from: ONE });
@@ -53,13 +57,15 @@ describe("what a start's branch has of its own", () => {
 
   it("is one commit that only adds files, each with its hash", async () => {
     // Act
-    const has = await branchBy({
-      [THERE]: printed(`${String(TWO)}\n`),
-      [LINE]: line,
-      [OWN]: printed(`${String(TWO)}\n${String(ONE)}\n`),
-      [OTHERS]: printed(""),
-      [ADDED]: printed(`:000000 100644 ${"0".repeat(40)} ${BLOB} A\0plan.md\0`),
-    });
+    const has = await valueOf(
+      branchBy({
+        [THERE]: alone(TWO),
+        [LINE]: alone(ONE),
+        [OWN]: printed(`${String(TWO)}\n${String(ONE)}\n`),
+        [OTHERS]: printed(""),
+        [ADDED]: printed(`:000000 100644 ${"0".repeat(40)} ${BLOB} A\0plan.md\0`),
+      }),
+    );
 
     // Assert
     expect(has).toStrictEqual({
@@ -75,12 +81,14 @@ describe("what a start's branch has of its own", () => {
     ["none of the line's", `${String(TWO)}\n`],
   ])("is more, with %s", async (_what, own) => {
     // Act
-    const has = await branchBy({
-      [THERE]: printed(`${String(TWO)}\n`),
-      [LINE]: line,
-      [OWN]: printed(own),
-      [OTHERS]: printed("changed.md\0"),
-    });
+    const has = await valueOf(
+      branchBy({
+        [THERE]: alone(TWO),
+        [LINE]: alone(ONE),
+        [OWN]: printed(own),
+        [OTHERS]: printed("changed.md\0"),
+      }),
+    );
 
     // Assert
     expect(has).toStrictEqual({ is: "more" });
@@ -98,7 +106,7 @@ describe("git's folders", () => {
     const { runner } = scripted({ [LIST]: printed(first + second) });
 
     // Act
-    const trees = await startLooks(runner).worktrees(TOP);
+    const trees = await valueOf(startLooks(runner).worktrees(TOP));
 
     // Assert
     expect(trees).toStrictEqual([
@@ -112,7 +120,7 @@ describe("git's folders", () => {
     const { runner } = scripted({ [LIST]: printed("worktree /repo.git\0bare\0\0") });
 
     // Act
-    const trees = await startLooks(runner).worktrees(TOP);
+    const trees = await valueOf(startLooks(runner).worktrees(TOP));
 
     // Assert
     expect(trees).toStrictEqual([{ ...none, folder: "/repo.git", main: true }]);

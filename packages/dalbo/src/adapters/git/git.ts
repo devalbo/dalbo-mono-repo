@@ -9,30 +9,63 @@ import {
   runnerOver,
   startLooks,
 } from "dalbo-version-control-git";
-import type { DoSteps, ReadsVersions } from "dalbo-version-control";
+import {
+  type DoSteps,
+  type History,
+  readAtOf,
+  type ReadsVersions,
+  type WorkingFolder,
+} from "dalbo-version-control";
 import type { Context, ContextVersions, Processes } from "#src/adapters/ports.ts";
 import { startsPrograms } from "./startsPrograms.ts";
+import {
+  branchesValues,
+  checkpointsValues,
+  folderValues,
+  historyValues,
+  mergesValues,
+  startLooksValues,
+  valueOf,
+} from "./values.ts";
 
 /**
  * Version control put together with git, on whatever runs processes: the one place in dalbo that knows which system it is (slice-066,
  * Design 8). What git is asked is `dalbo-version-control-git`'s.
  */
 
-/** All that's asked of it but a slice's branch, which somebody has to take the steps of. */
+/** What each checker's `--json` says it read, asked by whoever prints one. */
+type ReadsAt = ReturnType<typeof readAtOf>;
+/** Its answers as they are, for a program that says itself what it does without one (slice-057o): the checks', and dalbo's own scan. */
+export const gitAnswers = (
+  processes: Pick<Processes, "run">,
+): Omit<ReadsVersions, "folder"> & {
+  readonly workingFolder: WorkingFolder;
+  readonly history: History;
+  readonly readAt: ReadsAt;
+} => {
+  const runner = runnerOver(startsPrograms(processes));
+  const workingFolder = gitWorkingFolder(runner);
+  return {
+    workingFolder,
+    history: gitHistory(runner),
+    changedSince: gitChangedSince(runner),
+    readAt: readAtOf(workingFolder),
+  };
+};
+
+/** All that dalbo's commands ask of it but a slice's branch, which somebody has to take the steps of: a failure ends the command. */
 export const gitAsked = (
   processes: Pick<Processes, "run">,
 ): Omit<ContextVersions, "branches"> &
-  Pick<Context, "checkpoints" | "merges"> &
-  Pick<ReadsVersions, "changedSince"> => {
+  Pick<Context, "checkpoints" | "merges"> => {
   const runner = runnerOver(startsPrograms(processes));
   return {
-    workingFolder: gitWorkingFolder(runner),
-    history: gitHistory(runner),
-    changedSince: gitChangedSince(runner),
-    depths: { hashOf: hashOf(runner) },
-    startLooks: startLooks(runner),
-    checkpoints: gitCheckpoints(runner),
-    merges: gitTriedMerges(runner),
+    workingFolder: folderValues(gitWorkingFolder(runner)),
+    history: historyValues(gitHistory(runner)),
+    depths: { hashOf: (cwd, text) => valueOf(hashOf(runner)(cwd, text)) },
+    startLooks: startLooksValues(startLooks(runner)),
+    checkpoints: checkpointsValues(gitCheckpoints(runner)),
+    merges: mergesValues(gitTriedMerges(runner)),
   };
 };
 
@@ -44,4 +77,5 @@ export const gitAsked = (
 export const gitBranchesBy = (
   processes: Pick<Processes, "run">,
   byHand: DoSteps,
-): ContextVersions["branches"] => gitBranches(runnerOver(startsPrograms(processes)), byHand);
+): ContextVersions["branches"] =>
+  branchesValues(gitBranches(runnerOver(startsPrograms(processes)), byHand));

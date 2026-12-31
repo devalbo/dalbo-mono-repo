@@ -1,6 +1,7 @@
 import { filePathSchema, fileTextSchema } from "dalbo-facts";
 import { fileTextSchema as checkedTextSchema, repoPathSchema } from "dalbo-limits";
 import type { Conflicts, InConflict } from "dalbo-version-control";
+import { answers, failsBy } from "dalbo-version-control/shared-test";
 import { describe, expect, it, vi } from "vitest";
 import { askedOf } from "#src/imports/asked.ts";
 import type { Words } from "#tests/helpers/written.ts";
@@ -23,12 +24,14 @@ const MOVED: InConflict = {
 const goneAt = (file: Words): InConflict => ({ file: filePathSchema.parse(file), versions: null });
 
 const conflictsOver = (inConflict: readonly InConflict[] | null) => ({
-  inConflict: vi.fn<Conflicts["inConflict"]>(() => Promise.resolve(inConflict)),
+  inConflict: vi.fn<Conflicts["inConflict"]>(() => answers(inConflict)),
   mergedByLine: vi.fn<Conflicts["mergedByLine"]>((_root, { theirs }) =>
-    Promise.resolve({ is: "settled", text: theirs }),
+    answers({ is: "settled", text: theirs }),
   ),
-  settled: vi.fn<Conflicts["settled"]>(() => Promise.resolve()),
+  settled: vi.fn<Conflicts["settled"]>(() => answers(null)),
 });
+
+const broke = () => failsBy("it broke");
 
 describe("what --settle asks", () => {
   it("is each TypeScript file in conflict, each version by the path it had there, and no other file", async () => {
@@ -39,7 +42,7 @@ describe("what --settle asks", () => {
     const each = await askedOf(stopped, ROOT).conflicts();
 
     // Assert
-    expect(each).toStrictEqual([MOVED, goneAt("a.mts")]);
+    expect(each).toStrictEqual({ is: "answered", answer: [MOVED, goneAt("a.mts")] });
     expect(stopped.inConflict).toHaveBeenCalledExactlyOnceWith(ROOT);
   });
 
@@ -48,7 +51,7 @@ describe("what --settle asks", () => {
     const each = await askedOf(conflictsOver(null), ROOT).conflicts();
 
     // Assert
-    expect(each).toBeNull();
+    expect(each).toStrictEqual({ is: "answered", answer: null });
   });
 
   it("is the three merged in that repo, each as what it is, and a file said to be settled there", async () => {
@@ -64,8 +67,33 @@ describe("what --settle asks", () => {
     await add(repoPathSchema.parse("a.ts"));
 
     // Assert
-    expect(merged).toStrictEqual({ is: "settled", text: "theirs" });
+    expect(merged).toStrictEqual({
+      is: "answered",
+      answer: { is: "settled", text: "theirs" },
+    });
     expect(stopped.mergedByLine).toHaveBeenCalledExactlyOnceWith(ROOT, { ours, base, theirs });
     expect(stopped.settled).toHaveBeenCalledExactlyOnceWith(ROOT, "a.ts");
+  });
+});
+
+describe("what --settle asks and can't be told", () => {
+  it("is given back as it failed, whichever it was, and never as none in conflict", async () => {
+    // Arrange
+    const asked = askedOf({ inConflict: broke, mergedByLine: broke, settled: broke }, ROOT);
+    const text = checkedTextSchema.parse("a");
+
+    // Act
+    const each = await Promise.all([
+      asked.conflicts(),
+      asked.mergeFile(text, text, text),
+      asked.add(repoPathSchema.parse("a.ts")),
+    ]);
+
+    // Assert
+    expect(each.map((one) => (one.is === "failed" ? one.said : one.is))).toStrictEqual([
+      "it broke",
+      "it broke",
+      "it broke",
+    ]);
   });
 });

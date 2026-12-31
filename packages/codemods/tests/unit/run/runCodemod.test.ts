@@ -1,4 +1,5 @@
 import { repoPathSchema } from "dalbo-limits";
+import { failsBy } from "dalbo-version-control/shared-test";
 import { describe, expect, it } from "vitest";
 import { codemodAskedSchema } from "#src/codemod.contract.ts";
 import { runCodemod } from "#src/run/runCodemod.ts";
@@ -115,6 +116,18 @@ describe("a run that's refused saves nothing", () => {
 
     // Assert
     expect(refused).toStrictEqual({ refused: "not-committed", files: [B] });
+    expect([repo.textOf(A), repo.textOf(B)]).toStrictEqual([LOOSE, LOOSE]);
+  });
+
+  it("where git can't say what's committed, in git's words", async () => {
+    // Arrange
+    const repo = { ...madeRepo(BOTH, []), notCommitted: () => failsBy("it broke") };
+
+    // Act
+    const refused = await runCodemod(askedUnder("packages"), "writes", repo);
+
+    // Assert
+    expect(refused).toStrictEqual({ refused: "cant-ask", said: "it broke" });
     expect([repo.textOf(A), repo.textOf(B)]).toStrictEqual([LOOSE, LOOSE]);
   });
 

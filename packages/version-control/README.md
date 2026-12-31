@@ -12,8 +12,8 @@ names that one.
   (`src/startLooks.contract.ts`).
 - **A checkpoint of the records** (`src/checkpoints.contract.ts`), and **whether two commits merge**
   (`src/triedMerges.contract.ts`).
-- **What it throws** (`src/failedError.ts`, `src/unknownError.ts`): `VersionControlFailedError`, in the system's own words, never an empty answer; and
-  `CommitUnknownError`, for a commit that isn't here.
+- **What it says where it can't answer** (`src/answers.contract.ts`): `Failed`, in the system's own words, never an empty answer and never thrown; and
+  `CommitUnknown`, for a commit that isn't here. The types make whoever asks say what it does then.
 - **Paths in byte order** (`src/byteOrder.ts`), the order every answer that's a list of files is in.
 
 **What any system behind it owes** is `VERSION_GUARANTEES` (`shared-test/versionGuarantees.ts`), 27 promises, each with where it

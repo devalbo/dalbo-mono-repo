@@ -7,12 +7,8 @@ import {
   filePathSchema,
   fileTextSchema,
 } from "dalbo-facts";
-import {
-  type Depths,
-  type History,
-  VersionControlFailedError,
-  type WorkingFolder,
-} from "dalbo-version-control";
+import type { AnswerAt, Depths, History, WorkingFolder } from "dalbo-version-control";
+import { whyNot } from "#src/repo/whyNot.ts";
 import { type CantCompare, comparedWithSchema, type EverApproved } from "./listsHeld.contract.ts";
 
 /**
@@ -40,15 +36,10 @@ export const cant = (code: CantCompare, why: ShownWords): Cant => ({ is: "cant",
 export type Asked<Value> = { readonly is: "said"; readonly value: Value } | Cant;
 export const askedOr = async <Value>(
   code: CantCompare,
-  ask: () => Promise<Value>,
+  asked: Promise<AnswerAt<Value>>,
 ): Promise<Asked<Value>> => {
-  try {
-    const value = await ask();
-    return { is: "said", value };
-  } catch (error) {
-    if (error instanceof VersionControlFailedError) return cant(code, shownWords(error.message));
-    throw error;
-  }
+  const came = await asked;
+  return came.is === "answered" ? { is: "said", value: came.answer } : cant(code, whyNot(came));
 };
 
 /** A commit's, and what it's called in what's said. */
@@ -64,13 +55,13 @@ interface MainAt {
   readonly of: ShownWords;
 }
 const mainFor = async (asks: AsksLists, root: FilePath, head: Commit): Promise<MainAt | Cant> => {
-  const main = await askedOr("NO_MAIN", () => asks.headOf(root, MAIN));
+  const main = await askedOr("NO_MAIN", asks.headOf(root, MAIN));
   if (main.is === "cant") return main;
   if (main.value === null)
     return cant("NO_MAIN", shownWords("there's no branch main here to compare with"));
   const itself: MainAt = { is: "main", commit: main.value, of: shownWords("main") };
   if (main.value !== head) return itself;
-  const shared = await askedOr("NO_MAIN", () => asks.sharedHeadOf(root, MAIN));
+  const shared = await askedOr("NO_MAIN", asks.sharedHeadOf(root, MAIN));
   if (shared.is === "cant") return shared;
   return shared.value === null
     ? itself
@@ -79,7 +70,7 @@ const mainFor = async (asks: AsksLists, root: FilePath, head: Commit): Promise<M
 
 /** Where what's checked out left `main`, with what's being merged taken as merged. */
 const leftFrom = async (asks: AsksLists, root: FilePath, { commit, of }: MainAt): Promise<Base> => {
-  const left = await askedOr("NO_COMMON_COMMIT", () => asks.leftAt(root, commit));
+  const left = await askedOr("NO_COMMON_COMMIT", asks.leftAt(root, commit));
   if (left.is === "cant") return left;
   return left.value === null
     ? cant("NO_COMMON_COMMIT", shownWords(`this branch and ${of} have no commit in common`))
@@ -92,10 +83,10 @@ const CUT_SHORT = cant(
 );
 /** The commit the lists are held to. */
 export const baseOf = async (asks: AsksLists, root: FilePath): Promise<Base> => {
-  const whole = await askedOr(CUT_SHORT.code, () => asks.isWhole(root));
+  const whole = await askedOr(CUT_SHORT.code, asks.isWhole(root));
   if (whole.is === "cant") return whole;
   if (!whole.value) return CUT_SHORT;
-  const head = await askedOr("NO_COMMON_COMMIT", () => asks.at(root));
+  const head = await askedOr("NO_COMMON_COMMIT", asks.at(root));
   if (head.is === "cant") return head;
   const main = await mainFor(asks, root, head.value);
   return main.is === "cant" ? main : leftFrom(asks, root, main);
@@ -105,7 +96,8 @@ export const baseOf = async (asks: AsksLists, root: FilePath): Promise<Base> => 
 export const everApprovedBy =
   (asks: AsksLists, root: FilePath): EverApproved =>
   async (upTo, list, by) => {
-    const held = await askedOr("LIST_UNREADABLE", () =>
+    const held = await askedOr(
+      "LIST_UNREADABLE",
       asks.everHeld(root, {
         upTo: commitSchema.parse(upTo),
         path: filePathSchema.parse(list),

@@ -4,6 +4,7 @@ import { filePathSchema, fileTextSchema } from "dalbo-facts";
 import { gitConflicts } from "dalbo-version-control-git/node";
 import { describe, expect, it } from "vitest";
 import { commandsOf, endedWith, gitThat, printed, scripted } from "#tests/helpers/scriptedGit.ts";
+import { failureOf, valueOf } from "dalbo-version-control/shared-test";
 
 /** Three texts merged by line, and a file said to be settled (src/conflicts/mergedByLine.ts). git's own merging is the suite's to try. */
 
@@ -35,7 +36,7 @@ describe("three texts merged by line", () => {
     [127, "still-in-conflict"],
   ])("are, where git ends %i, %s", async (code, is) => {
     // Act, Assert
-    await expect(merged(code).found).resolves.toStrictEqual({ is, text: "the text\n" });
+    await expect(valueOf(merged(code).found)).resolves.toStrictEqual({ is, text: "the text\n" });
   });
 
   it("are given to git as files, ours first, in the folder asked of, and named as a stopped merge's are", async () => {
@@ -66,9 +67,11 @@ describe("three texts merged by line", () => {
     expect(existsSync(dirname(first))).toBe(false);
   });
 
-  it("are a throw where git couldn't merge them, and never a conflict", async () => {
+  it("fail where git couldn't merge them, and never a conflict", async () => {
     // Act, Assert
-    await expect(merged(255).found).rejects.toThrow("(exit 255): error: Cannot merge binary files");
+    await expect(failureOf(merged(255).found)).resolves.toContain(
+      "(exit 255): error: Cannot merge binary files",
+    );
   });
 });
 
@@ -78,7 +81,7 @@ describe("a file said to be settled", () => {
     const git = scripted({ "add -- :(top,literal)a/[id].ts": printed("") });
 
     // Act
-    await gitConflicts(git.runner).settled(HERE, filePathSchema.parse("a/[id].ts"));
+    await valueOf(gitConflicts(git.runner).settled(HERE, filePathSchema.parse("a/[id].ts")));
 
     // Assert
     expect(commandsOf(git)).toHaveLength(1);

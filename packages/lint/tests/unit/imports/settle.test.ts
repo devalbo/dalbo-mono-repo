@@ -1,4 +1,5 @@
 import { fileTextSchema, repoPathSchema } from "dalbo-limits";
+import { answers, valueOf } from "dalbo-version-control/shared-test";
 import { describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
 import type { MergedFile } from "#src/imports/importsByName.contract.ts";
@@ -29,7 +30,7 @@ describe("a file in conflict, settled", () => {
     const theirs = version([BY_NAME, USED]);
 
     // Act
-    const merged = await settle({ base, ours, theirs }, mergeByLine);
+    const merged = await valueOf(settle({ base, ours, theirs }, mergeByLine));
 
     // Assert
     expect(merged).toStrictEqual({
@@ -49,7 +50,7 @@ describe("a file in conflict, settled", () => {
     ]);
 
     // Act
-    const merged = await settle({ base, ours, theirs }, mergeByLine);
+    const merged = await valueOf(settle({ base, ours, theirs }, mergeByLine));
 
     // Assert
     expect(merged).toStrictEqual({
@@ -72,7 +73,7 @@ describe("a file the branch moved, settled", () => {
     const theirs = version([ROW_TOO, 'import { deal } from "./deal.ts";', USED]);
 
     // Act
-    const merged = await settle({ base, ours, theirs }, mergeByLine);
+    const merged = await valueOf(settle({ base, ours, theirs }, mergeByLine));
 
     // Assert
     expect(merged).toStrictEqual({
@@ -90,7 +91,7 @@ describe("a file with a real conflict", () => {
     const theirs = version([BY_NAME, "export const play = () => seat(3);"]);
 
     // Act
-    const merged = await settle({ base, ours, theirs }, mergeByLine);
+    const merged = await valueOf(settle({ base, ours, theirs }, mergeByLine));
 
     // Assert
     expect(merged.is).toBe("still-in-conflict");
@@ -112,7 +113,7 @@ describe("a file with a real conflict", () => {
     const theirs = version(['import { seat } from "#src/lobby/stool.ts";', USED]);
 
     // Act
-    const merged = await settle({ base, ours, theirs }, mergeByLine);
+    const merged = await valueOf(settle({ base, ours, theirs }, mergeByLine));
 
     // Assert
     expect(merged.is).toBe("still-in-conflict");
@@ -128,13 +129,13 @@ describe("what git's own merge is given", () => {
       is: "settled",
       text: fileTextSchema.parse("as git merged it\n"),
     };
-    const mergeFile = vi.fn<typeof mergeByLine>(() => Promise.resolve(said));
+    const mergeFile = vi.fn<typeof mergeByLine>(() => answers(said));
     const base = version([BY_DOTS, "// base"]);
     const ours = version([BY_DOTS, "// ours"]);
     const theirs = version([BY_DOTS, "// theirs"]);
 
     // Act
-    const merged = await settle({ base, ours, theirs }, mergeFile);
+    const merged = await valueOf(settle({ base, ours, theirs }, mergeFile));
 
     // Assert
     expect(merged).toBe(said);
@@ -151,8 +152,10 @@ describe("a file with a version that can't be read", () => {
     const base = version([BY_DOTS, USED]);
 
     // Act
-    const { text } = await settle({ base, ours: unread, theirs: base }, (ours) =>
-      Promise.resolve({ is: "settled", text: ours }),
+    const { text } = await valueOf(
+      settle({ base, ours: unread, theirs: base }, (ours) =>
+        answers({ is: "settled", text: ours }),
+      ),
     );
 
     // Assert

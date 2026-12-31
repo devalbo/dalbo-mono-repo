@@ -1,3 +1,4 @@
+import { answers } from "dalbo-version-control/shared-test";
 import { describe, expect, it } from "vitest";
 import type { Words } from "#tests/helpers/written.ts";
 import {
@@ -22,8 +23,8 @@ const smells = (most: 1 | 2, more?: Files): Files => ({
     rows: [{ package: "packages/one", part: "src", smell: "let", most, ...more }],
   },
 });
-const ON_MAIN: Answers = { at: () => Promise.resolve(MAIN) };
-const none = () => Promise.resolve(null);
+const ON_MAIN: Answers = { at: () => answers(MAIN) };
+const none = () => answers(null);
 
 describe("the commit the lists are held to", () => {
   it("is where the branch left main, whatever main has lowered since", async () => {
@@ -44,7 +45,7 @@ describe("the commit they're held to on main itself", () => {
       now: smells(2, { approvedBy: approvedAt("2026-12-29T04:05:06.789Z") }),
       answers: {
         ...ON_MAIN,
-        sharedHeadOf: () => Promise.resolve(ORIGIN),
+        sharedHeadOf: () => answers(ORIGIN),
         leftAt: leftWhereMainIs(ORIGIN),
       },
     });
@@ -67,7 +68,7 @@ describe("the commit they're held to on main itself", () => {
 const CANT: readonly (readonly [what: Words, answers: Answers, line: Words])[] = [
   [
     "a clone without its whole history",
-    { isWhole: () => Promise.resolve(false) },
+    { isWhole: () => answers(false) },
     "✗ HISTORY_CUT_SHORT: this clone hasn't its whole history: git fetch --unshallow",
   ],
   ["whether it's whole not told", { isWhole: fails }, `✗ HISTORY_CUT_SHORT: ${BROKE}`],
@@ -84,9 +85,9 @@ const CANT: readonly (readonly [what: Words, answers: Answers, line: Words])[] =
 ];
 
 describe("where the commit can't be said", () => {
-  it.each(CANT)("refuses %s, and never passes", async (_what, answers, line) => {
+  it.each(CANT)("refuses %s, and never passes", async (_what, given, line) => {
     // Act
-    const { exit, lines } = await heldOver({ answers });
+    const { exit, lines } = await heldOver({ answers: given });
 
     // Assert
     expect(exit).toBe(2);

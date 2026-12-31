@@ -10,12 +10,7 @@ import {
   type TidiedSuite,
 } from "dalbo-shared-dalbo-folder";
 import type { FilePath } from "dalbo-facts";
-import {
-  EVERYWHERE,
-  type OnBranch,
-  VersionControlFailedError,
-  type WorkingFolder,
-} from "dalbo-version-control";
+import { type Answer, EVERYWHERE, type OnBranch, type WorkingFolder } from "dalbo-version-control";
 import { z } from "zod";
 import { CACHED } from "#src/daily/checkList.contract.ts";
 
@@ -60,13 +55,9 @@ export interface CheckRunNeeds {
 }
 
 /** What version control said, or null where it couldn't. */
-const saidOr = async <Said>(asked: Promise<Said>): Promise<Said | null> => {
-  try {
-    return await asked;
-  } catch (error) {
-    if (error instanceof VersionControlFailedError) return null;
-    throw error;
-  }
+const saidOr = async <Said>(asked: Promise<Answer<Said>>): Promise<Said | null> => {
+  const came = await asked;
+  return came.is === "failed" ? null : came.answer;
 };
 
 /** The branch's name, as it's kept; null on no branch, or on one whose name can only be shown. */

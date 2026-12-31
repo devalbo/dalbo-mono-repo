@@ -42,7 +42,8 @@ interface TextsThen {
 /** Each of them that was there, all by one question. */
 const textsThen = async (asks: AsksLists, { root, commit }: Then): Promise<TextsThen | Cant> => {
   const paths = PATHS.map((path) => filePathSchema.parse(path));
-  const then = await askedOr("LIST_UNREADABLE", () =>
+  const then = await askedOr(
+    "LIST_UNREADABLE",
     asks.textsAt(root, commitSchema.parse(commit), paths),
   );
   if (then.is === "cant") return then;

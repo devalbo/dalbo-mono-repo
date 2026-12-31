@@ -3,6 +3,7 @@ import { type ChangedAsked, EVERYWHERE } from "dalbo-version-control";
 import { gitWorkingFolder } from "dalbo-version-control-git";
 import { describe, expect, it } from "vitest";
 import { commandsOf, ended, printed, scripted } from "#tests/helpers/scriptedGit.ts";
+import { failureOf, valueOf } from "dalbo-version-control/shared-test";
 
 /** The folder worked in, by git: each question's words, and what's made of each answer. */
 
@@ -17,7 +18,7 @@ describe("the top of the folder worked in", () => {
 
   it("is given", async () => {
     // Act
-    const top = await folderBy({ [ASKED]: printed("/r\n") }).top(HERE);
+    const top = await valueOf(folderBy({ [ASKED]: printed("/r\n") }).top(HERE));
 
     // Assert
     expect(top).toBe("/r");
@@ -28,20 +29,20 @@ describe("the top of the folder worked in", () => {
     "fatal: this operation must be run in a work tree\n",
   ])("is null in no checkout: %s", async (words) => {
     // Act
-    const top = await folderBy({ [ASKED]: ended(128, words) }).top(HERE);
+    const top = await valueOf(folderBy({ [ASKED]: ended(128, words) }).top(HERE));
 
     // Assert
     expect(top).toBeNull();
   });
 
-  it("is a throw for any other failure, never taken for being in none", async () => {
+  it("fails for any other failure, never taken for being in none", async () => {
     // Act
     const asked = folderBy({ [ASKED]: ended(128, "fatal: detected dubious ownership\n") }).top(
       HERE,
     );
 
     // Assert
-    await expect(asked).rejects.toThrow(
+    await expect(failureOf(asked)).resolves.toContain(
       `git ${ASKED} failed (exit 128): fatal: detected dubious ownership`,
     );
   });
@@ -55,20 +56,22 @@ describe("where the folder worked in is", () => {
     const on = folderBy({ [BRANCH]: ended(128, "fatal: not a git repository (or any)") });
 
     // Assert
-    await expect(on.onBranch(HERE)).resolves.toBeNull();
+    await expect(valueOf(on.onBranch(HERE))).resolves.toBeNull();
   });
 
-  it("is a throw where git can't say its branch", async () => {
+  it("fails where git can't say its branch", async () => {
     // Act
     const on = folderBy({ [BRANCH]: ended(128, "fatal: detected dubious ownership") });
 
     // Assert
-    await expect(on.onBranch(HERE)).rejects.toThrow("fatal: detected dubious ownership");
+    await expect(failureOf(on.onBranch(HERE))).resolves.toContain(
+      "fatal: detected dubious ownership",
+    );
   });
 
   it("is at the commit that's checked out", async () => {
     // Act
-    const at = await folderBy({ "rev-parse HEAD": printed(`${HEAD}\n`) }).at(HERE);
+    const at = await valueOf(folderBy({ "rev-parse HEAD": printed(`${HEAD}\n`) }).at(HERE));
 
     // Assert
     expect(at).toBe(HEAD);
@@ -80,7 +83,7 @@ describe("where the folder worked in is", () => {
     ["none", "\n", null],
   ])("is on %s", async (_what, said, on) => {
     // Act
-    const found = await folderBy({ [BRANCH]: printed(said) }).onBranch(HERE);
+    const found = await valueOf(folderBy({ [BRANCH]: printed(said) }).onBranch(HERE));
 
     // Assert
     expect(found).toStrictEqual(on);
@@ -93,7 +96,9 @@ describe("the files in the folder worked in", () => {
     const asked = "ls-files -z --cached --others --exclude-standard";
 
     // Act
-    const files = await folderBy({ [asked]: printed("a.ts\0a.ts\0a.ts\0é\nb.md\0") }).files(HERE);
+    const files = await valueOf(
+      folderBy({ [asked]: printed("a.ts\0a.ts\0a.ts\0é\nb.md\0") }).files(HERE),
+    );
 
     // Assert
     expect(files).toStrictEqual(["a.ts", "é\nb.md"]);
@@ -108,7 +113,7 @@ describe("the files in the folder worked in", () => {
     const asked = `ls-files -z --cached --full-name -- :(top,literal)${PLACE}`;
 
     // Act
-    const keeps = await folderBy({ [asked]: printed(said) }).keeps(HERE, PLACE);
+    const keeps = await valueOf(folderBy({ [asked]: printed(said) }).keeps(HERE, PLACE));
 
     // Assert
     expect(keeps).toBe(is);
@@ -125,7 +130,7 @@ describe("the files that aren't as committed", () => {
     const folder = folderBy({ [`${STATUS} -- :(top)`]: printed(said) });
 
     // Act
-    const files = await folder.changed(HERE, EVERYWHERE);
+    const files = await valueOf(folder.changed(HERE, EVERYWHERE));
 
     // Assert
     expect(files).toStrictEqual(["a.ts", "new name.ts", "old.ts", " spaced"]);
@@ -140,14 +145,16 @@ describe("the files that aren't as committed", () => {
     const git = scripted({ [`${STATUS} ${words}`]: printed("") });
 
     // Act
-    const files = await gitWorkingFolder(git.runner).changed(HERE, { ...EVERYWHERE, ...asked });
+    const files = await valueOf(
+      gitWorkingFolder(git.runner).changed(HERE, { ...EVERYWHERE, ...asked }),
+    );
 
     // Assert
     expect(files).toStrictEqual([]);
     expect(commandsOf(git)).toHaveLength(1);
   });
 
-  it("are a throw where git failed, never none", async () => {
+  it("fail where git failed, never none", async () => {
     // Act
     const asked = folderBy({ [`${STATUS} -- :(top)`]: ended(128, "fatal: broken") }).changed(
       HERE,
@@ -155,7 +162,7 @@ describe("the files that aren't as committed", () => {
     );
 
     // Assert
-    await expect(asked).rejects.toThrow("fatal: broken");
+    await expect(failureOf(asked)).resolves.toContain("fatal: broken");
   });
 });
 
@@ -170,8 +177,8 @@ describe("whether something in the folder isn't settled", () => {
 
   it.each(["MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD"])("is so with %s", async (ref) => {
     // Act
-    const unsettled = await folderBy({ ...NONE, [stoppedBy(ref)]: printed(`${HEAD}\n`) }).unsettled(
-      HERE,
+    const unsettled = await valueOf(
+      folderBy({ ...NONE, [stoppedBy(ref)]: printed(`${HEAD}\n`) }).unsettled(HERE),
     );
 
     // Assert
@@ -180,7 +187,7 @@ describe("whether something in the folder isn't settled", () => {
 
   it("isn't with none of them", async () => {
     // Act
-    const unsettled = await folderBy(NONE).unsettled(HERE);
+    const unsettled = await valueOf(folderBy(NONE).unsettled(HERE));
 
     // Assert
     expect(unsettled).toBe(false);

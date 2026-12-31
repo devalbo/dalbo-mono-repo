@@ -1,24 +1,28 @@
 import { type Commit, type FilePath, filePathSchema } from "dalbo-facts";
-import { CommitUnknownError, type History, inByteOrder } from "dalbo-version-control";
-import { type Printed, printedBy, type Runner } from "#src/runner.ts";
+import { type CommitUnknown, type Failed, type History, inByteOrder } from "dalbo-version-control";
+import { readAs } from "#src/answering.ts";
+import type { Printed, Runner } from "#src/runner.ts";
 import { textsIn } from "./batch.ts";
 import { commitHere } from "./commitAt.ts";
 
 /** Files as they stand at a commit, nothing checked out (slice-012f, answer 8). Paths are the repo's, from its top. */
 
-/** Thrown for a commit that isn't here, before anything is asked of it. */
-const knownIn = async (runner: Runner, cwd: FilePath, commit: Commit): Promise<void> => {
+/** Why nothing can be asked of a commit, looked at before anything is: it isn't here, or git can't say. Null for one that's here. */
+const refusedAt = async (
+  runner: Runner,
+  cwd: FilePath,
+  commit: Commit,
+): Promise<Failed | CommitUnknown | null> => {
   const known = await commitHere(runner, cwd, commit);
-  // fails loudly: the contract's own word for a commit that isn't here
-  if (known === null) throw new CommitUnknownError(commit);
+  if (known.is === "failed") return known;
+  return known.answer === null ? { is: "commit-unknown", commit } : null;
 };
 
 export const textsAt =
   (runner: Runner): History["textsAt"] =>
   async (cwd, commit, paths) => {
-    await knownIn(runner, cwd, commit);
-    const texts = await textsIn(runner)(cwd, commit, paths);
-    return texts;
+    const refused = await refusedAt(runner, cwd, commit);
+    return refused ?? textsIn(runner)(cwd, commit, paths);
   };
 
 /** A file's line of `ls-tree`: its mode, that it's a file's text, its hash, and its name. A folder's says `tree`, and a repo's inside this one `commit`. */
@@ -34,14 +38,18 @@ const LIST = ["ls-tree", "-r", "-z", "--full-tree"];
 export const filesAt =
   (runner: Runner): History["filesAt"] =>
   async (cwd, commit, folder) => {
-    await knownIn(runner, cwd, commit);
-    const { args, result } = await runner.run(cwd, null, [...LIST, commit, "--", folder]);
-    const paths = inByteOrder(filesListed(printedBy(args, result)));
+    const refused = await refusedAt(runner, cwd, commit);
+    if (refused !== null) return refused;
+    const listed = await runner.printed(cwd, null, [...LIST, commit, "--", folder]);
+    if (listed.is === "failed") return listed;
+    const paths = inByteOrder(filesListed(listed.answer));
     const texts = await textsIn(runner)(cwd, commit, paths);
-    return paths.map((path, at) => {
-      const text = texts[at] ?? null;
-      // can't happen: git had just listed it at that commit
-      if (text === null) throw new Error(`git cat-file: no blob for ${path}`);
-      return { path, text };
-    });
+    return readAs(texts, (found) =>
+      paths.map((path, at) => {
+        const text = found[at] ?? null;
+        // can't happen: git had just listed it at that commit
+        if (text === null) throw new Error(`git cat-file: no blob for ${path}`);
+        return { path, text };
+      }),
+    );
   };

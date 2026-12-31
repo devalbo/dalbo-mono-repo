@@ -15,8 +15,7 @@ import { writeReport } from "dalbo-brands/print-report";
 import { readFileSync } from "node:fs";
 import { lstat, readdir, readFile, readlink } from "node:fs/promises";
 import { type FilePath, filePathSchema, fileTextSchema } from "dalbo-facts";
-import { readAtOf } from "dalbo-version-control";
-import { gitAsked } from "#src/adapters/git/git.ts";
+import { gitAnswers } from "#src/adapters/git/git.ts";
 import { nodeProcesses } from "#src/adapters/node/processes.ts";
 import { tellsItsTimes } from "#src/adapters/timings/ownTimes.ts";
 import { timingOn } from "#src/adapters/timings/timings.ts";
@@ -30,7 +29,7 @@ import { rowsAt } from "#src/secrets/scan/row.ts";
 
 tellsItsTimes(process.env);
 
-const { workingFolder } = gitAsked(timingOn(() => performance.now()).processes(nodeProcesses));
+const { workingFolder, readAt } = gitAnswers(timingOn(() => performance.now()).processes(nodeProcesses));
 
 /** The repo's files, from its root, where this is run. */
 const listed = async (): Promise<readonly FilePath[] | null> => {
@@ -154,7 +153,7 @@ if (asked.is === "files") {
     await writeReport(json, report, {
       checker: "secrets-scan",
       measuredBy: [],
-      readAt: readAtOf(workingFolder),
+      readAt,
       root: process.cwd(),
     });
   else answer(report.lines, report.exit);

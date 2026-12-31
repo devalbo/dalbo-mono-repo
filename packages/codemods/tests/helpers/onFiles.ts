@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { folderPathSchema, type RepoPath, repoPathSchema } from "dalbo-limits";
+import { answers } from "dalbo-version-control/shared-test";
 import { tempFolder } from "dalbo-vitest-preset";
 import { z } from "zod";
 import type {
@@ -134,7 +135,7 @@ export const workspaceOf = async (files: Files): Promise<Workspace> => {
         root,
         notCommitted: (changing) => {
           askedOfGit.push(changing);
-          return Promise.resolve(changing.filter((file) => notCommitted?.includes(file) ?? false));
+          return answers(changing.filter((file) => notCommitted?.includes(file) ?? false));
         },
         format: async (saved) => {
           const asSaved = await allAt(root, saved);

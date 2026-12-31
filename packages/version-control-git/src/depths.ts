@@ -1,5 +1,6 @@
 import { blobSchema } from "dalbo-facts";
 import { type Depths, programSaidSchema } from "dalbo-version-control";
+import { onward, readAs } from "./answering.ts";
 import { asCommitted, outputOf, type Runner } from "./runner.ts";
 
 /** What git answers in a way of its own (slice-066). The commit a folder is at by git's own files is `./node`'s, since it reads them. */
@@ -8,8 +9,8 @@ export const hashOf =
   ({ run }: Runner): Depths["hashOf"] =>
   async (cwd, text) => {
     const input = programSaidSchema.parse(text);
-    const { args, result } = await run(cwd, input, ["hash-object", "--stdin"]);
-    return blobSchema.parse(outputOf(args, result));
+    const asked = await run(cwd, input, ["hash-object", "--stdin"]);
+    return readAs(onward(asked, outputOf), (hash) => blobSchema.parse(hash));
   };
 
 /**
@@ -36,6 +37,6 @@ export const everHeld = (runner: Runner): Depths["everHeld"] => {
   const { git } = asCommitted(runner);
   return async (cwd, { upTo, path, words }) => {
     const found = await git(cwd, ...EVER, `-S${words}`, upTo, "--", `:(top,literal)${path}`);
-    return found !== "";
+    return readAs(found, (commits) => commits !== "");
   };
 };

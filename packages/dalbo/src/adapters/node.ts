@@ -9,6 +9,7 @@ import { nodeProcesses } from "#src/adapters/node/processes.ts";
 import { factsOver } from "./facts.ts";
 import { parityOver } from "#src/adapters/opening/parity.ts";
 import { gitAsked, gitBranchesBy } from "#src/adapters/git/git.ts";
+import { valueOf } from "#src/adapters/git/values.ts";
 import { folderFilesAt } from "#src/adapters/node/committedFiles.ts";
 import { colorWanted, paintFor, sayFor, widthWanted } from "./paint.ts";
 import { timedOn } from "#src/adapters/timings/timedOn.ts";
@@ -131,6 +132,10 @@ const versionsBy = ({
   Pick<Context, "checkpoints" | "merges" | "itself"> => {
   const asked = gitAsked(processes);
   const { history } = asked;
+  const inFolders = folderFilesAt(
+    nodeFiles,
+    filePathSchema.parse(`${env.testStoreDir ?? ""}.code`),
+  );
   return {
     ...asked,
     history:
@@ -138,7 +143,7 @@ const versionsBy = ({
         ? history
         : {
             ...history,
-            filesAt: folderFilesAt(nodeFiles, filePathSchema.parse(`${env.testStoreDir}.code`)),
+            filesAt: (...asked) => valueOf(inFolders(...asked)),
           },
     branches: gitBranchesBy(processes, printSteps(print, paint)),
     itself: { running: runningIn(env), landed: landedBy(asked, nodeFiles) },

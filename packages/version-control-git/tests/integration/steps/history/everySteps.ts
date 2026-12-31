@@ -15,6 +15,7 @@ import {
   type Told,
 } from "#tests/helpers/real/scene.ts";
 import type { StepWord } from "#tests/helpers/real/words.ts";
+import { valueOf } from "dalbo-version-control/shared-test";
 
 /** Every question of what's committed, asked while the repo is held, of one that's to be left as it was, and of one that can't answer (slice-066). */
 
@@ -73,7 +74,7 @@ When(/^I ask it each question there is about what's committed: .+$/u, async (tol
 });
 Then("the text whose hash I asked for isn't kept", async (told: Told) => {
   const [{ depths }, repo] = [asksOf(told), repoOf(told)];
-  const hash = await depths.hashOf(repo.folder, NEVER_HAD);
+  const hash = await valueOf(depths.hashOf(repo.folder, NEVER_HAD));
   const { code } = await repo.tries(["cat-file", "-e", hash]);
   expect(code).not.toBe(0);
 });

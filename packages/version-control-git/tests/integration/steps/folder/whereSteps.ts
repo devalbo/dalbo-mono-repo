@@ -15,6 +15,7 @@ import {
 import { headOf, type Repo } from "#tests/helpers/real/repo.ts";
 import { asksOf, isOf, kept, remembers, type Told } from "#tests/helpers/real/scene.ts";
 import { cellOf, meant, pathOf, type StepWord, type Table } from "#tests/helpers/real/words.ts";
+import { valueOf } from "dalbo-version-control/shared-test";
 
 /** Where a folder is: its branch, its top and its commit (slice-066). */
 
@@ -58,10 +59,13 @@ const branchSaid = (on: OnBranch | null): StepWord => {
 const whereIs = async (told: Told, repo: Repo): Promise<Where> => {
   const { folder } = asksOf(told);
   const inside = pathOf(join(repo.folder, INSIDE));
-  const [branch, top] = await Promise.all([folder.onBranch(inside), folder.top(inside)]);
+  const [branch, top] = await Promise.all([
+    valueOf(folder.onBranch(inside)),
+    valueOf(folder.top(inside)),
+  ]);
   const said = branchSaid(branch);
   if (top === null) return { branch: said, top: "none", at: null };
-  const at = await folder.at(inside);
+  const at = await valueOf(folder.at(inside));
   return { branch: said, top: basename(top), at };
 };
 /** The rows of the scenario's own table, held to what was told. */

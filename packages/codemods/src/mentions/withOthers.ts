@@ -1,4 +1,5 @@
 import type { RepoPath } from "dalbo-limits";
+import type { Answer } from "dalbo-version-control";
 import { mentionSchema, type MovingAround, type MovingReport } from "#src/moving.contract.ts";
 import { inText, type LookedFor } from "./inText.ts";
 
@@ -26,9 +27,10 @@ interface Asked extends LookedFor {
 export const withOthers = async (
   inCode: Mentions,
   { around, isCode, ...lookedFor }: Asked,
-): Promise<Mentions> => {
+): Promise<Answer<Mentions>> => {
   const all = await around.files();
-  const others = all.filter((file) => !isCode(file));
+  if (all.is === "failed") return all;
+  const others = all.answer.filter((file) => !isCode(file));
   const inOthers = await inText(around.root, others, lookedFor);
-  return inOrder(once([...inCode, ...inOthers]));
+  return { is: "answered", answer: inOrder(once([...inCode, ...inOthers])) };
 };

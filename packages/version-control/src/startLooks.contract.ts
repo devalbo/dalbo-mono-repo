@@ -1,5 +1,6 @@
 import type { ShownWords } from "dalbo-brands";
 import type { BranchName, Commit, FilePath } from "dalbo-facts";
+import type { Answer } from "./answers.contract.ts";
 import type { AddedFile } from "./branches.contract.ts";
 
 /** A folder this repo is checked out in, which may be gone from the disk. */
@@ -26,6 +27,10 @@ export type BranchHas =
 /** What a start by `--in` asks before it makes anything (slice-044, Design 6). None of it changes anything. */
 export interface StartLooks {
   /** Every folder the repo is checked out in, the main checkout first. */
-  readonly worktrees: (cwd: FilePath) => Promise<readonly Worktree[]>;
-  readonly branchHas: (cwd: FilePath, branch: BranchName, onto: BranchName) => Promise<BranchHas>;
+  readonly worktrees: (cwd: FilePath) => Promise<Answer<readonly Worktree[]>>;
+  readonly branchHas: (
+    cwd: FilePath,
+    branch: BranchName,
+    onto: BranchName,
+  ) => Promise<Answer<BranchHas>>;
 }

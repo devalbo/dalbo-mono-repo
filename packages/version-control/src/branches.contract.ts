@@ -10,6 +10,7 @@ import {
   type SliceId,
 } from "dalbo-facts";
 import { z } from "zod";
+import type { Answer } from "./answers.contract.ts";
 import type { DoSteps, StartInto, StepsDone } from "./startSteps.contract.ts";
 
 /** A slice's branch: made, and what it has (slices 002, 044 and 059). */
@@ -82,12 +83,12 @@ export type BranchAt = Inferred<typeof branchAtSchema>;
  * An answer for each asked, in the order asked. **As few questions as there are branches started on, never one a slice.**
  *
  * **A branch started on that isn't there has nothing on it:** `main` alone answers for that slice, `own-work` where it's not all there, and every other slice asked
- * has its answer. It reads, and changes nothing. A failure of any other kind is thrown, never taken for an answer.
+ * has its answer. It reads, and changes nothing. A failure of any other kind is `Failed`, never taken for an answer.
  */
 export type BranchesAt = (
   cwd: FilePath,
   asked: readonly BranchAsked[],
-) => Promise<readonly BranchAt[]>;
+) => Promise<Answer<readonly BranchAt[]>>;
 
 export interface Branches {
   /** What `branch` began with, against `onto`, the branch it started on. */
@@ -95,7 +96,7 @@ export interface Branches {
     cwd: FilePath,
     branch: BranchName,
     onto: BranchName,
-  ) => Promise<BranchStart>;
+  ) => Promise<Answer<BranchStart>>;
   /** What each started slice's branch has, and where that is (slice-059). */
   readonly branchesAt: BranchesAt;
   /**

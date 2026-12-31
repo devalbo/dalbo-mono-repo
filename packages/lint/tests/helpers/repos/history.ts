@@ -1,5 +1,6 @@
 import { type Commit, commitSchema, filePathSchema, fileTextSchema } from "dalbo-facts";
 import { messageFreeTextSchema } from "dalbo-version-control";
+import { answers } from "dalbo-version-control/shared-test";
 import { codeSmellsDailySchema } from "#src/codeSmells/codeSmells.contract.ts";
 import type { CodeSmellsDaily } from "#src/codeSmells/codeSmells.contract.ts";
 import { type AsksDaily, codeSmellsDaily } from "#src/codeSmells/daily/command.ts";
@@ -57,11 +58,11 @@ export const asksOver = (given: readonly Land[]): AsksDaily => {
     }))
     .toReversed();
   return {
-    at: () => Promise.resolve(commitAt(lands.length - 1)),
+    at: () => answers(commitAt(lands.length - 1)),
     steps: (_root, after) =>
-      Promise.resolve(after === null ? steps : steps.slice(0, lands.length - 1 - Number(after))),
+      answers(after === null ? steps : steps.slice(0, lands.length - 1 - Number(after))),
     textsAt: (_root, commit, paths) =>
-      Promise.resolve(
+      answers(
         paths.map((path) =>
           fileTextSchema.nullable().parse(texts.get(`${commit}:${path}`) ?? null),
         ),

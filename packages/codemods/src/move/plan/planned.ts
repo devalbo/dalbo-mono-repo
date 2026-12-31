@@ -3,6 +3,7 @@ import type { RepoPath } from "dalbo-limits";
 import type { Among, Workspace } from "#src/move/among.ts";
 import type { Move, MovingAround, MovingRefused } from "#src/moving.contract.ts";
 import { askedWrongly } from "#src/run/askedWrongly.ts";
+import { cantAsk } from "#src/run/cantAsk.ts";
 import { isThere, isUnder } from "#src/workspace/project.ts";
 import { movedBy } from "./moved.ts";
 
@@ -16,16 +17,17 @@ const clashesIn = ({ moved, root }: Among): readonly RepoPath[] => {
     .map(([to]) => to);
 };
 
+type InTheWay = Extract<MovingRefused, { readonly refused: "already-there" }>["files"][number];
 const alreadyThere = async (
   among: Among,
   keeps: MovingAround["keeps"],
 ): Promise<MovingRefused | null> => {
-  const files = await Promise.all(
-    clashesIn(among).map(async (file) => {
-      const inGit = await keeps(file);
-      return { file, inGit };
-    }),
-  );
+  const files: InTheWay[] = [];
+  for (const file of clashesIn(among)) {
+    const kept = await keeps(file);
+    if (kept.is === "failed") return cantAsk(kept);
+    files.push({ file, inGit: kept.answer });
+  }
   return files.length === 0 ? null : { refused: "already-there", files };
 };
 

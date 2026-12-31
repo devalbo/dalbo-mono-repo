@@ -21,6 +21,7 @@ import {
   type StepWord,
   type Table,
 } from "#tests/helpers/real/words.ts";
+import { valueOf } from "dalbo-version-control/shared-test";
 
 /** Which files a folder has, which of them aren't as committed, and which of their lines (slice-066). */
 
@@ -52,9 +53,9 @@ const given = kept<readonly StepWord[]>("the files there");
 const areKept = kept<readonly StepWord[]>("those that are kept");
 When("I ask which files it has, and of each of the five whether it's kept", async (told: Told) => {
   const [{ folder }, { folder: cwd }] = [asksOf(told), repoOf(told)];
-  const files = await folder.files(cwd);
+  const files = await valueOf(folder.files(cwd));
   given.set(told, files);
-  const kepts = await Promise.all(FIVE.map((file) => folder.keeps(cwd, pathOf(file))));
+  const kepts = await Promise.all(FIVE.map((file) => valueOf(folder.keeps(cwd, pathOf(file)))));
   areKept.set(
     told,
     FIVE.filter((_file, at) => kepts[at] === true),
@@ -92,8 +93,8 @@ When(
   "I ask what's changed everywhere, and then the same with what's ignored too",
   async (told: Told) => {
     const [{ folder }, { folder: cwd }] = [asksOf(told), repoOf(told)];
-    const once = await folder.changed(cwd, EVERYWHERE);
-    const twice = await folder.changed(cwd, { ...EVERYWHERE, ignoredToo: true });
+    const once = await valueOf(folder.changed(cwd, EVERYWHERE));
+    const twice = await valueOf(folder.changed(cwd, { ...EVERYWHERE, ignoredToo: true }));
     changed.set(told, [once.toSorted(), twice.toSorted()]);
   },
 );
@@ -132,7 +133,7 @@ Given("since then, some of it committed and some not:", async (told: Told, table
 });
 const since = kept<readonly FileChanged[]>("what has changed since");
 When("I ask what has changed since the first commit", async (told: Told) => {
-  const files = await asksOf(told).changedSince(repoOf(told).folder, first.get(told));
+  const files = await valueOf(asksOf(told).changedSince(repoOf(told).folder, first.get(told)));
   since.set(told, files);
 });
 const linesSaid = ({ lines }: FileChanged): StepWord =>
