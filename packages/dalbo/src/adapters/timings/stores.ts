@@ -41,7 +41,7 @@ const heldByJson = (
     timeOver(`${JSONL_FS} keepHeld`, rows, () => inner.keepHeld(rows, hold)),
   staging: (body) => {
     const what = `${JSONL_FS} staging`;
-    return time(what, () => inner.staging((staged) => within(what, () => body(staged))));
+    return time(what, () => within(what, () => inner.staging(body)));
   },
   everyPage: (check) => {
     const what = `${JSONL_FS} everyPage`;

@@ -24,7 +24,7 @@ export const textsHeld = (
   });
 
 /** The logs' rows, as pages are made from them; a torn line said. */
-export const rowsOf = (
+const rowsOf = (
   { said }: Pick<SharedRenderPorts, "said">,
   files: JsonFiles,
   texts: LogTexts,
@@ -76,14 +76,23 @@ const lookedAt = async (
   return { left, right };
 };
 
+/** `rowsOf`, told as reading them: checking every line is most of what reading the logs takes. */
+export const rowsRead = (
+  ports: Pick<SharedRenderPorts, "said" | "timing">,
+  files: JsonFiles,
+  texts: LogTexts,
+): Promise<readonly HeldRow[]> =>
+  ports.timing.part("pages read", () => Promise.resolve(rowsOf(ports, files, texts)));
+
 /** The pages the logs make, and what's still to do with them. */
 export const toDoFrom = async (render: Rendering, texts: LogTexts): Promise<ToDo> => {
   const { ports, files, messagePages } = render;
   const shown = shownWith(ports.pages, messagePages);
+  const rows = await rowsRead(ports, files, texts);
   const made = await ports.timing.part("pages made", () =>
     Promise.resolve(
       ports.pages
-        .of(rowsOf(ports, files, texts))
+        .of(rows)
         .made()
         .filter(({ page }) => shown(page)),
     ),

@@ -48,6 +48,7 @@ const seenOf = ({ ports, command }: Watched): Seen => {
         limits,
         waitingFrom: ports.waitingFrom(),
         counters: countersSince(ports.counters(), before),
+        withThoseInIt: withGoing(came.withThoseInIt(), began, ports),
       }),
     own: () => ownTime(whole(), came.soFar(), ports.waitingFrom()),
     ended: came.ended,

@@ -12,7 +12,7 @@ export const countersSince = (now: Counters, before: Counters["processorMs"]): C
 });
 
 /** What a command waited for, a lock it hasn't got yet too, and its steps. */
-interface WaitedFor extends Pick<CameTo, "steps"> {
+export interface WaitedFor extends Pick<CameTo, "steps"> {
   readonly waits: readonly Stretch[];
 }
 

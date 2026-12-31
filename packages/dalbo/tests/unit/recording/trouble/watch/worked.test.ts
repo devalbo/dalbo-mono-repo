@@ -11,7 +11,7 @@ import { watching } from "#src/recording/trouble/watch/watching.ts";
 import { wentThrough } from "#src/recording/trouble/watch/cameTo.ts";
 import { countersSince, workedOf } from "#src/recording/trouble/watch/worked.ts";
 import { WORKED } from "#tests/unit/recording/trouble/reports.ts";
-import { bench, type Ms, ms, only, RUN } from "./bench.ts";
+import { bench, type Ms, ms, named, only, RUN } from "./bench.ts";
 
 /** Whether a command was at work or waiting (slice-033d3, Designs 2 and 3). */
 
@@ -114,6 +114,7 @@ describe("a watched command's report (slice-033d3)", () => {
         limits: { longest, waitMs: ms(200) },
         waitingFrom: momentSchema.parse(400),
         counters: WORKED_LITTLE,
+        withThoseInIt: { waits: [], steps: [] },
       },
     );
 
@@ -160,5 +161,44 @@ describe("the report of a command, by what it did itself (slice-033d3)", () => {
     // Assert
     expect(at.read).toHaveLength(2);
     expect([asked, at.last, at.files.size]).toStrictEqual([[], [], 0]);
+  });
+});
+
+describe("the report of a block, a line of it a command too (slice-033d3)", () => {
+  it("says a block was waiting for a lock where a line of it was, though the wait's in the line's report alone", async () => {
+    // Arrange
+    const at = bench({});
+
+    // Act
+    await watching(at.ctx, named("cmd"), async (ctx) => {
+      await watching(ctx, RUN, () => {
+        at.pass(1000);
+        at.waited("folder", 1000);
+        return Promise.resolve();
+      });
+      at.pass(60);
+      at.held("pages", 60);
+    });
+
+    // Assert
+    const each = [...at.files.values()].map(({ command, waits, worked: its }) => ({
+      command,
+      waits: waits.length,
+      mostly: its?.mostly,
+    }));
+    expect(each).toStrictEqual([
+      { command: "label", waits: 1, mostly: "lock" },
+      { command: "cmd", waits: 0, mostly: "lock" },
+    ]);
+  });
+});
+
+describe("a command that waited for half its time, and was busy since (slice-033d3)", () => {
+  it.each<readonly [ShownWords, Ran]>([
+    [shownWords("a lock"), { had: 400, waits: [from(0, 500)] }],
+    [shownWords("git"), { had: 400, steps: [step("program", from(0, 500))] }],
+  ])("was at work, not waiting for %s", (_what, ran) => {
+    // Act, Assert
+    expect(worked(ran).mostly).toBe("at-work");
   });
 });

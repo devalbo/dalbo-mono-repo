@@ -40,6 +40,7 @@ const holding = async () => {
         write: (rows) => inAPart(() => store.write(rows)),
         keep: (rows) => inAPart(() => store.keep(rows)),
         everyPage: (check) => inAPart(() => store.everyPage(check)),
+        staging: (body) => inAPart(() => store.staging(body)),
       };
     },
   });
@@ -74,6 +75,7 @@ describe("a hold of the pages' lock (slice-033d3)", () => {
         await store.everyPage(true);
       },
     ],
+    [shownWords("jsonl-fs staging"), (store) => store.staging(() => Promise.resolve())],
   ])("says which part it's in, not ended, and that it's in %s", async (step, does) => {
     // Arrange
     const { store, told } = await holding();

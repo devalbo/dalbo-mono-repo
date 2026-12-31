@@ -113,6 +113,21 @@ describe("whether it was at work or waiting (slice-033d3)", () => {
     );
   });
 
+  it("is said of one that held a lock too long, and was in its time otherwise", () => {
+    // Arrange
+    const since = "2026-12-31T03:00:00.000Z";
+    const report = slow({
+      worked: WORKED,
+      troubles: [{ is: "held-too-long", lock: "pages", ms: 3000, since }],
+    });
+
+    // Act
+    const line = reportLine(report, KEPT);
+
+    // Assert
+    expect(line).toContain("held the pages lock for 3.0 s; mostly kept waiting by the computer");
+  });
+
   it("isn't said of a lock refused, nor by a report an older dalbo wrote", () => {
     // Act
     const refused = reportLine(reportWith({ worked: WORKED }), KEPT);

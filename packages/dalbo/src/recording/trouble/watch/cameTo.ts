@@ -11,7 +11,7 @@ import type {
 } from "#src/recording/trouble/trouble.contract.ts";
 import type { CameTo, Counters, Limits } from "./troublePorts.ts";
 import { troublesIn } from "./troublesIn.ts";
-import { workedOf } from "./worked.ts";
+import { type WaitedFor, workedOf } from "./worked.ts";
 
 /** What a run came to, for its report: where its time went, and what was wrong with it by that (slice-033d, Designs 3 and 4). */
 
@@ -43,12 +43,14 @@ interface HeldTo {
   readonly limits: Limits;
   readonly waitingFrom: Moment | null;
   readonly counters: Counters;
+  /** What it came to with the commands run in it, which its counters have too. */
+  readonly withThoseInIt: WaitedFor;
 }
 
 export const wentThrough = (
   whole: Stretch,
   done: CameTo,
-  { limits, waitingFrom, counters }: HeldTo,
+  { limits, waitingFrom, counters, withThoseInIt }: HeldTo,
 ): WentThrough => {
   const waiting = waitingNow(waitingFrom, whole);
   const { holds, outside } = wentOn(done, done.steps, waiting);
@@ -59,7 +61,11 @@ export const wentThrough = (
     holds: [...holds],
     outside: [...outside],
     outsideInNoStepMs: inNoStep(whole, [...done.holds, ...done.waits, ...waiting, ...done.steps]),
-    worked: workedOf(whole, { waits: [...done.waits, ...waiting], steps: done.steps }, counters),
+    worked: workedOf(
+      whole,
+      { waits: [...withThoseInIt.waits, ...waiting], steps: withThoseInIt.steps },
+      counters,
+    ),
     troubles: troublesIn({ waits: done.waits, holds, ownMs }, limits),
   };
 };

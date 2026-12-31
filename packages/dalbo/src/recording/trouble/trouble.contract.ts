@@ -146,6 +146,7 @@ export type Mostly = Inferred<typeof mostlySchema>;
 /**
  * What the command had of the computer, beside `tookMs`. **`processorMs` is its own,** of a process that runs several one after another, as `cmd` does: what the process had had as it
  * began is taken off. Every thread's is in it, so it can be more than the time taken; **a program's isn't,** and `inProgramsMs` is the time at least one was going. The two others are the whole process's.
+ * **A block's counts what its lines waited for and ran too,** since its time has theirs in it: each line's `waits`, `holds` and `outside` are in that line's own report, and not in the block's.
  */
 export const workedSchema = z.strictObject({
   mostly: mostlySchema,

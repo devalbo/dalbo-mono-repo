@@ -3,7 +3,7 @@ import type { JsonFiles } from "#src/jsonFiles.ts";
 import { leftNames, seenTo } from "./leftToPage.ts";
 import { pageAt, type PageFound } from "./pagesWritten.ts";
 import type { EveryPageShared, SharedRenderPorts } from "./sharing.ts";
-import { type Rendering, rowsOf, shownWith, textsHeld, type ToDo, toDoFrom } from "./toDo.ts";
+import { type Rendering, rowsRead, shownWith, textsHeld, type ToDo, toDoFrom } from "./toDo.ts";
 import { turnsTaken } from "./turns.ts";
 
 /**
@@ -46,8 +46,8 @@ const onlyLooked = async ({ ports, files, messagePages }: Rendering): Promise<Re
   const shown = shownWith(ports.pages, messagePages);
   const { rows, present } = await locking(async () => {
     const texts = await textsHeld(ports, files);
+    const read = await rowsRead(ports, files, texts);
     return ports.timing.part("pages looked up", async () => {
-      const read = rowsOf(ports, files, texts);
       const there = new Map<PagePath, Awaited<ReturnType<typeof ops.read>>>();
       for (const page of ports.pages.touched(read, read).filter((each) => shown(each))) {
         const text = await ops.read(pageAt(files, page));
