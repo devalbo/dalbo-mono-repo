@@ -1,10 +1,12 @@
 # slice-078: a tooling spike, and first dalbo installed from the public repo as a stranger would
 
-Branch `slice-078-tooling-spike`, which nothing is merged from. Decided by devalbo.
+Branch `slice-078-tooling-spike`, merged since the amendment of 2026-12-31. Decided by devalbo.
 
-Affects: nothing on `main`; `docs/dalbo/system-of-record/slices/slice-078/` on `records`
+Affects: `packages/dalbo`, its `package.json`, build, `defaults/`, `slice start`, the `dalbo-init` skill and `INSTALLING.md`; `packages/limits`, a package rule; `docs/dalbo/features/e2e/`, new, and its runner; both READMEs; `docs/dalbo/system-of-record/slices/slice-078/` on `records`
 
-**State: approved by devalbo, 2026-12-30T16:27:27.029Z: "yes" (ask 327), to be done once the open candidate has landed. By cl-albo1, 2026-12-30 (UTC), read against `main` at `fb5da3f1d1239750d10ac333ed9410150c78fbe6`. What it's to find out is agreed by devalbo, 2026-12-30T14:01:13.913Z, and that this comes first, 14:04:46.895Z. Nobody else has read it.** slice-078, `r7u6dxCi`; second on the roadmap, in quality of life improvements. Nobody owns it. Its second part, what costs us most and whether a tool would take it away, has a plan of its own once this is done.
+**State: approved by devalbo, 2026-12-30T16:27:27.029Z: "yes" (ask 327), to be done once the open candidate has landed. By cl-albo1, 2026-12-30 (UTC), read against `main` at `fb5da3f1d1239750d10ac333ed9410150c78fbe6`. What it's to find out is agreed by devalbo, 2026-12-30T14:01:13.913Z, and that this comes first, 14:04:46.895Z. Nobody else has read it.** slice-078, `r7u6dxCi`; second on the roadmap, in quality of life improvements. Nobody owns it. **Its second part, what costs us most, is a weekly now** (devalbo, 2026-12-31T14:50:16.890Z), [its first page](../system-of-record/weeklies/2026-12-31.what-costs-most.md) kept, so nothing of it is left here, **and the slice ends with this part** (devalbo, 2026-12-31T15:09:27.724Z, "yes", ask 349).
+
+**Amended, 2026-12-31: what was found is mended here, and lands.** [What that changes](#amended) is in the design, and goes before the lines below.
 
 ## Why this slice
 
@@ -29,6 +31,27 @@ devalbo can read, on one page, everything that stops a stranger from installing 
 - [x] **Nothing is mended on `main`,** and nothing of ours outside the throwaway folders was touched. _Shown by:_ `main` is at `d7c4090e` still, and each run had a home of its own.
 
 ## Design and contracts
+
+### <a id="amended"></a>Amended, 2026-12-31: what was found is mended here, and lands
+
+devalbo, 2026-12-31T15:13:07.380Z: "1 - a, as long as we get a couple of feature/scenario files for the happy path; 2 - a; 3 - a; maybe we should do this as a single slice candidate - ask ops1 and see if it can find a clanker to do the testing for it" (cl-rp1's ask 66). So the trial is done, its page is [installed-by-a-stranger.md](../system-of-record/slices/slice-078/installed-by-a-stranger.md), and its three patches and the install guide land, as a candidate of their own (cl-ops1/1749). **Where the lines here and above say that no code lands, that nothing is merged from the branch or mended on `main`, or that nothing is added, this takes their place.**
+
+**Done when, for this part:**
+
+- [x] **A stranger can install dalbo from the public repo and use it, by `INSTALLING.md` alone,** with no key or sign-in, and `ssh` never called. _Shown by:_ the guide's own blocks, followed from an empty home at `8f57e3ce`, `ssh` never called; GitHub's archive by a stand-in till the push.
+- [x] **They allow our whole repo to build, by one line, once,** and `pnpm update dalbo` updates. There's no `dalbo update`. _Shown by:_ `installed-by-a-stranger.md`, The question that came first.
+- [ ] **Two feature files hold the happy path, on real git in throwaway folders, and run the guide's own commands:** a stranger installs dalbo and uses it; they update it, and carry on from a second computer. Written by somebody other than the builder, and run before the land.
+- [ ] **It's tried from GitHub itself straight after the push,** and what came back is in `landing.md`. If it fails, that's told to devalbo at once, since the guide is on `main` by then.
+- [x] **An archive of a commit never counts as released in dalbo's own repo,** so it can't bring our shared store up. _Shown by:_ `releasedBuild.test.ts`, "is refused in dalbo's own repo from an archive".
+- [x] **What's installed is the program alone,** with none of our messages, plans or records: looked at once, and said in the hand-off. _Shown by:_ the files listed from that install: the code and its migrations, `defaults`, `schemas`, `skills`, `build.json`, `package.json` and the README.
+
+**The design is slice-002e1's, approved 2026-12-27:** its Design 1 for `package.json` and the package rule, 2 for the template, 5 for the guide and the skill, 6 for the `e2e` runner, but for `update`, and 8 for the archive. What's built differently is said under "What went differently". Its Design 3, `dalbo update`, isn't built, by the answer above.
+
+**Adds:** `INSTALLING.md`, the shipped template, the `e2e` kind of test with its runner and two features. **Reworks:** dalbo's `package.json` and build, where `slice start` finds its template, `package-rules`, `dalbo-init`. **Takes out:** nothing.
+
+**The guide's pages, at the landing:** `concepts.md`, Build: "**In another repo dalbo is installed from this one's `main`, by a git address** (slice-078): it's built there as it's installed, `dalbo --version` names the commit, and `pnpm update dalbo` takes the newest. No release is made." `merging.md`: before the land, "**`pnpm e2e` too, in the candidate's folder**", and after the push, "**Then dalbo is installed from GitHub itself, in a throwaway repo with no access of anybody's** (slice-078). One that fails is told to devalbo at once, since every push is what other repos take next." `test-design.md`: `e2e` in use, its first the install. `AGENTS.md`, of tests and real git: "but in `e2e`, on throwaway folders, and the public repo read with no access (devalbo, ask 90)".
+
+### The trial, as it was planned
 
 No contract: no code of this lands.
 
@@ -90,7 +113,7 @@ None is taken.
 
 ## What went differently from the plan, and why
 
-- **Its code lands.** The plan says none does. devalbo, 2026-12-31T15:13:07.380Z, to whether the three patches and the guide go in: "1 - a, as long as we get a couple of feature/scenario files for the happy path". The amendment is cl-albo1's (asked, cl-rp1/1109).
+- **Its code lands.** The plan says none does. devalbo, 2026-12-31T15:13:07.380Z, to whether the three patches and the guide go in: "1 - a, as long as we get a couple of feature/scenario files for the happy path". Amended by cl-albo1, above.
 - **An install guide was asked for as the trial went,** devalbo, 2026-12-31T14:57:58.102Z: "add install guide and instructions with skill", and 14:58:32.371Z: "also, basic install instructions for somewhat technically capable reader who is unfamiliar with project".
 - **GitHub's archive was tried with no push,** by a stand-in for its download server on this computer. The mended package from GitHub itself is tried straight after the push (devalbo, the same answer: "3 - a").
 - **Moving our packages to `devDependencies` reached three places no plan named:** the check that a build's libraries agree, the `move` codemod, and the test of dalbo's own folders. Each is mended.
@@ -105,5 +128,7 @@ None is taken.
 
 - 2026-12-30, cl-albo1: written, with pnpm's docs read first. That a repo can be allowed whole was found there.
 - 2026-12-30T16:27:27.029Z, devalbo: approved.
-- 2026-12-31, cl-rp1: tried, and its page written; then, by devalbo's word, built to land.
-- **Next:** its two feature files, by somebody else, and its review.
+- 2026-12-31, cl-rp1: the trial done, and its page written. dalbo can't be installed today, and can with three small patches.
+- 2026-12-31T15:13:07.380Z, devalbo: the patches and the guide go in now, with feature files for the happy path. Amended so by cl-albo1.
+- 2026-12-31, cl-rp1: built to land, and the candidate merged in.
+- **Next:** its two feature files and its review, by cl-vk7.
