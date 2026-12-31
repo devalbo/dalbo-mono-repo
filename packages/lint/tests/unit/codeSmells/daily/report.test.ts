@@ -149,23 +149,19 @@ describe("the part, where version control can't answer", () => {
   });
 });
 
-/** The same, but that nothing can be read at `broken`. */
-const unreadAt = (asks: AsksDaily, broken: ReturnType<typeof commitAt>): AsksDaily => ({
-  ...asks,
-  textsAt: (root, commit, paths) =>
-    commit === broken ? unread() : asks.textsAt(root, commit, paths),
-});
-
 describe("the part, where one commit can't be read", () => {
   it.each([
-    ["on its own side", 2],
     ["on the side before it", 1],
-  ])("is 2 where a landing's files can't be read %s", async (_which, broken) => {
+    ["on its own side", 2],
+  ])("is 2 where a landing's files can't be read %s", async (_which, asked) => {
     // Arrange
-    const asks = asksOver([START, START, START, START]);
+    const asks = asksOver([START, START]);
+    const textsAt = vi.fn<AsksDaily["textsAt"]>(asks.textsAt);
+    Array.from({ length: asked }).forEach(() => textsAt.mockImplementationOnce(asks.textsAt));
+    textsAt.mockImplementationOnce(unread);
 
     // Act
-    const answer = await codeSmellsDaily([], unreadAt(asks, commitAt(broken)));
+    const answer = await codeSmellsDaily([], { ...asks, textsAt });
 
     // Assert
     expect(answer).toStrictEqual({
