@@ -22,11 +22,11 @@ devalbo can read, on one page, everything that stops a stranger from installing 
 
 ## Done when
 
-- [ ] **It was tried as a stranger would:** a throwaway folder, an empty home, no key, no sign-in, and `ssh` a program that fails and says it was called.
-- [ ] **Each thing that stops one is written down, in order,** with the words it was met with, what would mend it, and whether slice-002e1's approved plan has it already.
-- [ ] **It went on past each,** to a slice added and started, a message sent and polled, and dalbo brought up to a newer commit; or the page says what couldn't be got past.
-- [ ] **The page says which patches come first,** each small enough to be asked for by itself.
-- [ ] **Nothing is mended on `main`,** and nothing of ours outside the throwaway folders was touched.
+- [x] **It was tried as a stranger would:** a throwaway folder, an empty home, no key, no sign-in, and `ssh` a program that fails and says it was called. _Shown by:_ `installed-by-a-stranger.md`, How it was tried, and `trial/` beside it.
+- [x] **Each thing that stops one is written down, in order,** with the words it was met with, what would mend it, and whether slice-002e1's approved plan has it already. _Shown by:_ the same page, What stops a stranger: seven, in order.
+- [x] **It went on past each,** to a slice added and started, a message sent and polled, and dalbo brought up to a newer commit; or the page says what couldn't be got past. _Shown by:_ the same page: all of it, past the seventh.
+- [x] **The page says which patches come first,** each small enough to be asked for by itself. _Shown by:_ the same page, The patches: four, and devalbo's yes to them, 2026-12-31T15:13:07.380Z.
+- [x] **Nothing is mended on `main`,** and nothing of ours outside the throwaway folders was touched. _Shown by:_ `main` is at `d7c4090e` still, and each run had a home of its own.
 
 ## Design and contracts
 
@@ -79,10 +79,21 @@ None is taken.
 
 ## Verification record
 
-| What | Command | Result | When |
-| ---- | ------- | ------ | ---- |
+| What                                                              | Command                                                             | Result                            | When                                     |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------- | --------------------------------- | ---------------------------------------- |
+| each static check                                                 | `static-checks.sh`                                                  | exit 0                            | 2026-12-31, at `8f57e3ce`                |
+| the unit tests of dalbo, limits and codemods, coverage 100%       | `moon run dalbo:coverage limits:coverage codemods:coverage`         | 3,419, 881 and 568 passed         | the same                                 |
+| dalbo's integration and property tests, and codemods' integration | `moon run dalbo:integration`, `codemods:integration dalbo:property` | 362, 102 and 91 passed            | the same                                 |
+| every scenario, and quick                                         | `moon run dalbo:scenarios`, `pnpm quick`                            | passed                            | the same                                 |
+| the install guide's own commands, from an empty home              | `trial/follow.sh.txt`                                               | each exit 0, `ssh` never called   | the same                                 |
+| `pnpm dalbo:build`, into a scratch folder                         | `TEST_DALBO_DIST_DIR=… pnpm dalbo:build`                            | built, tried and put in use there | on `552afe32` and what became `8f57e3ce` |
 
 ## What went differently from the plan, and why
+
+- **Its code lands.** The plan says none does. devalbo, 2026-12-31T15:13:07.380Z, to whether the three patches and the guide go in: "1 - a, as long as we get a couple of feature/scenario files for the happy path". The amendment is cl-albo1's (asked, cl-rp1/1109).
+- **An install guide was asked for as the trial went,** devalbo, 2026-12-31T14:57:58.102Z: "add install guide and instructions with skill", and 14:58:32.371Z: "also, basic install instructions for somewhat technically capable reader who is unfamiliar with project".
+- **GitHub's archive was tried with no push,** by a stand-in for its download server on this computer. The mended package from GitHub itself is tried straight after the push (devalbo, the same answer: "3 - a").
+- **Moving our packages to `devDependencies` reached three places no plan named:** the check that a build's libraries agree, the `move` codemod, and the test of dalbo's own folders. Each is mended.
 
 ## Closeout
 
@@ -94,3 +105,5 @@ None is taken.
 
 - 2026-12-30, cl-albo1: written, with pnpm's docs read first. That a repo can be allowed whole was found there.
 - 2026-12-30T16:27:27.029Z, devalbo: approved.
+- 2026-12-31, cl-rp1: tried, and its page written; then, by devalbo's word, built to land.
+- **Next:** its two feature files, by somebody else, and its review.
