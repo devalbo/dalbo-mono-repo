@@ -1,0 +1,84 @@
+84 worktrees, 42 GB; 46 done, 24 GB; 10 in main, with something uncommitted, 3 GB; 7 the folder is gone, 0 GB; 12 not in main, 4 GB
+
+done:
+  023l  2026-12-28  476 MB
+  rv1-023k  2026-12-28  413 MB
+  031h6  2026-12-29  501 MB
+  031i  2026-12-29  586 MB
+  041  2026-12-29  613 MB
+  047d  2026-12-29  509 MB
+  056  2026-12-29  493 MB
+  057g  2026-12-29  637 MB
+  057h  2026-12-29  518 MB
+  062d  2026-12-29  565 MB
+  062e  2026-12-29  605 MB
+  062f  2026-12-29  543 MB
+  066  2026-12-29  570 MB
+  070a  2026-12-29  484 MB
+  mends-384  2026-12-29  460 MB
+  rv1-041  2026-12-29  411 MB
+  rv1-062e-base  2026-12-29  412 MB
+  rv1-times-folder  2026-12-29  484 MB
+  vk7-062e  2026-12-29  405 MB
+  vk7-066-checks  2026-12-29  800 MB
+  vk7-relay  2026-12-29  472 MB
+  031h7  2026-12-30  554 MB
+  033d3  2026-12-30  599 MB
+  040b  2026-12-30  588 MB
+  040c  2026-12-30  574 MB
+  049c  2026-12-30  593 MB
+  057f  2026-12-30  644 MB
+  057i  2026-12-30  654 MB
+  057n  2026-12-30  644 MB
+  062d-tries  2026-12-30  436 MB
+  062g  2026-12-30  513 MB
+  062h  2026-12-30  550 MB
+  064b  2026-12-30  478 MB
+  069a  2026-12-30  543 MB
+  rp1-062h  2026-12-30  436 MB
+  rv1-047d  2026-12-30  737 MB
+  rv1-049c  2026-12-30  478 MB
+  rv1-062g  2026-12-30  546 MB
+  rv1-064b  2026-12-30  477 MB
+  vk7-049c-held  2026-12-30  428 MB
+  vk7-062g-held  2026-12-30  427 MB
+  vk7-062g-stand-in  2026-12-30  435 MB
+  vk7-062h-killed  2026-12-30  533 MB
+  vk7-069a-mends  2026-12-30  686 MB
+  057o  2026-12-31  684 MB
+  rv1-064b-gaps-2  2026-12-31  495 MB
+
+in main, with something uncommitted:
+  albo1-003a3  2026-12-14  319 MB  1 uncommitted
+  albo1-003a3r  2026-12-14  322 MB  1 uncommitted
+  rv1-003a3  2026-12-14  328 MB  1 uncommitted
+  vk7-003a3  2026-12-14  336 MB  1 uncommitted
+  vk7-012a-checks  2026-12-15  318 MB  28 uncommitted
+  rv1-033  2026-12-22  352 MB  1 uncommitted
+  vk7-033b  2026-12-22  358 MB  6 uncommitted
+  vk7-031a-review  2026-12-23  360 MB  6 uncommitted
+  vk7-031e  2026-12-23  391 MB  1 uncommitted
+  vk7-040-checks  2026-12-23  342 MB  8 uncommitted
+
+the folder is gone:
+  rv1-012a-try  2026-12-15  0 MB
+  rv1-022b  2026-12-15  0 MB
+  vk7-022a  2026-12-15  0 MB
+  vk7-022a3  2026-12-15  0 MB
+  vk7-022b  2026-12-15  0 MB
+  rv1-022a  2026-12-16  0 MB
+  vk7-022a4  2026-12-16  0 MB
+
+not in main:
+  vk7-003a2a  2026-12-14  301 MB
+  vk7-003a2b  2026-12-14  301 MB
+  albo1-003a2b  2026-12-15  312 MB
+  albo1-003a2br  2026-12-15  301 MB
+  rv1-003a2b  2026-12-15  314 MB
+  031h1  2026-12-26  479 MB
+  055b  2026-12-27  401 MB
+  060  2026-12-27  389 MB
+  ops1-033c  2026-12-27  469 MB
+  033d  2026-12-28  458 MB
+  ops1-057c  2026-12-28  416 MB
+  vk7-031h6-held  2026-12-30  431 MB

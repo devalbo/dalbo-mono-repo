@@ -1,0 +1,53 @@
+▮▮▮▮ version-control:coverage (e802a416)
+
+ RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/version-control
+      Coverage enabled with v8
+
+ ✓ |unit| tests/unit/whyNot.test.ts (2 tests) 2ms
+ ✓ |unit| tests/unit/byteOrder.test.ts (2 tests) 3ms
+ ✓ |unit| tests/unit/readAt.test.ts (4 tests) 3ms
+ ✓ |unit| tests/unit/checkpoints.test.ts (16 tests) 3ms
+ ✓ |unit| tests/unit/startSteps.test.ts (9 tests) 5ms
+
+ Test Files  5 passed (5)
+      Tests  33 passed (33)
+   Start at  09:15:05
+   Duration  296ms (transform 65%, setup 18%, import 12%, worker 4%, tests 2%)
+
+JSON report written to ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/version-control/.check/numbers/unit-tests.json
+ % Coverage report from v8
+No files with missing coverage.
+8 files fully covered.
+4 empty files skipped.
+
+=============================== Coverage summary ===============================
+Statements   : 100% ( 71/71 )
+Branches     : 100% ( 16/16 )
+Functions    : 100% ( 28/28 )
+Lines        : 100% ( 57/57 )
+================================================================================
+▮▮▮▮ version-control:coverage (680ms, e802a416)
+
+ SUMMARY 
+
+skip SetupProto(0.62.2) (skipped)
+pass SyncWorkspace 
+pass SyncProject(brands) (1ms)
+pass SyncProject(shared-dalbo-folder) (1ms)
+pass SyncProject(version-control-git) (1ms)
+skip SetupToolchain(node:26.15.1) (skipped, 3ms, 1bdef5b0)
+pass SyncProject(vitest-preset) (1ms)
+pass SyncProject(facts) 
+pass SyncProject(version-control) (1ms)
+skip SetupToolchain(pnpm:12.30.1) (skipped, 5ms, f11eb422)
+skip SetupToolchain(javascript) (skipped)
+pass SetupEnvironment(javascript) (6c3c7762)
+skip InstallDependencies(javascript) (skipped)
+pass RunTask(version-control:coverage) (784ms, e802a416)
+
+ STATS 
+
+Actions: 9 completed, 5 skipped
+   Time: 795ms
+
+vitest-preset: 5 of 13 workers for dalbo-mono-repo version-control:unit

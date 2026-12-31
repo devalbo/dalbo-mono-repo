@@ -1,0 +1,5 @@
+import re,sys
+# blocks.py <page.md> <out folder>: each block of the page into a file of its own, in order
+page,out=sys.argv[1:]
+for n,(lang,body) in enumerate(re.findall(r"^```(\w+)\n(.*?)^```$",open(page).read(),re.M|re.S)):
+    open(f"{out}/{n:02d}.{lang}","w").write(body)

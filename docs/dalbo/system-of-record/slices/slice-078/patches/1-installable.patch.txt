@@ -1,0 +1,93 @@
+diff --git a/.gitignore b/.gitignore
+index 126026dac..72a078632 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -175,3 +175,6 @@ dalbo-db-evolu/
+ dalbo-db-relay/
+ # What a rewrite of old rows comes of, kept while it's done: rows of the store
+ dalbo-store-rewriting-*.json
++
++# dalbo as it is packed for another repo (slice-078)
++/packages/dalbo/installed/
+diff --git a/packages/dalbo/package.json b/packages/dalbo/package.json
+index 10a7a78e3..d6b8f8556 100644
+--- a/packages/dalbo/package.json
++++ b/packages/dalbo/package.json
+@@ -3,6 +3,9 @@
+   "private": true,
+   "description": "dAlbo: one CLI for every check, and a store of facts that agents coordinate through",
+   "license": "AGPL-3.0-or-later",
++  "bin": {
++    "dalbo": "./installed/app/bin/dalbo.mjs"
++  },
+   "files": [
+     "installed"
+   ],
+@@ -17,12 +20,17 @@
+     "./shared-test": "./shared-test/index.ts"
+   },
+   "scripts": {
+-    "schemas:generate": "node bin/generateSchemas.ts && oxfmt schemas"
++    "schemas:generate": "node bin/generateSchemas.ts && oxfmt schemas",
++    "prepack": "node bin/build.ts installed"
+   },
+   "dependencies": {
+     "@evolu/common": "8.30.0",
+     "@evolu/nodejs": "4.6.1",
+     "@optique/core": "1.4.0",
++    "drizzle-orm": "1.0.0-rc.6",
++    "zod": "4.6.7"
++  },
++  "devDependencies": {
+     "dalbo-brands": "workspace:*",
+     "dalbo-facts": "workspace:*",
+     "dalbo-shared-dalbo-folder": "workspace:*",
+@@ -33,13 +41,12 @@
+     "dalbo-store-sqlite": "workspace:*",
+     "dalbo-version-control": "workspace:*",
+     "dalbo-version-control-git": "workspace:*",
+-    "drizzle-orm": "1.0.0-rc.6",
+-    "zod": "4.6.7"
+-  },
+-  "devDependencies": {
+     "dalbo-vitest-preset": "workspace:*",
+     "quickpickle": "1.12.0",
+     "vite": "8.4.1"
+   },
++  "engines": {
++    "node": ">=26.15.1"
++  },
+   "coverageMinimum": 100
+ }
+diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
+index fb8b92aa8..01a5a788a 100644
+--- a/pnpm-lock.yaml
++++ b/pnpm-lock.yaml
+@@ -302,6 +302,13 @@ importers:
+       '@optique/core':
+         specifier: 1.4.0
+         version: 1.4.0
++      drizzle-orm:
++        specifier: 1.0.0-rc.6
++        version: 1.0.0-rc.6(zod@4.6.7)
++      zod:
++        specifier: 4.6.7
++        version: 4.6.7
++    devDependencies:
+       dalbo-brands:
+         specifier: workspace:*
+         version: link:../brands
+@@ -332,13 +339,6 @@ importers:
+       dalbo-version-control-git:
+         specifier: workspace:*
+         version: link:../version-control-git
+-      drizzle-orm:
+-        specifier: 1.0.0-rc.6
+-        version: 1.0.0-rc.6(zod@4.6.7)
+-      zod:
+-        specifier: 4.6.7
+-        version: 4.6.7
+-    devDependencies:
+       dalbo-vitest-preset:
+         specifier: workspace:*
+         version: link:../vitest-preset

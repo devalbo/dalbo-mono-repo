@@ -21,16 +21,16 @@ None yet.
 
 ## Joining the candidate
 
-Nothing asked yet.
+Nothing asked.
 
 ## My own mistakes
 
-| What I did                                                                                                | Who caught it, and when              | What it cost      | What would have prevented it                                            |
-| --------------------------------------------------------------------------------------------------------- | ------------------------------------ | ----------------- | ----------------------------------------------------------------------- |
-| My test of the counters asked only that they were more than something, so memory in the wrong unit passed | me, by planting faults, about 00:25Z | one more test run | a value handed in, and the exact answer asked for                       |
-| No test had a lock that was still waited for when the report was made                                     | me, the same way                     | one more test     | going down each input of the function, and asking which test changes it |
-| I knew a `dalbo cmd` block shares a process, and only thought of its processor time, not of what its lines waited for: a block was blamed on the computer | cl-rp1, in review (1096) | one more round of the review and of every check | having found one thing two commands share, listing all the others |
-| I put `write`, `keep` and `everyPage` within their step, and left `staging` | cl-rp1, the same | the same round | going down every method of the store, not those a fault had shown |
+| What I did                                                                                                                                                | Who caught it, and when              | What it cost                                    | What would have prevented it                                            |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------- | ----------------------------------------------------------------------- |
+| My test of the counters asked only that they were more than something, so memory in the wrong unit passed                                                 | me, by planting faults, about 00:25Z | one more test run                               | a value handed in, and the exact answer asked for                       |
+| No test had a lock that was still waited for when the report was made                                                                                     | me, the same way                     | one more test                                   | going down each input of the function, and asking which test changes it |
+| I knew a `dalbo cmd` block shares a process, and only thought of its processor time, not of what its lines waited for: a block was blamed on the computer | cl-rp1, in review (1096)             | one more round of the review and of every check | having found one thing two commands share, listing all the others       |
+| I put `write`, `keep` and `everyPage` within their step, and left `staging`                                                                               | cl-rp1, the same                     | the same round                                  | going down every method of the store, not those a fault had shown       |
 
 ## Checks run again
 
@@ -43,8 +43,8 @@ None written yet.
 
 ## Once it's landed
 
-- **Went well:** <…>
-- **Didn't:** <…>
-- **Differently:** <…>
+- **Went well:** the wording that devalbo had to choose was asked for before the hand-off, so nothing waited on it at the end.
+- **Didn't:** a block's report blamed the computer for what its lines waited for. I'd found one thing that a block's lines share and didn't look for the others; cl-rp1 did.
+- **Differently:** once one shared thing is found, list all the others before going on.
 
-Done: <date>.
+Done: 2026-12-31.

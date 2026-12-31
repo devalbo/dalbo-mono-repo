@@ -127,6 +127,7 @@ dalbo
 │   ├── polls                       each agent: poll it now, and why; it can wait; it needs none        by hand (slices/slice-034/poll-next/poll_next.py); wish: item 209, 2026-12-22
 │   ├── roadmap [short|full] [--owner <agent>] [--state <state>] [--all] [--show-grid] [--format table|markdown]   the slices open now, short where it's left out; --all adds those that have ended, with full alone; what nothing fills yet named   built: slice-039
 │   ├── roadmap plan [--show-grid]          the order meant, and what each slice gives   by hand (slices/slice-039/by-hand/view_roadmap.py plan); refused `NOT_BUILT` by dalbo, naming it; wish: item 101, 2026-12-23
+│   ├── slice <slice>               one slice's, as `slice show`; whether it's to be another name for it isn't said yet   named: 2026-12-31, by devalbo; by hand; slice-079, item 44
 │   └── questions [<ask>] [--for <agent>]   what's asked of a person or a clanker and not answered yet, the oldest first, from `backlogs/for-<agent>/from-<asker>.md`; one with no `Kind`, `Asked` or `Blocks` is listed after, with what it lacks; those to be asked later named last; an ask named is printed whole, open or closed. `ASK_NOT_FOUND`, `JSON_STORE_REQUIRED`   built: slice-046b
 ├── audit                           the process and git's practices, checked                designed: item 23
 ├── roadmap, next                   slices in order; what's next                            by hand (roadmap.md); designed: item 36
@@ -211,7 +212,7 @@ dalbo
 ├── catalog                         the command catalog managed: what it does not yet asked   wish: 2026-12-16 (devalbo: "maybe we'll want a catalog command to help manage a catalog... potential future work"); reviewed 2026-12-20
 ├── completion <shell>              the shell's completion script                           designed: item 51
 ├── message                         a relay message recorded: became slik (item 25)         met by `sliks tx` (slice-012d); reviewed 2026-12-20
-├── step start, step end            a piece of work's intent recorded, then its end         wish: the 2026-12-10 session, not decided; reviewed 2026-12-16
+├── step start, step end            a piece of work's intent recorded, then its end         dropped: devalbo, 2026-12-31, cl-ops1's ask 30, "No new commands now"
 ├── relay                           the Evolu relay: stores.md                              built
 │   └── --port <port>                 4398 unless given
 └── help                            every command's usage                                   built
@@ -535,6 +536,9 @@ whoever imports.
   writes about, `slices/<slice>/slice.md`, and `slices.md`, under the store's root, after the facts. A page that
   can't be written is said on stderr, `dalbo: <page> wasn't written: <why>; the facts are kept, and it's named in
   store/pages-stale.jsonl to be written at the next write`, and the command goes on, exit 0.
+- **`slice start` reads the repo's own plan template, `docs/dalbo/plans/TEMPLATE.md`, or dalbo's where there's none**
+  (on a branch: slice-078): in the folder it's started in, or at the commit `--in`'s will be at. A plan drafted from
+  dalbo's is kept as from `dalbo's defaults/plan-template.md`, and a refusal names the one that was read.
 - **`slice start` keeps where its plan came from** (`planDraftedIn`; built, slice-003a3, on `main` at `e0763d2`): a file in
   the repo by its path from the repo's root, one outside it by its name alone; a start held before, with a full
   path, read the same way when it's run again.
@@ -710,7 +714,7 @@ slices        1     1        0       0    7 ms     7 ms
 **When something's wrong dalbo leaves a report** on this computer, and says so on a last line begun `dalbo: trouble:`. A
 command past its longest time, which its entry gives, is reported and goes on. A report says whose database or which
 file, what was being written and which stores have it, and what the command is allowed; `inWords` says it in a sentence
-(slice-033d2). Once slice-033d3 has landed, it says whether the command was at work or waiting (for a lock, for git or another
+(slice-033d2). It says whether the command was at work or waiting (for a lock, for git or another
 program, or for the computer or the network), on the last line too where it's for time; and where a hold of the pages' lock went:
 read, looked up, made, written. The rest of what's a trouble, and what a
 report has, is in [dalbo's README](https://github.com/devalbo/dalbo-mono-repo/blob/main/packages/dalbo/README.md).
@@ -784,7 +788,8 @@ one of a few takes, and what its line can't say under them (Design 7). It exits 
 and no store, and is kept as a run of `help`. `--help` after an option that takes a value is that
 value: `slice set --note --help` sets a note.
 
-`pnpm dalbo --version` says which dalbo is running.
+`pnpm dalbo --version` says which dalbo is running. One installed from GitHub says "as an archive of it", where
+another says whether its commit landed (on a branch: slice-078).
 
 The words come from the catalog of built commands (`packages/dalbo/src/catalog/`, slice-016a), so
 what `help` prints and what dalbo parses are the same.

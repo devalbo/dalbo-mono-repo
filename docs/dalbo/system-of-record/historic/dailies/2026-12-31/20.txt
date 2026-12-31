@@ -1,0 +1,1 @@
+0 faults; 12 groups in the table, 12 in the code; 24 examples tried

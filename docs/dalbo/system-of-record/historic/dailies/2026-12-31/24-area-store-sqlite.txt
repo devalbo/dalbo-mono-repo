@@ -1,0 +1,116 @@
+▮▮▮▮ store-sqlite:coverage (eb190e4b)
+
+ RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/store-sqlite
+      Coverage enabled with v8
+
+ ✓ |unit| tests/unit/locks/asItsOwn.test.ts (11 tests) 148ms
+ ✓ |unit| tests/unit/allOrNone.test.ts (8 tests) 230ms
+ ✓ |unit| tests/unit/locks/lockTold.test.ts (9 tests) 235ms
+ ✓ |unit| tests/unit/sqliteFile.test.ts (6 tests) 212ms
+ ✓ |unit| tests/unit/kinds.test.ts (11 tests) 361ms
+ ✓ |unit| tests/unit/readings.test.ts (8 tests) 230ms
+ ✓ |unit| tests/unit/sqliteStore.test.ts (6 tests) 199ms
+ ✓ |unit| tests/unit/keeping/migrations/leftAsItWas.test.ts (6 tests) 472ms
+ ✓ |unit| tests/unit/keeping/migrations/found.test.ts (5 tests) 1423ms
+   ✓ a file that others use all the while (1)
+     ✓ has its whole list, each time, beside one that writes, checkpoints, closes and opens without pause 1226ms
+ ✓ |unit| tests/unit/keeping/migrations/givenUp.test.ts (2 tests) 785ms
+   ✓ a connection that's waited its whole time for another (2)
+     ✓ is had, and left open, where there's time left as the other lets go 550ms
+ ✓ |unit| tests/unit/keeping/oneFile.test.ts (4 tests) 144ms
+ ✓ |unit| tests/unit/locks/turns.test.ts (6 tests) 1806ms
+   ✓ a write that waits for SQLite's lock (slice-033d1) (2)
+     ✓ looks at the note more than once, and is refused with who it saw 786ms
+   ✓ a wait that isn't whole turns (1)
+     ✓ is one try that waits for nothing, turns of 200 ms, then what's left, the whole wait put back after each 494ms
+   ✓ the statement after a BEGIN (slice-033d1; cl-rv1/800) (2)
+     ✓ has the whole wait after one that was refused 505ms
+ ✓ |unit| tests/unit/ownFile.test.ts (5 tests) 124ms
+ ✓ |unit| tests/unit/opening.test.ts (3 tests) 302ms
+ ✓ |unit| tests/unit/keeping/sqliteKeeping.test.ts (6 tests) 136ms
+ ✓ |unit| tests/unit/unwritable/onDisk.test.ts (4 tests) 115ms
+ ✓ |unit| tests/unit/keeping/migrations/openedBusy.test.ts (2 tests) 2409ms
+   ✓ a good store, opened beside one that's the last to close it, over and over (1)
+     ✓ is opened each time 1193ms
+   ✓ a good store, its last user stopped with its -wal left (1)
+     ✓ is opened by each of those that come to it at once, one of them recovering it 1213ms
+ ✓ |unit| tests/unit/keeping/migrations/madeAtOnce.test.ts (6 tests) 1762ms
+   ✓ a store made while another has begun a write on its new file (3)
+     ✓ waits for the other, and is made 609ms
+     ✓ is refused once its wait is over, and not before, where the other doesn't let go 531ms
+   ✓ a store another makes once this one has read which migrations are done (3)
+     ✓ is refused, and not tried again, where the other only holds it 328ms
+ ✓ |unit| tests/unit/keeping/migrations/notHad.test.ts (2 tests) 117ms
+ ✓ |unit| tests/unit/keeping/rowsAsWritten.test.ts (5 tests) 215ms
+ ✓ |unit| tests/unit/unwritable/linked.test.ts (2 tests) 68ms
+ ✓ |unit| tests/unit/keeping/migrations/notSqlites.test.ts (3 tests) 80ms
+ ✓ |unit| tests/unit/keeping/migrations/heldToOwn.test.ts (6 tests) 62ms
+ ✓ |unit| tests/unit/keeping/copied.test.ts (1 test) 50ms
+ ✓ |unit| tests/unit/keeping/backedUp.test.ts (1 test) 26ms
+ ✓ |unit| tests/unit/locks/nodeLock.test.ts (5 tests) 9ms
+ ✓ |unit| tests/unit/keeping/migrations/heldAgain.test.ts (1 test) 39ms
+ ✓ |unit| tests/unit/unwritable/asked.test.ts (8 tests) 4ms
+ ✓ |unit| tests/unit/locks/busy.test.ts (2 tests) 4ms
+ ✓ |unit| tests/unit/keeping/emptyYesOrNo.test.ts (1 test) 6ms
+ ✓ |unit| tests/unit/keeping/says.test.ts (1 test) 3ms
+ ✓ |unit| tests/unit/sqliteTables.test.ts (76 tests) 45ms
+ ✓ |unit| tests/unit/keeping/migrations/known.test.ts (2 tests) 4ms
+ ✓ |unit| tests/unit/sharedStore.test.ts (28 tests) 4188ms
+   ✓ sqlite: the FactStore contract (7)
+     ✓ beside another dalbo (7)
+       ✓ holds another's write off while an exclusive body runs: past its wait it's StoreLocked, nothing kept 580ms
+       ✓ holds another's keep off while an exclusive body runs: past its wait it's StoreLocked, nothing kept 550ms
+       ✓ lets the other in once the body has ended 516ms
+       ✓ lists what's there now: what another wrote since, by the same author and by another 883ms
+       ✓ lists an author's facts whose first dalbo came after it was opened, and had listed 323ms
+       ✓ looks at a store another has open and has written to, then opens it and writes 307ms
+       ✓ lets another list during a write, giving what was there before it or after 312ms
+
+ Test Files  34 passed (34)
+      Tests  252 passed (252)
+   Start at  09:09:57
+   Duration  5.39s (tests 46%, import 29%, transform 19%, setup 5%, worker 1%)
+
+     Import  |unit| 313 modules were evaluated 8037 times · 10.21s total, 29% of tracked time
+             ~780ms faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+JSON report written to ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/store-sqlite/.check/numbers/unit-tests.json
+ % Coverage report from v8
+No files with missing coverage.
+18 files fully covered.
+2 empty files skipped.
+
+=============================== Coverage summary ===============================
+Statements   : 100% ( 584/584 )
+Branches     : 100% ( 114/114 )
+Functions    : 100% ( 195/195 )
+Lines        : 100% ( 526/526 )
+================================================================================
+▮▮▮▮ store-sqlite:coverage (5s 761ms, eb190e4b)
+
+ SUMMARY 
+
+skip SetupProto(0.62.2) (skipped)
+pass SyncWorkspace 
+pass SyncProject(brands) (1ms)
+pass SyncProject(facts) (1ms)
+skip SetupToolchain(node:26.15.1) (skipped, 2ms, 1bdef5b0)
+pass SyncProject(shared-dalbo-folder) (1ms)
+pass SyncProject(version-control) (1ms)
+pass SyncProject(version-control-git) (1ms)
+pass SyncProject(vitest-preset) (1ms)
+skip SetupToolchain(pnpm:12.30.1) (skipped, 4ms, f11eb422)
+skip SetupToolchain(javascript) (skipped)
+pass SyncProject(store-interface) (1ms)
+pass SetupEnvironment(javascript) (f83ac13e)
+skip InstallDependencies(javascript) (skipped)
+pass SyncProject(store-sqlite) (1ms)
+pass RunTask(store-sqlite:coverage) (5s 868ms, eb190e4b)
+
+ STATS 
+
+Actions: 11 completed, 5 skipped
+   Time: 5s 877ms
+
+vitest-preset: 9 of 13 workers for dalbo-mono-repo store-sqlite:unit

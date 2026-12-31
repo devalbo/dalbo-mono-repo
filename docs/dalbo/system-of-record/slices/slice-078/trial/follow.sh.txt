@@ -1,0 +1,1 @@
+for n in "$@"; do echo "=== block $n"; set -x; . ../blocks/$n.sh; { r=$?; set +x; } 2>/dev/null; echo "[last: $r]"; done

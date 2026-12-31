@@ -37,4 +37,8 @@ none written
 
 ## Once it's landed
 
-not yet
+- **Went well:** the plan was read before there was code, and its second box was put right in minutes.
+- **Didn't:** my faults ran while the branch moved under them.
+- **Differently:** the head looked at again before the faults, as well as before the review is sent.
+
+Done: 2026-12-31.

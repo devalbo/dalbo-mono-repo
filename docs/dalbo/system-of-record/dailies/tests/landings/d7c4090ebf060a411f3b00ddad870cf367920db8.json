@@ -1,0 +1,872 @@
+{
+  "format": 1,
+  "commit": "d7c4090ebf060a411f3b00ddad870cf367920db8",
+  "before": "11f02974367b1b78fa6b4c48bc932d966dd0dae5",
+  "counts": [
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "quick+",
+      "many": 36
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "integration",
+      "runs": "check+",
+      "many": 986
+    },
+    {
+      "place": "docs/dalbo/features",
+      "type": "stress",
+      "runs": "daily+",
+      "many": 8
+    },
+    {
+      "place": "packages/brands",
+      "type": "unit",
+      "runs": "check+",
+      "many": 85
+    },
+    {
+      "place": "packages/codemods",
+      "type": "unit",
+      "runs": "check+",
+      "many": 567
+    },
+    {
+      "place": "packages/codemods",
+      "type": "integration",
+      "runs": "check+",
+      "many": 91
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "unit",
+      "runs": "check+",
+      "many": 3405
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "property",
+      "runs": "check+",
+      "many": 102
+    },
+    {
+      "place": "packages/dalbo",
+      "type": "integration",
+      "runs": "check+",
+      "many": 362
+    },
+    {
+      "place": "packages/facts",
+      "type": "unit",
+      "runs": "check+",
+      "many": 280
+    },
+    {
+      "place": "packages/limits",
+      "type": "unit",
+      "runs": "check+",
+      "many": 879
+    },
+    {
+      "place": "packages/lint",
+      "type": "unit",
+      "runs": "check+",
+      "many": 1451
+    },
+    {
+      "place": "packages/lint",
+      "type": "integration",
+      "runs": "check+",
+      "many": 125
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "unit",
+      "runs": "check+",
+      "many": 420
+    },
+    {
+      "place": "packages/shared-dalbo-folder",
+      "type": "integration",
+      "runs": "check+",
+      "many": 79
+    },
+    {
+      "place": "packages/store-combined",
+      "type": "unit",
+      "runs": "check+",
+      "many": 228
+    },
+    {
+      "place": "packages/store-evolu",
+      "type": "unit",
+      "runs": "check+",
+      "many": 205
+    },
+    {
+      "place": "packages/store-interface",
+      "type": "unit",
+      "runs": "check+",
+      "many": 149
+    },
+    {
+      "place": "packages/store-json",
+      "type": "unit",
+      "runs": "check+",
+      "many": 503
+    },
+    {
+      "place": "packages/store-sqlite",
+      "type": "unit",
+      "runs": "check+",
+      "many": 252
+    },
+    {
+      "place": "packages/store-tests",
+      "type": "unit",
+      "runs": "check+",
+      "many": 33
+    },
+    {
+      "place": "packages/store-tests",
+      "type": "integration",
+      "runs": "check+",
+      "many": 575
+    },
+    {
+      "place": "packages/version-control",
+      "type": "unit",
+      "runs": "check+",
+      "many": 33
+    },
+    {
+      "place": "packages/version-control-git",
+      "type": "unit",
+      "runs": "check+",
+      "many": 204
+    },
+    {
+      "place": "packages/version-control-git",
+      "type": "integration",
+      "runs": "check+",
+      "many": 107
+    },
+    {
+      "place": "packages/vitest-preset",
+      "type": "unit",
+      "runs": "check+",
+      "many": 1127
+    }
+  ],
+  "compared": {
+    "gone": [
+      {
+        "file": "docs/dalbo/features/facts-migrate-whole.feature",
+        "tests": [
+          {
+            "name": "Feature: dalbo facts migrate, every store in one run Rule: A run that was stopped is only run again Scenario Outline: killed once SQLite had its first change, then run again by somebody else",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "all-together"
+          },
+          {
+            "name": "Feature: dalbo facts migrate, every store in one run Rule: A run that was stopped is only run again Scenario Outline: SQLite and Evolu, killed once SQLite had its first change, then run again",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "sqlite-and-evolu"
+          }
+        ]
+      },
+      {
+        "file": "docs/dalbo/features/slices.feature",
+        "tests": [
+          {
+            "name": "Feature: dalbo slices Rule: Started, its branch read from git Scenario: two starts of one slice",
+            "type": "integration",
+            "runs": "blocked",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/codemods/tests/unit/sweeps/requiredParameter.test.ts",
+        "tests": [
+          {
+            "name": "a default that goes is given where a call had it: left out after one that's optional",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/integration/bins/init.test.ts",
+        "tests": [
+          {
+            "name": "dalbo init, the real binary (slice-003a2c, Design 1) is refused, naming --store, with no terminal to ask in, and writes nothing (S17)",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/integration/factsCopyFill.test.ts",
+        "tests": [
+          {
+            "name": "facts copy on real files: a file set aside, Evolu lost, one store (choice 9) fills an unreadable SQLite file once it's set aside, its -wal and -shm too, by each mv its refusal prints",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "facts copy on real files: a file set aside, Evolu lost, one store (choice 9) makes a lost Evolu folder again, the author's own facts copied back under new secrets",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "facts copy on real files: a file set aside, Evolu lost, one store (choice 9) says there's nothing to copy between with one store, the folder unchanged",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/integration/pairs/codeFilesAt.test.ts",
+        "tests": [
+          {
+            "name": "Code.filesAt, by git, through the process runner refuses a commit it doesn't know: COMMIT_UNKNOWN",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code.filesAt, by the .code folder, under TEST_DALBO_STORE_DIR refuses a commit it doesn't know: COMMIT_UNKNOWN",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "Code.filesAt, by the fake, fakeCode's committed refuses a commit it doesn't know: COMMIT_UNKNOWN",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/integration/scrubbed/drain.test.ts",
+        "tests": [
+          {
+            "name": "slice-012a, V10: the drain (Design 4) a row in one store of the pair, missing the other, drained into it as it is, the same id",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/adapters/node/committedFiles.test.ts",
+        "tests": [
+          {
+            "name": "filesAt from the scenarios' folder gives none for a folder not there, and COMMIT_UNKNOWN for a commit with no folder",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "filesAt in the fake serves the commit's files under the folder, in byte order; another commit COMMIT_UNKNOWN",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/cli/values/values.test.ts",
+        "tests": [
+          {
+            "name": "a value dalbo can't read leaves Optique's own refusals as they were: its words, then the usage",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/signed/signing.test.ts",
+        "tests": [
+          {
+            "name": "a command's fact isn't written when it can't be made, and why is said",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/store/migrating/migrateFails.test.ts",
+        "tests": [
+          {
+            "name": "facts migrate refused before it brings anything up (Design 1, as every command) gives a size as a person reads it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/commands/store/migrating/scopeNamed.test.ts",
+        "tests": [
+          {
+            "name": "a run that names one store, where what an earlier one kept is there still doesn't call that a run that stopped, as one that names none does",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/dalbo/tests/unit/recording/usage/usage.test.ts",
+        "tests": [
+          {
+            "name": "the table, a line a command lays the table out a column each, names flush left and numbers right",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/limits/tests/unit/folderSizes/command.test.ts",
+        "tests": [
+          {
+            "name": "folderSizesRun, reading judges a package by its own folder limit, from its package.json",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/limits/tests/unit/limitsApproved/command.test.ts",
+        "tests": [
+          {
+            "name": "limitsApprovedRun, refusing names a package.json whose limits aren't the style guide's",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/limits/tests/unit/nakedTypes/judged.test.ts",
+        "tests": [
+          {
+            "name": "a list that isn't as it should be is refused whole, naming the file: for good twice",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a list that isn't as it should be is refused whole, naming the file: for good, with no count",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a list that isn't as it should be is refused whole, naming the file: for good, with no why",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/codeSmells/daily/report.test.ts",
+        "tests": [
+          {
+            "name": "the part, where version control can't answer lets a fault of our own through, as no answer of version control's",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/codeSmells/lintRatchet/today.test.ts",
+        "tests": [
+          {
+            "name": "lintListRaised makes a list approved by it, with none on a row",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/convention/conventionCommand.test.ts",
+        "tests": [
+          {
+            "name": "config-by-convention, passing passes each kind a row approves",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/convention/conventionSettings.test.ts",
+        "tests": [
+          {
+            "name": "what a run didn't judge isn't the tests, where only the ending of their names is said",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/convention/taskRunners.test.ts",
+        "tests": [
+          {
+            "name": "a task runner: moon throws where it can't be asked, and never has nothing",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a task runner: in memory throws where it can't be asked, and never has nothing",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "moon's own ways for a line to be the same and its check not refuses an answer that isn't moon's as it's known",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/imports/command.test.ts",
+        "tests": [
+          {
+            "name": "pnpm imports:by-name --settle, where version control can't settles each after the one before, since saying so writes",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/lint/tests/unit/repo/homeFolder.test.ts",
+        "tests": [
+          {
+            "name": "one-way-to-home lets the one package there by, and names that only look like the folder",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/shared-dalbo-folder/tests/integration/cases/ending.test.ts",
+        "tests": [
+          {
+            "name": "44: one stopped inside a change is found the same in a later change, with its row",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/version-control-git/tests/unit/branches.test.ts",
+        "tests": [
+          {
+            "name": "a branch whose beginning can't be read is a throw: a first commit with no parent",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a branch whose beginning can't be read is a throw: output it can't account for",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a branch whose beginning can't be read is a throw: git failing",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/version-control-git/tests/unit/branchesAt.test.ts",
+        "tests": [
+          {
+            "name": "git failing, or not needed is thrown in git's own words where for-each-ref --format fails, never taken for an answer",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "git failing, or not needed is thrown in git's own words where for-each-ref --merged fails, never taken for an answer",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "git failing, or not needed is thrown in git's own words where ls-tree fails, never taken for an answer",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/version-control-git/tests/unit/checkpoints.test.ts",
+        "tests": [
+          {
+            "name": "the records' state is a throw in git's own words for any other end, 0",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the records' state is a throw in git's own words for any other end, 1",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a staging git can't do is a throw in git's words for an add that fails otherwise",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "what's staged, taken out is a throw for any other end",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/version-control-git/tests/unit/conflicts/inConflict.test.ts",
+        "tests": [
+          {
+            "name": "a folder with no merge stopped in it is a throw in no repo, and never null",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a list that git can't read is a throw, and never none in conflict",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/version-control-git/tests/unit/conflicts/mergedByLine.test.ts",
+        "tests": [
+          {
+            "name": "three texts merged by line are a throw where git couldn't merge them, and never a conflict",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/version-control-git/tests/unit/folder/workingFolder.test.ts",
+        "tests": [
+          {
+            "name": "the top of the folder worked in is a throw for any other failure, never taken for being in none",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "where the folder worked in is is a throw where git can't say its branch",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the files that aren't as committed are a throw where git failed, never none",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/version-control-git/tests/unit/history/everHeld.test.ts",
+        "tests": [
+          {
+            "name": "whether a file has ever had some words is a throw where git couldn't look, and never that it hasn't",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/version-control-git/tests/unit/history/filesAt.test.ts",
+        "tests": [
+          {
+            "name": "the files at a commit that can't be read are a throw, in git's words, 0",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the files at a commit that can't be read are a throw, in git's words, 1",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the files at a commit that can't be read are a throw, in git's words, 2",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "the files at a commit that can't be read are a throw, in git's words, 3",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "some files' texts at a commit are a throw for a folder, never a text cut wrong",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "some files' texts at a commit are a throw for a file whose bytes are no text, never a text cut wrong",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/version-control-git/tests/unit/history/history.test.ts",
+        "tests": [
+          {
+            "name": "a branch's head is null where it isn't there, and a throw where git failed",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "whether a branch has been at a commit is a throw where the branch is there and git failed",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "whether a branch has a file is a throw where the branch is there and git failed",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/version-control-git/tests/unit/history/steps.test.ts",
+        "tests": [
+          {
+            "name": "what one commit has and another hasn't is a throw where git failed, never none",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/version-control-git/tests/unit/startLooks.test.ts",
+        "tests": [
+          {
+            "name": "whether a start's branch is there is a throw, in git's words, where git failed: never taken for no",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/version-control-git/tests/unit/triedMerges.test.ts",
+        "tests": [
+          {
+            "name": "a branch's head is a throw in git's words for any other end, 0",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a branch's head is a throw in git's words for any other end, 1",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a branch's head is a throw in git's words for any other end, 2",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "two commits merged are a throw, never an answer, ending 1 for a name it doesn't know",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "two commits merged are a throw, never an answer, ending 1 with nothing said",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "two commits merged are a throw, never an answer, ending 1 with no file",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "two commits merged are a throw, never an answer, ending 0 with files",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "two commits merged are a throw, never an answer, ending 0 with no tree",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "two commits merged are a throw, never an answer, ending 1 with files and no tree",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "two commits merged are a throw, never an answer, ending any other way",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/version-control/tests/unit/errors.test.ts",
+        "tests": [
+          {
+            "name": "version control failing has the system's words, and no cause where there's none",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "version control failing has what it came of, where that's known",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a commit that isn't here is named by the error, and in its words",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/version-control/tests/unit/readAt.test.ts",
+        "tests": [
+          {
+            "name": "what was read can't be told where the folder can't say",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/quick/said.test.ts",
+        "tests": [
+          {
+            "name": "a quick run, by what changed says what usually it takes, by one run or by several the same",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      },
+      {
+        "file": "packages/vitest-preset/tests/unit/tags/read/inTypeScript.test.ts",
+        "tests": [
+          {
+            "name": "a test's options give no tags where they say none, or there are none",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a test's options are read past a place in the list with nothing in it",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          },
+          {
+            "name": "a test's options isn't read where it doesn't parse, and it says at which line",
+            "type": "unit",
+            "runs": "check+",
+            "setup": "any"
+          }
+        ]
+      }
+    ],
+    "moved": 10,
+    "added": 686,
+    "weaker": [
+      {
+        "was": {
+          "file": "docs/dalbo/features/slice-start.feature",
+          "test": {
+            "name": "Feature: dalbo slice start Rule: Refused, nothing written Scenario: a slice past planned",
+            "type": "integration",
+            "runs": "quick+",
+            "setup": "any"
+          }
+        },
+        "now": {
+          "file": "docs/dalbo/features/slice-start.feature",
+          "test": {
+            "name": "Feature: dalbo slice start Rule: Refused, nothing written Scenario: a slice past planned",
+            "type": "integration",
+            "runs": "check+",
+            "setup": "any"
+          }
+        }
+      }
+    ],
+    "fewer": []
+  }
+}

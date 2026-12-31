@@ -1,0 +1,482 @@
+{
+  "oxlintVersion": "1.98.0",
+  "rulesRun": 350,
+  "design": {
+    "boundaries/entry-exported-in-tests": {
+      "brands/tests": 19,
+      "dalbo/tests": 63,
+      "facts/tests": 136,
+      "limits/tests": 29,
+      "shared-dalbo-folder/tests": 35,
+      "store-evolu/tests": 35,
+      "store-json/tests": 43,
+      "store-sqlite/tests": 18,
+      "vitest-preset/tests": 103
+    },
+    "closed-sets/no-bare-brand": {
+      "dalbo/src/adapters": 1,
+      "dalbo/tests": 7
+    },
+    "closed-sets/no-bare-closed-name": {
+      "dalbo/src/catalog": 1,
+      "dalbo/src/facts": 5,
+      "dalbo/src/poll": 1
+    },
+    "closed-sets/no-plain-schema-leaf": {
+      "brands/src": 5,
+      "dalbo/src/cli": 2,
+      "dalbo/src/commands": 3,
+      "dalbo/src/facts": 1,
+      "dalbo/src/secrets": 1,
+      "dalbo/src/sliks": 1,
+      "dalbo/src/workspace": 4,
+      "dalbo/tests": 32,
+      "facts/src/basics": 1
+    },
+    "closed-sets/no-unexplained-as-const": {
+      "dalbo": 1,
+      "dalbo/shared-test": 1,
+      "dalbo/src/catalog": 15,
+      "dalbo/src/commands": 8,
+      "dalbo/src/facts": 1,
+      "dalbo/src/pages": 1,
+      "dalbo/src/recording": 3,
+      "dalbo/src/sliks": 1,
+      "dalbo/tests": 37
+    },
+    "closed-sets/no-untyped-literal-collection": {
+      "dalbo/src/pages": 1,
+      "dalbo/tests": 8
+    },
+    "comments/nullable-said-in-docblock": {
+      "dalbo/bin": 1,
+      "dalbo/src/cli": 3,
+      "dalbo/src/commands": 6,
+      "dalbo/src/commits": 1,
+      "dalbo/src/facts": 4,
+      "dalbo/src/pages": 1,
+      "dalbo/src/poll": 2,
+      "dalbo/src/recording": 5,
+      "dalbo/src/secrets": 3,
+      "dalbo/src/sliks": 1,
+      "dalbo/tests": 2,
+      "store-json/src": 1,
+      "store-json/src/pages": 1
+    },
+    "comments/time-as-plain-number": {
+      "dalbo": 1,
+      "dalbo/bin": 1,
+      "dalbo/tests": 32
+    },
+    "complexity/complexity": {
+      "dalbo/src/cli": 5,
+      "dalbo/src/commands": 5,
+      "dalbo/src/facts": 2,
+      "dalbo/src/recording": 5,
+      "dalbo/src/secrets": 1,
+      "dalbo/src/workspace": 1,
+      "dalbo/tests": 13,
+      "shared-dalbo-folder/tests": 1
+    },
+    "eslint/complexity": {
+      "dalbo/src/cli": 4,
+      "dalbo/src/commands": 11,
+      "dalbo/src/facts": 1,
+      "dalbo/src/pages": 1,
+      "dalbo/src/recording": 4,
+      "dalbo/src/secrets": 1,
+      "dalbo/src/sliks": 2,
+      "dalbo/src/workspace": 2
+    },
+    "eslint/guard-for-in": {
+      "dalbo/src/workspace": 1
+    },
+    "eslint/init-declarations": {
+      "dalbo/src/commands": 2,
+      "dalbo/src/facts": 1,
+      "dalbo/src/pages": 1
+    },
+    "eslint/max-lines": {
+      "dalbo/src/catalog": 3,
+      "dalbo/src/cli": 1,
+      "dalbo/src/commands": 4,
+      "facts/src": 1,
+      "vitest-preset/src/daily": 1
+    },
+    "eslint/max-lines-per-function": {
+      "dalbo/src/adapters": 3,
+      "dalbo/src/catalog": 2,
+      "dalbo/src/cli": 3,
+      "dalbo/src/commands": 16,
+      "dalbo/src/facts": 2,
+      "dalbo/src/pages": 2,
+      "dalbo/src/poll": 1,
+      "dalbo/src/recording": 4,
+      "dalbo/src/sliks": 2,
+      "dalbo/src/workspace": 3
+    },
+    "eslint/max-nested-callbacks": {
+      "dalbo/src/pages": 1
+    },
+    "eslint/max-params": {
+      "dalbo/src/adapters": 5,
+      "dalbo/src/catalog": 6,
+      "dalbo/src/cli": 11,
+      "dalbo/src/commands": 45,
+      "dalbo/src/commits": 3,
+      "dalbo/src/facts": 5,
+      "dalbo/src/pages": 5,
+      "dalbo/src/poll": 1,
+      "dalbo/src/recording": 11,
+      "dalbo/src/sliks": 4,
+      "store-json/src": 1,
+      "store-json/src/reading": 1,
+      "store-sqlite/src": 5,
+      "store-sqlite/src/keeping": 1
+    },
+    "eslint/max-statements": {
+      "dalbo/src/cli": 3,
+      "dalbo/src/commands": 7,
+      "dalbo/src/facts": 3
+    },
+    "eslint/new-cap": {
+      "dalbo/src/pages": 1,
+      "dalbo/tests": 482,
+      "lint/tests": 21,
+      "store-tests/tests": 131,
+      "version-control-git/tests": 157
+    },
+    "eslint/no-continue": {
+      "dalbo/src/commands": 1,
+      "dalbo/src/facts": 3,
+      "dalbo/src/pages": 1,
+      "dalbo/src/recording": 3,
+      "dalbo/src/secrets": 3,
+      "dalbo/src/sliks": 1,
+      "dalbo/tests": 2
+    },
+    "eslint/no-nested-ternary": {
+      "dalbo/src/sliks": 1,
+      "dalbo/tests": 1
+    },
+    "eslint/no-template-curly-in-string": {
+      "limits/tests": 1
+    },
+    "eslint/prefer-destructuring": {
+      "dalbo/bin": 1,
+      "dalbo/src/commands": 2,
+      "dalbo/src/secrets": 1,
+      "dalbo/src/sliks": 1,
+      "dalbo/tests": 3
+    },
+    "eslint/prefer-named-capture-group": {
+      "dalbo/src/commands": 1,
+      "dalbo/src/pages": 6,
+      "dalbo/src/recording": 2,
+      "dalbo/src/workspace": 1,
+      "dalbo/tests": 230
+    },
+    "flow/await-stands-alone": {
+      "dalbo/src/adapters": 2,
+      "dalbo/src/commands": 5,
+      "dalbo/src/facts": 3,
+      "dalbo/src/recording": 5,
+      "dalbo/tests": 1
+    },
+    "flow/calls-nest-three-deep": {
+      "dalbo/bin": 1,
+      "dalbo/src/cli": 9,
+      "dalbo/src/commands": 2,
+      "dalbo/src/commits": 3,
+      "dalbo/src/facts": 1,
+      "dalbo/src/pages": 12,
+      "dalbo/src/recording": 1,
+      "dalbo/src/secrets": 2,
+      "dalbo/src/sliks": 6,
+      "dalbo/src/workspace": 2,
+      "dalbo/tests": 20
+    },
+    "flow/no-await-in-condition": {
+      "dalbo/src/adapters": 2,
+      "dalbo/src/commands": 8,
+      "dalbo/src/facts": 3,
+      "dalbo/src/recording": 6,
+      "dalbo/tests": 5
+    },
+    "immutable/inferred-readonly": {
+      "brands/src": 1,
+      "dalbo/src/catalog": 1,
+      "dalbo/src/commands": 1,
+      "dalbo/src/pages": 1,
+      "dalbo/src/poll": 1,
+      "dalbo/src/recording": 2,
+      "dalbo/src/workspace": 4,
+      "facts/src": 2
+    },
+    "immutable/no-assign-onto-existing": {
+      "dalbo/tests": 7
+    },
+    "immutable/readonly-fields": {
+      "dalbo/bin": 1,
+      "dalbo/src/catalog": 5,
+      "dalbo/src/commands": 14,
+      "dalbo/src/facts": 2,
+      "dalbo/src/pages": 8,
+      "dalbo/src/recording": 9,
+      "dalbo/src/secrets": 4,
+      "dalbo/src/sliks": 1,
+      "dalbo/src/workspace": 4,
+      "limits/src/lint": 2
+    },
+    "import/max-dependencies": {
+      "dalbo/bin": 2,
+      "dalbo/src/adapters": 5,
+      "dalbo/src/catalog": 2,
+      "dalbo/src/cli": 7,
+      "dalbo/src/commands": 15,
+      "dalbo/src/commits": 2,
+      "dalbo/src/pages": 4,
+      "dalbo/src/poll": 2,
+      "dalbo/src/recording": 3,
+      "dalbo/src/sliks": 8,
+      "dalbo/src/workspace": 1,
+      "dalbo/tests": 63
+    },
+    "import/no-unassigned-import": {
+      "dalbo/src/secrets": 1,
+      "dalbo/tests": 3
+    },
+    "named-shapes/no-unnamed-return-shape": {
+      "dalbo/src/catalog": 1,
+      "dalbo/src/commands": 5,
+      "dalbo/src/pages": 2,
+      "dalbo/src/recording": 4,
+      "dalbo/src/secrets": 4,
+      "dalbo/tests": 8
+    },
+    "naming/no-capitalised-function": {
+      "dalbo/shared-test": 1,
+      "dalbo/src/commands": 1,
+      "dalbo/src/pages": 2,
+      "dalbo/tests": 2
+    },
+    "parameters/no-defaults": {
+      "dalbo/src/cli": 1,
+      "dalbo/tests": 25,
+      "facts/shared-test": 2,
+      "limits/src/switchedOff": 2,
+      "shared-dalbo-folder/src/node": 1,
+      "shared-dalbo-folder/tests": 6,
+      "store-json/shared-test": 2,
+      "vitest-preset/src/expected": 1,
+      "vitest-preset/tests": 6
+    },
+    "processes/no-child-process": {
+      "dalbo/src/adapters": 1,
+      "dalbo/tests": 16,
+      "facts/shared-test": 2,
+      "limits/tests": 5,
+      "shared-dalbo-folder/tests": 3,
+      "vitest-preset/src/inTests": 1,
+      "vitest-preset/tests": 7
+    },
+    "react/function-component-definition": {
+      "dalbo/src/sliks": 1
+    },
+    "react/rules-of-hooks": {
+      "dalbo/tests": 2
+    },
+    "typescript/consistent-indexed-object-style": {
+      "dalbo/src/pages": 1,
+      "dalbo/src/workspace": 1
+    },
+    "typescript/consistent-type-imports": {
+      "dalbo/tests": 5
+    },
+    "typescript/dot-notation": {
+      "dalbo": 1,
+      "dalbo/src/facts": 3,
+      "dalbo/src/pages": 3,
+      "dalbo/src/sliks": 4,
+      "dalbo/tests": 127
+    },
+    "typescript/explicit-module-boundary-types": {
+      "dalbo/src/catalog": 7,
+      "dalbo/src/cli": 3,
+      "dalbo/src/commands": 1,
+      "dalbo/src/pages": 3,
+      "dalbo/src/sliks": 1,
+      "dalbo/src/workspace": 9,
+      "dalbo/tests": 53
+    },
+    "unicorn/catch-error-name": {
+      "dalbo/src/adapters": 2,
+      "dalbo/src/commands": 3,
+      "dalbo/src/recording": 1,
+      "dalbo/src/workspace": 2,
+      "dalbo/tests": 3
+    },
+    "unicorn/consistent-existence-index-check": {
+      "dalbo/src/pages": 3,
+      "dalbo/tests": 2
+    },
+    "unicorn/custom-error-definition": {
+      "brands/src": 1,
+      "dalbo/src/catalog": 2,
+      "dalbo/src/commands": 1,
+      "dalbo/src/facts": 3,
+      "dalbo/src/recording": 2,
+      "dalbo/src/workspace": 1,
+      "facts/src": 1,
+      "facts/src/repoLists": 2,
+      "facts/src/stores": 3
+    },
+    "unicorn/no-await-expression-member": {
+      "dalbo/src/facts": 1
+    },
+    "unicorn/no-nested-ternary": {
+      "dalbo/src/sliks": 1,
+      "dalbo/tests": 1
+    },
+    "unicorn/no-unreadable-array-destructuring": {
+      "dalbo/tests": 3
+    },
+    "unicorn/prefer-array-find": {
+      "dalbo/src/commands": 1,
+      "dalbo/src/poll": 1,
+      "dalbo/tests": 3
+    },
+    "unicorn/prefer-array-flat-map": {
+      "dalbo/tests": 1
+    },
+    "unicorn/prefer-array-index-of": {
+      "dalbo/tests": 1
+    },
+    "unicorn/prefer-export-from": {
+      "dalbo/src/adapters": 3
+    },
+    "unicorn/prefer-set-has": {
+      "dalbo/src/commands": 1,
+      "dalbo/src/facts": 1,
+      "dalbo/tests": 2
+    },
+    "unicorn/prefer-spread": {
+      "dalbo/src/facts": 1,
+      "dalbo/src/sliks": 1
+    },
+    "unicorn/prefer-string-raw": {
+      "dalbo/src/cli": 1,
+      "dalbo/src/pages": 1,
+      "dalbo/src/workspace": 3,
+      "dalbo/tests": 2
+    },
+    "unicorn/prefer-structured-clone": {
+      "dalbo/tests": 2
+    },
+    "unicorn/prefer-ternary": {
+      "dalbo/tests": 1
+    },
+    "unicorn/require-array-join-separator": {
+      "dalbo/tests": 2
+    },
+    "unwritable/no-throw": {
+      "brands/src": 7,
+      "dalbo": 1,
+      "dalbo/bin": 2,
+      "dalbo/src/adapters": 7,
+      "dalbo/src/catalog": 4,
+      "dalbo/src/commands": 5,
+      "dalbo/src/commits": 3,
+      "dalbo/src/facts": 4,
+      "dalbo/src/recording": 3,
+      "dalbo/src/workspace": 3,
+      "facts/shared-test": 8,
+      "facts/src": 1,
+      "facts/src/basics": 1,
+      "facts/src/stores": 4,
+      "limits/src/reading": 4,
+      "shared-dalbo-folder/src/node": 5,
+      "shared-dalbo-folder/src/open": 5,
+      "shared-dalbo-folder/src/say": 1,
+      "store-evolu/src": 1,
+      "store-evolu/src/faults": 1,
+      "store-evolu/src/node": 2,
+      "store-evolu/src/syncing": 1,
+      "store-json/shared-test": 2,
+      "store-json/src": 2,
+      "store-json/src/keeping": 2,
+      "store-json/src/writing": 1,
+      "store-sqlite/src": 4,
+      "store-sqlite/src/keeping": 2,
+      "vitest-preset/bin": 10,
+      "vitest-preset/src/checks": 1,
+      "vitest-preset/src/daily": 9,
+      "vitest-preset/src/inTests": 6,
+      "vitest-preset/src/pool": 3,
+      "vitest-preset/src/tags": 4
+    },
+    "vitest/consistent-test-it": {
+      "dalbo/tests": 5
+    },
+    "vitest/max-expects": {
+      "dalbo/tests": 48
+    },
+    "vitest/no-conditional-expect": {
+      "dalbo/tests": 8
+    },
+    "vitest/no-conditional-in-test": {
+      "dalbo/tests": 37
+    },
+    "vitest/no-standalone-expect": {
+      "dalbo/tests": 283,
+      "lint/tests": 7,
+      "store-tests/tests": 81,
+      "version-control-git/tests": 90
+    },
+    "vitest/prefer-comparison-matcher": {
+      "dalbo/tests": 1
+    },
+    "vitest/prefer-strict-boolean-matchers": {
+      "dalbo/tests": 1
+    },
+    "vitest/prefer-strict-equal": {
+      "dalbo/tests": 1
+    },
+    "vitest/prefer-to-contain": {
+      "dalbo/tests": 1
+    },
+    "vitest/prefer-to-have-length": {
+      "dalbo/tests": 2
+    },
+    "vitest/require-hook": {
+      "dalbo/tests": 504,
+      "lint/tests": 22,
+      "shared-dalbo-folder/tests": 5,
+      "store-tests/tests": 132,
+      "version-control-git/tests": 158
+    },
+    "vitest/require-mock-type-parameters": {
+      "dalbo/tests": 1
+    },
+    "vitest/require-top-level-describe": {
+      "dalbo/tests": 6,
+      "vitest-preset/src/inTests": 2
+    },
+    "vitest/valid-expect": {
+      "dalbo/tests": 130,
+      "facts/tests": 15,
+      "limits/tests": 4,
+      "lint/tests": 14,
+      "store-evolu/tests": 1,
+      "store-tests/tests": 1,
+      "vitest-preset/tests": 20
+    },
+    "vitest/valid-title": {
+      "dalbo/tests": 1
+    }
+  },
+  "layoutTotal": 21514
+}
+$ node packages/lint/bin/lintDailies.ts
+
+switched-off-checks ✓: 43 approved: 43 lint-rule-off; and 5 @ts-expect-error in tests, each showing a type is refused

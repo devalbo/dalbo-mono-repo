@@ -30,3 +30,4 @@ devalbo, 2026-12-30T14:01:13.913Z: "i think your tooling spike suggestion makes 
 ## Changed since
 
 - 2026-12-30T14:04:46.895Z, devalbo: dalbo's own install comes first, and isn't in the build queue for now.
+- 2026-12-31T14:50:16.890Z, devalbo: "i feel like that 2nd part of 78 is a weekly, but we could do a trial run of it today". So 1 to 5 are done once a week, [the weeklies](../weeklies.idea.md), and 0 is all that's left of slice-078.

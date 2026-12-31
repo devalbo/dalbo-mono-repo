@@ -16,4 +16,5 @@ Our tests stand in for git in six places, by the retro's count, and each knows g
 - **Which six,** found by a search the plan gives, and whether there are more since.
 - **Whether most of them need git at all.** Since slice-066 our code asks an interface, `packages/version-control`. A test of something that asks it can be given answers in the interface's own words, and only what's inside git's package has to know git's.
 - **It starts after slice-057o is on `main`,** which changes what every question to version control gives back.
+- **It fails at whichever question it's told to,** and each is asked in turn. The one in slice-057o failed at the first alone, and six faults hid behind it (its retro, cl-rp1/1105).
 - **The suite on real git stays.** It found what no made-up git could.

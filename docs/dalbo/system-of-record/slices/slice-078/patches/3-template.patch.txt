@@ -1,0 +1,133 @@
+diff --git a/packages/dalbo/defaults/plan-template.md b/packages/dalbo/defaults/plan-template.md
+new file mode 100644
+index 000000000..4abc1264b
+--- /dev/null
++++ b/packages/dalbo/defaults/plan-template.md
+@@ -0,0 +1,77 @@
++# slice-NNN: <title>
++
++Branch `slice-NNN-<short>`. Built by <who>. Decided by <who>.
++
++Affects: <the packages and layers this slice changes, its lowest first>
++
++How to use this template: copy it, fill in the title, and write each section;
++or give only the title, `dalbo slice start <slice> --title "<title>"`, and dalbo drafts it from here,
++leaving this note out and the date filled in.
++Leave `slice-NNN` and `<short>` as they are: `dalbo slice start <slice> --plan-from <file>` fills them in.
++Every `##` heading stays, in this order. To have your own headings, keep a template of your own at
++`docs/dalbo/plans/TEMPLATE.md`, and dalbo reads that one instead.
++
++**State: drafted <date>, not approved yet.**
++
++## Why this slice
++
++What's wrong or missing without it, and what it gives.
++
++## Interview
++
++What was asked and answered before the work, in the words of whoever decides, with dates.
++
++| When | Asked | Answered, in their words | Leads to |
++| ---- | ----- | ------------------------ | -------- |
++
++## Goal
++
++What it does when it's done, in a few lines, as someone using it would see it.
++
++## Done when
++
++- [ ] <something that can be checked>: <what shows it>
++
++## Design and contracts
++
++What's agreed: the interfaces, the commands and what they print, the data. Numbered, so steps can name it.
++
++## Implementation steps
++
++Numbered, in order, each committed by itself.
++
++## Validation
++
++What's run, and what a person tries.
++
++## Timings
++
++Only where the work is about time.
++
++## Verification record
++
++| Step | Commit | Verified by | Came back |
++| ---- | ------ | ----------- | --------- |
++
++## What went differently from the plan, and why
++
++Filled in as the work goes. The plan itself isn't rewritten.
++
++## Closeout
++
++Written once it has landed, or was stopped: each "Done when" against what shows it, and what's left.
++
++## Retro
++
++What went well, what didn't, and what would be done differently.
++
++## Review
++
++What each reviewer found, and what was done about it.
++
++## The story so far
++
++Dated entries, newest last.
++
++- **<date>:** Drafted.
++- **Next:** the plan approved.
+diff --git a/packages/dalbo/src/commands/slicePlan.ts b/packages/dalbo/src/commands/slicePlan.ts
+index 59668a11d..8767b55f8 100644
+--- a/packages/dalbo/src/commands/slicePlan.ts
++++ b/packages/dalbo/src/commands/slicePlan.ts
+@@ -22,6 +22,7 @@ import { type CommandError, type CommandResult, failed, succeeded } from "./resu
+ import type { StartAsked } from "./sliceStart.ts";
+ import { optionNamed } from "#src/catalog/said.ts";
+ import { startedFrom } from "#src/commands/starting/startedFrom.ts";
++import { PLAN_TEMPLATE_FILE } from "#src/workspace/shippedFiles.ts";
+ 
+ /**
+  * The plan `slice start` starts a slice with: the file `--plan-from` names, or one drafted from the
+@@ -55,14 +56,23 @@ export interface StartPlace {
+   readonly at: Commit | null;
+ }
+ 
+-/** The template in the folder the start is made in: its file, or the one it will have. */
++/** The template dalbo ships, for a repo with none of its own. */
++const shippedTemplate = async ({ files, env }: Context): Promise<PlanText> => {
++  const text = await files.readText(filePathSchema.parse(join(env.dalboFolder, PLAN_TEMPLATE_FILE)));
++  return planTextSchema.parse(text);
++};
++
++/** The repo's own template, in the folder the start is made in or the commit it will be at; the shipped one where there's none. */
+ const templateIn = async (ctx: Context, { root, folder, at }: StartPlace): Promise<PlanText> => {
+   if (at === null) {
+-    const text = await ctx.files.readText(filePathSchema.parse(join(folder, TEMPLATE)));
++    const own = filePathSchema.parse(join(folder, TEMPLATE));
++    const isThere = await ctx.files.exists(own);
++    if (!isThere) return shippedTemplate(ctx);
++    const text = await ctx.files.readText(own);
+     return planTextSchema.parse(text);
+   }
+   const [file] = await ctx.history.filesAt(root, at, filePathSchema.parse(TEMPLATE));
+-  return planTextSchema.parse(file?.text);
++  return file === undefined ? shippedTemplate(ctx) : planTextSchema.parse(file.text);
+ };
+ 
+ /** The plan's text and where it came from: the file given, or the template with the title. */
+diff --git a/packages/dalbo/src/workspace/shippedFiles.ts b/packages/dalbo/src/workspace/shippedFiles.ts
+index 32c6b78b3..5cab5ac42 100644
+--- a/packages/dalbo/src/workspace/shippedFiles.ts
++++ b/packages/dalbo/src/workspace/shippedFiles.ts
+@@ -11,3 +11,6 @@ export const kindSchemaFileOf = (kind: RowKind): string =>
+ 
+ /** Where the labels dalbo ships are written, in `packages/dalbo`. */
+ export const LABELS_FILE = "defaults/labels.json";
++
++/** The plan's template dalbo ships, in `packages/dalbo`: read where a repo has none of its own. */
++export const PLAN_TEMPLATE_FILE = "defaults/plan-template.md";

@@ -1,0 +1,8 @@
+// Stands in for codeload.github.com alone, with an archive of the mended clone; every other host is passed straight through.
+import { createServer } from "node:http"; import { createServer as tls } from "node:https"; import { connect } from "node:net"; import { readFileSync, appendFileSync } from "node:fs";
+const [, , dir] = process.argv; const log = (s) => appendFileSync(`${dir}/proxy.log`, `${s}\n`);
+const inner = tls({ key: readFileSync(`${dir}/s.key`), cert: readFileSync(`${dir}/s.pem`) }, (q, r) => { log(`served ${q.url}`); r.writeHead(200, { "content-type": "application/x-gzip" }); r.end(readFileSync(`${dir}/ours.tgz`)); });
+inner.listen(47811, "127.0.0.1");
+const p = createServer((q, r) => { r.writeHead(405); r.end(); });
+p.on("connect", (q, s) => { const [h, port] = q.url.split(":"); log(`connect ${h}`); const mine = h === "codeload.github.com"; const up = connect(mine ? 47811 : Number(port), mine ? "127.0.0.1" : h, () => { s.write("HTTP/1.1 200 OK\r\n\r\n"); up.pipe(s); s.pipe(up); }); up.on("error", () => s.destroy()); s.on("error", () => up.destroy()); });
+p.listen(47810, "127.0.0.1");

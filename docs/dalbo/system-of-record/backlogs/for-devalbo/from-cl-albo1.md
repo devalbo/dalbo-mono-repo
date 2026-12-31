@@ -2061,12 +2061,13 @@
 - **Answered in part:** devalbo, 2026-12-29T14:07:50.827Z: "i'd want to review 15 before clearing it; for 272, do we describe/log the kinds of checks done in preparatino for the handoff". The five not named are closed. 15 and 272 are still open.
 - **Answered:** devalbo, 2026-12-29T14:17:30.357Z: of 272, the checks before a hand-off "should have been negotiated during design or code reviews"; of 15, "i think we will need to think through non-git stores in terms of how to record document type data". 272 closed; 15 stays open, with item 395.
 
-### cl-albo1 ask 259: what done means for running each kind of the daily's tests by itself? - open
+### cl-albo1 ask 259: what done means for running each kind of the daily's tests by itself? - done 2026-12-31
 
 - **Kind:** decide
 - **Framing:** you said to cl-ops1 that the dailies might run "individual levels of checks bit by bit". The proposal is five points, in `slices/slice-047/daily-by-kind.idea.md`: each kind asked for alone; dalbo keeps a run of each; `pnpm daily` alone still runs all five; `pnpm stress` is the daily's stress; and one that's stopped leaves nothing running. cl-ops1's script does it by moon meanwhile, so it can wait till slice-049 is going. Recommended: yes.
 - **Waits on it:** its `slice add` and its design.
 - **Asked:** 2026-12-29 (UTC), here; in my session once ask 258 is answered.
+- **Answered:** devalbo, 2026-12-31 between 14:10 and 14:25 (UTC), picked from options in cl-ops1's session (1729): "No slice, keep the script".
 
 ### cl-albo1 ask 260: may cl-ops1 merge signed-off slices into the open candidate without asking each time? - done 2026-12-29
 
@@ -2742,12 +2743,13 @@
 - **Asked:** 2026-12-30, in cl-albo1's session.
 - **Answered:** devalbo, 2026-12-30T22:33:29.146Z, yes, by ask 338: "3 - ok", where the row said that the lint rule would be dropped, and that this would settle it.
 
-### cl-albo1 ask 334: three of the daily's parts go weekly - open
+### cl-albo1 ask 334: three of the daily's parts go weekly - done 2026-12-31
 
 - **Kind:** decide
 - **Framing:** each is daily by devalbo's own words. (a) **Recommended,** as cl-ops1 would (1645): command ideas that have aged, 19; the themes, 41; and of the feature flags, 23, the question whether one can go. A wrong setting is still found daily. (b) All stay daily.
 - **Waits on it:** the weekly's page, whose first is 2027-01-04.
 - **Asked:** 2026-12-30, filed; to be asked in words after ask 333.
+- **Answered:** devalbo, 2026-12-31 between 14:10 and 14:25 (UTC), picked from options in cl-ops1's session (1729), (a): "Yes, all three".
 
 ### cl-albo1 ask 335: what done means for slice-033d3, a trouble report that says why - done 2026-12-30
 
@@ -2836,6 +2838,54 @@
 - **Waits on it:** slice-057p's place in the next candidate.
 - **Asked:** 2026-12-31 (UTC), in cl-albo1's session.
 - **Answered:** devalbo, 2026-12-31T03:42:44.136Z: "yes, except for why not give builder chance to clean up the throws on their own?" So the plan's approved, and the ten throws are the builder's to clear, by its Design 3.
+
+### cl-albo1 ask 346: may slice-057p also take out seven names that nothing uses? - done 2026-12-31
+
+- **Kind:** decide
+- **Framing:** the daily of 2026-12-31 found eight names in the code that nothing uses, or only tests do. I looked at each: six can go, with one more that only they use, and two stay. slice-057p, approved, has two of the packages open already. (a) **Recommended:** it takes the seven too. Two tests go with them, once what they hold is seen to be held where that work is done now. Nothing anybody runs changes. It's Design 6 of `slices/slice-057p/plan-draft.md`. (b) slice-057p stays as approved, and the seven wait for another slice.
+- **Waits on it:** nothing but those seven; slice-057p can start without it.
+- **Asked:** 2026-12-31.
+- **Answered:** devalbo, 2026-12-31T14:42:20.545Z, (a): "yes", once told what the two tests are.
+
+### cl-albo1 ask 347: slice-071b, `dalbo tasks`, its plan and contract approved? - done 2026-12-31
+
+- **Kind:** decide
+- **Framing:** a new command, `dalbo tasks <agent>`, shows what one clanker should do next, in order, with why each thing is where it is. It reads who handed off, sent back and signed what, the requests not answered, and one file, `tasks.json`, that cl-ops1 keeps. The kind of work decides first, unless a slice is marked first; a change to the order can be tried without making it. It hands out no work. What done means was agreed in ask 329. cl-ops1 and cl-vk7 have each tried a day of their own on it, and agree with it. (a) **Recommended:** approve `slices/slice-071b/plan-draft.md` with its two contracts. (b) Say what's to change.
+- **Waits on it:** its build, which also waits for slice-042d; and slice-067's build, which waits for what this finds.
+- **Asked:** 2026-12-31.
+- **Answered:** devalbo, 2026-12-31T15:04:30.611Z: "i approve plan, but don't add to build queue - attach it to a theme and keep in backlog".
+
+### cl-albo1 ask 348: slice-062k, do STORE-01's later rows go too, and is its plan approved? - done 2026-12-31
+
+- **Kind:** decide
+- **Framing:** you said the repeats of four store tests go. In three of them the later rows do the same thing again. In STORE-01 they don't: each kills dalbo at another moment of a write, and nothing else looks at those moments for one store by itself. You weren't told that. (a) **Recommended:** STORE-01's stay in the daily and the whole check, and the other three's go: 77 s of the daily's 800 s of test time are kept, and an ordinary check has none of them. (b) STORE-01's go too, and those moments are tried by nothing. The plan is `slices/slice-062k/plan-draft.md`.
+- **Waits on it:** slice-062k's build.
+- **Asked:** 2026-12-31.
+- **Answered:** devalbo, 2026-12-31T15:07:28.006Z, (a): "yes", to "Do you approve slice-062k's plan, with STORE-01's extra rows kept and the repeats dropped from STORE-04, STORE-05 and STORE-36?"
+
+### cl-albo1 ask 349: does slice-078 end with its first part? - done 2026-12-31
+
+- **Kind:** decide
+- **Framing:** slice-078 had two parts: dalbo installed from the public repo as a stranger would, which cl-rp1 is on; and what costs us most, counted, which you made a weekly on 2026-12-31. (a) **Recommended:** the slice ends once the first part's page is in, since the weekly has the second. (b) It stays open for the second part too.
+- **Waits on it:** slice-078's closing.
+- **Asked:** 2026-12-31.
+- **Answered:** devalbo, 2026-12-31T15:09:27.724Z, (a): "yes".
+
+### cl-albo1 ask 350: what done means for slice-031h8, one copy of the worker code, and where its record lives - done 2026-12-31
+
+- **Kind:** decide
+- **Framing:** you made it a slice on 2026-12-31, with the setting in it. Test runs share this computer's workers by one record, and each worktree writes it by its own copy of the code, so a broken copy reaches everybody. Five lines, in `slices/slice-031h8/idea.md`: whichever worktree a run is in, it uses the one copy; a change to that code reaches nobody else till it lands; where the record lives is a setting, unset meaning where it is today; `dalbo init` sets it up, and changes nothing where that's been done; and where the one copy can't be used, the run says so and what to run. (a) **Recommended:** agree the five, and I design it. (b) Say what's to change.
+- **Waits on it:** its design.
+- **Asked:** 2026-12-31.
+- **Said, devalbo, 2026-12-31T15:19:56.361Z: "if a clanker is working on the shared worker code, it should first update its worktree to use a separate copy of the shared worker data, with a suitably reduced worker count in its config... if it works, the changes should be introduced upstream to do higher stress/usage testing in the shared worker data location". The second line is two now: a record of its own with fewer workers first, then tried hard on the shared record from the open candidate, before `main`. Asked again with that, since "upstream" could mean `main`.
+- **Answered:** devalbo, 2026-12-31T15:20:43.123Z, "yes", to the six lines, with "upstream" meaning the open candidate.
+
+### cl-albo1 ask 351: what done means for slice-082, what `bin/` programs decide moves to `src/`, and what holds it after - open
+
+- **Kind:** decide
+- **Framing:** you asked for the clean-up on 2026-12-31. 107 files; how many decide anything isn't counted yet. Four lines, in `slices/slice-082/idea.md`: every program in `bin/` only starts what's in `src/`, or is named with why it can't; what moved has its tests, each seen to fail on a fault; what each command prints, and how it ends, is as it was; and `packages/dalbo/moon.yml` names `vitest-preset/bin` as one folder. (a) **Recommended:** agree the four, with reviews holding it afterwards and no new check, since "only starts" is a judgement. (b) The same, with a check. (c) Say what's to change.
+- **Waits on it:** its plan.
+- **Asked:** 2026-12-31.
 
 ### cl-albo1 ask 98: slice-042a, `dalbo monitor`, approved? - done 2026-12-29
 

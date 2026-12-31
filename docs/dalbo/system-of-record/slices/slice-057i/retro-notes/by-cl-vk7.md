@@ -18,3 +18,11 @@ I review it. Begun 2026-12-30 23:02 UTC, at the review's end, though `building.m
 
 - **These notes weren't begun at the start,** the same as in slice-057g.
 - **I wrote a time here without looking at the clock, and a wait of fifteen minutes that was nearer four.** Put right the same minute.
+
+## Once it's landed
+
+- **Went well:** making the codemods' commits again left only the commits by hand to read.
+- **Didn't:** I began these notes at the review's end.
+- **Differently:** plant a fault in the lines a sweep touches, as both sweeps' gaps were older than the sweep.
+
+Done: 2026-12-31.

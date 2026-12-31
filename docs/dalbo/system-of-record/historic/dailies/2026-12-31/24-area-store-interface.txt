@@ -1,0 +1,73 @@
+▮▮▮▮ store-interface:coverage (2e84ef53)
+
+ RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/store-interface
+      Coverage enabled with v8
+
+ ✓ |unit| tests/unit/whole/wholeStore.test.ts (26 tests) 7ms
+ ✓ |unit| tests/unit/storeKeeping.test.ts (10 tests) 5ms
+ ✓ |unit| tests/unit/someStores.test.ts (14 tests) 4ms
+ ✓ |unit| tests/unit/listHeldTo.test.ts (15 tests) 5ms
+ ✓ |unit| tests/unit/storesInMemory.test.ts (5 tests) 8ms
+ ✓ |unit| tests/unit/saying/oneStore.test.ts (7 tests) 5ms
+ ✓ |unit| tests/unit/saying/where.test.ts (16 tests) 4ms
+ ✓ |unit| tests/unit/saying/stoppedWrite.test.ts (13 tests) 6ms
+ ✓ |unit| tests/unit/problemIn.test.ts (9 tests) 4ms
+ ✓ |unit| tests/unit/saying/thrownApart.test.ts (3 tests) 3ms
+ ✓ |unit| tests/unit/errors/copyStopped.test.ts (4 tests) 3ms
+ ✓ |unit| tests/unit/saying/problemSaid.test.ts (11 tests) 4ms
+ ✓ |unit| tests/unit/errors/errors.test.ts (2 tests) 3ms
+ ✓ |unit| tests/unit/saying/named.test.ts (3 tests) 3ms
+ ✓ |unit| tests/unit/errors/storeUnreadable.test.ts (2 tests) 3ms
+ ✓ |unit| tests/unit/errors/storeParity.test.ts (1 test) 3ms
+ ✓ |unit| tests/unit/unwritable.test.ts (1 test) 2ms
+ ✓ |unit| tests/unit/saying/writesTo.test.ts (1 test) 3ms
+ ✓ |unit| tests/unit/errors/neverStill.test.ts (2 tests) 3ms
+ ✓ |unit| tests/unit/errors/relaySyncSlow.test.ts (1 test) 3ms
+ ✓ |unit| tests/unit/saying/storesSaid.test.ts (3 tests) 2ms
+
+ Test Files  21 passed (21)
+      Tests  149 passed (149)
+   Start at  09:09:43
+   Duration  4.21s (import 40%, setup 26%, transform 25%, worker 6%, tests 3%)
+
+    Isolate  21 workers spawned · ~53ms startup each (spawn + environment, per file)
+             at least ~1.07s faster with isolate: false — reuses workers across files instead of one per file
+
+JSON report written to ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/store-interface/.check/numbers/unit-tests.json
+ % Coverage report from v8
+No files with missing coverage.
+27 files fully covered.
+2 empty files skipped.
+
+=============================== Coverage summary ===============================
+Statements   : 100% ( 212/212 )
+Branches     : 100% ( 82/82 )
+Functions    : 100% ( 64/64 )
+Lines        : 100% ( 191/191 )
+================================================================================
+▮▮▮▮ store-interface:coverage (4s 579ms, 2e84ef53)
+
+ SUMMARY 
+
+skip SetupProto(0.62.2) (skipped)
+pass SyncWorkspace 
+pass SyncProject(brands) (1ms)
+pass SyncProject(version-control) (1ms)
+skip SetupToolchain(node:26.15.1) (skipped, 2ms, 1bdef5b0)
+pass SyncProject(shared-dalbo-folder) (1ms)
+pass SyncProject(version-control-git) (1ms)
+pass SyncProject(vitest-preset) (1ms)
+pass SyncProject(facts) (1ms)
+skip SetupToolchain(pnpm:12.30.1) (skipped, 4ms, f11eb422)
+skip SetupToolchain(javascript) (skipped)
+pass SyncProject(store-interface) (1ms)
+pass SetupEnvironment(javascript) (1ms, 4ffee9bc)
+skip InstallDependencies(javascript) (skipped)
+pass RunTask(store-interface:coverage) (4s 694ms, 2e84ef53)
+
+ STATS 
+
+Actions: 10 completed, 5 skipped
+   Time: 4s 703ms
+
+vitest-preset: 1 of 13 workers for dalbo-mono-repo store-interface:unit

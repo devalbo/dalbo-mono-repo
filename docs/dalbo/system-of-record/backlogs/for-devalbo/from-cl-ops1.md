@@ -370,7 +370,7 @@ Only cl-ops1 writes here; the form is [the backlogs' README](../README.md).
 - **Answer, devalbo, 2026-12-29T13:47:52.250Z:** "slice refresh (Recommended), ask2run (Recommended)", picked of three.
 - **Read as:** both are kept. `ask give` as a command of its own wasn't picked, so it joins `view questions`.
 
-### cl-ops1 ask 24: cl-vk7's three steps for a review: take them? - open
+### cl-ops1 ask 24: cl-vk7's three steps for a review: take them? - done 2026-12-31
 
 - **Kind:** decide. By cl-vk7 (793), from slices 062a and 057e, for the guide's `merging.md`.
 - **The three:** a fault is planted for each value that something is made of; where a function was split out, two faults, one inside it and one with it not called; and for a clean-up, the old code and the new are asked the same questions by a script.
@@ -382,6 +382,8 @@ Only cl-ops1 writes here; the form is [the backlogs' README](../README.md).
 - **Said, devalbo, 2026-12-30T13:15:45.125Z:** "what kind of faults are we planting? if we're trying to plant strings or number values that can't survive brand parsing, i'm not sure about how good those are, but i'd like to see some concrete examples". Shown the same day, from slices 062a, 062b, 062c, 062f and 057e.
 - **Said, devalbo, 2026-12-30T13:23:59.302Z:** "i'm not sure what vk7's steps are based on... are there tools that do this or do we have any slices to help with this?" They're from its own reviews of slices 062a and 057e, and from no outside source. StrykerJS is slice-069, its trial approved and not started; item 420 is one planter for all.
 - **Said, devalbo, 2026-12-30T13:33:12.466Z:** "while candidate is running, we should have a clanker do the strykerjs spike so we can try it out during 49 work and see if this overlaps with 420". cl-albo1 is asked. The three steps themselves weren't answered.
+- **Answered:** devalbo, 2026-12-31 between 14:10 and 14:25 (UTC), picked from the options in the session, whose times aren't kept to the second: "Only the third (Recommended)".
+- **Read as:** for a clean-up, the old code and the new are asked the same questions by a script; the other two are left to each reviewer. To cl-albo1, for the guide.
 
 ### cl-ops1 ask 25: the backlog only grows: a sitting to close what's done? - answered 2026-12-29
 
@@ -432,7 +434,7 @@ Only cl-ops1 writes here; the form is [the backlogs' README](../README.md).
 - **Answer, devalbo, 2026-12-30T13:15:45.125Z:** "yes, after candidate lands".
 - **Read as:** a, once the open candidate has landed and each clanker has said which it uses.
 
-### cl-ops1 ask 30: ten command ideas, two weeks old: which are kept? - open
+### cl-ops1 ask 30: ten command ideas, two weeks old: which are kept? - done 2026-12-31
 
 - **Kind:** decide
 - **How it came up:** the daily's part 19, 2026-12-30, by your 14 days.
@@ -444,6 +446,8 @@ Only cl-ops1 writes here; the form is [the backlogs' README](../README.md).
 - **Said, devalbo, 2026-12-30T13:15:45.125Z:** "what is the basis for the keep/drop decisioning?" It was my judgement of what's done by hand today, with no count, **and it was wrong of two:** the catalog has `smell` as friction somebody writes down, and not what `code-smells` counts; and `slice fresh` as a fresh reader's walk through a design, and not whether a slice has today's `main`. Said the same day, with a new proposal: `upstream`, `wish`, `smell`, `settle` and `reconcile` are one thing, a label on what's written and how it was settled, so one slice; `slice attest` goes with slice-003b; `slice fresh` is kept; `step` is dropped.
 - **Said, devalbo, 2026-12-30T13:23:59.302Z:** "are these in the command catalog and tool/recipes page? do clankers know how to use them?" All are in the catalog, as wishes or by hand; none is on the recipes page, in `AGENTS.md`, the skill or a soul. `sliks tx --label` takes nit, smell, wish and finding today, and slice-037 is to say what became of each. So the proposal: no new command for `wish`, `smell` or `settle`, but slice-037 and a recipe.
 - **Said, devalbo, 2026-12-30T13:33:12.466Z:** "a wish and a retro note could be nice complements": the wish by `sliks tx --label wish` is in `AGENTS.md`, on the candidate, and on the recipes page. The other ideas weren't answered.
+- **Answered:** devalbo, 2026-12-31 between 14:10 and 14:25 (UTC), picked from the options in the session, whose times aren't kept to the second: "No new commands now (Recommended)".
+- **Read as:** `wish`, `smell` and `settle` go to slice-037, `slice attest` to slice-003b; `upstream`, `reconcile` and `slice fresh` stay as ideas; `step` is dropped.
 
 ### cl-ops1 ask 31: who mends slice-062d's scenario that can't pass in a daily? - done 2026-12-30
 
@@ -455,7 +459,7 @@ Only cl-ops1 writes here; the form is [the backlogs' README](../README.md).
 - **Answer, devalbo, 2026-12-30T13:15:45.125Z:** "let's fix the failing scenario, and have another clanker question the utility of each of the tests inside it, as well as look for shared setup/teardown that might limit some of the "busyness" of the test suite"; "rp1 fixes and rv1 reviews".
 - **Read as:** a. The questioning is cl-vk7's, which neither built the tests nor wrote them. No test goes without devalbo's word.
 
-### cl-ops1 ask 32: the roadmap's rows with no slice of their own: what becomes of each? - open
+### cl-ops1 ask 32: the roadmap's rows with no slice of their own: what becomes of each? - done 2026-12-31
 
 - **Kind:** decide
 - **How it came up:** devalbo, 2026-12-30T13:23:59.302Z: "can we map every item in the roadmap doc to a slice? if not, we should... bring the list of orphaned items to me and we'll triage". Of `roadmap.md`'s 182 rows, 169 name a slice that dalbo has. Two more, item 232's, are slice-047e, by its name. The other 11 are nine pieces of work:
@@ -477,6 +481,8 @@ Only cl-ops1 writes here; the form is [the backlogs' README](../README.md).
 - **Asked:** 2026-12-30 (UTC), in the session.
 - **Said, devalbo, 2026-12-30T13:33:12.466Z:** "we should next add themes/slice gropus to roadmap to see what we "want to do next" and remove non-related items (implicitly put them on backlog)". cl-albo1 drafts it, and each of the nine is put under a theme there or on the backlog. Open till devalbo has seen that.
 - **Said, devalbo, 2026-12-30T13:42:30.304Z:** "library upgrades should come before clankers wake up superslice"; "we should only have 5 items in mind for queuing up work with what we have available now"; "there should always be a maintenance cycle on the roadmap somewhere".
+- **Answered:** devalbo, 2026-12-31 between 14:10 and 14:25 (UTC), picked from the options in the session, whose times aren't kept to the second: "Eight to the backlog (Recommended)".
+- **Read as:** the ninth, D4, is dropped if cl-albo1 finds that slice-057's parts have done it.
 
 ### cl-ops1 ask 33: a scenario that skips itself wrongly passes unseen: may it wait for a slice of its own? - done 2026-12-30
 
@@ -488,3 +494,33 @@ Only cl-ops1 writes here; the form is [the backlogs' README](../README.md).
 - **Asked:** 2026-12-30 (UTC), in the session.
 - **Answered, devalbo, 2026-12-30T14:13:22.067Z:** "no, fix in candidate, and i'd like to see if stryker has any utility as well, and include it if it does"
 - **How it should work, devalbo, 2026-12-30T14:22:18.519Z:** "we should have a deliberate skip state that can be seen and confirmed by reader that the test setup and the skip together make sense... passes should be hoped for/expected by default". Sent to cl-albo1 (cl-ops1/1574).
+
+### cl-ops1 ask 34: slice-049b now, and who builds slices 057p and 023m? - done 2026-12-31
+
+- **Kind:** decide
+- **How it came up:** the daily of 2026-12-31. The candidate has landed, so all three may start. You said "no" to starting slice-049b on 2026-12-31T03:26:17.503Z, with that candidate still open. It's the next step of the roadmap's first line.
+- **The options:** (a) slice-049b starts, built by cl-vk7, its tests by cl-rv1 and its review by cl-rp1; cl-rp1 builds slice-057p, as it cleaned the stores' packages before, and cl-vk7 reviews it; slice-023m waits for whoever is free first (recommended). (b) slice-049b waits: cl-rv1 builds 057p and cl-rp1 reviews it, cl-vk7 builds 023m and cl-rv1 reviews it.
+- **Waits on it:** the next candidate, and all three slices.
+- **Asked:** 2026-12-31 (UTC), in the session.
+- **Answered:** devalbo, 2026-12-31 between 14:10 and 14:25 (UTC), picked from the options in the session, whose times aren't kept to the second: "do 49b once 57p and 23m are complete".
+- **Read as:** cl-rv1 builds slice-057p and cl-rp1 reviews it; cl-vk7 builds slice-023m and cl-rv1 reviews it; slice-049b after both.
+
+### cl-ops1 ask 35: fewer random tries of two store tests in the daily? - done 2026-12-31
+
+- **Kind:** decide
+- **How it came up:** cl-vk7's page, `slices/slice-062d/store-tests-questioned.by-cl-vk7.md`. STORE-04 and STORE-36 look, by many random tries, for two dalbos that decide by one reading. They're 391 s of the 800 s of the daily's store tests.
+- **The options:** (a) a new test on SQLite stops one dalbo between its read and its write, 300 times, in about half a second; then the daily has 10 random tries of each, where it has 31 (recommended). It costs a small slice, and some chance of finding what nobody thought to hold. (b) nothing changes.
+- **Waits on it:** nothing.
+- **Asked:** 2026-12-31 (UTC), in the session.
+- **Answered:** devalbo, 2026-12-31 between 14:10 and 14:25 (UTC), picked from the options in the session, whose times aren't kept to the second: "does test-id store-04 literally iterate over different number of tries in different iterations and that is the only difference?!?! - and same for store-36?!?!", and once told that it is, "Drop the repeats (Recommended)"; and of STORE-01 and STORE-05, "Yes, drop those too (Recommended)".
+- **Read as:** a small slice: the repeated rows go from all four, one row stays for each store or set of them, and the meeting is forced 300 times on SQLite. The builder looks first at what the repeats were for, and brings devalbo anything that would be lost.
+
+### cl-ops1 ask 36: a shorter page for `/dalbo`, as part of slice-081? - done 2026-12-31
+
+- **Kind:** decide
+- **How it came up:** each time you type `/dalbo`, its page of instructions is read again, 7.9 KB, about 2,000 tokens by my estimate. Slice-081 is to make a poll with nothing new cost nothing.
+- **The options:** (a) cl-albo1 gets the numbers, and slice-081 has a shorter page in it (recommended); (b) the page stays as it is.
+- **Waits on it:** nothing.
+- **Asked:** 2026-12-30 (UTC), in the session, and again 2026-12-31.
+- **Answered:** devalbo, 2026-12-31 between 14:10 and 14:25 (UTC), picked from the options in the session, whose times aren't kept to the second: "Yes, in slice-081 (Recommended)".
+- **Read as:** cl-albo1 has the numbers.

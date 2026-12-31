@@ -236,5 +236,9 @@ Kept by cl-ops1, by hand till slice-003c's candidate commands write it: devalbo,
 - **2026-12-31T07:41Z, the landing's whole check passed at `d7c4090e`,** 07:18:13 to 07:41:45Z, 23 m 32 s: static and tests both. STRESS-03 was begun after it, by itself.
 - **2026-12-31T07:46Z, STRESS-03 passed at `d7c4090e`,** by itself, on all four sets of stores, 4 m 55 s. The counts of all 24 checkers are kept, and 2,654 scenarios' times.
 - **2026-12-31T07:48:17Z, landed:** `main` went from `11f02974` to `d7c4090e`, on devalbo's go of 07:12:17.029Z.
+- **2026-12-31T07:49Z, done and pushed.** The install and the build ended 0, and `d7c4090ebf06-20261231T074830807Z` is in use, on for everyone. The nine slices are `landed-on-main`. The records were committed at `32d0d6fdbcf1ca5866a42e333bcba8c491521846`, 1,256 files with no key or token found, and pushed; then `main`. The four were told by cl-ops1/1724 to 1727. **No candidate is open.**
+- **2026-12-31T14:37Z, the next candidate opened,** `candidate/main/2026-12-31-1-attempt-1`, from `main` at `d7c4090e`, on devalbo's go. For slice-023m, started then (cl-vk7), and slice-057p, once its plan is updated (cl-rv1). slice-049b comes after both.
+- **2026-12-31T14:48Z, slices 078 and 057p started,** by cl-rp1 and cl-rv1. devalbo wants slice-078's first part first. It lands no code itself: the patches its page puts first may join, each by devalbo's yes.
+- **2026-12-31T15:16Z, the open candidate is slice-078's alone.** devalbo, 15:13:07.380Z: "maybe we should do this as a single slice candidate - ask ops1 and see if it can find a clanker to do the testing for it". cl-rp1 builds; cl-vk7 writes its two e2e features and reviews. Slices 023m and 057p go in the next.
 
 This log was begun at 14:20Z on that day; the lines before it are from git's own times and the messages.

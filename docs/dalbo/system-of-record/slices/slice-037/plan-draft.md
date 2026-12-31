@@ -6,6 +6,8 @@ Affects: `sliks tx`'s labels; `sliks`' filters; `slice add`; a new kind of row f
 
 **State: drafted,** 2026-12-23. Nothing reviewed or approved. Suggested right after slice-003b (ask 63, open).
 
+**The command ideas `wish`, `smell` and `settle` are this slice's,** and no commands of their own (devalbo, 2026-12-31, between 14:10 and 14:25 UTC, cl-ops1's ask 30: "No new commands now").
+
 ## Why
 
 devalbo, 2026-12-23:

@@ -50,6 +50,8 @@ proposal 4: "Everywhere"; slice-022a's and 022b's starts failed for want of it, 
 
 **The plan's list of tests is read line by line, and the test for each line is found** (devalbo, 2026-12-31T05:40:34.092Z: "yes", cl-rp1's ask 63, 2). A line with none is a finding.
 
+**A "can't happen" that rests on what another program does is tried, and not agreed to by reading** (slice-057o's retro, cl-rp1/1105).
+
 **The change is held to the areas its plan names.** One outside them isn't refused: the plan's "What went differently" says it, and why.
 
 **A finding can be understood by itself, and says where it goes** (devalbo, 2026-12-24: "a finding without being able to figure out what it's referring to is not very helpful"): what it's about, by file and line or by case; and what would mend it, in this slice; where devalbo has let it wait, their words and where it went. Never "yours to take or leave".

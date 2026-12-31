@@ -29,3 +29,11 @@ Template: retro-note, version 6, 2026-12-29T18:39Z.
 
 - **My planted fault said nothing, and looked like an answer.** START-31a passed with it, and I'd have written that my mend was no good, or left it. The store had refused the command before the code with the fault in it ran. A line written where the fault is showed that it's never reached there. A fault that isn't caught is looked at for whether it ran, before it's called a gap.
 - **The scenario's title said more than it asked,** "nothing written", from the day I first ran it. I'd read it for its facts and not for its title.
+
+## Once it's landed
+
+- **Went well:** real git was asked the new questions first, so the stand-in was taught what git does and not what I thought it did.
+- **Didn't:** I built an answer to a question that nothing asks yet, by reading a function and not who calls it.
+- **Differently:** look at who calls it before building for it; and see that a planted fault is reached before saying it wasn't caught.
+
+Done: 2026-12-31.

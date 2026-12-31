@@ -91,6 +91,12 @@ stateDiagram-v2
 
 **The real thing is tried first** (devalbo, 2026-12-31T05:40:34.092Z: "yes", cl-rp1's ask 63, 3): a step that changes what's kept, or that stands in front of another program, is run for real, by hand or by a scenario, before its smaller tests are written. In slice-062g 114 tests passed while no real command could finish a stopped write.
 
+**Who calls a thing is looked at before anything is built for it.** A made-up git was taught two things, and one was needed (slice-040c's retro, cl-rp1/1106).
+
+**A "can't happen" that rests on another program is tried once,** by whoever writes it. One was written over a throw in slice-057o, agreed to by reading, and it could happen (its retro, cl-rp1/1105).
+
+**A verifier plants faults first, once the builder's tests can be read, and writes what those miss.** In slice-049c 46 tests were written to keep three (its retro, cl-rp1/1106). Where the two halves are written apart, that's at the reconciliation.
+
 **As each step ends, the plan's list of tests is read line by line,** and each line has its test, or is said to have none yet (devalbo, 2026-12-31T05:40:34.092Z: "yes", cl-rp1's ask 63, 2). Four things that plans named had no test, and one hid a fault. [The review](reviews.md#the-review) reads the list again.
 
 **A long run is given a copy of a commit,** and never the folder being worked in, where the next edit spoils it: twice in slice-062e, and once in slice-056 (their retros, the same).

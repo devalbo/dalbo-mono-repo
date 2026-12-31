@@ -178,12 +178,6 @@
     {
       "kind": "type",
       "file": "packages/version-control/src/index.ts",
-      "name": "CommitUnknown",
-      "foundBy": "everything"
-    },
-    {
-      "kind": "type",
-      "file": "packages/version-control/src/index.ts",
       "name": "EverHeldAsked",
       "foundBy": "everything"
     },
@@ -191,12 +185,6 @@
       "kind": "type",
       "file": "packages/version-control/src/index.ts",
       "name": "TreeAt",
-      "foundBy": "everything"
-    },
-    {
-      "kind": "type",
-      "file": "packages/version-control/src/index.ts",
-      "name": "VersionControlFailed",
       "foundBy": "everything"
     },
     {

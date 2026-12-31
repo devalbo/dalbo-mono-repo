@@ -1,0 +1,4 @@
+#!/bin/sh
+# new-repo.sh <home> <folder>: a stranger's repo with one commit
+mkdir -p "$1" "$2"
+"$(dirname "$0")/as.sh" "$1" "$2" sh -c 'git init -q -b main; git config user.name Stranger; git config user.email stranger@example.invalid; printf "{\n  \"name\": \"theirs\",\n  \"private\": true,\n  \"version\": \"1.0.0\"\n}\n" > package.json; printf "node_modules/\n" > .gitignore; git add -A; git commit -qm first'

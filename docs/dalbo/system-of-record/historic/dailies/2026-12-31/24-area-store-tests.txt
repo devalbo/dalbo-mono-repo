@@ -1,0 +1,669 @@
+▮▮▮▮ store-tests:integration (02e39fa9)
+▮▮▮▮ store-tests:coverage (0909b46b)
+   store-tests:coverage | 
+   store-tests:coverage |  RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/store-tests
+   store-tests:coverage |       Coverage enabled with v8
+   store-tests:coverage | 
+store-tests:integration | 
+store-tests:integration |  RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/store-tests
+store-tests:integration | 
+   store-tests:coverage |  ✓ |unit| tests/unit/tries.test.ts (20 tests) 19ms
+   store-tests:coverage |  ✓ |unit| tests/unit/toldApart.test.ts (8 tests) 3ms
+   store-tests:coverage |  ✓ |unit| tests/unit/numbered.test.ts (2 tests) 10ms
+store-tests:integration |  ✓ |integration| tests/integration/together/onDisk.test.ts (4 tests) 863ms
+   store-tests:coverage |  ✓ |unit| tests/unit/notForThisRun.test.ts (3 tests) 4ms
+   store-tests:coverage | 
+   store-tests:coverage |  Test Files  4 passed (4)
+   store-tests:coverage |       Tests  33 passed (33)
+   store-tests:coverage |    Start at  09:10:04
+   store-tests:coverage |    Duration  3.12s (transform 61%, import 31%, setup 5%, tests 1%, worker 1%)
+   store-tests:coverage | 
+   store-tests:coverage | JSON report written to ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/store-tests/.check/numbers/unit-tests.json
+   store-tests:coverage |  % Coverage report from v8
+   store-tests:coverage | ----------|---------|----------|---------|---------|-------------------
+   store-tests:coverage | File      | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+   store-tests:coverage | ----------|---------|----------|---------|---------|-------------------
+   store-tests:coverage | All files |       0 |        0 |       0 |       0 |                   
+   store-tests:coverage | ----------|---------|----------|---------|---------|-------------------
+   store-tests:coverage | 
+   store-tests:coverage | =============================== Coverage summary ===============================
+   store-tests:coverage | Statements   : Unknown% ( 0/0 )
+   store-tests:coverage | Branches     : Unknown% ( 0/0 )
+   store-tests:coverage | Functions    : Unknown% ( 0/0 )
+   store-tests:coverage | Lines        : Unknown% ( 0/0 )
+   store-tests:coverage | ================================================================================
+▮▮▮▮ store-tests:coverage (3s 511ms, 0909b46b)
+store-tests:integration |  ✓ |integration| tests/integration/shared-store/evoluAndJsonlFs.test.ts (28 tests) 19228ms
+store-tests:integration |    ✓ evolu and jsonl-fs: the FactStore contract (21)
+store-tests:integration |      ✓ writing and reading (3)
+store-tests:integration |        ✓ keeps every field of a slice and its states, nulls too, with each one's id and author 530ms
+store-tests:integration |        ✓ lists each kind apart 392ms
+store-tests:integration |        ✓ keeps every field of a slice's start 483ms
+store-tests:integration |      ✓ writing once (3)
+store-tests:integration |        ✓ writes a fact once, however often it's given 487ms
+store-tests:integration |        ✓ keeps facts once the store is closed and opened again 343ms
+store-tests:integration |        ✓ runs an exclusive body, keeping what it writes and handing back what it gives 461ms
+store-tests:integration |      ✓ keeping rows with an id and an author (slice-003a2a, Design 2) (4)
+store-tests:integration |        ✓ keeps rows with the ids and authors given, and a row whose id is held is left alone 474ms
+store-tests:integration |        ✓ refuses another author's row 339ms
+store-tests:integration |      ✓ authors (2)
+store-tests:integration |        ✓ shows each author the others' facts, each with its own author 1053ms
+store-tests:integration |        ✓ keeps the same words by two authors as two rows, each its author's (Design 3) 1155ms
+store-tests:integration |      ✓ batches, all or none (9)
+store-tests:integration |        ✓ keeps none of a write refused partway, outside exclusive 499ms
+store-tests:integration |        ✓ keeps none of a write refused partway, under exclusive 662ms
+store-tests:integration |        ✓ lists every kind empty in a new store 301ms
+store-tests:integration |        ✓ keeps every fact of a big write 567ms
+store-tests:integration |        ✓ keeps the other writes of a body one of whose writes is refused 504ms
+store-tests:integration |        ✓ leaves what a body wrote before it threw kept, and throws what it threw 398ms
+store-tests:integration |    ✓ evolu and jsonl-fs: the FactStore contract (7)
+store-tests:integration |      ✓ beside another dalbo (7)
+store-tests:integration |        ✓ holds another's write off while an exclusive body runs: past its wait it's StoreLocked, nothing kept 859ms
+store-tests:integration |        ✓ holds another's keep off while an exclusive body runs: past its wait it's StoreLocked, nothing kept 866ms
+store-tests:integration |        ✓ lets the other in once the body has ended 1004ms
+store-tests:integration |        ✓ lists what's there now: what another wrote since, by the same author and by another 2116ms
+store-tests:integration |        ✓ lists an author's facts whose first dalbo came after it was opened, and had listed 1152ms
+store-tests:integration |        ✓ looks at a store another has open and has written to, then opens it and writes 1474ms
+store-tests:integration |        ✓ lets another list during a write, giving what was there before it or after 1144ms
+store-tests:integration |  ✓ |integration| tests/integration/shared-store/allThree.test.ts (29 tests) 20993ms
+store-tests:integration |    ✓ all three: the FactStore contract (21)
+store-tests:integration |      ✓ writing and reading (3)
+store-tests:integration |        ✓ keeps every field of a slice and its states, nulls too, with each one's id and author 335ms
+store-tests:integration |      ✓ writing once (3)
+store-tests:integration |        ✓ writes a fact once, however often it's given 447ms
+store-tests:integration |        ✓ runs an exclusive body, keeping what it writes and handing back what it gives 421ms
+store-tests:integration |      ✓ keeping rows with an id and an author (slice-003a2a, Design 2) (4)
+store-tests:integration |        ✓ keeps rows with the ids and authors given, and a row whose id is held is left alone 519ms
+store-tests:integration |        ✓ refuses another author's row 511ms
+store-tests:integration |      ✓ authors (2)
+store-tests:integration |        ✓ shows each author the others' facts, each with its own author 1118ms
+store-tests:integration |        ✓ keeps the same words by two authors as two rows, each its author's (Design 3) 957ms
+store-tests:integration |      ✓ batches, all or none (9)
+store-tests:integration |        ✓ declares its batches 311ms
+store-tests:integration |        ✓ keeps none of a write refused partway, outside exclusive 1182ms
+store-tests:integration |        ✓ keeps none of a write refused partway, under exclusive 860ms
+store-tests:integration |        ✓ lists every kind empty in a new store 556ms
+store-tests:integration |        ✓ keeps every fact of a big write 451ms
+store-tests:integration |        ✓ keeps the other writes of a body one of whose writes is refused 378ms
+store-tests:integration |        ✓ leaves what a body wrote before it threw kept, and throws what it threw 603ms
+store-tests:integration |    ✓ all three: the FactStore contract (8)
+store-tests:integration |      ✓ beside another dalbo (8)
+store-tests:integration |        ✓ holds another's write off while an exclusive body runs: past its wait it's StoreLocked, nothing kept 893ms
+store-tests:integration |        ✓ holds another's keep off while an exclusive body runs: past its wait it's StoreLocked, nothing kept 837ms
+store-tests:integration |        ✓ lets the other in once the body has ended 1089ms
+store-tests:integration |        ✓ lists what's there now: what another wrote since, by the same author and by another 2154ms
+store-tests:integration |        ✓ lists an author's facts whose first dalbo came after it was opened, and had listed 1126ms
+store-tests:integration |        ✓ looks at a store another has open and has written to, then opens it and writes 1265ms
+store-tests:integration |        ✓ has another's list wait for a write partway: past its wait it's StoreLocked 1235ms
+store-tests:integration |        ✓ gives another's list, begun during a write, the whole of it once it's done 1159ms
+store-tests:integration |  ✓ |integration| tests/integration/read-then-write/holding.test.ts (28 tests) 27025ms
+store-tests:integration |    ✓ sqlite: while it decides and writes (1)
+store-tests:integration |      ✓ holds another's write off, and lets it in once it has written 1226ms
+store-tests:integration |    ✓ jsonl-fs: while it decides and writes (1)
+store-tests:integration |      ✓ holds another's write off, and lets it in once it has written 1388ms
+store-tests:integration |    ✓ evolu: while it decides and writes (1)
+store-tests:integration |      ✓ holds another's write off, and lets it in once it has written 1901ms
+store-tests:integration |    ✓ sqlite and jsonl-fs: while it decides and writes (1)
+store-tests:integration |      ✓ holds another's write off, and lets it in once it has written 1802ms
+store-tests:integration |    ✓ sqlite and evolu: while it decides and writes (1)
+store-tests:integration |      ✓ holds another's write off, and lets it in once it has written 1952ms
+store-tests:integration |    ✓ evolu and jsonl-fs: while it decides and writes (1)
+store-tests:integration |      ✓ holds another's write off, and lets it in once it has written 1878ms
+store-tests:integration |    ✓ all three: while it decides and writes (1)
+store-tests:integration |      ✓ holds another's write off, and lets it in once it has written 1853ms
+store-tests:integration |    ✓ sqlite: a row's time, where it had to wait for the lock (1)
+store-tests:integration |      ✓ is taken once it has it, after what whoever had it wrote 634ms
+store-tests:integration |    ✓ jsonl-fs: a row's time, where it had to wait for the lock (1)
+store-tests:integration |      ✓ is taken once it has it, after what whoever had it wrote 809ms
+store-tests:integration |    ✓ evolu: a row's time, where it had to wait for the lock (1)
+store-tests:integration |      ✓ is taken once it has it, after what whoever had it wrote 901ms
+store-tests:integration |    ✓ sqlite and jsonl-fs: a row's time, where it had to wait for the lock (1)
+store-tests:integration |      ✓ is taken once it has it, after what whoever had it wrote 883ms
+store-tests:integration |    ✓ sqlite and evolu: a row's time, where it had to wait for the lock (1)
+store-tests:integration |      ✓ is taken once it has it, after what whoever had it wrote 1172ms
+store-tests:integration |    ✓ evolu and jsonl-fs: a row's time, where it had to wait for the lock (1)
+store-tests:integration |      ✓ is taken once it has it, after what whoever had it wrote 1158ms
+store-tests:integration |    ✓ all three: a row's time, where it had to wait for the lock (1)
+store-tests:integration |      ✓ is taken once it has it, after what whoever had it wrote 1446ms
+store-tests:integration |    ✓ sqlite: what it wrote (1)
+store-tests:integration |      ✓ is given back, and is there 786ms
+store-tests:integration |    ✓ jsonl-fs: what it wrote (1)
+store-tests:integration |      ✓ is given back, and is there 698ms
+store-tests:integration |    ✓ evolu: what it wrote (1)
+store-tests:integration |      ✓ is given back, and is there 945ms
+store-tests:integration |    ✓ sqlite and jsonl-fs: what it wrote (1)
+store-tests:integration |      ✓ is given back, and is there 816ms
+store-tests:integration |    ✓ sqlite and evolu: what it wrote (1)
+store-tests:integration |      ✓ is given back, and is there 1197ms
+store-tests:integration |    ✓ evolu and jsonl-fs: what it wrote (1)
+store-tests:integration |      ✓ is given back, and is there 1059ms
+store-tests:integration |    ✓ all three: what it wrote (1)
+store-tests:integration |      ✓ is given back, and is there 1440ms
+▮▮▮▮ store-tests:integration (running for 30s)
+store-tests:integration |  ✓ |integration| tests/integration/together/undoStops.test.ts (4 tests) 18ms
+store-tests:integration |  ✓ |integration| tests/features/stores-together.feature (27 tests) 39704ms
+store-tests:integration |    ✓ Feature: What stores kept together owe (27)
+store-tests:integration |      ✓ Scenario Outline: sqlite and evolu: A fact of any kind comes back with every field as it was written (@slice:062d @test-id:STORE-27 @guarantee:store/as-it-was-written) 633ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and json: A fact of any kind comes back with every field as it was written (@slice:062d @test-id:STORE-27 @guarantee:store/as-it-was-written) 350ms
+store-tests:integration |      ✓ Scenario Outline: evolu and json: A fact of any kind comes back with every field as it was written (@slice:062d @test-id:STORE-27 @guarantee:store/as-it-was-written) 680ms
+store-tests:integration |      ✓ Scenario Outline: all three: A fact of any kind comes back with every field as it was written (@slice:062d @test-id:STORE-27 @guarantee:store/as-it-was-written) 1206ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and evolu: The same fact written twice is there once (@slice:062d @test-id:STORE-28 @guarantee:store/written-once) 479ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and json: The same fact written twice is there once (@slice:062d @test-id:STORE-28 @guarantee:store/written-once) 430ms
+store-tests:integration |      ✓ Scenario Outline: evolu and json: The same fact written twice is there once (@slice:062d @test-id:STORE-28 @guarantee:store/written-once) 644ms
+store-tests:integration |      ✓ Scenario Outline: all three: The same fact written twice is there once (@slice:062d @test-id:STORE-28 @guarantee:store/written-once) 827ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and evolu: The same fact by the same author has the same id in whichever store (@slice:062d @test-id:STORE-29 @guarantee:store/same-id) 371ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and json: The same fact by the same author has the same id in whichever store (@slice:062d @test-id:STORE-29 @guarantee:store/same-id) 383ms
+store-tests:integration |      ✓ Scenario Outline: evolu and json: The same fact by the same author has the same id in whichever store (@slice:062d @test-id:STORE-29 @guarantee:store/same-id) 502ms
+store-tests:integration |      ✓ Scenario Outline: all three: The same fact by the same author has the same id in whichever store (@slice:062d @test-id:STORE-29 @guarantee:store/same-id) 781ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and evolu: A fact brought from another store, given to its author's own store, keeps its id, its author and its time, and one that's there already is left alone (@slice:062d @test-id:STORE-30 @guarantee:store/kept-as-given) 552ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and json: A fact brought from another store, given to its author's own store, keeps its id, its author and its time, and one that's there already is left alone (@slice:062d @test-id:STORE-30 @guarantee:store/kept-as-given) 335ms
+store-tests:integration |      ✓ Scenario Outline: evolu and json: A fact brought from another store, given to its author's own store, keeps its id, its author and its time, and one that's there already is left alone (@slice:062d @test-id:STORE-30 @guarantee:store/kept-as-given) 523ms
+store-tests:integration |      ✓ Scenario Outline: all three: A fact brought from another store, given to its author's own store, keeps its id, its author and its time, and one that's there already is left alone (@slice:062d @test-id:STORE-30 @guarantee:store/kept-as-given) 560ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and evolu: The same words by two authors are two facts, each its author's (@slice:062d @test-id:STORE-31 @guarantee:store/one-each) 1049ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and json: The same words by two authors are two facts, each its author's (@slice:062d @test-id:STORE-31 @guarantee:store/one-each) 808ms
+store-tests:integration |      ✓ Scenario Outline: evolu and json: The same words by two authors are two facts, each its author's (@slice:062d @test-id:STORE-31 @guarantee:store/one-each) 1087ms
+store-tests:integration |      ✓ Scenario Outline: all three: The same words by two authors are two facts, each its author's (@slice:062d @test-id:STORE-31 @guarantee:store/one-each) 1189ms
+store-tests:integration |      ✓ Scenario Outline: evolu and json: A write that's refused leaves the store as it was (@slice:062d @test-id:STORE-32 @guarantee:store/refused-changes-nothing) 498ms
+store-tests:integration |      ✓ Scenario Outline: all three: A write that's refused leaves the store as it was (@slice:062d @test-id:STORE-32 @guarantee:store/refused-changes-nothing) 531ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and evolu: What's read together is as it was at one moment, never half of a write (@slice:062d @test-id:STORE-33 @guarantee:store/one-moment) 3883ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and json: What's read together is as it was at one moment, never half of a write (@slice:062d @test-id:STORE-33 @guarantee:store/one-moment) 5104ms
+store-tests:integration |      ✓ Scenario Outline: evolu and json: What's read together is as it was at one moment, never half of a write (@slice:062d @test-id:STORE-33 @guarantee:store/one-moment) 6408ms
+store-tests:integration |      ✓ Scenario Outline: all three: What's read together is as it was at one moment, never half of a write (@slice:062d @test-id:STORE-33 @guarantee:store/one-moment) 8397ms
+store-tests:integration |  ✓ |integration| tests/integration/read-then-write/looking.test.ts (35 tests) 39754ms
+store-tests:integration |    ✓ sqlite: while another dalbo holds the store to write (2)
+store-tests:integration |      ✓ one that only reads is done at once 611ms
+store-tests:integration |      ✓ one that finds nothing to write is done at once 594ms
+store-tests:integration |    ✓ jsonl-fs: while another dalbo holds the store to write (2)
+store-tests:integration |      ✓ one that only reads is done at once 736ms
+store-tests:integration |      ✓ one that finds nothing to write is done at once 771ms
+store-tests:integration |    ✓ evolu: while another dalbo holds the store to write (2)
+store-tests:integration |      ✓ one that only reads is done at once 1124ms
+store-tests:integration |      ✓ one that finds nothing to write is done at once 948ms
+store-tests:integration |    ✓ sqlite and jsonl-fs: while another dalbo holds the store to write (2)
+store-tests:integration |      ✓ one that only reads is done at once 941ms
+store-tests:integration |      ✓ one that finds nothing to write is done at once 912ms
+store-tests:integration |    ✓ sqlite and evolu: while another dalbo holds the store to write (2)
+store-tests:integration |      ✓ one that only reads is done at once 1120ms
+store-tests:integration |      ✓ one that finds nothing to write is done at once 1009ms
+store-tests:integration |    ✓ evolu and jsonl-fs: while another dalbo holds the store to write (2)
+store-tests:integration |      ✓ one that only reads is done at once 954ms
+store-tests:integration |      ✓ one that finds nothing to write is done at once 922ms
+store-tests:integration |    ✓ all three: while another dalbo holds the store to write (2)
+store-tests:integration |      ✓ one that only reads is done at once 929ms
+store-tests:integration |      ✓ one that finds nothing to write is done at once 912ms
+store-tests:integration |    ✓ sqlite: while another dalbo has a write under way (1)
+store-tests:integration |      ✓ one that tells what's new waits for the write, has it, and past its wait is refused 1195ms
+store-tests:integration |    ✓ jsonl-fs: while another dalbo has a write under way (1)
+store-tests:integration |      ✓ one that tells what's new waits for the write, has it, and past its wait is refused 1223ms
+store-tests:integration |    ✓ evolu: while another dalbo has a write under way (1)
+store-tests:integration |      ✓ one that tells what's new waits for the write, has it, and past its wait is refused 1556ms
+store-tests:integration |    ✓ sqlite and jsonl-fs: while another dalbo has a write under way (1)
+store-tests:integration |      ✓ one that tells what's new waits for the write, has it, and past its wait is refused 1437ms
+store-tests:integration |    ✓ sqlite and evolu: while another dalbo has a write under way (1)
+store-tests:integration |      ✓ one that tells what's new waits for the write, has it, and past its wait is refused 1964ms
+store-tests:integration |    ✓ evolu and jsonl-fs: while another dalbo has a write under way (1)
+store-tests:integration |      ✓ one that tells what's new waits for the write, has it, and past its wait is refused 1783ms
+store-tests:integration |    ✓ all three: while another dalbo has a write under way (1)
+store-tests:integration |      ✓ one that tells what's new waits for the write, has it, and past its wait is refused 1739ms
+store-tests:integration |    ✓ sqlite: what has to be read first (2)
+store-tests:integration |      ✓ is read before the rows, begun now, so a file's row is there 653ms
+store-tests:integration |      ✓ is read before the rows, begun after-the-write-under-way, so a file's row is there 623ms
+store-tests:integration |    ✓ jsonl-fs: what has to be read first (2)
+store-tests:integration |      ✓ is read before the rows, begun now, so a file's row is there 725ms
+store-tests:integration |      ✓ is read before the rows, begun after-the-write-under-way, so a file's row is there 680ms
+store-tests:integration |    ✓ evolu: what has to be read first (2)
+store-tests:integration |      ✓ is read before the rows, begun now, so a file's row is there 997ms
+store-tests:integration |      ✓ is read before the rows, begun after-the-write-under-way, so a file's row is there 969ms
+store-tests:integration |    ✓ sqlite and jsonl-fs: what has to be read first (2)
+store-tests:integration |      ✓ is read before the rows, begun now, so a file's row is there 884ms
+store-tests:integration |      ✓ is read before the rows, begun after-the-write-under-way, so a file's row is there 841ms
+store-tests:integration |    ✓ sqlite and evolu: what has to be read first (2)
+store-tests:integration |      ✓ is read before the rows, begun now, so a file's row is there 1624ms
+store-tests:integration |      ✓ is read before the rows, begun after-the-write-under-way, so a file's row is there 1755ms
+store-tests:integration |    ✓ evolu and jsonl-fs: what has to be read first (2)
+store-tests:integration |      ✓ is read before the rows, begun now, so a file's row is there 1325ms
+store-tests:integration |      ✓ is read before the rows, begun after-the-write-under-way, so a file's row is there 1332ms
+store-tests:integration |    ✓ all three: what has to be read first (2)
+store-tests:integration |      ✓ is read before the rows, begun now, so a file's row is there 1569ms
+store-tests:integration |      ✓ is read before the rows, begun after-the-write-under-way, so a file's row is there 1437ms
+store-tests:integration |  ✓ |integration| tests/features/every-store.feature (32 tests) 18385ms
+store-tests:integration |    ✓ Feature: What every store owes (32)
+store-tests:integration |      ✓ Scenario Outline: evolu: A fact of any kind comes back with every field as it was written (@slice:062d @test-id:STORE-07 @guarantee:store/as-it-was-written) 705ms
+store-tests:integration |      ✓ Scenario Outline: json: A fact of any kind comes back with every field as it was written (@slice:062d @test-id:STORE-07 @guarantee:store/as-it-was-written) 429ms
+store-tests:integration |      ✓ Scenario Outline: evolu: The same fact written twice is there once (@slice:062d @test-id:STORE-08 @guarantee:store/written-once) 314ms
+store-tests:integration |      ✓ Scenario Outline: evolu: A fact brought from another store, given to its author's own store, keeps its id, its author and its time, and one that's there already is left alone (@slice:062d @test-id:STORE-10 @guarantee:store/kept-as-given) 311ms
+store-tests:integration |      ✓ Scenario Outline: json: A fact brought from another store, given to its author's own store, keeps its id, its author and its time, and one that's there already is left alone (@slice:062d @test-id:STORE-10 @guarantee:store/kept-as-given) 348ms
+store-tests:integration |      ✓ Scenario Outline: sqlite: The same words by two authors are two facts, each its author's (@slice:062d @test-id:STORE-11 @guarantee:store/one-each) 744ms
+store-tests:integration |      ✓ Scenario Outline: evolu: The same words by two authors are two facts, each its author's (@slice:062d @test-id:STORE-11 @guarantee:store/one-each) 1128ms
+store-tests:integration |      ✓ Scenario Outline: json: The same words by two authors are two facts, each its author's (@slice:062d @test-id:STORE-11 @guarantee:store/one-each) 856ms
+store-tests:integration |      ✓ Scenario Outline: sqlite: What's read together is as it was at one moment, never half of a write (@slice:062d @test-id:STORE-12 @guarantee:store/one-moment) 827ms
+store-tests:integration |      ✓ Scenario Outline: evolu: What's read together is as it was at one moment, never half of a write (@slice:062d @test-id:STORE-12 @guarantee:store/one-moment) 3174ms
+store-tests:integration |      ✓ Scenario Outline: json: What's read together is as it was at one moment, never half of a write (@slice:062d @test-id:STORE-12 @guarantee:store/one-moment) 4676ms
+store-tests:integration |      ✓ Scenario Outline: sqlite: Every fact the store holds is given once, whoever wrote it (@slice:062d @test-id:STORE-13 @guarantee:store/every-fact-once) 769ms
+store-tests:integration |      ✓ Scenario Outline: evolu: Every fact the store holds is given once, whoever wrote it (@slice:062d @test-id:STORE-13 @guarantee:store/every-fact-once) 1296ms
+store-tests:integration |      ✓ Scenario Outline: json: Every fact the store holds is given once, whoever wrote it (@slice:062d @test-id:STORE-13 @guarantee:store/every-fact-once) 806ms
+store-tests:integration |  ✓ |integration| tests/integration/shared-store/sqliteAndEvolu.test.ts (29 tests) 23061ms
+store-tests:integration |    ✓ sqlite and evolu: the FactStore contract (21)
+store-tests:integration |      ✓ writing and reading (3)
+store-tests:integration |        ✓ keeps every field of a slice and its states, nulls too, with each one's id and author 411ms
+store-tests:integration |        ✓ lists each kind apart 388ms
+store-tests:integration |        ✓ keeps every field of a slice's start 472ms
+store-tests:integration |      ✓ writing once (3)
+store-tests:integration |        ✓ writes a fact once, however often it's given 643ms
+store-tests:integration |        ✓ keeps facts once the store is closed and opened again 331ms
+store-tests:integration |      ✓ keeping rows with an id and an author (slice-003a2a, Design 2) (4)
+store-tests:integration |        ✓ keeps rows with the ids and authors given, and a row whose id is held is left alone 315ms
+store-tests:integration |        ✓ refuses another author's row 368ms
+store-tests:integration |        ✓ refuses a row its kind's schema refuses, keeping none 491ms
+store-tests:integration |        ✓ keeps none of a keep refused partway 438ms
+store-tests:integration |      ✓ authors (2)
+store-tests:integration |        ✓ shows each author the others' facts, each with its own author 836ms
+store-tests:integration |        ✓ keeps the same words by two authors as two rows, each its author's (Design 3) 689ms
+store-tests:integration |      ✓ batches, all or none (9)
+store-tests:integration |        ✓ declares its batches 320ms
+store-tests:integration |        ✓ keeps none of a write refused partway, outside exclusive 640ms
+store-tests:integration |        ✓ keeps none of a write refused partway, under exclusive 544ms
+store-tests:integration |        ✓ refuses to write a fact its kind's schema refuses, keeping none 359ms
+store-tests:integration |        ✓ lists every kind empty in a new store 487ms
+store-tests:integration |        ✓ keeps every fact of a big write 771ms
+store-tests:integration |        ✓ keeps the other writes of a body one of whose writes is refused 1315ms
+store-tests:integration |        ✓ leaves what a body wrote before it threw kept, and throws what it threw 656ms
+store-tests:integration |    ✓ sqlite and evolu: the FactStore contract (8)
+store-tests:integration |      ✓ beside another dalbo (8)
+store-tests:integration |        ✓ holds another's write off while an exclusive body runs: past its wait it's StoreLocked, nothing kept 1272ms
+store-tests:integration |        ✓ holds another's keep off while an exclusive body runs: past its wait it's StoreLocked, nothing kept 1174ms
+store-tests:integration |        ✓ lets the other in once the body has ended 1539ms
+store-tests:integration |        ✓ lists what's there now: what another wrote since, by the same author and by another 2394ms
+store-tests:integration |        ✓ lists an author's facts whose first dalbo came after it was opened, and had listed 1027ms
+store-tests:integration |        ✓ looks at a store another has open and has written to, then opens it and writes 1261ms
+store-tests:integration |        ✓ has another's list wait for a write partway: past its wait it's StoreLocked 1351ms
+store-tests:integration |        ✓ gives another's list, begun during a write, the whole of it once it's done 1141ms
+store-tests:integration |  ✓ |integration| tests/integration/shared-store/evolu.test.ts (28 tests) 17327ms
+store-tests:integration |    ✓ evolu: the FactStore contract (21)
+store-tests:integration |      ✓ writing and reading (3)
+store-tests:integration |        ✓ keeps every field of a slice and its states, nulls too, with each one's id and author 314ms
+store-tests:integration |      ✓ keeping rows with an id and an author (slice-003a2a, Design 2) (4)
+store-tests:integration |        ✓ refuses another author's row 643ms
+store-tests:integration |        ✓ refuses a row its kind's schema refuses, keeping none 391ms
+store-tests:integration |        ✓ keeps none of a keep refused partway 379ms
+store-tests:integration |      ✓ authors (2)
+store-tests:integration |        ✓ shows each author the others' facts, each with its own author 773ms
+store-tests:integration |        ✓ keeps the same words by two authors as two rows, each its author's (Design 3) 859ms
+store-tests:integration |      ✓ batches, all or none (9)
+store-tests:integration |        ✓ keeps none of a write refused partway, outside exclusive 424ms
+store-tests:integration |        ✓ keeps none of a write refused partway, under exclusive 554ms
+store-tests:integration |        ✓ refuses to write a word off the repo's lists, keeping none 339ms
+store-tests:integration |        ✓ lists every kind empty in a new store 503ms
+store-tests:integration |        ✓ keeps every fact of a big write 722ms
+store-tests:integration |        ✓ keeps the other writes of a body one of whose writes is refused 439ms
+store-tests:integration |        ✓ leaves what a body wrote before it threw kept, and throws what it threw 442ms
+store-tests:integration |    ✓ evolu: the FactStore contract (7)
+store-tests:integration |      ✓ beside another dalbo (7)
+store-tests:integration |        ✓ holds another's write off while an exclusive body runs: past its wait it's StoreLocked, nothing kept 1150ms
+store-tests:integration |        ✓ holds another's keep off while an exclusive body runs: past its wait it's StoreLocked, nothing kept 1049ms
+store-tests:integration |        ✓ lets the other in once the body has ended 944ms
+store-tests:integration |        ✓ lists what's there now: what another wrote since, by the same author and by another 1865ms
+store-tests:integration |        ✓ lists an author's facts whose first dalbo came after it was opened, and had listed 925ms
+store-tests:integration |        ✓ looks at a store another has open and has written to, then opens it and writes 1056ms
+store-tests:integration |        ✓ lets another list during a write, giving what was there before it or after 967ms
+store-tests:integration |  ✓ |integration| tests/integration/read-then-write/meeting.test.ts (28 tests) 48289ms
+store-tests:integration |    ✓ sqlite: what came once it had read, and before it had the lock (2)
+store-tests:integration |      ✓ is what it decides by, begun now, so no number is given twice 647ms
+store-tests:integration |      ✓ is what it decides by, begun after-the-write-under-way, so no number is given twice 605ms
+store-tests:integration |    ✓ jsonl-fs: what came once it had read, and before it had the lock (2)
+store-tests:integration |      ✓ is what it decides by, begun now, so no number is given twice 822ms
+store-tests:integration |      ✓ is what it decides by, begun after-the-write-under-way, so no number is given twice 924ms
+store-tests:integration |    ✓ evolu: what came once it had read, and before it had the lock (2)
+store-tests:integration |      ✓ is what it decides by, begun now, so no number is given twice 1108ms
+store-tests:integration |      ✓ is what it decides by, begun after-the-write-under-way, so no number is given twice 1085ms
+store-tests:integration |    ✓ sqlite and jsonl-fs: what came once it had read, and before it had the lock (2)
+store-tests:integration |      ✓ is what it decides by, begun now, so no number is given twice 1191ms
+store-tests:integration |      ✓ is what it decides by, begun after-the-write-under-way, so no number is given twice 1140ms
+store-tests:integration |    ✓ sqlite and evolu: what came once it had read, and before it had the lock (2)
+store-tests:integration |      ✓ is what it decides by, begun now, so no number is given twice 1198ms
+store-tests:integration |      ✓ is what it decides by, begun after-the-write-under-way, so no number is given twice 1016ms
+store-tests:integration |    ✓ evolu and jsonl-fs: what came once it had read, and before it had the lock (2)
+store-tests:integration |      ✓ is what it decides by, begun now, so no number is given twice 1092ms
+store-tests:integration |      ✓ is what it decides by, begun after-the-write-under-way, so no number is given twice 1166ms
+store-tests:integration |    ✓ all three: what came once it had read, and before it had the lock (2)
+store-tests:integration |      ✓ is what it decides by, begun now, so no number is given twice 1229ms
+store-tests:integration |      ✓ is what it decides by, begun after-the-write-under-way, so no number is given twice 1318ms
+store-tests:integration |    ✓ sqlite: what came with an old date once it had read, and before it had the lock (1)
+store-tests:integration |      ✓ is what it decides by though its date is old, as an imported row's is 618ms
+store-tests:integration |    ✓ jsonl-fs: what came with an old date once it had read, and before it had the lock (1)
+store-tests:integration |      ✓ is what it decides by though its date is old, as an imported row's is 979ms
+store-tests:integration |    ✓ evolu: what came with an old date once it had read, and before it had the lock (1)
+store-tests:integration |      ✓ is what it decides by though its date is old, as an imported row's is 1076ms
+store-tests:integration |    ✓ sqlite and jsonl-fs: what came with an old date once it had read, and before it had the lock (1)
+store-tests:integration |      ✓ is what it decides by though its date is old, as an imported row's is 1215ms
+store-tests:integration |    ✓ sqlite and evolu: what came with an old date once it had read, and before it had the lock (1)
+store-tests:integration |      ✓ is what it decides by though its date is old, as an imported row's is 1392ms
+store-tests:integration |    ✓ evolu and jsonl-fs: what came with an old date once it had read, and before it had the lock (1)
+store-tests:integration |      ✓ is what it decides by though its date is old, as an imported row's is 1631ms
+store-tests:integration |    ✓ all three: what came with an old date once it had read, and before it had the lock (1)
+store-tests:integration |      ✓ is what it decides by though its date is old, as an imported row's is 1800ms
+store-tests:integration |    ✓ sqlite: two dalbos writing at once (1)
+store-tests:integration |      ✓ give each of twenty slices a number of its own 728ms
+store-tests:integration |    ✓ jsonl-fs: two dalbos writing at once (1)
+store-tests:integration |      ✓ give each of twenty slices a number of its own 2719ms
+store-tests:integration |    ✓ evolu: two dalbos writing at once (1)
+store-tests:integration |      ✓ give each of twenty slices a number of its own 2308ms
+store-tests:integration |    ✓ sqlite and jsonl-fs: two dalbos writing at once (1)
+store-tests:integration |      ✓ give each of twenty slices a number of its own 4205ms
+store-tests:integration |    ✓ sqlite and evolu: two dalbos writing at once (1)
+store-tests:integration |      ✓ give each of twenty slices a number of its own 4179ms
+store-tests:integration |    ✓ evolu and jsonl-fs: two dalbos writing at once (1)
+store-tests:integration |      ✓ give each of twenty slices a number of its own 5263ms
+store-tests:integration |    ✓ all three: two dalbos writing at once (1)
+store-tests:integration |      ✓ give each of twenty slices a number of its own 4977ms
+store-tests:integration |  ✓ |integration| tests/features/what-some-offer.feature (7 tests) 3115ms
+store-tests:integration |    ✓ Feature: What only some stores offer (7)
+store-tests:integration |      ✓ Scenario Outline: sqlite: A copy made while others write opens, and has whole writes only (@slice:062d @test-id:STORE-06 @guarantee:store/copied-whole) 810ms
+store-tests:integration |      ✓ Scenario Outline: evolu: A copy made while others write opens, and has whole writes only (@slice:062d @test-id:STORE-06 @guarantee:store/copied-whole) 992ms
+store-tests:integration |      ✓ Scenario Outline: json: A finished write can be taken back, and leaves the store as it was (@slice:062d @test-id:STORE-24 @guarantee:store/taken-back) 304ms
+store-tests:integration |      ✓ Scenario Outline: json, page behind: Once a write is done, each page it touches says what the facts say, or is said to be behind and put right by the next write (@slice:062d @test-id:STORE-26 @guarantee:store/pages-follow) 418ms
+store-tests:integration |  ✓ |integration| tests/integration/read-then-write/stopped.test.ts (8 tests) 44ms
+store-tests:integration |  ✓ |integration| tests/integration/shared-store/jsonlFs.test.ts (28 tests) 10031ms
+store-tests:integration |    ✓ jsonl-fs: the FactStore contract (21)
+store-tests:integration |      ✓ writing once (3)
+store-tests:integration |        ✓ writes a fact once, however often it's given 341ms
+store-tests:integration |      ✓ batches, all or none (9)
+store-tests:integration |        ✓ keeps none of a write refused partway, under exclusive 378ms
+store-tests:integration |    ✓ jsonl-fs: the FactStore contract (7)
+store-tests:integration |      ✓ beside another dalbo (7)
+store-tests:integration |        ✓ holds another's write off while an exclusive body runs: past its wait it's StoreLocked, nothing kept 613ms
+store-tests:integration |        ✓ holds another's keep off while an exclusive body runs: past its wait it's StoreLocked, nothing kept 559ms
+store-tests:integration |        ✓ lets the other in once the body has ended 657ms
+store-tests:integration |        ✓ lists what's there now: what another wrote since, by the same author and by another 1560ms
+store-tests:integration |        ✓ lists an author's facts whose first dalbo came after it was opened, and had listed 725ms
+store-tests:integration |        ✓ looks at a store another has open and has written to, then opens it and writes 826ms
+store-tests:integration |        ✓ lets another list during a write, giving what was there before it or after 687ms
+store-tests:integration |  ✓ |integration| tests/integration/shared-store/sqlite.test.ts (28 tests) 10071ms
+store-tests:integration |    ✓ sqlite: the FactStore contract (21)
+store-tests:integration |      ✓ writing once (3)
+store-tests:integration |        ✓ runs an exclusive body, keeping what it writes and handing back what it gives 304ms
+store-tests:integration |      ✓ keeping rows with an id and an author (slice-003a2a, Design 2) (4)
+store-tests:integration |        ✓ keeps rows with the ids and authors given, and a row whose id is held is left alone 312ms
+store-tests:integration |      ✓ batches, all or none (9)
+store-tests:integration |        ✓ keeps none of a write refused partway, under exclusive 405ms
+store-tests:integration |    ✓ sqlite: the FactStore contract (7)
+store-tests:integration |      ✓ beside another dalbo (7)
+store-tests:integration |        ✓ holds another's write off while an exclusive body runs: past its wait it's StoreLocked, nothing kept 764ms
+store-tests:integration |        ✓ holds another's keep off while an exclusive body runs: past its wait it's StoreLocked, nothing kept 676ms
+store-tests:integration |        ✓ lets the other in once the body has ended 724ms
+store-tests:integration |        ✓ lists what's there now: what another wrote since, by the same author and by another 1202ms
+store-tests:integration |        ✓ lists an author's facts whose first dalbo came after it was opened, and had listed 692ms
+store-tests:integration |        ✓ looks at a store another has open and has written to, then opens it and writes 652ms
+store-tests:integration |        ✓ lets another list during a write, giving what was there before it or after 639ms
+store-tests:integration |  ✓ |integration| tests/integration/read-then-write/refused.test.ts (2 tests) 16ms
+store-tests:integration |  ✓ |integration| tests/integration/read-then-write/undone.test.ts (1 test) 8ms
+store-tests:integration |  ✓ |integration| tests/integration/read-then-write/apart.test.ts (18 tests) 5959ms
+store-tests:integration |    ✓ sqlite and jsonl-fs, a row in jsonl-fs alone (1)
+store-tests:integration |      ✓ there before the read: it's said, to a command that only reads too, and nothing is written 375ms
+store-tests:integration |    ✓ sqlite and evolu, a row in sqlite alone (1)
+store-tests:integration |      ✓ there before the read: it's said, to a command that only reads too, and nothing is written 462ms
+store-tests:integration |    ✓ evolu and jsonl-fs, a row in jsonl-fs alone (1)
+store-tests:integration |      ✓ there before the read: it's said, to a command that only reads too, and nothing is written 405ms
+store-tests:integration |    ✓ all three, a row in sqlite alone (1)
+store-tests:integration |      ✓ there before the read: it's said, to a command that only reads too, and nothing is written 354ms
+store-tests:integration |    ✓ all three, a row in jsonl-fs alone (1)
+store-tests:integration |      ✓ there before the read: it's said, to a command that only reads too, and nothing is written 461ms
+store-tests:integration |    ✓ sqlite and jsonl-fs, a row in jsonl-fs alone by the time it has the lock (1)
+store-tests:integration |      ✓ come between the read and the lock: it's said, and nothing is written 381ms
+store-tests:integration |    ✓ all three, a row in jsonl-fs alone by the time it has the lock (1)
+store-tests:integration |      ✓ come between the read and the lock: it's said, and nothing is written 390ms
+store-tests:integration |    ✓ sqlite and jsonl-fs, one row under two names, in sqlite and in jsonl-fs (1)
+store-tests:integration |      ✓ come between the read and the lock: it's a gap still, and nothing is written 341ms
+store-tests:integration |    ✓ sqlite and evolu, one row under two names, in sqlite and in evolu (1)
+store-tests:integration |      ✓ come between the read and the lock: it's a gap still, and nothing is written 307ms
+store-tests:integration |    ✓ evolu and jsonl-fs, one row under two names, in jsonl-fs and in evolu (1)
+store-tests:integration |      ✓ come between the read and the lock: it's a gap still, and nothing is written 362ms
+store-tests:integration |    ✓ all three, one row under two names, in sqlite and in jsonl-fs (1)
+store-tests:integration |      ✓ come between the read and the lock: it's a gap still, and nothing is written 339ms
+store-tests:integration |    ✓ all three, one row under two names, in jsonl-fs and in sqlite (1)
+store-tests:integration |      ✓ come between the read and the lock: it's a gap still, and nothing is written 303ms
+store-tests:integration |  ✓ |integration| tests/integration/offers.test.ts (4 tests) 4ms
+store-tests:integration |  ✓ |integration| tests/integration/kindsStores.test.ts (10 tests) 2440ms
+store-tests:integration |    ✓ DevParityStore: under the 36 kinds (slice-003a2a, part 4) (10)
+store-tests:integration |      ✓ writes a row of each kind, full and empty, and lists each as it was written (V1) 597ms
+store-tests:integration |      ✓ keeps yes and no, and a whole number at its least, apart 301ms
+store-tests:integration |  ✓ |integration| tests/integration/shared-store/sqliteAndJsonlFs.test.ts (29 tests) 14949ms
+store-tests:integration |    ✓ sqlite and jsonl-fs: the FactStore contract (21)
+store-tests:integration |      ✓ writing and reading (3)
+store-tests:integration |        ✓ keeps every field of a slice and its states, nulls too, with each one's id and author 525ms
+store-tests:integration |        ✓ lists each kind apart 442ms
+store-tests:integration |        ✓ keeps every field of a slice's start 334ms
+store-tests:integration |      ✓ writing once (3)
+store-tests:integration |        ✓ writes a fact once, however often it's given 776ms
+store-tests:integration |        ✓ runs an exclusive body, keeping what it writes and handing back what it gives 311ms
+store-tests:integration |      ✓ keeping rows with an id and an author (slice-003a2a, Design 2) (4)
+store-tests:integration |        ✓ keeps rows with the ids and authors given, and a row whose id is held is left alone 425ms
+store-tests:integration |        ✓ keeps another author's row 451ms
+store-tests:integration |        ✓ keeps none of a keep refused partway 327ms
+store-tests:integration |      ✓ authors (2)
+store-tests:integration |        ✓ shows each author the others' facts, each with its own author 519ms
+store-tests:integration |        ✓ keeps the same words by two authors as two rows, each its author's (Design 3) 447ms
+store-tests:integration |      ✓ batches, all or none (9)
+store-tests:integration |        ✓ keeps none of a write refused partway, outside exclusive 625ms
+store-tests:integration |        ✓ keeps none of a write refused partway, under exclusive 614ms
+store-tests:integration |        ✓ keeps every fact of a big write 379ms
+store-tests:integration |        ✓ keeps the other writes of a body one of whose writes is refused 521ms
+store-tests:integration |        ✓ leaves what a body wrote before it threw kept, and throws what it threw 340ms
+store-tests:integration |    ✓ sqlite and jsonl-fs: the FactStore contract (8)
+store-tests:integration |      ✓ beside another dalbo (8)
+store-tests:integration |        ✓ holds another's write off while an exclusive body runs: past its wait it's StoreLocked, nothing kept 770ms
+store-tests:integration |        ✓ holds another's keep off while an exclusive body runs: past its wait it's StoreLocked, nothing kept 807ms
+store-tests:integration |        ✓ lets the other in once the body has ended 834ms
+store-tests:integration |        ✓ lists what's there now: what another wrote since, by the same author and by another 1526ms
+store-tests:integration |        ✓ lists an author's facts whose first dalbo came after it was opened, and had listed 688ms
+store-tests:integration |        ✓ looks at a store another has open and has written to, then opens it and writes 722ms
+store-tests:integration |        ✓ has another's list wait for a write partway: past its wait it's StoreLocked 775ms
+store-tests:integration |        ✓ gives another's list, begun during a write, the whole of it once it's done 606ms
+▮▮▮▮ store-tests:integration (running for 60s)
+store-tests:integration |  ✓ |integration| tests/integration/read-then-write/whole.test.ts (28 tests) 57706ms
+store-tests:integration |    ✓ sqlite: what it reads is of one moment (1)
+store-tests:integration |      ✓ has a write's rows of two kinds both or neither, however many are written as it reads 797ms
+store-tests:integration |    ✓ jsonl-fs: what it reads is of one moment (1)
+store-tests:integration |      ✓ has a write's rows of two kinds both or neither, however many are written as it reads 6754ms
+store-tests:integration |    ✓ evolu: what it reads is of one moment (1)
+store-tests:integration |      ✓ has a write's rows of two kinds both or neither, however many are written as it reads 4153ms
+store-tests:integration |    ✓ sqlite and jsonl-fs: what it reads is of one moment (1)
+store-tests:integration |      ✓ has a write's rows of two kinds both or neither, however many are written as it reads 6978ms
+store-tests:integration |    ✓ sqlite and evolu: what it reads is of one moment (1)
+store-tests:integration |      ✓ has a write's rows of two kinds both or neither, however many are written as it reads 7173ms
+store-tests:integration |    ✓ evolu and jsonl-fs: what it reads is of one moment (1)
+store-tests:integration |      ✓ has a write's rows of two kinds both or neither, however many are written as it reads 13465ms
+store-tests:integration |    ✓ all three: what it reads is of one moment (1)
+store-tests:integration |      ✓ has a write's rows of two kinds both or neither, however many are written as it reads 11876ms
+store-tests:integration |    ✓ sqlite: nothing is kept (2)
+store-tests:integration |      ✓ where its deciding throws, and the next command has the store 623ms
+store-tests:integration |    ✓ jsonl-fs: nothing is kept (2)
+store-tests:integration |      ✓ where its deciding throws, and the next command has the store 605ms
+store-tests:integration |    ✓ evolu: nothing is kept (2)
+store-tests:integration |      ✓ where its deciding throws, and the next command has the store 710ms
+store-tests:integration |    ✓ sqlite and jsonl-fs: nothing is kept (2)
+store-tests:integration |      ✓ where its deciding throws, and the next command has the store 735ms
+store-tests:integration |    ✓ sqlite and evolu: nothing is kept (2)
+store-tests:integration |      ✓ where its deciding throws, and the next command has the store 729ms
+store-tests:integration |    ✓ evolu and jsonl-fs: nothing is kept (2)
+store-tests:integration |      ✓ where its deciding throws, and the next command has the store 742ms
+store-tests:integration |    ✓ all three: nothing is kept (2)
+store-tests:integration |      ✓ where its deciding throws, and the next command has the store 736ms
+▮▮▮▮ store-tests:integration (running for 90s)
+▮▮▮▮ store-tests:integration (running for 120s)
+▮▮▮▮ store-tests:integration (running for 150s)
+▮▮▮▮ store-tests:integration (running for 180s)
+▮▮▮▮ store-tests:integration (running for 210s)
+▮▮▮▮ store-tests:integration (running for 240s)
+▮▮▮▮ store-tests:integration (running for 270s)
+store-tests:integration |  ✓ |integration| tests/features/stores-on-disk.feature (78 tests) 286485ms
+store-tests:integration |    ✓ Feature: What every store on disk owes (78)
+store-tests:integration |      ✓ Scenario Outline: sqlite: A write is kept whole or not at all, even if dalbo is killed partway (@slice:062d @test-id:STORE-01 @guarantee:store/kept-whole) 1924ms
+store-tests:integration |      ✓ Scenario Outline: sqlite, tries 2 to 11: A write is kept whole or not at all, even if dalbo is killed partway (@slice:062d @test-id:STORE-01 @guarantee:store/kept-whole) 8782ms
+store-tests:integration |      ✓ Scenario Outline: sqlite, tries 12 to 21: A write is kept whole or not at all, even if dalbo is killed partway (@slice:062d @test-id:STORE-01 @guarantee:store/kept-whole) 8382ms
+store-tests:integration |      ✓ Scenario Outline: sqlite, tries 22 to 31: A write is kept whole or not at all, even if dalbo is killed partway (@slice:062d @test-id:STORE-01 @guarantee:store/kept-whole) 9204ms
+store-tests:integration |      ✓ Scenario Outline: evolu: A write is kept whole or not at all, even if dalbo is killed partway (@slice:062d @test-id:STORE-01 @guarantee:store/kept-whole) 3944ms
+store-tests:integration |      ✓ Scenario Outline: evolu, tries 2 to 11: A write is kept whole or not at all, even if dalbo is killed partway (@slice:062d @test-id:STORE-01 @guarantee:store/kept-whole) 13763ms
+store-tests:integration |      ✓ Scenario Outline: evolu, tries 12 to 21: A write is kept whole or not at all, even if dalbo is killed partway (@slice:062d @test-id:STORE-01 @guarantee:store/kept-whole) 10892ms
+store-tests:integration |      ✓ Scenario Outline: evolu, tries 22 to 31: A write is kept whole or not at all, even if dalbo is killed partway (@slice:062d @test-id:STORE-01 @guarantee:store/kept-whole) 7882ms
+store-tests:integration |      ✓ Scenario Outline: json: A write is kept whole or not at all, even if dalbo is killed partway (@slice:062d @test-id:STORE-01 @guarantee:store/kept-whole) 1710ms
+store-tests:integration |      ✓ Scenario Outline: json, tries 2 to 11: A write is kept whole or not at all, even if dalbo is killed partway (@slice:062d @test-id:STORE-01 @guarantee:store/kept-whole) 7089ms
+store-tests:integration |      ✓ Scenario Outline: json, tries 12 to 21: A write is kept whole or not at all, even if dalbo is killed partway (@slice:062d @test-id:STORE-01 @guarantee:store/kept-whole) 7347ms
+store-tests:integration |      ✓ Scenario Outline: json, tries 22 to 31: A write is kept whole or not at all, even if dalbo is killed partway (@slice:062d @test-id:STORE-01 @guarantee:store/kept-whole) 8133ms
+store-tests:integration |      ✓ Scenario Outline: sqlite: What was written is there when the store is opened again (@slice:062d @test-id:STORE-14 @guarantee:store/kept-for-later) 502ms
+store-tests:integration |      ✓ Scenario Outline: evolu: What was written is there when the store is opened again (@slice:062d @test-id:STORE-14 @guarantee:store/kept-for-later) 597ms
+store-tests:integration |      ✓ Scenario Outline: json: What was written is there when the store is opened again (@slice:062d @test-id:STORE-14 @guarantee:store/kept-for-later) 496ms
+store-tests:integration |      ✓ Scenario Outline: sqlite: What one dalbo has written, another sees the next time it reads (@slice:062d @test-id:STORE-03 @guarantee:store/others-seen) 523ms
+store-tests:integration |      ✓ Scenario Outline: evolu: What one dalbo has written, another sees the next time it reads (@slice:062d @test-id:STORE-03 @guarantee:store/others-seen) 755ms
+store-tests:integration |      ✓ Scenario Outline: json: What one dalbo has written, another sees the next time it reads (@slice:062d @test-id:STORE-03 @guarantee:store/others-seen) 724ms
+store-tests:integration |      ✓ Scenario Outline: sqlite: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-04 @guarantee:store/one-writer-at-a-time) 577ms
+store-tests:integration |      ✓ Scenario Outline: sqlite, tries 2 to 6: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-04 @guarantee:store/one-writer-at-a-time) 2941ms
+store-tests:integration |      ✓ Scenario Outline: sqlite, tries 7 to 11: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-04 @guarantee:store/one-writer-at-a-time) 2899ms
+store-tests:integration |      ✓ Scenario Outline: sqlite, tries 12 to 16: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-04 @guarantee:store/one-writer-at-a-time) 3170ms
+store-tests:integration |      ✓ Scenario Outline: sqlite, tries 17 to 21: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-04 @guarantee:store/one-writer-at-a-time) 2914ms
+store-tests:integration |      ✓ Scenario Outline: sqlite, tries 22 to 26: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-04 @guarantee:store/one-writer-at-a-time) 2600ms
+store-tests:integration |      ✓ Scenario Outline: sqlite, tries 27 to 31: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-04 @guarantee:store/one-writer-at-a-time) 2883ms
+store-tests:integration |      ✓ Scenario Outline: evolu: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-04 @guarantee:store/one-writer-at-a-time) 1664ms
+store-tests:integration |      ✓ Scenario Outline: evolu, tries 2 to 6: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-04 @guarantee:store/one-writer-at-a-time) 6834ms
+store-tests:integration |      ✓ Scenario Outline: evolu, tries 7 to 11: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-04 @guarantee:store/one-writer-at-a-time) 7316ms
+store-tests:integration |      ✓ Scenario Outline: evolu, tries 12 to 16: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-04 @guarantee:store/one-writer-at-a-time) 7725ms
+store-tests:integration |      ✓ Scenario Outline: evolu, tries 17 to 21: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-04 @guarantee:store/one-writer-at-a-time) 6904ms
+store-tests:integration |      ✓ Scenario Outline: evolu, tries 22 to 26: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-04 @guarantee:store/one-writer-at-a-time) 6734ms
+store-tests:integration |      ✓ Scenario Outline: evolu, tries 27 to 31: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-04 @guarantee:store/one-writer-at-a-time) 7215ms
+store-tests:integration |      ✓ Scenario Outline: json: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-04 @guarantee:store/one-writer-at-a-time) 1881ms
+store-tests:integration |      ✓ Scenario Outline: json, tries 2 to 6: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-04 @guarantee:store/one-writer-at-a-time) 8343ms
+store-tests:integration |      ✓ Scenario Outline: json, tries 7 to 11: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-04 @guarantee:store/one-writer-at-a-time) 8543ms
+store-tests:integration |      ✓ Scenario Outline: json, tries 12 to 16: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-04 @guarantee:store/one-writer-at-a-time) 8952ms
+store-tests:integration |      ✓ Scenario Outline: json, tries 17 to 21: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-04 @guarantee:store/one-writer-at-a-time) 7349ms
+store-tests:integration |      ✓ Scenario Outline: json, tries 22 to 26: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-04 @guarantee:store/one-writer-at-a-time) 9136ms
+store-tests:integration |      ✓ Scenario Outline: json, tries 27 to 31: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-04 @guarantee:store/one-writer-at-a-time) 7249ms
+store-tests:integration |      ✓ Scenario Outline: sqlite: A dalbo that can't have the store waits, and then says so and has written nothing (@slice:062d @test-id:STORE-15 @guarantee:store/waits-then-says) 1004ms
+store-tests:integration |      ✓ Scenario Outline: evolu: A dalbo that can't have the store waits, and then says so and has written nothing (@slice:062d @test-id:STORE-15 @guarantee:store/waits-then-says) 1183ms
+store-tests:integration |      ✓ Scenario Outline: json: A dalbo that can't have the store waits, and then says so and has written nothing (@slice:062d @test-id:STORE-15 @guarantee:store/waits-then-says) 1093ms
+store-tests:integration |      ✓ Scenario Outline: sqlite: Two dalbos making the same store at once end with one, and neither fails (@slice:062d @test-id:STORE-05 @guarantee:store/made-once) 503ms
+store-tests:integration |      ✓ Scenario Outline: sqlite, tries 2 to 11: Two dalbos making the same store at once end with one, and neither fails (@slice:062d @test-id:STORE-05 @guarantee:store/made-once) 4896ms
+store-tests:integration |      ✓ Scenario Outline: sqlite, tries 12 to 21: Two dalbos making the same store at once end with one, and neither fails (@slice:062d @test-id:STORE-05 @guarantee:store/made-once) 5027ms
+store-tests:integration |      ✓ Scenario Outline: sqlite, tries 22 to 31: Two dalbos making the same store at once end with one, and neither fails (@slice:062d @test-id:STORE-05 @guarantee:store/made-once) 4918ms
+store-tests:integration |      ✓ Scenario Outline: evolu: Two dalbos making the same store at once end with one, and neither fails (@slice:062d @test-id:STORE-05 @guarantee:store/made-once) 625ms
+store-tests:integration |      ✓ Scenario Outline: evolu, tries 2 to 11: Two dalbos making the same store at once end with one, and neither fails (@slice:062d @test-id:STORE-05 @guarantee:store/made-once) 7091ms
+store-tests:integration |      ✓ Scenario Outline: evolu, tries 12 to 21: Two dalbos making the same store at once end with one, and neither fails (@slice:062d @test-id:STORE-05 @guarantee:store/made-once) 6947ms
+store-tests:integration |      ✓ Scenario Outline: evolu, tries 22 to 31: Two dalbos making the same store at once end with one, and neither fails (@slice:062d @test-id:STORE-05 @guarantee:store/made-once) 7284ms
+store-tests:integration |      ✓ Scenario Outline: json: Two dalbos making the same store at once end with one, and neither fails (@slice:062d @test-id:STORE-05 @guarantee:store/made-once) 553ms
+store-tests:integration |      ✓ Scenario Outline: json, tries 2 to 11: Two dalbos making the same store at once end with one, and neither fails (@slice:062d @test-id:STORE-05 @guarantee:store/made-once) 6065ms
+store-tests:integration |      ✓ Scenario Outline: json, tries 12 to 21: Two dalbos making the same store at once end with one, and neither fails (@slice:062d @test-id:STORE-05 @guarantee:store/made-once) 6267ms
+store-tests:integration |      ✓ Scenario Outline: json, tries 22 to 31: Two dalbos making the same store at once end with one, and neither fails (@slice:062d @test-id:STORE-05 @guarantee:store/made-once) 6216ms
+store-tests:integration |      ✓ Scenario Outline: sqlite: A store whose making was stopped partway is made whole by the next dalbo that asks (@slice:062d @test-id:STORE-16 @guarantee:store/made-after-a-stop) 450ms
+store-tests:integration |      ✓ Scenario Outline: evolu: A store whose making was stopped partway is made whole by the next dalbo that asks (@slice:062d @test-id:STORE-16 @guarantee:store/made-after-a-stop) 493ms
+store-tests:integration |      ✓ Scenario Outline: json: A store whose making was stopped partway is made whole by the next dalbo that asks (@slice:062d @test-id:STORE-16 @guarantee:store/made-after-a-stop) 476ms
+store-tests:integration |      ✓ Scenario Outline: sqlite: Asking whether a store is there makes and changes nothing (@slice:062d @test-id:STORE-17 @guarantee:store/looking-makes-nothing) 470ms
+store-tests:integration |      ✓ Scenario Outline: evolu: Asking whether a store is there makes and changes nothing (@slice:062d @test-id:STORE-17 @guarantee:store/looking-makes-nothing) 561ms
+store-tests:integration |      ✓ Scenario Outline: json: Asking whether a store is there makes and changes nothing (@slice:062d @test-id:STORE-17 @guarantee:store/looking-makes-nothing) 494ms
+store-tests:integration |      ✓ Scenario Outline: sqlite: A store brought up to a newer dalbo still has every fact it had (@slice:062d @test-id:STORE-18 @guarantee:store/brought-up-keeps-all) 467ms
+store-tests:integration |      ✓ Scenario Outline: evolu: A store brought up to a newer dalbo still has every fact it had (@slice:062d @test-id:STORE-18 @guarantee:store/brought-up-keeps-all) 644ms
+store-tests:integration |      ✓ Scenario Outline: json: A store brought up to a newer dalbo still has every fact it had (@slice:062d @test-id:STORE-18 @guarantee:store/brought-up-keeps-all) 489ms
+store-tests:integration |      ✓ Scenario Outline: sqlite: An older dalbo's rows are given as they were written, before anything is changed (@slice:062d @test-id:STORE-19 @guarantee:store/old-rows-as-they-were) 473ms
+store-tests:integration |      ✓ Scenario Outline: evolu: An older dalbo's rows are given as they were written, before anything is changed (@slice:062d @test-id:STORE-19 @guarantee:store/old-rows-as-they-were) 1008ms
+store-tests:integration |      ✓ Scenario Outline: json: An older dalbo's rows are given as they were written, before anything is changed (@slice:062d @test-id:STORE-19 @guarantee:store/old-rows-as-they-were) 432ms
+store-tests:integration |      ✓ Scenario Outline: sqlite: Old rows are written again whole, and where that was stopped, the same asked again ends the same (@slice:062d @test-id:STORE-20 @guarantee:store/rewritten-whole) 2253ms
+store-tests:integration |      ✓ Scenario Outline: evolu: Old rows are written again whole, and where that was stopped, the same asked again ends the same (@slice:062d @test-id:STORE-20 @guarantee:store/rewritten-whole) 3674ms
+store-tests:integration |      ✓ Scenario Outline: json: Old rows are written again whole, and where that was stopped, the same asked again ends the same (@slice:062d @test-id:STORE-20 @guarantee:store/rewritten-whole) 2079ms
+store-tests:integration |      ✓ Scenario Outline: sqlite, only brought up: Old rows are written again whole, and where that was stopped, the same asked again ends the same (@slice:062d @test-id:STORE-20 @guarantee:store/rewritten-whole) 1309ms
+store-tests:integration |      ✓ Scenario Outline: evolu, only brought up: Old rows are written again whole, and where that was stopped, the same asked again ends the same (@slice:062d @test-id:STORE-20 @guarantee:store/rewritten-whole) 2392ms
+store-tests:integration |      ✓ Scenario Outline: json, only brought up: Old rows are written again whole, and where that was stopped, the same asked again ends the same (@slice:062d @test-id:STORE-20 @guarantee:store/rewritten-whole) 1305ms
+▮▮▮▮ store-tests:integration (running for 300s)
+store-tests:integration |  ✓ |integration| tests/features/stores-together-on-disk.feature (62 tests) 299019ms
+store-tests:integration |    ✓ Feature: What stores kept together owe on the disk (62)
+store-tests:integration |      ✓ Scenario Outline: sqlite and evolu: What was written is there when the store is opened again (@slice:062d @test-id:STORE-34 @guarantee:store/kept-for-later) 890ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and json: What was written is there when the store is opened again (@slice:062d @test-id:STORE-34 @guarantee:store/kept-for-later) 754ms
+store-tests:integration |      ✓ Scenario Outline: evolu and json: What was written is there when the store is opened again (@slice:062d @test-id:STORE-34 @guarantee:store/kept-for-later) 1188ms
+store-tests:integration |      ✓ Scenario Outline: all three: What was written is there when the store is opened again (@slice:062d @test-id:STORE-34 @guarantee:store/kept-for-later) 1400ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and evolu: What one dalbo has written, another sees the next time it reads (@slice:062d @test-id:STORE-35 @guarantee:store/others-seen) 1424ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and json: What one dalbo has written, another sees the next time it reads (@slice:062d @test-id:STORE-35 @guarantee:store/others-seen) 1432ms
+store-tests:integration |      ✓ Scenario Outline: evolu and json: What one dalbo has written, another sees the next time it reads (@slice:062d @test-id:STORE-35 @guarantee:store/others-seen) 1663ms
+store-tests:integration |      ✓ Scenario Outline: all three: What one dalbo has written, another sees the next time it reads (@slice:062d @test-id:STORE-35 @guarantee:store/others-seen) 1539ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and evolu: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 2220ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and evolu, tries 2 to 6: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 15408ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and evolu, tries 7 to 11: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 19135ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and evolu, tries 12 to 16: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 10182ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and evolu, tries 17 to 21: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 6824ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and evolu, tries 22 to 26: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 7305ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and evolu, tries 27 to 31: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 6987ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and json: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 1938ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and json, tries 2 to 6: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 9112ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and json, tries 7 to 11: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 8339ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and json, tries 12 to 16: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 9152ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and json, tries 17 to 21: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 8181ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and json, tries 22 to 26: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 8659ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and json, tries 27 to 31: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 8731ms
+store-tests:integration |      ✓ Scenario Outline: evolu and json: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 2173ms
+store-tests:integration |      ✓ Scenario Outline: evolu and json, tries 2 to 6: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 11820ms
+store-tests:integration |      ✓ Scenario Outline: evolu and json, tries 7 to 11: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 11764ms
+store-tests:integration |      ✓ Scenario Outline: evolu and json, tries 12 to 16: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 15218ms
+store-tests:integration |      ✓ Scenario Outline: evolu and json, tries 17 to 21: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 14524ms
+store-tests:integration |      ✓ Scenario Outline: evolu and json, tries 22 to 26: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 14003ms
+store-tests:integration |      ✓ Scenario Outline: evolu and json, tries 27 to 31: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 11812ms
+store-tests:integration |      ✓ Scenario Outline: all three: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 1970ms
+store-tests:integration |      ✓ Scenario Outline: all three, tries 2 to 6: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 9891ms
+store-tests:integration |      ✓ Scenario Outline: all three, tries 7 to 11: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 10681ms
+store-tests:integration |      ✓ Scenario Outline: all three, tries 12 to 16: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 10564ms
+store-tests:integration |      ✓ Scenario Outline: all three, tries 17 to 21: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 10865ms
+store-tests:integration |      ✓ Scenario Outline: all three, tries 22 to 26: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 10924ms
+store-tests:integration |      ✓ Scenario Outline: all three, tries 27 to 31: Two dalbos that each read and then write never decide by the same reading (@slice:062d @test-id:STORE-36 @guarantee:store/one-writer-at-a-time) 10435ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and evolu, sqlite held: A dalbo that can't have the store waits, and then says so and has written nothing (@slice:062d @test-id:STORE-37 @guarantee:store/waits-then-says) 1154ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and json, sqlite held: A dalbo that can't have the store waits, and then says so and has written nothing (@slice:062d @test-id:STORE-37 @guarantee:store/waits-then-says) 1139ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and json, json held: A dalbo that can't have the store waits, and then says so and has written nothing (@slice:062d @test-id:STORE-37 @guarantee:store/waits-then-says) 1092ms
+store-tests:integration |      ✓ Scenario Outline: evolu and json, evolu held: A dalbo that can't have the store waits, and then says so and has written nothing (@slice:062d @test-id:STORE-37 @guarantee:store/waits-then-says) 1241ms
+store-tests:integration |      ✓ Scenario Outline: evolu and json, json held: A dalbo that can't have the store waits, and then says so and has written nothing (@slice:062d @test-id:STORE-37 @guarantee:store/waits-then-says) 1151ms
+store-tests:integration |      ✓ Scenario Outline: all three, sqlite held: A dalbo that can't have the store waits, and then says so and has written nothing (@slice:062d @test-id:STORE-37 @guarantee:store/waits-then-says) 1295ms
+store-tests:integration |      ✓ Scenario Outline: all three, evolu held: A dalbo that can't have the store waits, and then says so and has written nothing (@slice:062d @test-id:STORE-37 @guarantee:store/waits-then-says) 1349ms
+store-tests:integration |      ✓ Scenario Outline: all three, json held: A dalbo that can't have the store waits, and then says so and has written nothing (@slice:062d @test-id:STORE-37 @guarantee:store/waits-then-says) 1203ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and evolu, evolu held: A dalbo that can't have the store waits, and then says so and has written nothing (@slice:062d @test-id:STORE-37 @guarantee:store/waits-then-says) 1173ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and evolu, killed: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, the next to read those facts is given all of it, and the next write puts it in each store that lacks it (@slice:062g @test-id:STORE-39 @guarantee:store/together-or-told) 830ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and json, killed: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, the next to read those facts is given all of it, and the next write puts it in each store that lacks it (@slice:062g @test-id:STORE-39 @guarantee:store/together-or-told) 706ms
+store-tests:integration |      ✓ Scenario Outline: evolu and json, killed: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, the next to read those facts is given all of it, and the next write puts it in each store that lacks it (@slice:062g @test-id:STORE-39 @guarantee:store/together-or-told) 1390ms
+store-tests:integration |      ✓ Scenario Outline: all three, killed early: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, the next to read those facts is given all of it, and the next write puts it in each store that lacks it (@slice:062g @test-id:STORE-39 @guarantee:store/together-or-told) 1513ms
+store-tests:integration |      ✓ Scenario Outline: all three, killed late: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, the next to read those facts is given all of it, and the next write puts it in each store that lacks it (@slice:062g @test-id:STORE-39 @guarantee:store/together-or-told) 1011ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and evolu, failed: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, the next to read those facts is given all of it, and the next write puts it in each store that lacks it (@slice:062g @test-id:STORE-39 @guarantee:store/together-or-told) 715ms
+store-tests:integration |      ✓ Scenario Outline: sqlite and json, failed: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, the next to read those facts is given all of it, and the next write puts it in each store that lacks it (@slice:062g @test-id:STORE-39 @guarantee:store/together-or-told) 660ms
+store-tests:integration |      ✓ Scenario Outline: all three, failed: If a write is stopped partway, by a kill or a failure, each store has it whole or not at all, the next to read those facts is given all of it, and the next write puts it in each store that lacks it (@slice:062g @test-id:STORE-39 @guarantee:store/together-or-told) 865ms
+store-tests:integration | 
+store-tests:integration |  Test Files  24 passed (24)
+store-tests:integration |       Tests  575 passed (575)
+store-tests:integration |    Start at  09:10:04
+store-tests:integration |    Duration  300.82s (tests 97%, setup 2%, transform 1%)
+store-tests:integration | 
+store-tests:integration | JSON report written to ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/store-tests/.check/numbers/integration-tests.json
+▮▮▮▮ store-tests:integration (5m 1s 418ms, 02e39fa9)
+
+ SUMMARY 
+
+skip SetupProto(0.62.2) (skipped)
+pass SyncWorkspace 
+pass SyncProject(brands) (1ms)
+pass SyncProject(facts) (1ms)
+pass SyncProject(shared-dalbo-folder) (1ms)
+skip SetupToolchain(node:26.15.1) (skipped, 3ms, 1bdef5b0)
+pass SyncProject(version-control) (1ms)
+pass SyncProject(version-control-git) (1ms)
+pass SyncProject(vitest-preset) (1ms)
+pass SyncProject(store-interface) 
+pass SyncProject(store-sqlite) (1ms)
+skip SetupToolchain(pnpm:12.30.1) (skipped, 5ms, f11eb422)
+skip SetupToolchain(javascript) (skipped)
+pass SyncProject(store-combined) (1ms)
+pass SyncProject(store-evolu) (2ms)
+pass SyncProject(store-json) (2ms)
+pass SetupEnvironment(javascript) (1ms, 2a25a165)
+skip InstallDependencies(javascript) (skipped)
+pass SyncProject(dalbo) (2ms)
+pass SyncProject(store-tests) (1ms)
+pass RunTask(store-tests:coverage) (3s 666ms, 0909b46b)
+pass RunTask(store-tests:integration) (5m 1s 569ms, 02e39fa9)
+
+ STATS 
+
+Actions: 17 completed, 5 skipped
+   Time: 5m 1s 582ms
+
+   store-tests:coverage | vitest-preset: 1 of 13 workers for dalbo-mono-repo store-tests:unit
+store-tests:integration | vitest-preset: 9 of 13 workers for dalbo-mono-repo store-tests:integration

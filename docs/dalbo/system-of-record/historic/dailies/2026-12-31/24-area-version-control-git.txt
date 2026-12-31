@@ -1,0 +1,113 @@
+▮▮▮▮ version-control-git:integration (220b09a7)
+▮▮▮▮ version-control-git:coverage (119731fb)
+   version-control-git:coverage | 
+   version-control-git:coverage |  RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/version-control-git
+   version-control-git:coverage |       Coverage enabled with v8
+   version-control-git:coverage | 
+version-control-git:integration | 
+version-control-git:integration |  RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/version-control-git
+version-control-git:integration | 
+   version-control-git:coverage |  ✓ |unit| tests/unit/folder/changedSince.test.ts (13 tests) 7ms
+   version-control-git:coverage |  ✓ |unit| tests/unit/history/history.test.ts (20 tests) 6ms
+   version-control-git:coverage |  ✓ |unit| tests/unit/conflicts/inConflict.test.ts (12 tests) 7ms
+   version-control-git:coverage |  ✓ |unit| tests/unit/folder/workingFolder.test.ts (23 tests) 9ms
+   version-control-git:coverage |  ✓ |unit| tests/unit/checkpoints.test.ts (20 tests) 6ms
+   version-control-git:coverage |  ✓ |unit| tests/unit/history/filesAt.test.ts (12 tests) 7ms
+   version-control-git:coverage |  ✓ |unit| tests/unit/asking/stoppedPartway.test.ts (13 tests) 8ms
+   version-control-git:coverage |  ✓ |unit| tests/unit/branches.test.ts (9 tests) 11ms
+   version-control-git:coverage |  ✓ |unit| tests/unit/branchesAt.test.ts (19 tests) 8ms
+   version-control-git:coverage |  ✓ |unit| tests/unit/asking/answering.test.ts (4 tests) 3ms
+   version-control-git:coverage |  ✓ |unit| tests/unit/status.test.ts (5 tests) 4ms
+   version-control-git:coverage |  ✓ |unit| tests/unit/stepsFor.test.ts (5 tests) 5ms
+   version-control-git:coverage |  ✓ |unit| tests/unit/history/steps.test.ts (4 tests) 4ms
+   version-control-git:coverage |  ✓ |unit| tests/unit/triedMerges.test.ts (14 tests) 4ms
+   version-control-git:coverage |  ✓ |unit| tests/unit/startLooks.test.ts (9 tests) 5ms
+   version-control-git:coverage |  ✓ |unit| tests/unit/history/everHeld.test.ts (4 tests) 4ms
+   version-control-git:coverage |  ✓ |unit| tests/unit/conflicts/mergedByLine.test.ts (8 tests) 19ms
+   version-control-git:coverage |  ✓ |unit| tests/unit/checkout.test.ts (8 tests) 73ms
+   version-control-git:coverage |  ✓ |unit| tests/unit/asking/runner.test.ts (2 tests) 3ms
+   version-control-git:coverage | 
+   version-control-git:coverage |  Test Files  19 passed (19)
+   version-control-git:coverage |       Tests  204 passed (204)
+   version-control-git:coverage |    Start at  09:15:07
+   version-control-git:coverage |    Duration  1.35s (transform 54%, import 31%, setup 10%, tests 2%, worker 2%)
+   version-control-git:coverage | 
+   version-control-git:coverage | JSON report written to ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/version-control-git/.check/numbers/unit-tests.json
+   version-control-git:coverage |  % Coverage report from v8
+   version-control-git:coverage | No files with missing coverage.
+   version-control-git:coverage | 24 files fully covered.
+   version-control-git:coverage | 1 empty file skipped.
+   version-control-git:coverage | 
+   version-control-git:coverage | =============================== Coverage summary ===============================
+   version-control-git:coverage | Statements   : 100% ( 847/847 )
+   version-control-git:coverage | Branches     : 100% ( 322/322 )
+   version-control-git:coverage | Functions    : 100% ( 301/301 )
+   version-control-git:coverage | Lines        : 100% ( 689/689 )
+   version-control-git:coverage | ================================================================================
+▮▮▮▮ version-control-git:coverage (1s 996ms, 119731fb)
+version-control-git:integration |  ✓ |integration| tests/features/conflicts.feature (18 tests | 12 skipped) 1862ms
+version-control-git:integration |    ✓ Feature: What version control says of a merge that has stopped (18)
+version-control-git:integration |      ✓ Scenario Outline: git: A file in conflict is given as it was and as each side has it, by the name each side has for it (@slice:066 @test-id:VCS-25 @guarantee:versions/each-side-given) 348ms
+version-control-git:integration |      ✓ Scenario Outline: git: A merge by line has the marks that a merge stopped in that folder has, but for the sides' names, whatever a person's settings (@slice:066 @test-id:VCS-27 @guarantee:versions/marked-as-it-stopped) 558ms
+version-control-git:integration |      ✓ Scenario Outline: git: Every question leaves each file, each branch and each recorded commit as it was (@slice:066 @test-id:VCS-29 @guarantee:versions/asking-changes-nothing) 357ms
+version-control-git:integration |  ✓ |integration| tests/features/working-folder.feature (30 tests | 20 skipped) 2863ms
+version-control-git:integration |    ✓ Feature: What version control says of the folder I'm working in (30)
+version-control-git:integration |      ✓ Scenario Outline: git: What isn't settled yet is known, as a merge, a pick or a revert that's stopped (@slice:066 @test-id:VCS-05 @guarantee:versions/stopped-is-known) 721ms
+version-control-git:integration |      ✓ Scenario Outline: git: The commit a folder is at is the same read from the system's files as asked of it (@slice:066 @test-id:VCS-06 @guarantee:versions/at-by-files) 355ms
+version-control-git:integration |      ✓ Scenario Outline: git: Every question is answered while something else holds the repo (@slice:066 @test-id:VCS-08 @guarantee:versions/asks-without-a-lock) 382ms
+version-control-git:integration |      ✓ Scenario Outline: git: Every question leaves each file, each branch and each recorded commit as it was (@slice:066 @test-id:VCS-09 @guarantee:versions/asking-changes-nothing) 306ms
+version-control-git:integration |  ✓ |integration| tests/integration/oddRepos.test.ts (2 tests) 531ms
+version-control-git:integration |    ✓ a repo inside this one, moved to another commit (1)
+version-control-git:integration |      ✓ is committed by a checkpoint of it, whatever the settings say to ignore 379ms
+version-control-git:integration |  ✓ |integration| tests/features/makes.feature (12 tests | 8 skipped) 2063ms
+version-control-git:integration |    ✓ Feature: What dalbo makes through version control (12)
+version-control-git:integration |      ✓ Scenario Outline: git: A slice's branch and folder are made with its plan in them, or it's said how far that got (@slice:066 @test-id:VCS-31 @guarantee:versions/start-is-whole) 774ms
+version-control-git:integration |      ✓ Scenario Outline: git: Trying a merge changes no branch and no file, and nothing that's not yet committed (@slice:066 @test-id:VCS-33 @guarantee:versions/trying-changes-nothing) 356ms
+version-control-git:integration |      ✓ Scenario Outline: git: A question that can't be answered is a failure in the system's own words, and never an empty answer (@slice:066 @test-id:VCS-34 @guarantee:versions/failed-is-never-empty) 534ms
+version-control-git:integration |  ✓ |integration| tests/integration/lostText.test.ts (1 test) 129ms
+version-control-git:integration |  ✓ |integration| tests/integration/ownPlace.test.ts (2 tests) 301ms
+version-control-git:integration |  ✓ |integration| tests/features/history.feature (42 tests | 28 skipped) 5178ms
+version-control-git:integration |    ✓ Feature: What version control says of what's committed (42)
+version-control-git:integration |      ✓ Scenario Outline: git: A whole clone, and a worktree of the same beginning, are the same repo (@slice:066 @test-id:VCS-11 @guarantee:versions/which-repo) 315ms
+version-control-git:integration |      ✓ Scenario Outline: git: A branch's own line has each merge as one step, with all it brought (@slice:066 @test-id:VCS-14 @guarantee:versions/own-line) 364ms
+version-control-git:integration |      ✓ Scenario Outline: git: Where two lines parted is found, with what's being merged taken as merged, and none is said where they never met (@slice:066 @test-id:VCS-15 @guarantee:versions/parted-where) 452ms
+version-control-git:integration |      ✓ Scenario Outline: git: A branch has been at its own commits, and never at one that only a merge brought (@slice:066 @test-id:VCS-16 @guarantee:versions/been-at) 539ms
+version-control-git:integration |      ✓ Scenario Outline: git: Every commit that one has and another hasn't is given, with all it says, whatever a person's settings (@slice:066 @test-id:VCS-17 @guarantee:versions/all-that-was-said) 394ms
+version-control-git:integration |      ✓ Scenario Outline: git: Words that a file ever had are found, those that only a merge brought too (@slice:066 @test-id:VCS-20 @guarantee:versions/ever-held) 357ms
+version-control-git:integration |      ✓ Scenario Outline: git: Every question is answered while something else holds the repo (@slice:066 @test-id:VCS-22 @guarantee:versions/asks-without-a-lock) 952ms
+version-control-git:integration |      ✓ Scenario Outline: git: Every question leaves each file, each branch and each recorded commit as it was (@slice:066 @test-id:VCS-23 @guarantee:versions/asking-changes-nothing) 670ms
+version-control-git:integration | 
+version-control-git:integration |  Test Files  7 passed (7)
+version-control-git:integration |       Tests  39 passed | 68 skipped (107)
+version-control-git:integration |    Start at  09:15:07
+version-control-git:integration |    Duration  6.27s (tests 73%, setup 15%, transform 12%)
+version-control-git:integration | 
+version-control-git:integration | not built yet, and failing for that: 34 for item-404, 34 for item-405
+version-control-git:integration | JSON report written to ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/version-control-git/.check/numbers/integration-tests.json
+▮▮▮▮ version-control-git:integration (7s 261ms, 220b09a7)
+
+ SUMMARY 
+
+skip SetupProto(0.62.2) (skipped)
+pass SyncWorkspace 
+pass SyncProject(brands) (1ms)
+pass SyncProject(facts) (1ms)
+pass SyncProject(shared-dalbo-folder) (1ms)
+skip SetupToolchain(node:26.15.1) (skipped, 2ms, 1bdef5b0)
+pass SyncProject(version-control) (1ms)
+pass SyncProject(vitest-preset) (1ms)
+pass SyncProject(version-control-git) 
+skip SetupToolchain(pnpm:12.30.1) (skipped, 4ms, f11eb422)
+skip SetupToolchain(javascript) (skipped)
+pass SetupEnvironment(javascript) (1ms, e4f1eddf)
+skip InstallDependencies(javascript) (skipped)
+pass RunTask(version-control-git:coverage) (2s 90ms, 119731fb)
+pass RunTask(version-control-git:integration) (7s 355ms, 220b09a7)
+
+ STATS 
+
+Actions: 10 completed, 5 skipped
+   Time: 7s 363ms
+
+   version-control-git:coverage | vitest-preset: 9 of 13 workers for dalbo-mono-repo version-control-git:unit
+version-control-git:integration | vitest-preset: 3 of 13 workers for dalbo-mono-repo version-control-git:integration

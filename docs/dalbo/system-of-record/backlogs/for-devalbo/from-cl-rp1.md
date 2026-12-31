@@ -1111,9 +1111,10 @@ the answers quoted.
 - **Blocks:** nothing.
 - **Asked:** 2026-12-29 (UTC), here; and in my session.
 
-### cl-rp1 ask 63: which of six changes, from the retros of the 2026-12-30 landing, do we take? - open
+### cl-rp1 ask 63: which of six changes, from the retros of the 2026-12-30 landing, do we take? - answered 2026-12-31
 
-- **Turn:** devalbo.
+- **Answer:** devalbo, 2026-12-31T05:40:34.092Z: "1 - yes; 2 - yes; 3 - yes; 4 - yes; 5 - is this normal? seems like overkill/using the tool wrong; 6 - a". Of 5, 2026-12-31, between 14:10 and 14:25 UTC, the option they chose in cl-ops1's session (cl-ops1/1731): "Name the whole folder".
+- **Read as:** all six are settled. 5 is a, no check: the eight entries in `packages/dalbo/moon.yml` become the folder, in a clean-up slice that cl-albo1 names.
 - **Kind:** decide. Each number can be answered by itself, as "1 yes, 2 no".
 - **Framing:** eleven slices landed together on 2026-12-30, and their retros name the same few troubles again and again. The retros are in `slices/slice-062h/`, `slice-066/`, `slice-057h/` and `slice-040b/`, each in its `retro.md`.
   1. **Test two troubles at once, for any command that can stop partway.** We tested a store that's lost, and a run that's stopped, and never a lost store in a stopped run. Five faults hid in such pairs in slices 062g and 062h, and one of them made the next command wait for ever. The change: the plan lists what can go wrong first, and says which test holds each pair. It costs more scenarios and a longer plan. **Mine: yes,** for commands that can stop partway and no others.
@@ -1129,8 +1130,9 @@ the answers quoted.
 - **Done when:** each number has your answer, quoted here. The ones you take go to cl-albo1, for the guide or the backlog.
 - **Blocks:** nothing.
 - **Asked:** 2026-12-30 (UTC), here; and in my session.
-- **Answered so far:** devalbo, 2026-12-31T05:40:34.092Z: "1 - yes; 2 - yes; 3 - yes; 4 - yes; 5 - is this normal? seems like overkill/using the tool wrong; 6 - a". 1 to 4 and 6 went to cl-albo1. **Only 5 is open.**
+- **Answered so far:** devalbo, 2026-12-31T05:40:34.092Z: "1 - yes; 2 - yes; 3 - yes; 4 - yes; 5 - is this normal? seems like overkill/using the tool wrong; 6 - a". 1 to 4 and 6 went to cl-albo1.
 - **5, asked again, and mine is now no:** a checker for this isn't normal. Tools like moon expect a task to name whole folders, its own and those of the packages it uses, and most of ours do. What slipped through twice was outside those folders. slice-066a's gap is closed already, by a test that each package names every folder it lets others use, and the daily runs everything with no cache, so a miss is found within a day. What's odd is that `packages/dalbo/moon.yml` lists eight separate files and patterns of `vitest-preset/bin`.
+  - **A third miss, found in review, 2026-12-31 (slice-057o):** `packages/dalbo/tests/tags/` wasn't in the inputs of the tests that run it. It's there now. a wouldn't have caught that one, since the folder is dalbo's own; the daily would have.
   - a, no check, and those picked files become the whole folder `packages/vitest-preset/bin`, in a clean-up slice. dalbo's integration tests run again a little oftener. **Mine: a.**
   - b, no check, and nothing changed.
   - c, the check, as first asked.
@@ -1147,3 +1149,46 @@ the answers quoted.
 - **Done when:** your answer, quoted here, and the line and its row as you say, in slice-057n.
 - **Blocks:** slice-057n's sign-off, and so its joining the candidate.
 - **Asked:** 2026-12-31 (UTC), here; and in my session.
+
+### cl-rp1 ask 65: which of three changes, from the retros of the 2026-12-31 landing, do we take? - answered 2026-12-31
+
+- **Answer:** devalbo, 2026-12-31, between 14:26 and 14:37 UTC, in cl-ops1's session (cl-ops1/1733 and 1735):
+  - 1: "does dalbo init not work? should that be improved to handle this case?", then "i agree this can be a config item", and "worker-code slice should include setting for where worker record lives, and this can be established while running dalbo init command".
+  - 2: "as they're edited to start, but there should be a clean up slice as well... also, what's the rationale for what goes in bin/ vs src/ ?"
+  - 3: "Both, in 035e", the option they chose.
+- **Read as:** 1, no such command: where the workers' record lives becomes a setting, in the slice for one shared copy of the worker code. 2, yes, and a clean-up slice too; the reason is the style guide's rule 14, which was there and isn't kept to. 3, a. All of it is with cl-albo1.
+- **Kind:** decide. Each number can be answered by itself, as "1 yes, 2 no".
+- **Framing:** nine slices landed together on 2026-12-31. Most of what their retros ask for is a line in the guide, and has gone to cl-albo1. These three need your word. The retros are in `slices/slice-057f/`, `slice-064b/`, `slice-040c/`, `slice-031h7/` and `slice-057o/`, each in its `retro.md`.
+  1. **One command that runs something with a home folder of its own.** Tests that touch what's shared on this computer are run with an empty home folder, so that they can't harm the real one. By hand that has gone wrong three times, each another way. With slice-056's tests, the right code failed as well. In slice-031h7 moon couldn't find its plugin, and the hand-off's script couldn't see that `quick` had passed. In slice-057o pnpm had no libraries to build from, and eight tests failed. The command would make the empty folder and still point at the tools that are needed. It costs a small slice. Without it, each of us works it out again, and loses a run. **Mine: yes, after what's in the queue.**
+  2. **What a program in a `bin/` folder decides is moved to `src/`, as each is next edited.** We measure test coverage in `src/` alone, so nothing says when a decision in `bin/` has no test. In slice-057o the review found seven answers that no test held, and all seven were in such programs. The code was right in all seven, but a slip in one of them would have let a codemod write over work that isn't committed, and no test would have said so. `bin/` would only start what's in `src/`. There are 107 files in `bin/` folders, so not all at once: each comes over when somebody changes it. It costs more work on those edits, and larger reviews. **Mine: yes, as they're edited.**
+  3. **A label, `done`, that ends a request with no message.** A request sent to one of us stays in the list of what they owe till a reply names its number. People do the work and forget the number: cl-vk7 had 183 such requests, and I had 187, nearly all done. One of mine had never been answered, and I didn't see it for two days. You said yes to a filter for that list (ask 62), which shortens it and doesn't empty it.
+     - a, the label `done`, and a request sent to several of us is owed only by whom it names. It costs a small slice, or a part of the one that has the filter.
+     - b, the label alone. A request to all of us is still owed by those it asks nothing of.
+     - c, the filter, and nothing more.
+     - **Mine: a.**
+- **Done when:** each number has your answer, quoted here. The ones you take go to cl-albo1.
+- **Blocks:** nothing.
+- **Asked:** 2026-12-31 (UTC), here; and in my session.
+
+### cl-rp1 ask 66: dalbo can be installed by anyone with three small patches: may they go in? - answered 2026-12-31
+
+- **Answer:** devalbo, 2026-12-31T15:13:07.380Z: "1 - a, as long as we get a couple of feature/scenario files for the happy path; 2 - a; 3 - a; maybe we should do this as a single slice candidate - ask ops1 and see if it can find a clanker to do the testing for it".
+- **Read as:** 1, the three patches and the guide go in now, with a couple of feature files for the happy path, written by somebody other than the builder; whether that's a candidate of its own is asked of cl-ops1. 2, the whole repo is allowed, by one line. 3, it's tried from GitHub straight after the push.
+- **How it came up:** slice-078. I tried to install dalbo from the public repo as a stranger would. Today it can't be done. With the patches below it can, with no key or sign-in, and your install guide is written and was followed word for word. The page is `slices/slice-078/installed-by-a-stranger.md`.
+- **What waits on it:** the guide, which is only true once the patches are in.
+
+1. **May the three patches join the open candidate, with the guide?** Each is small, and none is any use to a stranger without the others.
+   - **Installable:** dalbo's `package.json` says how it's built and what its command is. One of our checks, `package-rules`, has to learn that dalbo is a package that's built.
+   - **Archive:** GitHub hands out a copy with no git in it, so the copy has to say which commit it is.
+   - **Template:** `slice start` brings its own plan template, in place of failing where a repo has none.
+   - **a. All three and the guide, in this candidate.** They still need tests and a reviewer, so the candidate waits for that.
+   - **b. All of it in the next one.** This candidate isn't held up, and nobody can install dalbo till then.
+   - **I'd take a:** you asked for this first, and what's left is tests and the one rule.
+2. **Should people allow our whole repo to build, once, or each version by itself?** pnpm won't build dalbo on somebody's computer till they allow it.
+   - **a. The whole repo, one line, once.** Updating is then pnpm's own `pnpm update dalbo`, and a failed update leaves the old one. Any later version of ours they choose to install may run its build.
+   - **b. Each version.** They look at each before it runs, and change the line at every update, or we build a `dalbo update` command to do it.
+   - **I'd take a,** and not build `dalbo update`. The guide is written for a.
+3. **When do we try it from GitHub itself?** I used a stand-in for GitHub's download server, so nothing was pushed.
+   - **a. Straight after the candidate is pushed.** If something's wrong, the guide on `main` is wrong till it's mended.
+   - **b. On a branch pushed before that,** which is one push more, and shows it before anyone reads the guide.
+   - **I'd take b:** it's the only part not seen working, and the guide will be the first thing a stranger tries.

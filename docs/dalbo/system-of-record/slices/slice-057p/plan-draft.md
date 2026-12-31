@@ -6,6 +6,8 @@ Affects: `packages/store-sqlite`, `packages/brands`, `packages/store-evolu` and 
 
 **State: approved by devalbo,** 2026-12-31T03:42:44.136Z, "yes, except for why not give builder chance to clean up the throws on their own?"; the throws are the builder's since then. By cl-albo1, 2026-12-31 (UTC). slice-057p, `iRf4KAGx`, a subslice of slice-057. Counted on slice-057o's branch at `fbf24691055fa7bf8ac630dd78c8ff870fa5f651`. For the next candidate: it starts once slice-057o is on `main`.
 
+**Design 6 and its box, the names that nothing uses, were added and approved after it:** devalbo, 2026-12-31T14:42:20.545Z, "yes" (ask 346). The plan as first approved is [here](reviews/approved/plan.2026-12-31.md).
+
 ## Why this slice
 
 At 0, a package can't quietly gain a find. After slices 057n and 057o, these four are the next smallest.
@@ -27,6 +29,7 @@ These four packages have nothing the lint's design rules flag, and no package's 
 - [ ] **`lint-counts.approved.json` has no other row for the four,** or one that devalbo has said may stay, with their words and why.
 - [ ] Each one that went is really gone: none is hidden by a comment that isn't true, a file moved to where a rule doesn't look, or a rule that lets more by without devalbo's word.
 - [ ] **A store's write that fails is undone as surely as before,** in each store by itself and in the three together, and whoever asked can't miss that it failed.
+- [ ] **Of what the daily of 2026-12-31 found that nothing uses, the seven names of Design 6 are gone,** and nothing anybody runs has changed.
 - [ ] What the packages do is as it was: every test there was is there and passes, but where the hand-off says why one changed. No count of any other list has risen.
 
 ## Design and contracts
@@ -65,6 +68,12 @@ What's found, without the four of `require-hook`, which go in slice-057o:
 4. **What isn't the builder's:** a find that stays, a rule or its options changed, and a contract that comes to mean something else. Each is a question for devalbo; they're written down while the work goes on, and go to cl-ops1 together.
 5. **The hand-off says, for each rule, what was done and why it isn't hiding.**
 
+6. **Seven names that nothing uses are taken out,** by the daily of 2026-12-31 (cl-ops1/1728), looked for on `main` at `d7c4090ebf060a411f3b00ddad870cf367920db8`:
+   - **Four are given by their package's entry to nobody,** and stay in the file that uses them: `ReadAt` of `brands`, `EverHeldAsked` and `TreeAt` of `version-control`, and `MadeWhole` of `store-interface`. Only the entry's line goes.
+   - **`RowFound`, a type in dalbo's `migrateKept.contract.ts`,** which only a comment in `migrateKept.ts` names. Its schema stays, and the comment names that.
+   - **`leftOf` in dalbo's `stoppedBackup.ts`, and `goneOf`, which only it uses,** with the two tests of `leftOf`. slice-062h's `toHold.ts` works out what's left now. **Before the tests go, what they hold is looked for in `toHold.ts`' own:** a row that's written again isn't taken away, and a label that isn't `migrated` is still written. Where one isn't held there, it's moved and not taken out.
+   - **Two stay:** `storeWordSchema`, which the lint's own rule uses, where `pnpm dead-code` can't see (item 315); and `saidTogether`, a helper of the tests.
+
 ### What it changes, and what that reaches
 
 - **Adds:** one codemod. **Reworks:** the files the count names, and their callers; the import lines of tests in nine packages. **Takes out:** up to 21 rows: nine of the first rule, ten of the four packages' others, and the two stores' `no-throw`.
@@ -85,7 +94,7 @@ What's found, without the four of `require-hook`, which go in slice-057o:
 - `pnpm lists:today`, and the list read: no row for the four, but by devalbo's word.
 - **The command run twice changes nothing the second time.** An import put back by hand fails the lint.
 - **For each of the stores' throws that went, a write made to fail there, on that store and on the three together:** what's undone and what's kept is as it was before the change, Evolu's part with it, which can't be undone, and the command says so. The planted fault: the failure given back and not looked at.
-- Tests by title, before and after: none gone.
+- Tests by title, before and after: none gone, but the two of `leftOf` (Design 6).
 - Where a test's way of saying something changed, a planted fault it fails on.
 - The hand-off's checks, by the guide's merging 1, for all nine packages, since each one's tests change.
 - **The reviewer reads each one that went for hiding,** and each `can't happen` for whether it's true.
@@ -111,4 +120,5 @@ None asked.
 
 - **2026-12-31 (UTC):** asked for by devalbo, through cl-ops1 (1702), added, and planned.
 - **2026-12-31T03:42:44.136Z:** approved by devalbo, "yes, except for why not give builder chance to clean up the throws on their own?" The plan had ten of the stores' throws staying; they're the builder's now (Design 3). Given to cl-ops1's build queue.
-- **Next:** its build, once slice-057o is on `main`.
+- **2026-12-31 (UTC):** slice-057o is on `main`. Design 6 added, by cl-ops1/1728, and approved by devalbo, 14:42:20.545Z: "yes" (ask 346).
+- **Next:** its build.

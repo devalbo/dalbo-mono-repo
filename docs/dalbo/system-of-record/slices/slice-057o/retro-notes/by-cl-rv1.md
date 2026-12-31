@@ -23,3 +23,21 @@ Template: retro-note, version 6, 2026-12-29T18:39Z. My part: its builder.
 - 2026-12-31: I wrote "can't happen" over a throw because git had just listed the file. cl-vk7 took one object out of a repo, and it happened. A "can't happen" that rests on another program's word is worth one try at making it happen.
 - 2026-12-31: my git that fails, in the tests and in my 17 commands, failed at the first question. Every later question was out of its reach, and six faults hid there. A stand-in that fails at whichever question it's told to is what was needed.
 - 2026-12-31: slice-057o came back from review while my StrykerJS run on `codemods` was going, and I began its checks beside it. devalbo asked why I was doing two things at once. When a slice comes back to me, I end my own background run first, and then begin its checks.
+
+## Joining the candidate
+
+It joined once signed off, with nothing asked. It was ready last but one, so it was in the candidate for under an hour before the check.
+
+## My own mistakes
+
+Two things run at once, and a run begun before looking at the load. Both are above.
+
+## Once it's landed
+
+Landed on `main` at `d7c4090ebf060a411f3b00ddad870cf367920db8`, 2026-12-31T07:48:17Z.
+
+- **Went well:** comparing what each program prints over a git that always fails, before and after, found what no test did.
+- **Didn't:** it took three parts and a second review: my git that fails did so only at the first question, and hid six faults.
+- **Differently:** a stand-in that fails takes the question it's to fail at; and I look at who has the computer before each run.
+
+Done: 2026-12-31.

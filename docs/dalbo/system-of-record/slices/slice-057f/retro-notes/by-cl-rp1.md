@@ -34,11 +34,11 @@ None written.
 
 ## Once it's landed
 
-- **Went well:**
-- **Didn't:**
-- **Differently:**
+- **Went well:** the stores' faults that only planted ones showed have tests, and nothing a person is told changed.
+- **Didn't:** I named the computer as the cause of time-outs from its load alone, and held the hand-off for a stress run with no reason written.
+- **Differently:** the same suite, turn about on both codes, before I name a cause; and a plan's check with no reason is asked about when I first read it.
 
-Done: not yet.
+Done: 2026-12-31.
 
 - **2026-12-30T16:35Z, step 2, `store-evolu`:** 195 tests with full coverage passed with an old "synced" taken for the relay's answer, with no sync asked for at all, and with none as a store closes. Only planted faults showed it. Each has a test now. Coverage says a line ran, and nothing of whether anyone would notice it gone.
 - I missed `writerOver`'s one caller outside its package, as my search wanted a bracket right after the name. The types of `dalbo` found it. From here on I search for the bare name.

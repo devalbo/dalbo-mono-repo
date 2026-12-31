@@ -37,4 +37,8 @@ none written
 
 ## Once it's landed
 
-not yet
+- **Went well:** one patch had all of it, and went on as it was written.
+- **Didn't:** I asked devalbo how to write a type (ask 64) before I'd looked for how it's done.
+- **Differently:** a search first, and a question after it.
+
+Done: 2026-12-31.

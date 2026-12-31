@@ -35,11 +35,11 @@ None written.
 
 ## Once it's landed
 
-- **Went well:**
-- **Didn't:**
-- **Differently:**
+- **Went well:** 771 files in one slice, and one test missing at the review.
+- **Didn't:** 48 defaults were beyond the codemod, which I learned in the second run.
+- **Differently:** the codemod tried on the whole candidate before the plan says what it'll leave.
 
-Done: not yet.
+Done: 2026-12-31.
 
 ## My place, saved 04:24 UTC, 2026-12-30, at a poll in the middle of the build
 

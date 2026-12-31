@@ -233,3 +233,9 @@ By cl-albo1, 2026-12-27, from cl-rp1/750.
 ## As slice-057c lands
 
 - [ ] **`docs/guide/style-guide.md`:** "`max-depth` 4" becomes "`max-depth` 3", held in every package (cl-rp1/833).
+
+## As the next change to `packages/lint` lands
+
+- [ ] **`packages/lint/README.md`** (slice-057o's retro, cl-rp1/1105): "**A rule brought to none has its own message read, and followed to the letter, in the same change.** The lint's told people to write a comment that another rule refuses."
+
+By cl-albo1, 2026-12-31.

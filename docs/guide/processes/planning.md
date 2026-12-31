@@ -150,7 +150,11 @@ A design found wrong as it's built comes back in at `drafting`.
 
 **A plan names the areas of code it will change, and what those reach** (devalbo, 2026-12-24: "yes, step 1 with next plans"), a few lines under its design: **Changes,** each package, and within `dalbo` each folder of `src/`; **Reaches,** what uses those and could be changed by it, or "nothing outside"; **Crosses,** each slice under way that names the same area. The review holds the change to them.
 
-**It says too what's added, what's reworked and what's taken out,** the tests that go with it among them (devalbo, 2026-12-26: "decisions about adding code vs deleting/reworking should be handled in design (at least the bulk of the changes); if it's a surprise at implementation, that's a design/review smell"): **Adds, Reworks, Takes out,** a line each, "nothing" where there's none. The bulk of it, not every line.
+**What a plan leaves for later has its slice's name, or says that it has none.** A clean-up left 16 throws to "another design", and there was no such design (slice-057f's retro, cl-rp1/1106).
+
+**A plan that clears a lint rule says first which places need a contract changed,** since those are questions for devalbo. slice-057o's was left for the build, and held the landing (its retro, cl-rp1/1105).
+
+**It says too what's added, what's reworked and what's taken out,** the tests that go with it among them (devalbo, 2026-12-26: "decisions about adding code vs deleting/reworking should be handled in design (at least the bulk of the changes); if it's a surprise at implementation, that's a design/review smell"): **Adds, Reworks, Takes out,** a line each, "nothing" where there's none. The bulk of it, not every line. **Where a test's case goes, the plan names the test that still holds it** (slice-040c's retro, cl-rp1/1106).
 
 **And which pages of the guide it changes, by name, with their words written beside the plan,** in `slices/slice-031/for-the-landing.md`, or that it changes none. A plan that adds a check has a line in the concepts to write. Slices 047c, 023f and 031h2 all landed on 2026-12-26 with a page not written, and one of the plans had named none (cl-rp1/641, 649, 653). The design's reviewer asks what's missing from Takes out: what the new thing replaces, and the tests of that. The build's hand-off is read against it ([merging](merging.md) 1), and what's a surprise there is a [process smell](../concepts.md#smell-and-its-types).
 
@@ -178,6 +182,8 @@ A design found wrong as it's built comes back in at `drafting`.
    never pioneered in the code. slice-012f's feature flag was left "the builder's" and put back.
    **What the builder will know better is left to the builder** (devalbo, 2026-12-30T22:04Z: "do you need to plan all these fixes or should you let the implementer make some of the decisions?"; "since that's where/when the research will be most timely and useful"): before looking into a question, the planner asks who will know most when it has to be answered. Contracts, what's kept and what done means are the design's; how each fix or piece of code is made is the builder's. The plan then names the question, what the builder may not decide alone, and any leads, marked as not tried.
    **A feature flag's design says what ends it,** and what goes with it then, the code, tests and docs of the way not taken; taking it out is a Done when line, or a backlog item where that comes after the slice. The daily asks of each one whether it can go ([dailies](dailies.md), part 23; devalbo, 2026-12-23).
+   **A design that changes many files says what's there when it's killed partway, and what running it again does.** Nor had the codemod `move`'s design a word on two at once (slice-064b's retro, cl-rp1/1106).
+   **A design that prints something lists every name it prints, once,** so one job hasn't three names. **And a number about a command is tried on a `dalbo cmd` block too,** whose lines share one process (slice-033d3's retro, the same).
    **A plan that says "nothing uses this any more" says what will keep it so,** or why nothing does (devalbo, 2026-12-29, "yes", cl-rp1's ask 54).
    **The design names each check's kind** (devalbo, 2026-12-20, slice-024's retro proposal 5, cl-rv1's): for each case
    the verification will hold, whether it's a scenario, a unit test, a property test or by hand, before the verifier
@@ -229,10 +235,10 @@ A design found wrong as it's built comes back in at `drafting`.
    **A premise put to the user is checked by what wires it,** never by a search for its name: who extends, imports,
    calls or registers the thing, read in the code, before it shapes a question the user answers (devalbo, 2026-12-16,
    of slice-022a's retro, proposal 4: taken; cl-rp1's round 1 found `FolderPorts` "used by nothing" by a grep for its
-   name, missing `Facts` extending it, and devalbo's first answer on that slice rested on it).
+   name, missing `Facts` extending it, and devalbo's first answer on that slice rested on it). **So is a fault's place:** a plan that names where a fault is says what calls that code. **And a slice's branch is looked at before devalbo is asked to drop it:** slice-031h1's had 2,000 lines, built and reviewed (slice-031h7's retro, cl-rp1/1105).
    **The plan reviewer runs what the design claims of its libraries,** as standard: a claim about how SQLite, Evolu,
    a parser or any library behaves is tried in a scratch folder, not taken from reading (devalbo, 2026-12-14, of the retros' proposal 4: "yes"); in
-   slice-003a2c's design review it found three things that would have broken the build. **And names the slice's
+   slice-003a2c's design review it found three things that would have broken the build. **What a plan expects of a program of ours, or of old scenarios, its writer tries once on the real code before writing it,** and the plan says what the program leaves: a codemod was taken to do more than it can, and 48 defaults were left (the retros of slices 057i and 040c, cl-rp1/1106). **And names the slice's
    risk,** low, medium or high, **with its rationale** (devalbo, 2026-12-14, of the retros' proposal 6: "can't hurt, but should include rationale").
    **And by the builder and the verifier, on its contracts and how it's tested** (devalbo, 2026-12-14: "verifier and builder should have HUGE input on contracts/interaction and test accessibility and points of access for test code against system under test... and IF IT'S HARD TO TEST, REWRITE IT TO BE EASIER TO TEST!"; [principles](../principles.md#hard-to-test-is-a-design-fault-rewrite-it)):
    each reads the design's contracts, how its parts meet, and where a test reaches the system under

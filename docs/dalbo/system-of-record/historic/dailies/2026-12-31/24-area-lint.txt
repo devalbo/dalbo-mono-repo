@@ -1,0 +1,295 @@
+▮▮▮▮ lint:coverage (aa3c9310)
+▮▮▮▮ lint:integration (1fd73e6c)
+   lint:coverage | 
+   lint:coverage |  RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/lint
+   lint:coverage |       Coverage enabled with v8
+   lint:coverage | 
+lint:integration | 
+lint:integration |  RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/lint
+lint:integration | 
+   lint:coverage |  ✓ |unit| tests/unit/codeSmells/lintRatchet/command.test.ts (15 tests) 88ms
+   lint:coverage |  ✓ |unit| tests/unit/checkers/checkers.test.ts (24 tests) 47ms
+   lint:coverage |  ✓ |unit| tests/unit/counts/held/secretsRows.test.ts (17 tests) 55ms
+lint:integration |  ✓ |integration| tests/integration/dailiesPlugins.test.ts (1 test) 279ms
+lint:integration |  ✓ |integration| tests/integration/countsKeep.test.ts (1 test) 620ms
+lint:integration |    ✓ pnpm counts:keep (1)
+lint:integration |      ✓ leaves no folder of tests-kept's own once it has ended 618ms
+lint:integration |  ✓ |integration| tests/integration/fixture.test.ts (3 tests) 570ms
+lint:integration |    ✓ doc-links over its fixture (1)
+lint:integration |      ✓ names the file and the heading that aren't there 379ms
+   lint:coverage |  ✓ |unit| tests/unit/codeSmells/bucket/command.test.ts (12 tests) 60ms
+lint:integration |  ✓ |integration| tests/integration/conventions.test.ts (1 test) 13ms
+lint:integration |  ✓ |integration| tests/integration/lintDailies.test.ts (3 tests) 1526ms
+lint:integration |    ✓ pnpm lint-dailies (3)
+lint:integration |      ✓ counts each sort of rule in every folder, the smells not in tests 609ms
+lint:integration |      ✓ exits 2, and prints nothing to keep, where a rule is off that the list has 633ms
+lint:integration |  ✓ |integration| tests/integration/programs/programRun.test.ts (5 tests) 132ms
+   lint:coverage |  ✓ |unit| tests/unit/counts/held/namedAndGone.test.ts (23 tests) 61ms
+lint:integration |  ✓ |integration| tests/integration/programs/moonAsked.test.ts (2 tests) 379ms
+   lint:coverage |  ✓ |unit| tests/unit/counts/held/heldToWhat.test.ts (13 tests) 33ms
+   lint:coverage |  ✓ |unit| tests/unit/counts/held/raisedIn.test.ts (32 tests) 198ms
+   lint:coverage |  ✓ |unit| tests/unit/codeSmells/rules/typeSmells.test.ts (39 tests) 77ms
+   lint:coverage |  ✓ |unit| tests/unit/codeSmells/rules/importSmells.test.ts (37 tests) 24ms
+   lint:coverage |  ✓ |unit| tests/unit/plugins/packageBoundaryPlugin.test.ts (30 tests) 67ms
+   lint:coverage |  ✓ |unit| tests/unit/convention/conventionCommand.test.ts (13 tests) 25ms
+   lint:coverage |  ✓ |unit| tests/unit/plugins/flow/flowPlugin.test.ts (61 tests) 44ms
+lint:integration |  ✓ |integration| tests/features/counts-trend.feature (17 tests) 6413ms
+lint:integration |    ✓ Feature: Seeing which landing moved a count (17)
+lint:integration |      ✓ Scenario Outline: Keeping a landing's counts when all is well (@slice:023h @test-id:COUNTS-05) 829ms
+lint:integration |      ✓ Scenario Outline: Keeping a landing's counts when it was done already (@slice:023h @test-id:COUNTS-05) 1566ms
+lint:integration |      ✓ Scenario Outline: Keeping a landing's counts when something isn't committed (@slice:023h @test-id:COUNTS-05) 1178ms
+lint:integration |      ✓ Scenario Outline: Keeping a landing's counts when the checker couldn't look (@slice:023h @test-id:COUNTS-05) 641ms
+   lint:coverage |  ✓ |unit| tests/unit/plugins/unwritablePlugin.test.ts (27 tests) 23ms
+   lint:coverage |  ✓ |unit| tests/unit/plugins/closedSets/boundedIntegers.test.ts (7 tests) 9ms
+   lint:coverage |  ✓ |unit| tests/unit/convention/conventionSettings.test.ts (28 tests) 31ms
+   lint:coverage |  ✓ |unit| tests/unit/plugins/namingPlugin.test.ts (20 tests) 14ms
+   lint:coverage |  ✓ |unit| tests/unit/counts/held/whoApproves.test.ts (14 tests) 35ms
+   lint:coverage |  ✓ |unit| tests/unit/counts/held/movedAndFallen.test.ts (6 tests) 19ms
+   lint:coverage |  ✓ |unit| tests/unit/plugins/parametersPlugin.test.ts (17 tests) 12ms
+   lint:coverage |  ✓ |unit| tests/unit/plugins/commentsPlugin.test.ts (39 tests) 20ms
+   lint:coverage |  ✓ |unit| tests/unit/codeSmells/daily/report.test.ts (17 tests) 19ms
+lint:integration |  ✓ |integration| tests/integration/checkers.test.ts (52 tests) 8545ms
+lint:integration |    ✓ each checker of ours (48)
+lint:integration |      ✓ folder-sizes prints what it counted with --json 479ms
+lint:integration |      ✓ limits-approved prints what it counted with --json 473ms
+lint:integration |      ✓ package-rules prints what it counted with --json 478ms
+lint:integration |      ✓ part-rules prints what it counted with --json 736ms
+lint:integration |      ✓ subject-uses prints what it counted with --json 735ms
+lint:integration |      ✓ naked-types prints what it counted with --json 496ms
+lint:integration |      ✓ starts-git prints what it counted with --json 544ms
+lint:integration |      ✓ switched-off-checks prints what it counted with --json 534ms
+lint:integration |      ✓ commit-messages prints what it counted with --json 418ms
+lint:integration |      ✓ coverage-exclusions-approved prints what it counted with --json 415ms
+lint:integration |      ✓ code-smells prints what it counted with --json 742ms
+lint:integration |      ✓ lint-counts prints what it counted with --json 1207ms
+lint:integration |      ✓ lists-held prints what it counted with --json 633ms
+lint:integration |      ✓ closed-sets-spelled-once prints what it counted with --json 312ms
+lint:integration |      ✓ doc-links prints what it counted with --json 564ms
+lint:integration |      ✓ vitest-configs-by-preset prints what it counted with --json 350ms
+lint:integration |      ✓ config-by-convention prints what it counted with --json 354ms
+lint:integration |      ✓ brand-names prints what it counted with --json 323ms
+lint:integration |      ✓ test-tags prints what it counted with --json 923ms
+lint:integration |      ✓ secrets-scan prints what it counted with --json 852ms
+lint:integration |      ✓ lint-dailies prints what it counted with --json 785ms
+lint:integration |      ✓ dead-code prints what it counted with --json 931ms
+lint:integration |      ✓ tests-kept prints what it counted with --json 1098ms
+lint:integration |      ✓ folder-sizes ends the same without it 360ms
+lint:integration |      ✓ limits-approved ends the same without it 445ms
+lint:integration |      ✓ package-rules ends the same without it 450ms
+lint:integration |      ✓ part-rules ends the same without it 823ms
+lint:integration |      ✓ subject-uses ends the same without it 875ms
+lint:integration |      ✓ naked-types ends the same without it 825ms
+lint:integration |      ✓ starts-git ends the same without it 807ms
+lint:integration |      ✓ switched-off-checks ends the same without it 724ms
+lint:integration |      ✓ commit-messages ends the same without it 698ms
+lint:integration |      ✓ coverage-exclusions-approved ends the same without it 620ms
+lint:integration |      ✓ code-smells ends the same without it 1122ms
+lint:integration |      ✓ lint-counts ends the same without it 2000ms
+lint:integration |      ✓ lists-held ends the same without it 1182ms
+lint:integration |      ✓ closed-sets-spelled-once ends the same without it 611ms
+lint:integration |      ✓ doc-links ends the same without it 964ms
+lint:integration |      ✓ one-way-to-home ends the same without it 409ms
+lint:integration |      ✓ vitest-configs-by-preset ends the same without it 363ms
+lint:integration |      ✓ config-by-convention ends the same without it 435ms
+lint:integration |      ✓ brand-names ends the same without it 385ms
+lint:integration |      ✓ test-tags ends the same without it 1163ms
+lint:integration |      ✓ secrets-scan ends the same without it 695ms
+lint:integration |      ✓ lint-dailies ends the same without it 817ms
+lint:integration |      ✓ dead-code ends the same without it 687ms
+lint:integration |      ✓ tests-kept ends the same without it 694ms
+lint:integration |    ✓ one checker of ours (4)
+lint:integration |      ✓ says the commit of the repo it's given, and not of where it's started 331ms
+lint:integration |      ✓ test-tags can't look where the files can't be listed, and never passes for having none 560ms
+lint:integration |      ✓ test-tags reads a package's own features, as it does dalbo's 589ms
+   lint:coverage |  ✓ |unit| tests/unit/convention/conventionTsconfig.test.ts (23 tests) 26ms
+   lint:coverage |  ✓ |unit| tests/unit/imports/seenAlike.test.ts (8 tests) 9ms
+   lint:coverage |  ✓ |unit| tests/unit/counts/held/besideRows.test.ts (10 tests) 35ms
+   lint:coverage |  ✓ |unit| tests/unit/codeSmells/lintRatchet/measured.test.ts (12 tests) 20ms
+   lint:coverage |  ✓ |unit| tests/unit/codeSmells/daily/landings.test.ts (31 tests) 26ms
+   lint:coverage |  ✓ |unit| tests/unit/plugins/closedSets/componentProps.test.ts (13 tests) 10ms
+   lint:coverage |  ✓ |unit| tests/unit/counts/held/asked.test.ts (9 tests) 22ms
+   lint:coverage |  ✓ |unit| tests/unit/immutable/readonlyFields.test.ts (16 tests) 15ms
+   lint:coverage |  ✓ |unit| tests/unit/codeSmells/rules/capSmells.test.ts (8 tests) 14ms
+   lint:coverage |  ✓ |unit| tests/unit/convention/conventionToday.test.ts (9 tests) 28ms
+lint:integration |  ✓ |integration| tests/integration/lintRatchet.test.ts (7 tests) 11031ms
+lint:integration |    ✓ lint-counts over a small repo (2)
+lint:integration |      ✓ passes at its list, each rule with a row, an error, or named with the smell that counts it 3893ms
+lint:integration |      ✓ fails with one more than its row, naming the place, and the count there was 3835ms
+lint:integration |    ✓ lint-counts, brought down (1)
+lint:integration |      ✓ says to take a row out with one fewer, and lists:today does, saying the rule is to be held at none 3390ms
+lint:integration |    ✓ lint-counts, where a count would come down with no code better (2)
+lint:integration |      ✓ refuses it, and won't write it unasked, where a rule is loosened for some files alone 2081ms
+lint:integration |      ✓ refuses it, and won't write it unasked, where a folder is left out 2169ms
+lint:integration |    ✓ lint-counts, where oxlint would look at less (2)
+lint:integration |      ✓ counts all the same with an ignore file oxlint would read by itself 1480ms
+lint:integration |      ✓ couldn't look, and says so, where a rule of the list isn't run 1415ms
+   lint:coverage |  ✓ |unit| tests/unit/codeSmells/lintRatchet/today.test.ts (10 tests) 7ms
+   lint:coverage |  ✓ |unit| tests/unit/immutable/immutablePlugin.test.ts (11 tests) 18ms
+   lint:coverage |  ✓ |unit| tests/unit/plugins/sitePathsPlugin.test.ts (17 tests) 13ms
+   lint:coverage |  ✓ |unit| tests/unit/plugins/closedSets/closedSetsSyntax.test.ts (20 tests) 11ms
+   lint:coverage |  ✓ |unit| tests/unit/codeSmells/rules/testSmells.test.ts (16 tests) 12ms
+   lint:coverage |  ✓ |unit| tests/unit/codeSmells/rules/commentSmells.test.ts (11 tests) 14ms
+   lint:coverage |  ✓ |unit| tests/unit/plugins/noPassThroughInTests.test.ts (8 tests) 14ms
+   lint:coverage |  ✓ |unit| tests/unit/plugins/closedSets/closedSetsSchemas.test.ts (31 tests) 12ms
+   lint:coverage |  ✓ |unit| tests/unit/plugins/namedShapesPlugin.test.ts (36 tests) 15ms
+   lint:coverage |  ✓ |unit| tests/unit/plugins/flow/problemWith.test.ts (13 tests) 13ms
+   lint:coverage |  ✓ |unit| tests/unit/repo/closedSetLists.test.ts (36 tests) 11ms
+   lint:coverage |  ✓ |unit| tests/unit/plugins/closedSets/closedSetsNames.test.ts (27 tests) 12ms
+   lint:coverage |  ✓ |unit| tests/unit/repo/brandNamesRun.test.ts (21 tests) 16ms
+   lint:coverage |  ✓ |unit| tests/unit/codeSmells/daily/keptLists.test.ts (6 tests) 18ms
+   lint:coverage |  ✓ |unit| tests/unit/repo/vitestConfigs.test.ts (20 tests) 8ms
+   lint:coverage |  ✓ |unit| tests/unit/plugins/flow/bareReturn.test.ts (24 tests) 16ms
+   lint:coverage |  ✓ |unit| tests/unit/codeSmells/command.test.ts (17 tests) 10ms
+   lint:coverage |  ✓ |unit| tests/unit/codeSmells/rules/sourceSmells.test.ts (30 tests) 14ms
+   lint:coverage |  ✓ |unit| tests/unit/imports/command.test.ts (17 tests) 10ms
+   lint:coverage |  ✓ |unit| tests/unit/plugins/closedSets/asConst.test.ts (9 tests) 10ms
+   lint:coverage |  ✓ |unit| tests/unit/counts/today/command.test.ts (16 tests) 11ms
+   lint:coverage |  ✓ |unit| tests/unit/counts/today/counted.test.ts (10 tests) 11ms
+   lint:coverage |  ✓ |unit| tests/unit/counts/held/unapprovedIn.test.ts (12 tests) 35ms
+   lint:coverage |  ✓ |unit| tests/unit/convention/ownRepo.test.ts (4 tests) 13ms
+   lint:coverage |  ✓ |unit| tests/unit/plugins/entries/entryExports.test.ts (10 tests) 5ms
+   lint:coverage |  ✓ |unit| tests/unit/immutable/inferredReadonly.test.ts (9 tests) 10ms
+   lint:coverage |  ✓ |unit| tests/unit/convention/taskRunners.test.ts (16 tests) 12ms
+   lint:coverage |  ✓ |unit| tests/unit/plugins/processesPlugin.test.ts (9 tests) 12ms
+   lint:coverage |  ✓ |unit| tests/unit/counts/approved.test.ts (28 tests) 11ms
+   lint:coverage |  ✓ |unit| tests/unit/repo/homeFolder.test.ts (22 tests) 9ms
+   lint:coverage |  ✓ |unit| tests/unit/repo/brandsTwice.test.ts (5 tests) 10ms
+   lint:coverage |  ✓ |unit| tests/unit/repo/brandNames.test.ts (28 tests) 9ms
+   lint:coverage |  ✓ |unit| tests/unit/counts/today/moved.test.ts (6 tests) 9ms
+lint:integration |  ✓ |integration| tests/integration/notBuilt/letBy.test.ts (9 tests) 17045ms
+lint:integration |    ✓ a tagged row that fails because its thing isn't built (2)
+lint:integration |      ✓ is let by at any step, its last too, and counted there 2879ms
+lint:integration |      ✓ is counted by what it waits for, once in each project, and the blocked on a line of their own 3926ms
+lint:integration |    ✓ a tagged row that fails for anything else (1)
+lint:integration |      ✓ fails, each way, and none is counted 1796ms
+lint:integration |    ✓ a tagged row that passes (1)
+lint:integration |      ✓ fails, saying to take the tag off 1245ms
+lint:integration |    ✓ an Outline's Examples (1)
+lint:integration |      ✓ have the tag for their own rows alone 2844ms
+lint:integration |    ✓ the run's end (2)
+lint:integration |      ✓ fails the run, by name, for a tagged row that skipped itself 1205ms
+lint:integration |      ✓ fails the run, by name, for one that passed where the package has no judge 1137ms
+lint:integration |    ✓ the run's end, of what it has nothing to hold (2)
+lint:integration |      ✓ holds none that Vitest was told to leave out, by a name 1011ms
+lint:integration |      ✓ says nothing of it where no row is tagged 984ms
+   lint:coverage |  ✓ |unit| tests/unit/repo/unguarded.test.ts (3 tests) 7ms
+   lint:coverage |  ✓ |unit| tests/unit/imports/byName.test.ts (25 tests) 6ms
+   lint:coverage |  ✓ |unit| tests/unit/lintCounts/lintCounts.test.ts (12 tests) 7ms
+   lint:coverage |  ✓ |unit| tests/unit/imports/settle.test.ts (7 tests) 7ms
+   lint:coverage |  ✓ |unit| tests/unit/counts/said.test.ts (6 tests) 6ms
+   lint:coverage |  ✓ |unit| tests/unit/codeSmells/bucket/bucketed.test.ts (4 tests) 5ms
+   lint:coverage |  ✓ |unit| tests/unit/repo/spelledOnce.test.ts (9 tests) 7ms
+   lint:coverage |  ✓ |unit| tests/unit/codeSmells/lintRatchet/judged.test.ts (10 tests) 6ms
+   lint:coverage |  ✓ |unit| tests/unit/codeSmells/check.test.ts (14 tests) 7ms
+   lint:coverage |  ✓ |unit| tests/unit/counts/keepCommand.test.ts (18 tests) 6ms
+   lint:coverage |  ✓ |unit| tests/unit/codeSmells/bucket/parted.test.ts (5 tests) 5ms
+   lint:coverage |  ✓ |unit| tests/unit/counts/trendCommand.test.ts (12 tests) 5ms
+   lint:coverage |  ✓ |unit| tests/unit/plugins/entries/namesExported.test.ts (10 tests) 5ms
+   lint:coverage |  ✓ |unit| tests/unit/lintCounts/dailyRules.test.ts (8 tests) 5ms
+   lint:coverage |  ✓ |unit| tests/unit/repo/docLinks.test.ts (10 tests) 5ms
+   lint:coverage |  ✓ |unit| tests/unit/convention/taskDifferences.test.ts (5 tests) 3ms
+   lint:coverage |  ✓ |unit| tests/unit/imports/asked.test.ts (4 tests) 3ms
+lint:integration |  ✓ |integration| tests/integration/bucket/bucket.test.ts (24 tests) 20511ms
+lint:integration |    ✓ a rule some of whose finds are for later (5)
+lint:integration |      ✓ lets a new step, an expect in one and a message by, and says how many 5471ms
+lint:integration |      ✓ fails with a function of ours with a capital more 5447ms
+lint:integration |      ✓ fails with a call that's no step more 5534ms
+lint:integration |      ✓ fails with an expect in neither more 5365ms
+lint:integration |      ✓ fails with an expect with three arguments more 5287ms
+lint:integration |    ✓ the calls that run the tests every store shares (1)
+lint:integration |      ✓ are let by at a file's top, and one made up beside them isn't 1635ms
+lint:integration |    ✓ the two, held and for later (1)
+lint:integration |      ✓ make what lint-dailies finds, each by its name, and only the held ask 1804ms
+lint:integration |    ✓ the list's rules for later (6)
+lint:integration |      ✓ are refused, and nothing judged: one put in with nobody's words 2663ms
+lint:integration |      ✓ are refused, and nothing judged: one with no reason 2101ms
+lint:integration |      ✓ are refused, and nothing judged: one that isn't said to be for anything 2725ms
+lint:integration |      ✓ are refused, and nothing judged: a junk drawer's with nothing to look at 2888ms
+lint:integration |      ✓ are refused, and nothing judged: an option misspelt 2918ms
+lint:integration |      ✓ are refused, and nothing judged: one twice 1634ms
+lint:integration |    ✓ the list's rules for later, against those the code says (4)
+lint:integration |      ✓ say nothing where they're the same 1326ms
+lint:integration |      ✓ fail where they differ, and aren't written unasked: an option widened, its old approval left on it 2667ms
+lint:integration |      ✓ fail where they differ, and aren't written unasked: one said to be for another thing 2789ms
+lint:integration |      ✓ fail where they differ, and aren't written unasked: a rule taken out 2915ms
+lint:integration |    ✓ a smell put in whole (2)
+lint:integration |      ✓ fails nothing, and is counted for later 1871ms
+lint:integration |      ✓ has its rows asked to come out 488ms
+lint:integration |    ✓ counts:for-later (2)
+lint:integration |      ✓ says each rule, its files and why, and ends 0 1335ms
+lint:integration |      ✓ goes by what each is for: the most first, and the junk drawer last, with what's to be looked at 1220ms
+lint:integration |    ✓ counts:for-later --of (3)
+lint:integration |      ✓ gives one rule's lines, and no other's 1285ms
+lint:integration |      ✓ of a name that has nothing for later, in a line, ending 0 1517ms
+lint:integration |      ✓ of a name that is neither a rule nor a smell, with the usage, ending 2 1393ms
+lint:integration | 
+lint:integration |  Test Files  12 passed (12)
+lint:integration |       Tests  125 passed (125)
+lint:integration |    Start at  09:08:03
+lint:integration |    Duration  21.32s (tests 88%, setup 6%, transform 6%)
+lint:integration | 
+lint:integration | JSON report written to ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/lint/.check/numbers/integration-tests.json
+▮▮▮▮ lint:integration (21s 898ms, 1fd73e6c)
+   lint:coverage |  ✓ |unit| tests/unit/imports/foldersNamed.test.ts (9 tests) 5ms
+   lint:coverage |  ✓ |unit| tests/unit/codeSmells/counts.test.ts (8 tests) 4ms
+   lint:coverage |  ✓ |unit| tests/unit/plugins/entries/typeNamesExported.test.ts (4 tests) 4ms
+   lint:coverage |  ✓ |unit| tests/unit/imports/settledInTurn.test.ts (5 tests) 6ms
+   lint:coverage |  ✓ |unit| tests/unit/counts/kept.test.ts (7 tests) 4ms
+   lint:coverage |  ✓ |unit| tests/unit/repo/asGitHasIt.test.ts (14 tests) 4ms
+   lint:coverage |  ✓ |unit| tests/unit/lintCounts/lintDailiesCounts.test.ts (2 tests) 4ms
+   lint:coverage |  ✓ |unit| tests/unit/counts/today/asked.test.ts (15 tests) 4ms
+   lint:coverage |  ✓ |unit| tests/unit/imports/reachedBy.test.ts (16 tests) 3ms
+   lint:coverage |  ✓ |unit| tests/unit/codeSmells/rules/smells.test.ts (9 tests) 3ms
+   lint:coverage |  ✓ |unit| tests/unit/plugins/closedSets/closedNames.test.ts (12 tests) 2ms
+   lint:coverage |  ✓ |unit| tests/unit/plugins/entries/entryPaths.test.ts (3 tests) 2ms
+   lint:coverage | 
+   lint:coverage |  Test Files  93 passed (93)
+   lint:coverage |       Tests  1451 passed (1451)
+   lint:coverage |    Start at  09:08:03
+   lint:coverage |    Duration  23.15s (import 39%, setup 23%, transform 22%, tests 11%, worker 5%)
+   lint:coverage | 
+   lint:coverage |      Import  |unit| 436 modules were evaluated 6079 times · 6.08s total, 39% of tracked time
+   lint:coverage |              ~5.65s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+   lint:coverage |              learn more: https://vitest.dev/guide/improving-performance#test-isolation
+   lint:coverage | 
+   lint:coverage | JSON report written to ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/lint/.check/numbers/unit-tests.json
+   lint:coverage |  % Coverage report from v8
+   lint:coverage | No files with missing coverage.
+   lint:coverage | 116 files fully covered.
+   lint:coverage | 1 empty file skipped.
+   lint:coverage | 
+   lint:coverage | =============================== Coverage summary ===============================
+   lint:coverage | Statements   : 100% ( 3801/3801 )
+   lint:coverage | Branches     : 100% ( 2153/2153 )
+   lint:coverage | Functions    : 100% ( 1451/1451 )
+   lint:coverage | Lines        : 100% ( 3258/3258 )
+   lint:coverage | ================================================================================
+▮▮▮▮ lint:coverage (23s 575ms, aa3c9310)
+
+ SUMMARY 
+
+skip SetupProto(0.62.2) (skipped)
+pass SyncWorkspace 
+pass SyncProject(brands) (1ms)
+pass SyncProject(facts) (1ms)
+pass SyncProject(shared-dalbo-folder) (1ms)
+skip SetupToolchain(node:26.15.1) (skipped, 2ms, 1bdef5b0)
+pass SyncProject(version-control) (1ms)
+pass SyncProject(vitest-preset) (1ms)
+pass SyncProject(version-control-git) (1ms)
+skip SetupToolchain(pnpm:12.30.1) (skipped, 4ms, f11eb422)
+skip SetupToolchain(javascript) (skipped)
+pass SyncProject(limits) (1ms)
+pass SetupEnvironment(javascript) (1ms, badea938)
+skip InstallDependencies(javascript) (skipped)
+pass SyncProject(lint) (1ms)
+pass RunTask(lint:integration) (22s 90ms, 1fd73e6c)
+pass RunTask(lint:coverage) (23s 737ms, aa3c9310)
+
+ STATS 
+
+Actions: 12 completed, 5 skipped
+   Time: 23s 746ms
+
+   lint:coverage | vitest-preset: 1 of 13 workers for dalbo-mono-repo lint:unit
+lint:integration | vitest-preset: 9 of 13 workers for dalbo-mono-repo lint:integration

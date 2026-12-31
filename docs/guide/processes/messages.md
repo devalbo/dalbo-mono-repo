@@ -233,6 +233,8 @@ alternative is the message sends the expectaiton to the clanker to ask me the qu
 The message, `--asks`, names the entry in `backlogs/for-devalbo/`, which has the framing. Whoever is asked owes the reply
 till devalbo has answered, and gives it in devalbo's words. **Nothing goes back `--re` that message till the answer is in it,** since any reply ends what's owed; `label <message> accepted` says it's been taken on (cl-rp1/347#1). A question nothing waits on is an entry alone, as before.
 
+**"Can this be written?" is looked for before devalbo is asked:** in our own code and bfg's, and in the library's docs. cl-rp1's ask 64 was one that a search answered (slice-057n's retro, cl-rp1/1106).
+
 ## <a id="approvals"></a>An approval has its time
 
 **Wherever an approval of devalbo's is written, it says who, when to the time and not the day alone, and their words** (devalbo, 2026-12-29, asked for the time in each new row of the secrets scan's list: "yes, and anywhere else approvals might be required", 2026-12-29T04:37:44.916Z): `devalbo, 2026-12-29T04:36:55.685Z: "yes"`. A day has many a plain "yes", and the time says which.

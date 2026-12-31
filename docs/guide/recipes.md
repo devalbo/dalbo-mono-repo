@@ -30,16 +30,16 @@ You have a question; this says which command answers it. devalbo, 2026-12-28: "m
 
 ## dalbo itself
 
-| You want to know                                                           | Run                                                                         |
-| -------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| every command there is, at a session's start                               | `pnpm dalbo help`; one's own options, `--help` after it                     |
-| which commands have been run, how often, how long                          | `pnpm dalbo usage`; `--agent cl-vk7` for one's own                          |
-| what waits for a lock, and how long each is held                           | `pnpm dalbo usage --locks --since 2026-12-28`                               |
-| what went wrong or was slow, and the report to read                        | `pnpm dalbo usage --trouble`                                                |
-| whether a slow command was at work or waiting, once slice-033d3 has landed | the report's `inWords`, in the file that `pnpm dalbo usage --trouble` names |
-| which commands were killed, once slice-062g has landed                     | `pnpm dalbo usage --trouble`, its `killed` rows                             |
-| which build of dalbo is in use, and for whom                               | `pnpm dalbo:use`                                                            |
-| which dalbo I'm running, in this folder                                    | `pnpm dalbo --version`; [what to expect](#is-it-the-new-build)              |
+| You want to know                                    | Run                                                                         |
+| --------------------------------------------------- | --------------------------------------------------------------------------- |
+| every command there is, at a session's start        | `pnpm dalbo help`; one's own options, `--help` after it                     |
+| which commands have been run, how often, how long   | `pnpm dalbo usage`; `--agent cl-vk7` for one's own                          |
+| what waits for a lock, and how long each is held    | `pnpm dalbo usage --locks --since 2026-12-28`                               |
+| what went wrong or was slow, and the report to read | `pnpm dalbo usage --trouble`                                                |
+| whether a slow command was at work or waiting       | the report's `inWords`, in the file that `pnpm dalbo usage --trouble` names |
+| which commands were killed                          | `pnpm dalbo usage --trouble`, its `killed` rows                             |
+| which build of dalbo is in use, and for whom        | `pnpm dalbo:use`                                                            |
+| which dalbo I'm running, in this folder             | `pnpm dalbo --version`; [what to expect](#is-it-the-new-build)              |
 
 ### Is it the new build?
 

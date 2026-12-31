@@ -1,0 +1,77 @@
+dalbo: timings, in ms, 239.9 in all:
+  git rev-list ×5  50.4
+  sqlite open  2.6
+  jsonl-fs open  0.7
+  evolu open  29.9
+  sqlite list sliceAdded  2.8
+  jsonl-fs list sliceAdded  14.5
+  evolu list sliceAdded  42.1
+  sqlite list sliceStateSet  1.5
+  jsonl-fs list sliceStateSet  8.4
+  evolu list sliceStateSet  12.4
+  sqlite list sliceOwnerSet  0.7
+  jsonl-fs list sliceOwnerSet  6.7
+  evolu list sliceOwnerSet  8.5
+  sqlite list sliceStartedOnBranch  0.7
+  jsonl-fs list sliceStartedOnBranch  6.3
+  evolu list sliceStartedOnBranch  10.0
+  evolu close  1.1
+  sqlite close  0.4
+  jsonl-fs close  0.0
+  git --no-replace-objects ×14  143.0
+  compile cache: on
+real 0.45
+user 0.46
+sys 0.21
+
+dalbo: timings, in ms, 259.4 in all:
+  git rev-list ×5  51.5
+  sqlite open  2.0
+  jsonl-fs open  0.6
+  evolu open  38.7
+  sqlite list sliceAdded  6.3
+  jsonl-fs list sliceAdded  21.5
+  evolu list sliceAdded  51.2
+  sqlite list sliceStateSet  1.5
+  jsonl-fs list sliceStateSet  10.9
+  evolu list sliceStateSet  15.3
+  sqlite list sliceOwnerSet  0.6
+  jsonl-fs list sliceOwnerSet  8.0
+  evolu list sliceOwnerSet  9.8
+  sqlite list sliceStartedOnBranch  0.7
+  jsonl-fs list sliceStartedOnBranch  5.2
+  evolu list sliceStartedOnBranch  8.2
+  evolu close  1.0
+  sqlite close  0.8
+  jsonl-fs close  0.0
+  git --no-replace-objects ×14  135.6
+  compile cache: on
+real 0.46
+user 0.49
+sys 0.22
+
+dalbo: timings, in ms, 217.6 in all:
+  git rev-list ×5  47.3
+  sqlite open  1.8
+  jsonl-fs open  0.5
+  evolu open  26.4
+  sqlite list sliceAdded  2.4
+  jsonl-fs list sliceAdded  12.0
+  evolu list sliceAdded  37.0
+  sqlite list sliceStateSet  1.4
+  jsonl-fs list sliceStateSet  7.0
+  evolu list sliceStateSet  13.0
+  sqlite list sliceOwnerSet  0.6
+  jsonl-fs list sliceOwnerSet  5.7
+  evolu list sliceOwnerSet  9.1
+  sqlite list sliceStartedOnBranch  0.6
+  jsonl-fs list sliceStartedOnBranch  5.2
+  evolu list sliceStartedOnBranch  7.2
+  evolu close  1.0
+  sqlite close  0.7
+  jsonl-fs close  0.0
+  git --no-replace-objects ×14  132.2
+  compile cache: on
+real 0.43
+user 0.44
+sys 0.19

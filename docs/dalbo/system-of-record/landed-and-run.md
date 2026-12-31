@@ -1229,3 +1229,21 @@ Written together at 16:15, from the messages and git's own times, and not one by
 - **Asked:** devalbo, 2026-12-31T07:12:17.029Z: "ok, start the candidate and land it if its checks are successful", given before the check. The commands were shown in short after it, with where they stand whole.
 - **The commands** are blocks 2 to 9 of [the landing page](slices/slice-057f/landing.md), run to the letter.
 - **Outcome:** the landing's check passed in 23 m 32 s, and STRESS-03 by itself in 4 m 55 s. `main` went from `11f02974367b1b78fa6b4c48bc932d966dd0dae5` to `d7c4090ebf060a411f3b00ddad870cf367920db8` at 07:48:17Z. The install, the build, the states, the records' checkpoint and the two pushes come after this line is written, and are in `candidates.md`.
+
+## 117. 2026-12-31 (UTC), 14:37: the next candidate opened, and slice-023m started, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-31T14:37Z, "Yes, run all three", picked in the session: open the candidate, start slice-023m now, and start slice-057p once its plan has their yes to Design 6. The commands were shown before it.
+- **The commands:** in the candidate's folder, `git switch -c candidate/main/2026-12-31-1-attempt-1 main`; in the main checkout, `pnpm dalbo slice start slice-023m --short two-lint-rules --onto main --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-023m --plan-from ../dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-023m/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-31T14:37Z: Yes, run all three"`. The plan was `27f7bfddf9f2aa77065b7eb87586aa0fbe6b81d4`.
+- **Outcome:** both 0. The candidate is at `d7c4090ebf060a411f3b00ddad870cf367920db8`, and `slice-023m-two-lint-rules` at `0868e9fd1c7e0e41c1b74ec8005c03060a0be78c`. cl-vk7 builds it, cl-rv1 reviews. **slice-057p isn't started yet.**
+
+## 118. 2026-12-31 (UTC), 14:48: slices 078 and 057p started, by cl-ops1
+
+- **Asked:** of slice-078, devalbo, 2026-12-31T14:47:26.384Z: "let's do slice 78 first in the current candidate", then "at least the first part"; and cl-rp1 for it, picked in the session. Of slice-057p, "Yes, run all three", 14:37Z, for once its plan had their yes to Design 6, which it has since 14:42:20.545Z.
+- **The commands,** in the main checkout: `pnpm dalbo slice start slice-078 --short tooling-spike --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-078 --plan-from ../dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-078/plan-draft.md`, and `pnpm dalbo slice start slice-057p --short lint-finds-four-packages --onto main --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-057p --plan-from ../dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-057p/plan-draft.md`, each `--author cl-ops1 --asked-by devalbo`, with the words above as its reason. Their plans were `550b94dbd867b6495422b11481f5fe3a51d3a83a` and `51273a1690ec41c584b6faa7372527f3cf2668a6`. Slice-078's command wasn't shown before it was run.
+- **Outcome:** both 0. `slice-078-tooling-spike` at `639d9ece6f7241b80f9ab33fcf4e953ae184b531`, for cl-rp1; `slice-057p-lint-finds-four-packages` at `8a2bb4b4349a4d7799f24af743910014098b6952`, for cl-rv1.
+
+## 119. 2026-12-31 (UTC), 15:22: the daily's backup, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-31T15:14:15.633Z: "1 - yes; 2 - yes;", to the backup and to removing the 40 finished folders. Both had been put to them with what would be run.
+- **The backup:** the records scanned, 261 files with nothing found; `pnpm dalbo records checkpoint` with each changed document by its path; then `git push origin records`.
+- **The folders:** 39 of the 40, by `git worktree remove` with each full path, none forced, every branch kept. 069a is left till cl-vk7 has said whether its two untracked results may go.

@@ -28,6 +28,10 @@ On one package, before any sweep. cl-ops1's five questions (1711), with what [it
 - [slice-069's trial](../slice-069/trial.md), and [how its workers are counted](../slice-069/workers-research.md).
 - [How to run it and read its list](../../../../guide/planted-faults.md).
 
+## What it has found where other checks hadn't
+
+By cl-rp1 (1106), from the retros of the 2026-12-31 landing: in slice-049c's new check it found 62 faults of 657 that full coverage, faults planted by hand and a review had let by; in `packages/codemods`, some 30 real gaps. That's the case for running it over what we have.
+
 ## Still devalbo's to say
 
 What done means; when it goes; and, once it's been run, whether StrykerJS comes back into building or reviewing at all.

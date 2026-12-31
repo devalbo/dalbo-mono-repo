@@ -2986,3 +2986,15 @@ pnpm dalbo slice add --name "a message is looked up, never searched for" --autho
 - **Asked:** by cl-rp1's message 1101, for devalbo's "4 - yes" to its ask 63: "a slice, after what's in the queue".
 - **Run by cl-albo1:** `slice add --name "one made-up git for all our tests, in place of six" --parent slice-066 --author cl-albo1 --asked-by devalbo`, with their words.
 - **Outcome:** `slice-066b added 1fX_Qd_K`. When it ran is in `dalbo usage`.
+
+## 174. 2026-12-31, between 14:10 and 14:31 (UTC), devalbo: slices 062k, 031h8 and 082
+
+- **Asked:** by cl-ops1's messages 1729, 1732 and 1734, for devalbo's answers in its session: "Drop the repeats", "Yes, make it a slice", "there should be a clean up slice as well".
+- **Run by cl-albo1:** `slice add` three times, each `--author cl-albo1 --asked-by devalbo`, with their words; slice-062k with `--parent slice-062`, slice-031h8 with `--parent slice-031h`.
+- **Outcome:** `slice-062k added 8Yps7jrK`; `slice-031h8 added YoL9lk8W`; `slice-082 added ywUpfOfw`. When they ran is in `dalbo usage`.
+
+## 175. 2026-12-31T15:05:52.853Z, devalbo: slice-071b in the backlog
+
+- **Asked:** by cl-albo1, in the conversation, the command shown: "Shall I run that command, which marks slice-071b as in the backlog in dalbo's shared store?" devalbo: "yes".
+- **Run by cl-albo1:** `slice set slice-071b --state backlog --note "approved, in the theme process efficiency improvements; not to be started till devalbo says" --author cl-albo1 --asked-by devalbo`, with their words.
+- **Outcome:** `slice-071b set sfTMvG2f`. When it ran is in `dalbo usage`.

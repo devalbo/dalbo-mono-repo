@@ -1,0 +1,5 @@
+#!/bin/sh
+# as.sh <home> <folder> <command…>: run as a stranger would, with nothing of this computer's owner
+H="$1"; D="$2"; shift 2
+cd "$D" || exit 9
+exec env -i HOME="$H" PATH="/private/tmp/claude-501/s/944564419176/scratchpad/t078/bin:/Users/ajb/.nvm/versions/node/v26.15.1/bin:/usr/bin:/bin:/usr/sbin:/sbin" TMPDIR="/private/tmp/claude-501/s/944564419176/scratchpad/t078/tmp" LANG=en_US.UTF-8 SHELL=/bin/sh TERM=dumb USER=stranger LOGNAME=stranger GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0 GIT_SSH="/private/tmp/claude-501/s/944564419176/scratchpad/t078/bin/ssh" "$@"

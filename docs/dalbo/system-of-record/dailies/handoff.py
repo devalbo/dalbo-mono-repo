@@ -27,7 +27,7 @@ import sys
 
 ap = argparse.ArgumentParser(add_help=True)
 ap.add_argument("--head", default="HEAD")
-ap.add_argument("--main", default="main")
+ap.add_argument("--main", default="main", help="what it's compared with: the candidate's branch, where you've merged that in")
 ap.add_argument("--planted-from", help="the commit your throwaway copy was made from, where the faults were planted")
 args = ap.parse_args()
 
@@ -327,6 +327,17 @@ else:
     for name in ("Timings", "What went differently from the plan, and why"):
         body = parts.get(name, "").strip()
         said("right" if body else "WRONG", f"{name}: {'written' if body else 'nothing is written, and nothing different is said by saying so'}")
+
+# 8b. Whoever hands it off has begun their retro notes (slice-057f's retro, 2026-12-31; devalbo, 2026-12-29T18:38:55.032Z)
+who = os.environ.get("DALBO_AUTHOR", "")
+names = git("for-each-ref", "--points-at", head, "--format=%(refname:short)", "refs/heads").split() + [args.head, git("rev-parse", "--abbrev-ref", "HEAD").strip()]
+slices = list(dict.fromkeys(m.group(0) for name in names for m in [re.match(r"slice-\d+[a-z]?\d*[a-z]?\d*", name)] if m))
+if not who or len(slices) != 1:
+    said("say", "whether your retro notes are begun couldn't be looked at: " + ("DALBO_AUTHOR isn't set" if not who else "the branch names no one slice"))
+else:
+    notes = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "slices", slices[0], "retro-notes", f"by-{who}.md")
+    begun = os.path.exists(notes) and os.path.getsize(notes) > 0
+    said("right" if begun else "WRONG", f"your retro notes on {slices[0]} are {'begun' if begun else 'not begun'}: slices/{slices[0]}/retro-notes/by-{who}.md")
 
 # 9. Beside `main`
 behind = int(git("rev-list", "--count", f"{head}..{main}").strip())

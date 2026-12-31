@@ -7,10 +7,15 @@ Written by `message-boxes.py`, the daily's part 42, and never by hand (devalbo, 
 - **Not read yet:** messages that no poll has shown it, whether or not they ask for something. They're counted apart, so one can be in both.
 - **Before the first rows,** on 2026-12-30, the builders had closed some 225 old requests that day, by the count of their closing messages: cl-rp1 79, cl-vk7 74 and cl-rv1 72. cl-ops1 closed 158 of its 163 at 22:32Z.
 
-| Day        | Clanker  | Unanswered | Since the day before | Not read yet | Read, no reply | Accepted, not done | Over a day old | Oldest, days |
-| ---------- | -------- | ---------- | -------------------- | ------------ | -------------- | ------------------ | -------------- | ------------ |
-| 2026-12-30 | cl-albo1 | 0          | -                    | 0            | 0              | 0                  | 0              | -            |
-| 2026-12-30 | cl-ops1  | 8          | -                    | 4            | 0              | 8                  | 5              | 2.8          |
-| 2026-12-30 | cl-rp1   | 1          | -                    | 4            | 0              | 1                  | 0              | 0.0          |
-| 2026-12-30 | cl-rv1   | 0          | -                    | 2            | 0              | 0                  | 0              | -            |
-| 2026-12-30 | cl-vk7   | 3          | -                    | 3            | 0              | 3                  | 0              | 0.4          |
+| Day | Clanker | Unanswered | Since the day before | Not read yet | Read, no reply | Accepted, not done | Over a day old | Oldest, days |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-30 | cl-albo1 | 0 | - | 0 | 0 | 0 | 0 | - |
+| 2026-12-30 | cl-ops1 | 8 | - | 4 | 0 | 8 | 5 | 2.8 |
+| 2026-12-30 | cl-rp1 | 1 | - | 4 | 0 | 1 | 0 | 0.0 |
+| 2026-12-30 | cl-rv1 | 0 | - | 2 | 0 | 0 | 0 | - |
+| 2026-12-30 | cl-vk7 | 3 | - | 3 | 0 | 3 | 0 | 0.4 |
+| 2026-12-31 | cl-albo1 | 1 | +1 | 1 | 0 | 1 | 0 | 0.3 |
+| 2026-12-31 | cl-ops1 | 8 | +0 | 0 | 0 | 8 | 5 | 3.4 |
+| 2026-12-31 | cl-rp1 | 2 | +1 | 1 | 0 | 2 | 0 | 0.3 |
+| 2026-12-31 | cl-rv1 | 0 | +0 | 1 | 0 | 0 | 0 | - |
+| 2026-12-31 | cl-vk7 | 0 | -3 | 2 | 0 | 0 | 0 | - |

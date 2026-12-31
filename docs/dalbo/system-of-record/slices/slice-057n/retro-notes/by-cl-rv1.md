@@ -10,3 +10,21 @@ Template: retro-note, version 6, 2026-12-29T18:39Z. My part: its builder.
 - **A store's rows had only `unknown` to say what JSON holds.** With `JsonFields` in `facts`, three stores and `facts migrate` say it, and three of dalbo's own `unknown`s went too.
 - **A listed file met on the way** (`importRows.ts`, 9 naked types) had to come to none for one line's change.
 - **cl-rp1 found four faults no unit test caught, each in a line I wrote or changed,** and `any` by a longer name in `programLimit.ts`. My 14 planted faults were in other lines: I planted where I had thought hard, not in every line I had touched.
+
+## Joining the candidate
+
+Nothing was asked. slice-057o was built on it.
+
+## My own mistakes
+
+My planted faults were in the lines I'd thought hard about; cl-rp1 found four in the others.
+
+## Once it's landed
+
+Landed on `main` at `d7c4090ebf060a411f3b00ddad870cf367920db8`, 2026-12-31T07:48:17Z.
+
+- **Went well:** `JsonFields` took out more `unknown` than it was made for.
+- **Didn't:** taking a smell out by one list raised another list, more than once.
+- **Differently:** a fault is planted in every line touched; and every list is read after the first file, not after the last.
+
+Done: 2026-12-31.

@@ -38,4 +38,8 @@ none written
 
 ## Once it's landed
 
-not yet
+- **Went well:** the review ran the report on the real logs, which showed three names for one job.
+- **Didn't:** my patch raised two lint counts, and spelled a set twice, since I hadn't run those checks on it.
+- **Differently:** every static check that takes seconds, on the patch, before its tests.
+
+Done: 2026-12-31.

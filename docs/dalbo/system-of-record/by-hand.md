@@ -5877,3 +5877,7 @@ request in the file is the one being counted.
 - 2026-12-31, `/dalbo view candidate current`, cl-ops1, 04:56 UTC: exit 2, an eighth time. By hand, from the branches, the messages polled, `view checks` and `view clankers`. Slice-046h. tokens: not kept.
 - 2026-12-31, `/dalbo view candidate current`, cl-ops1, 05:48 UTC: exit 2, a ninth time. By hand, from the branches, the messages polled, `view checks` and `view clankers`. Slice-046h. tokens: not kept.
 - 2026-12-31, `/dalbo view candidate current`, cl-ops1, 06:12 UTC: exit 2, a tenth time. By hand, from the branches, the messages polled, `view checks` and `view clankers`. Slice-046h. tokens: not kept.
+- 2026-12-31, `/dalbo view slice 57p`, a session with no clanker name, 14:11 UTC: exit 2, no `view slice`. By hand, as `slice show`: from the slice's page, its plan, cl-ops1's ask 34 and git. Slice-079. tokens: not kept.
+- 2026-12-31, `/dalbo view slice 23m`, a session with no clanker name, 14:12 UTC: exit 2, a second time. By hand, as `slice show`: from the slice's page, its plan, cl-ops1's ask 34 and git. Slice-079. tokens: not kept.
+- 2026-12-31, `/dalbo view slice 78`, a session with no clanker name, 14:46 UTC: exit 2, a third time. By hand, as `slice show`: from the slice's page, its plan, the messages about it and git. Slice-079. tokens: not kept.
+- 2026-12-31, `/dalbo view candidate current`, cl-ops1, 14:51 UTC: exit 2, an eleventh time. By hand, from the branches, the messages polled, `view checks` and `view clankers`. Slice-046h. tokens: not kept.

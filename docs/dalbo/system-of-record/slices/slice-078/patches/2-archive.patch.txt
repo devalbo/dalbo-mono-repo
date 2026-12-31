@@ -1,0 +1,100 @@
+diff --git a/.gitattributes b/.gitattributes
+new file mode 100644
+index 000000000..3e78cb1ff
+--- /dev/null
++++ b/.gitattributes
+@@ -0,0 +1,2 @@
++# The commit, put there by git as it makes an archive, which GitHub gives in place of a clone.
++/packages/dalbo/archived.txt export-subst
+diff --git a/packages/dalbo/archived.txt b/packages/dalbo/archived.txt
+new file mode 100644
+index 000000000..6828f88dc
+--- /dev/null
++++ b/packages/dalbo/archived.txt
+@@ -0,0 +1 @@
++$Format:%H$
+diff --git a/packages/dalbo/bin/building/asked.ts b/packages/dalbo/bin/building/asked.ts
+index 8940776f7..1a5222fac 100644
+--- a/packages/dalbo/bin/building/asked.ts
++++ b/packages/dalbo/bin/building/asked.ts
+@@ -1,11 +1,12 @@
+ import { shownWords } from "dalbo-brands";
+-import { filePathSchema } from "dalbo-facts";
++import { readFileSync } from "node:fs";
++import { type Commit, commitSchema, filePathSchema } from "dalbo-facts";
+ import { nodeFiles } from "#src/adapters/node/files.ts";
+ import { nodeProcesses } from "#src/adapters/node/processes.ts";
+ import { gitAsked } from "#src/adapters/git/git.ts";
+ import { landedBy } from "#src/workspace/shipped/landed.ts";
+ import { builtFromOf } from "#src/workspace/shipped/made.ts";
+-import { type Begun, LOCKFILE, now, PACKAGE, refuse, ROOT } from "./places.ts";
++import { type Begun, inside, LOCKFILE, now, PACKAGE, refuse, ROOT } from "./places.ts";
+ 
+ /** What's asked of version control as a build begins: its commit, and whether what's built is what landed (slice-045b, Design 9). */
+ 
+@@ -22,8 +23,16 @@ const lockfileCommitted = async (): Promise<boolean> => {
+   return changed.length === 0;
+ };
+ 
++/** The commit git put in an archive as it made it; null in a checkout, where the file is as it's written. */
++const archivedAt = (): Commit | null => {
++  const read = commitSchema.safeParse(readFileSync(inside(PACKAGE, "archived.txt"), "utf8").trim());
++  return read.success ? read.data : null;
++};
++
+ /** Asked once, as it begins. */
+ export const begun = async (): Promise<Begun> => {
++  const archived = archivedAt();
++  if (archived !== null) return { commit: archived, from: "archived", builtAt: now() };
+   const landed = await landedBy(asks, nodeFiles)(PACKAGE);
+   const committed = await lockfileCommitted();
+   const from =
+diff --git a/packages/dalbo/src/commands/store/migrating/released.ts b/packages/dalbo/src/commands/store/migrating/released.ts
+index 0ca03ae79..7b8a4601e 100644
+--- a/packages/dalbo/src/commands/store/migrating/released.ts
++++ b/packages/dalbo/src/commands/store/migrating/released.ts
+@@ -9,6 +9,7 @@ const NOT_FROM_WHAT_LANDED: Readonly<Record<BuiltFrom, ShownWords | null>> = {
+   landed: null,
+   "not-on-main": shownWords("it was built from a commit that hadn't landed on main"),
+   uncommitted: shownWords("it was built with changes that weren't committed"),
++  archived: null,
+ };
+ 
+ /**
+diff --git a/packages/dalbo/src/workspace/shipped/build.contract.ts b/packages/dalbo/src/workspace/shipped/build.contract.ts
+index 6fe9b7836..56cf54398 100644
+--- a/packages/dalbo/src/workspace/shipped/build.contract.ts
++++ b/packages/dalbo/src/workspace/shipped/build.contract.ts
+@@ -19,7 +19,7 @@ export const builtContentSchema = defaultBranded(
+ export type BuiltContent = Inferred<typeof builtContentSchema>;
+ 
+ /** Whether what was built is what's on `main`: only `landed` may touch a store others share. `uncommitted` counts the lockfile too. */
+-export const builtFromSchema = z.enum(["landed", "not-on-main", "uncommitted"]);
++export const builtFromSchema = z.enum(["landed", "not-on-main", "uncommitted", "archived"]);
+ export type BuiltFrom = Inferred<typeof builtFromSchema>;
+ 
+ /** `dist/build.json`, written last, by the one command that builds. */
+diff --git a/packages/dalbo/src/workspace/shipped/builds/said.ts b/packages/dalbo/src/workspace/shipped/builds/said.ts
+index 78a835f80..8cb72e0b4 100644
+--- a/packages/dalbo/src/workspace/shipped/builds/said.ts
++++ b/packages/dalbo/src/workspace/shipped/builds/said.ts
+@@ -27,6 +27,7 @@ const didntRun = ({ tried, ended, said }: DidntRun): ShownWords => {
+ const NOT_LANDED = {
+   "not-on-main": "its commit isn't on main",
+   uncommitted: "there are changes that weren't committed",
++  archived: "it's from an archive, which can't say whether it landed",
+ };
+ 
+ /** What's wrong with the build itself, in words. */
+diff --git a/packages/dalbo/src/workspace/shipped/version.ts b/packages/dalbo/src/workspace/shipped/version.ts
+index e16003153..39fd6ec5c 100644
+--- a/packages/dalbo/src/workspace/shipped/version.ts
++++ b/packages/dalbo/src/workspace/shipped/version.ts
+@@ -7,6 +7,7 @@ const STANDS: Readonly<Record<BuiltFrom, ShownWords>> = {
+   landed: shownWords("which landed on main"),
+   "not-on-main": shownWords("which hadn't landed on main"),
+   uncommitted: shownWords("with changes that weren't committed"),
++  archived: shownWords("as an archive of it"),
+ };
+ 
+ /** `dalbo --version`'s line. */

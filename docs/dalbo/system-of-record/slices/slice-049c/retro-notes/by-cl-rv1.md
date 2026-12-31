@@ -17,3 +17,21 @@ My part: the tests. The plan and contract are in `../../slice-049/between/`, app
 - `adapters/ports.ts` passes nothing on once it's built (cl-albo1/2566): the check's own run over dalbo's source finds no re-export across a refused pair. Plan at `3bd6dcd171c1ff933c12f770299c6053984dcc9d`.
 - 2026-12-30: **the builder's own tests already had every pair and every way to import**, so mine, written from the contract without reading them, say much of it again. That's what not looking costs. I plant faults to see which of mine catch something theirs don't, and take out the rest.
 - 2026-12-30: my place, as a poll came in the middle: 18 faults planted, all caught; two only by mine. My 46 tests are cut to three, `subjects/byThePlan.test.ts`, not committed yet. Left: one lint find in it (`&&` inside a test), its faults again, the checks, and the hand-over.
+
+## Joining the candidate
+
+Nothing was asked of my part.
+
+## My own mistakes
+
+None that aren't above.
+
+## Once it's landed
+
+Landed on `main` at `d7c4090ebf060a411f3b00ddad870cf367920db8`, 2026-12-31T07:48:17Z.
+
+- **Went well:** 18 faults planted, all caught.
+- **Didn't:** 46 tests written to keep three: the builder's own already had the rest.
+- **Differently:** a verifier who writes from the contract plants the faults first, once the builder's tests can be read, and writes only what those miss.
+
+Done: 2026-12-31.

@@ -100,7 +100,7 @@ export interface Untold {
   readonly message: RequestHeld["message"];
   readonly at: RequestHeld["at"];
 }
-/** An entry of the three that no work could be made of: not in the form, handed off with nobody said to review it, or signed by somebody who isn't one of its reviewers. */
+/** An entry of the three that no work could be made of: not in the form, handed off with nobody said to review it, or signed by somebody who isn't one of its reviewers, which ends what they sent back themselves, and nothing else. */
 export interface Unplaced {
   readonly message: MessageHeld["message"];
   readonly line: ShownWords;
@@ -118,9 +118,11 @@ export interface Overtaken {
  * A reviewer who hasn't answered since: theirs, `code-review`, or `design-review` for a design, whatever another has said.
  * Sent back by anyone, and not signed by them since: its maker's as well, `sent-back`, naming the newest.
  * Signed by every reviewer, and sent back by none: `under-way`, the keeper's to join, or **a design's maker's, to bring for approval,** till the keeper takes the crew out.
+ * Signed by somebody who isn't its reviewer: it ends what they sent back themselves, and nothing else.
  * With no crew, whoever handed it off is its maker, and one signature is enough.
  * **A told entry** that names the request's agent is a piece, whether or not its slice has ended; one that names another is that agent's.
  * **All of one agent, kind and subject are one piece,** `answer` and `tidying` apart, whichever of the three places they're from, with every request in `askedBy`. So nothing is hidden.
+ * **A `design-review` asked of a slice whole is of its design:** it's one piece with the hand-off of `<slice>'s design`, and one answer ends both.
  * **What's been done is no piece:** a request for a review is `overtaken` once the agent it's of has answered since the last hand-off, and by nobody else's answer; one for a mending, once it's handed off again.
  * A slice that has ended has no piece by its crew. A part of it has: `slice-062h.words` was reviewed after slice-062h landed.
  */

@@ -15,3 +15,4 @@ Begun 2026-12-31T05:30Z, before the second draft was read closely. The first dra
 - On the day, at 18:40Z, I read this design before the rest of slice-064b's review, which was to come first.
 - I wrote the time these notes were begun before looking at the clock, three minutes out.
 - I miscounted twice in the day's page, and saw it as I checked each number against the table, before it was sent.
+- 2026-12-31, the fourth draft: a review asked for of "slice-071b", kind `design-review`, doesn't match the hand-off of "slice-071b's design". It was so in the third draft too, and I didn't see it. The message that asked me to read the fourth showed it: a contract that reads messages is best tried on the message that brings it.

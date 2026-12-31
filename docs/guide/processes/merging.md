@@ -204,6 +204,8 @@ stateDiagram-v2
 
 **Before you hand off, look back over your retro notes** ([building](building.md#1-built-and-the-checks-written-apart-and-at-once) 1): a habit, and nothing checks it.
 
+**A mend for the open candidate is handed off with the candidate merged in,** its checks run there. slice-031h7's tests didn't compile beside slice-057i, though git joined the two with no clash (its retro, cl-rp1/1105).
+
 **By the reconciler** (devalbo, 2026-12-13: "yes, update handoff responsibility to reconciler, since
 they have all the information to make decision about whether it's "done (enough)""; until then, the
 builder). Once the slice is built, signed off and merged into its own branch

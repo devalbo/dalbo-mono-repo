@@ -23,4 +23,4 @@ By cl-ops1's count, at 4 characters a token: dalbo's answer, about 500 tokens wi
 
 - **Looking marks nothing seen, and prints no message.** Agreed by devalbo, 2026-12-30T23:45:45.889Z: `poll <agent> --check` says how many there are, and shows none. Today it prints them whole.
 - **`usage` tells the hook's looks from a clanker's polls.** Of the 623 it gives cl-ops1 for Dec 27 to 30, 267 are the hook's.
-- **Shorter words for `/dalbo`,** about 2,000 tokens each time it's typed, with the rest read only when it's needed.
+- **Shorter words for `/dalbo`,** 7.9 KB, about 2,000 tokens by cl-ops1's estimate each time it's typed, with the rest read only when it's needed. Decided: devalbo, 2026-12-31, between 14:10 and 14:25 UTC, "Yes, in slice-081" (cl-ops1's ask 36).

@@ -24,3 +24,11 @@ None: the two are in my review.
 ## Checks run again
 
 The static checks, a second time, over the two tests I wrote.
+
+## Once it's landed
+
+- **Went well:** trying a repo that had lost a file's text, with real git, found what reading hadn't.
+- **Didn't:** it took three rounds, and all seven gaps were in programs that no coverage counts.
+- **Differently:** try each `can't happen` about another program at the first reading, and go to the programs without coverage first.
+
+Done: 2026-12-31.

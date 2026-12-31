@@ -1,0 +1,139 @@
+▮▮▮▮ limits:coverage (5d22971d)
+
+ RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/limits
+      Coverage enabled with v8
+
+ ✓ |unit| tests/unit/switchedOff/judged.test.ts (46 tests) 12ms
+ ✓ |unit| tests/unit/switchedOff/command.test.ts (17 tests) 13ms
+ ✓ |unit| tests/unit/nakedTypes/notRead.test.ts (15 tests) 130ms
+ ✓ |unit| tests/unit/switchedOff/config.test.ts (38 tests) 10ms
+ ✓ |unit| tests/unit/nakedTypes/judged.test.ts (20 tests) 9ms
+ ✓ |unit| tests/unit/switchedOff/found.test.ts (69 tests) 10ms
+ ✓ |unit| tests/unit/folderSizes/command.test.ts (16 tests) 12ms
+ ✓ |unit| tests/unit/packageRules/packageRules.test.ts (15 tests) 12ms
+ ✓ |unit| tests/unit/nakedTypes/command.test.ts (12 tests) 13ms
+ ✓ |unit| tests/unit/lint/readonlyTypes.test.ts (4 tests) 929ms
+   ✓ a type that can be changed (1)
+     ✓ is refused, planted, and one that can't be is let by 439ms
+   ✓ the sections still to be cleared (3)
+     ✓ are each let off the rules it's listed for, and no other 455ms
+ ✓ |unit| tests/unit/startsGit/judged.test.ts (15 tests) 7ms
+ ✓ |unit| tests/unit/partRules/subjects/judged.test.ts (6 tests) 5ms
+ ✓ |unit| tests/unit/partRules/found.test.ts (6 tests) 1198ms
+   ✓ each way a file can use a package (3)
+     ✓ is found by the lint for what it is, each by itself: one that can't be told 306ms
+ ✓ |unit| tests/unit/partRules/subjects/holds.test.ts (18 tests) 4ms
+ ✓ |unit| tests/unit/partRules/plugin.test.ts (82 tests) 9ms
+ ✓ |unit| tests/unit/folderSizes/sizes.test.ts (3 tests) 9ms
+ ✓ |unit| tests/unit/limitsApproved/command.test.ts (8 tests) 7ms
+ ✓ |unit| tests/unit/partRules/command.test.ts (10 tests) 8ms
+ ✓ |unit| tests/unit/switchedOff/unguarded.test.ts (5 tests) 7ms
+ ✓ |unit| tests/unit/lint/lint.test.ts (4 tests) 5ms
+ ✓ |unit| tests/unit/switchedOff/tried.test.ts (19 tests) 9ms
+ ✓ |unit| tests/unit/commitMessages/unguarded.test.ts (7 tests) 2191ms
+   ✓ the bin of commit-messages (4)
+     ✓ exits 0 where each is one line, git asked in the root it's given 332ms
+     ✓ exits 1 for a body 451ms
+     ✓ exits 2 where git fails, saying what it said 327ms
+     ✓ exits 2 where git has nothing to say 389ms
+   ✓ a person's own git (2)
+     ✓ is kept out of what's read, by --no-replace-objects 337ms
+     ✓ is kept out of what's read, by --encoding=UTF-8 350ms
+ ✓ |unit| tests/unit/partRules/subjects/byThePlan.test.ts (3 tests) 697ms
+ ✓ |unit| tests/unit/partRules/judged.test.ts (12 tests) 6ms
+ ✓ |unit| tests/unit/startsGit/command.test.ts (7 tests) 11ms
+ ✓ |unit| tests/unit/packageRules/unguarded.test.ts (5 tests) 5ms
+ ✓ |unit| tests/unit/limitsApproved/check.test.ts (5 tests) 6ms
+ ✓ |unit| tests/unit/partRules/table.test.ts (8 tests) 5ms
+ ✓ |unit| tests/unit/partRules/subjects/reached.test.ts (26 tests) 5ms
+ ✓ |unit| tests/unit/partRules/storeNamed/judged.test.ts (15 tests) 205ms
+ ✓ |unit| tests/unit/partRules/subjects/found.test.ts (9 tests) 5ms
+ ✓ |unit| tests/unit/commitMessages/judge.test.ts (10 tests) 5ms
+ ✓ |unit| tests/unit/switchedOff/warned.test.ts (8 tests) 3046ms
+   ✓ a rule in the repo's lint (3)
+     ✓ passes a file it has nothing against, so what fails below is the rule 398ms
+     ✓ fails its file at error 426ms
+     ✓ fails its file at warn 402ms
+   ✓ a folder in a package, named as one the lint skips at the root (5)
+     ✓ is linted: docs 368ms
+     ✓ is linted: ideas 346ms
+     ✓ is linted: legacy 410ms
+     ✓ isn't where a tool makes it: dist 314ms
+     ✓ isn't where a tool makes it: coverage 371ms
+ ✓ |unit| tests/unit/nakedTypes/plugin.test.ts (16 tests) 5ms
+ ✓ |unit| tests/unit/nakedTypes/unguarded.test.ts (1 test) 4ms
+ ✓ |unit| tests/unit/partRules/subjects/refused.test.ts (23 tests) 3269ms
+   ✓ a file and the paths that hold them (4)
+     ✓ is said of a path that's gone, by name 322ms
+     ✓ is said of a path with a `/` at its end, by name 307ms
+ ✓ |unit| tests/unit/folderSizes/check.test.ts (6 tests) 5ms
+ ✓ |unit| tests/unit/limitsApproved/limits.test.ts (7 tests) 5ms
+ ✓ |unit| tests/unit/commitMessages/command.test.ts (14 tests) 6ms
+ ✓ |unit| tests/unit/partRules/storeNamed/rule.test.ts (87 tests) 33ms
+ ✓ |unit| tests/unit/partRules/subjects/pairs.test.ts (9 tests) 2271ms
+ ✓ |unit| tests/unit/reading/lintOfSome.test.ts (2 tests) 4ms
+ ✓ |unit| tests/unit/startsGit/plugin.test.ts (65 tests) 8ms
+ ✓ |unit| tests/unit/lint/lintConfig.test.ts (18 tests) 6ms
+ ✓ |unit| tests/unit/partRules/storeNamed/found.test.ts (7 tests) 1389ms
+ ✓ |unit| tests/unit/partRules/subjects/run.test.ts (9 tests) 2158ms
+ ✓ |unit| tests/unit/startsGit/found.test.ts (7 tests) 1009ms
+ ✓ |unit| tests/unit/partRules/storeNamed/run.test.ts (6 tests) 1116ms
+ ✓ |unit| tests/unit/fences.test.ts (14 tests) 5200ms
+   ✓ the lint's fences (14)
+     ✓ refuse each import the table refuses, by its own fence, and let the rest by 498ms
+     ✓ fail the rows they held, once taken out: run in browsers 441ms
+     ✓ fail the rows they held, once taken out: opens SQLite one way 450ms
+     ✓ fail the rows they held, once taken out: only its src/adapters 387ms
+     ✓ fail the rows they held, once taken out: Evolu stays behind its fence 459ms
+     ✓ fail the rows they held, once taken out: never by its folder 376ms
+     ✓ fail the rows they held, once taken out: never for its own src/ 430ms
+     ✓ fail the rows they held, once taken out: for tests alone 414ms
+     ✓ fail the rows they held, once taken out: for its own tests, by path 404ms
+     ✓ fail the rows they held, once taken out: for dalbo-store-tests alone 337ms
+     ✓ fail the rows they held, once taken out: from another kind's folder 382ms
+     ✓ fail the rows they held, once taken out: loads the parser 369ms
+ ✓ |unit| tests/unit/nakedTypes/found.test.ts (45 tests) 5799ms
+
+ Test Files  50 passed (50)
+      Tests  879 passed (879)
+   Start at  09:07:55
+   Duration  6.42s (tests 73%, transform 10%, import 10%, setup 6%, worker 1%)
+
+JSON report written to ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/limits/.check/numbers/unit-tests.json
+ % Coverage report from v8
+No files with missing coverage.
+60 files fully covered.
+4 empty files skipped.
+
+=============================== Coverage summary ===============================
+Statements   : 100% ( 1491/1491 )
+Branches     : 100% ( 645/645 )
+Functions    : 100% ( 548/548 )
+Lines        : 100% ( 1248/1248 )
+================================================================================
+▮▮▮▮ limits:coverage (6s 792ms, 5d22971d)
+
+ SUMMARY 
+
+skip SetupProto(0.62.2) (skipped)
+pass SyncWorkspace 
+pass SyncProject(brands) (1ms)
+pass SyncProject(facts) 
+pass SyncProject(shared-dalbo-folder) (1ms)
+skip SetupToolchain(node:26.15.1) (skipped, 2ms, 1bdef5b0)
+pass SyncProject(version-control) (1ms)
+pass SyncProject(vitest-preset) (1ms)
+pass SyncProject(version-control-git) (1ms)
+pass SyncProject(limits) (1ms)
+skip SetupToolchain(pnpm:12.30.1) (skipped, 4ms, f11eb422)
+skip SetupToolchain(javascript) (skipped)
+pass SetupEnvironment(javascript) (652e988e)
+skip InstallDependencies(javascript) (skipped)
+pass RunTask(limits:coverage) (6s 900ms, 5d22971d)
+
+ STATS 
+
+Actions: 10 completed, 5 skipped
+   Time: 6s 908ms
+
+vitest-preset: 9 of 13 workers for dalbo-mono-repo limits:unit

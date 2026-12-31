@@ -1,0 +1,262 @@
+▮▮▮▮ codemods:coverage (5129d901)
+▮▮▮▮ codemods:integration (36213710)
+codemods:integration | 
+codemods:integration |  RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/codemods
+codemods:integration | 
+codemods:integration |  ✓ |integration| tests/integration/requiredParameter.test.ts (5 tests) 822ms
+codemods:integration |  ✓ |integration| tests/integration/strictEqual.test.ts (7 tests) 1010ms
+codemods:integration |  ✓ |integration| tests/integration/running.test.ts (10 tests) 1852ms
+codemods:integration |    ✓ run again (1)
+codemods:integration |      ✓ changes nothing the second time, by each of the four 699ms
+codemods:integration |  ✓ |integration| tests/integration/expectResolves.test.ts (24 tests) 2557ms
+codemods:integration |  ✓ |integration| tests/integration/awaitAlone.test.ts (29 tests) 2929ms
+   codemods:coverage | 
+   codemods:coverage |  RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/codemods
+   codemods:coverage |       Coverage enabled with v8
+   codemods:coverage | 
+codemods:integration |  ✓ |integration| tests/integration/command.test.ts (16 tests) 7947ms
+codemods:integration |    ✓ pnpm codemod, typed without --write (2)
+codemods:integration |      ✓ names each file it would change and each line it leaves, saves nothing, and ends with 0 632ms
+codemods:integration |      ✓ says first the command that makes the run again, the same however it was typed 1733ms
+codemods:integration |    ✓ pnpm codemod, typed with --write (2)
+codemods:integration |      ✓ saves nothing where a file it would change is ignored, which it asks of by its name 1077ms
+codemods:integration |      ✓ saves nothing where git can't say what's committed, and says so in its words 786ms
+codemods:integration |    ✓ pnpm codemod await-alone, typed with how long is too long (1)
+codemods:integration |      ✓ takes the most and from how many it's told of, and says them first as they were typed 524ms
+codemods:integration |    ✓ pnpm codemod, typed wrongly (11)
+codemods:integration |      ✓ ends with 2 for a folder with no source, says what to put right on stderr, and nothing on stdout 553ms
+codemods:integration | 
+codemods:integration |  Test Files  6 passed (6)
+codemods:integration |       Tests  91 passed (91)
+codemods:integration |    Start at  09:07:21
+codemods:integration |    Duration  8.56s (tests 84%, transform 8%, import 7%, setup 1%)
+codemods:integration | 
+codemods:integration | JSON report written to ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/codemods/.check/numbers/integration-tests.json
+▮▮▮▮ codemods:integration (8s 855ms, 36213710)
+   codemods:coverage |  ✓ |unit| tests/unit/move/refused.test.ts (17 tests) 4068ms
+   codemods:coverage |    ✓ move is refused where (8)
+   codemods:coverage |      ✓ what it imports stays behind, every one… 360ms
+   codemods:coverage |    ✓ move, run again once it's done (1)
+   codemods:coverage |      ✓ is refused, since there's nothing there to move, and changes nothing 561ms
+   codemods:coverage |  ✓ |unit| tests/unit/cli/movingSaid.test.ts (7 tests) 6ms
+   codemods:coverage |  ✓ |unit| tests/unit/move/told/said.test.ts (14 tests) 4297ms
+   codemods:coverage |    ✓ move, what it says of the package things go to (2)
+   codemods:coverage |      ✓ names each name its entry gives, and marks one that tests alone use 378ms
+   codemods:coverage |      ✓ says whoever imports it depends on that package now 315ms
+   codemods:coverage |    ✓ move, the rules that go by a folder (2)
+   codemods:coverage |      ✓ says that packages/c/src covers the-new-place alone 308ms
+   codemods:coverage |    ✓ move, what's left for somebody to look at (7)
+   codemods:coverage |      ✓ names the old path in a comment 305ms
+   codemods:coverage |      ✓ names the old path in a page 309ms
+   codemods:coverage |      ✓ names an import of its own package's index, taken whole: only-says 311ms
+   codemods:coverage |  ✓ |unit| tests/unit/run/runCodemod.test.ts (12 tests) 2168ms
+   codemods:coverage |    ✓ what a run reads and changes (5)
+   codemods:coverage |      ✓ made twice changes nothing the second time, and has nothing formatted 357ms
+   codemods:coverage |  ✓ |unit| tests/unit/move/imports.test.ts (24 tests) 7088ms
+   codemods:coverage |    ✓ move takes (14)
+   codemods:coverage |      ✓ an import of a file that's in no packag… 356ms
+   codemods:coverage |      ✓ a file out of a folder that goes somewh… 309ms
+   codemods:coverage |      ✓ a file with one of Node's own modules, … 308ms
+   codemods:coverage |      ✓ a file whose names two others gave, eac… 314ms
+   codemods:coverage |      ✓ a file that takes a whole package, from… 316ms
+   codemods:coverage |      ✓ a test and what it tries, to two packag… 300ms
+   codemods:coverage |      ✓ a package it's in no nearer to, where i… 308ms
+   codemods:coverage |      ✓ a file that was in no package, by who u… 302ms
+   codemods:coverage |    ✓ move won't, and changes nothing, where (5)
+   codemods:coverage |      ✓ it takes the whole package that it woul… 305ms
+   codemods:coverage |    ✓ a folder with more in it than code (1)
+   codemods:coverage |      ✓ goes with all of it, and says nothing of a file that isn't code 301ms
+   codemods:coverage |  ✓ |unit| tests/unit/sweeps/expectResolves.test.ts (41 tests) 7509ms
+   codemods:coverage |  ✓ |unit| tests/unit/sweeps/requiredParameter.test.ts (41 tests) 7809ms
+   codemods:coverage |  ✓ |unit| tests/unit/run/alone.test.ts (10 tests) 22ms
+   codemods:coverage |  ✓ |unit| tests/unit/sweeps/awaitAlone/moving.test.ts (45 tests) 8030ms
+   codemods:coverage |  ✓ |unit| tests/unit/cli/said.test.ts (7 tests) 6ms
+   codemods:coverage |  ✓ |unit| tests/unit/move/moved.test.ts (5 tests) 1458ms
+   codemods:coverage |    ✓ a package a move can't read (1)
+   codemods:coverage |      ✓ is said, by its package.json and what's missing, where it has no name 301ms
+   codemods:coverage |    ✓ an entry that's built, and isn't among the sources (1)
+   codemods:coverage |      ✓ is asked for what it gave before, since whose its names are can't be told 324ms
+   codemods:coverage |  ✓ |unit| tests/unit/move/packages.test.ts (7 tests) 2398ms
+   codemods:coverage |    ✓ what a package comes to depend on (2)
+   codemods:coverage |      ✓ is at the version the old one has, in dependencies 354ms
+   codemods:coverage |    ✓ what a package had already (2)
+   codemods:coverage |      ✓ is nothing where it has it already, or only the root does 574ms
+   codemods:coverage |  ✓ |unit| tests/unit/run/saves.test.ts (6 tests) 1709ms
+   codemods:coverage |    ✓ a move (2)
+   codemods:coverage |      ✓ asks git of what moves and what's written over, but no file it makes, nor one gone from elsewhere 332ms
+   codemods:coverage |      ✓ asks git of a file gone from any one of what moves 304ms
+   codemods:coverage |    ✓ a move that's saved (2)
+   codemods:coverage |      ✓ has all it wrote formatted, what it made too 303ms
+   codemods:coverage |  ✓ |unit| tests/unit/cli/movingRefused.test.ts (12 tests) 5ms
+   codemods:coverage |  ✓ |unit| tests/unit/move/manifestText.test.ts (5 tests) 10ms
+   codemods:coverage |  ✓ |unit| tests/unit/sweeps/awaitAlone/placing.test.ts (59 tests) 10568ms
+   codemods:coverage |  ✓ |unit| tests/unit/sweeps/awaitAlone/naming.test.ts (33 tests) 5989ms
+   codemods:coverage |  ✓ |unit| tests/unit/move/across/taken.test.ts (4 tests) 1252ms
+   codemods:coverage |    ✓ a name that can't be given (2)
+   codemods:coverage |      ✓ stops the move, where its file goes to a tests folder, and is had by i… 352ms
+   codemods:coverage |    ✓ a name that's taken from where it is now (2)
+   codemods:coverage |      ✓ is beside the others from there, where its file comes to whoever has it, and some stay 301ms
+   codemods:coverage |  ✓ |unit| tests/unit/rename/takenApart.test.ts (9 tests) 3998ms
+   codemods:coverage |    ✓ a member that's taken apart, renamed (9)
+   codemods:coverage |      ✓ keeps the variable's name in a const 489ms
+   codemods:coverage |      ✓ keeps the variable's name in a parameter 444ms
+   codemods:coverage |      ✓ keeps the variable's name in one with a default 439ms
+   codemods:coverage |      ✓ keeps the variable's name in one inside another 432ms
+   codemods:coverage |      ✓ keeps the variable's name in a loop 447ms
+   codemods:coverage |      ✓ keeps the variable's name in one given a name of its own 444ms
+   codemods:coverage |      ✓ keeps the variable's name in one beside something that has the new name 436ms
+   codemods:coverage |      ✓ keeps the variable's name in one given on to what isn't of that type 430ms
+   codemods:coverage |      ✓ keeps it in the files that import the variable, or give it on 436ms
+   codemods:coverage |  ✓ |unit| tests/unit/cli/movingAsked.test.ts (17 tests) 7ms
+   codemods:coverage |  ✓ |unit| tests/unit/move/lists.test.ts (5 tests) 1503ms
+   codemods:coverage |    ✓ a list that's kept by folder (2)
+   codemods:coverage |      ✓ has a folder's row at its new place, where it's moved whole to where there was none 340ms
+   codemods:coverage |      ✓ is let be where the folder it goes to has files already 302ms
+   codemods:coverage |  ✓ |unit| tests/unit/rename/taken.test.ts (17 tests) 5125ms
+   codemods:coverage |    ✓ rename is refused, and nothing's changed (10)
+   codemods:coverage |      ✓ where the new name is taken in a file that would have it 338ms
+   codemods:coverage |      ✓ where the new name is taken in a function inside one 325ms
+   codemods:coverage |      ✓ where the new name is taken in an object that's given both 304ms
+   codemods:coverage |      ✓ where the new name is taken in a file that takes it apart, with a valu… 306ms
+   codemods:coverage |    ✓ rename lets go on (7)
+   codemods:coverage |      ✓ a read of a member of the new name 301ms
+   codemods:coverage |      ✓ the new name, where another file's is h… 307ms
+   codemods:coverage |      ✓ an index that gives it whole, and nothi… 311ms
+   codemods:coverage |      ✓ a key of the new name in an object of n… 303ms
+   codemods:coverage |  ✓ |unit| tests/unit/move/across/dependsOn.test.ts (5 tests) 1505ms
+   codemods:coverage |    ✓ what a package that things go to depends on (2)
+   codemods:coverage |      ✓ stays at its own version, where the old package has another 334ms
+   codemods:coverage |  ✓ |unit| tests/unit/rename/newName.test.ts (10 tests) 3126ms
+   codemods:coverage |    ✓ a new name that a file has from the language (2)
+   codemods:coverage |      ✓ is taken, where its member is read 343ms
+   codemods:coverage |    ✓ a name at a file's top (2)
+   codemods:coverage |      ✓ is renamed with no word of schemas' keys, where it's a schema that an object has 423ms
+   codemods:coverage |    ✓ what a rename names for somebody to read (1)
+   codemods:coverage |      ✓ is a line once for each kind, however often the old name's there 306ms
+   codemods:coverage |  ✓ |unit| tests/unit/move/across/gives.test.ts (4 tests) 1230ms
+   codemods:coverage |    ✓ what a package that things go to gives (2)
+   codemods:coverage |      ✓ is its own alone, where files go to two packages at once 349ms
+   codemods:coverage |  ✓ |unit| tests/unit/move/entries.test.ts (4 tests) 1242ms
+   codemods:coverage |    ✓ a package with two entries (2)
+   codemods:coverage |      ✓ is asked by ./made where a file has gone to it, and the other doesn't give it 333ms
+   codemods:coverage |    ✓ a package with one entry (1)
+   codemods:coverage |      ✓ has a new one for what's in its shared-test, which that alone gives 305ms
+   codemods:coverage |  ✓ |unit| tests/unit/rename/found.test.ts (12 tests) 4276ms
+   codemods:coverage |    ✓ rename finds a name (6)
+   codemods:coverage |      ✓ that's a function 332ms
+   codemods:coverage |      ✓ that's a class 313ms
+   codemods:coverage |      ✓ that's an enum 303ms
+   codemods:coverage |      ✓ that's a type 307ms
+   codemods:coverage |      ✓ that's one of a list taken apart 309ms
+   codemods:coverage |    ✓ rename, where the key and the name are one (2)
+   codemods:coverage |      ✓ keeps the key of what a name's taken fr… 311ms
+   codemods:coverage |      ✓ changes a key that's in quotes 312ms
+   codemods:coverage |    ✓ rename won't (3)
+   codemods:coverage |      ✓ give a name that's a word of the language's own 301ms
+   codemods:coverage |      ✓ change a member that a package gave its name to 308ms
+   codemods:coverage |    ✓ rename, of a key of a schema (1)
+   codemods:coverage |      ✓ won't lose it, till it's asked to 883ms
+   codemods:coverage |  ✓ |unit| tests/unit/rename/told.test.ts (6 tests) 1904ms
+   codemods:coverage |    ✓ a key that's told of, where the member's optional (2)
+   codemods:coverage |      ✓ is the one by that name alone: no other key, and no value that's called the same 359ms
+   codemods:coverage |      ✓ isn't one that's changed 309ms
+   codemods:coverage |    ✓ a string that's told of (1)
+   codemods:coverage |      ✓ is one before what's changed or after it, and never the one that is 306ms
+   codemods:coverage |    ✓ a comment that's told of (2)
+   codemods:coverage |      ✓ may be in a tag of a doc comment 312ms
+   codemods:coverage |    ✓ a file that's no code (1)
+   codemods:coverage |      ✓ isn't looked in where it's no text 307ms
+   codemods:coverage |  ✓ |unit| tests/unit/workspace/project.test.ts (4 tests) 145ms
+   codemods:coverage |  ✓ |unit| tests/unit/cli/wrongly.test.ts (10 tests) 6ms
+   codemods:coverage |  ✓ |unit| tests/unit/sweeps/strictEqual.test.ts (12 tests) 2176ms
+   codemods:coverage |  ✓ |unit| tests/unit/move/told/inStrings.test.ts (4 tests) 1271ms
+   codemods:coverage |    ✓ what a move says (2)
+   codemods:coverage |      ✓ has each file it changed, by how many places 344ms
+   codemods:coverage |      ✓ names a path in a string by itself, as a mock has it, and no import 304ms
+   codemods:coverage |    ✓ a line that says an old path more than once (2)
+   codemods:coverage |      ✓ is named once, where it's an old path both as it's said and by where it comes to 300ms
+   codemods:coverage |      ✓ is named for each kind, where it's in a string there and in a comment 301ms
+   codemods:coverage |  ✓ |unit| tests/unit/run/together.test.ts (2 tests) 644ms
+   codemods:coverage |    ✓ two runs begun together (2)
+   codemods:coverage |      ✓ one is done whole, and the other saves nothing: two moves 347ms
+   codemods:coverage |  ✓ |unit| tests/unit/workspace/listed.test.ts (5 tests) 10ms
+   codemods:coverage |  ✓ |unit| tests/unit/rename/left.test.ts (9 tests) 2732ms
+   codemods:coverage |    ✓ rename, what's left for somebody to look at (8)
+   codemods:coverage |      ✓ names a Pick, and leaves it 346ms
+   codemods:coverage |      ✓ names an Omit, and leaves it 312ms
+   codemods:coverage |      ✓ names an Exclude, and leaves it 304ms
+   codemods:coverage |  ✓ |unit| tests/unit/run/cantAsk.test.ts (6 tests) 1772ms
+   codemods:coverage |    ✓ a move or a rename that git can't answer (6)
+   codemods:coverage |      ✓ is refused in its words, and changes nothing: move, which files there are 301ms
+   codemods:coverage |      ✓ is refused in its words, and changes nothing: move, which files there are, the second time 307ms
+   codemods:coverage |      ✓ is refused in its words, and changes nothing: move, what's committed 303ms
+   codemods:coverage |      ✓ is refused in its words, and changes nothing: rename, which files there are 301ms
+   codemods:coverage |  ✓ |unit| tests/unit/move/told/oldPaths.test.ts (4 tests) 3ms
+   codemods:coverage |  ✓ |unit| tests/unit/move/told/named.test.ts (4 tests) 1234ms
+   codemods:coverage |    ✓ a path that's only said (2)
+   codemods:coverage |      ✓ is named by its place in its package, and only in that package 356ms
+   codemods:coverage |  ✓ |unit| tests/unit/move/linesFor.test.ts (3 tests) 1393ms
+   codemods:coverage |    ✓ what an entry is given of one file (3)
+   codemods:coverage |      ✓ is export type { One, Two } from "./made.t… 510ms
+   codemods:coverage |      ✓ is export { type One, one } from "./made.t… 444ms
+   codemods:coverage |      ✓ is export { one } from "./made.ts";
+   codemods:coverage |  436ms
+   codemods:coverage |  ✓ |unit| tests/unit/cli/asked.test.ts (11 tests) 5ms
+   codemods:coverage |  ✓ |unit| tests/unit/cli/movingCommand.test.ts (4 tests) 569ms
+   codemods:coverage |  ✓ |unit| tests/unit/move/entriesFollowed.test.ts (3 tests) 922ms
+   codemods:coverage |    ✓ two entries of a package (3)
+   codemods:coverage |      ✓ each name their own file still, where one goes where the other was, and that … 339ms
+   codemods:coverage |  ✓ |unit| tests/unit/cli/command.test.ts (3 tests) 370ms
+   codemods:coverage |  ✓ |unit| tests/unit/move/move.test.ts (20 tests) 5434ms
+   codemods:coverage |    ✓ move, in one package (5)
+   codemods:coverage |      ✓ takes a file, and each import of it by where … 333ms
+   codemods:coverage |  ✓ |unit| tests/unit/rename/rename.test.ts (25 tests) 6910ms
+   codemods:coverage |    ✓ rename (25)
+   codemods:coverage |      ✓ changes an export used by ./, by #src/ and by i… 358ms
+   codemods:coverage | 
+   codemods:coverage |  Test Files  45 passed (45)
+   codemods:coverage |       Tests  567 passed (567)
+   codemods:coverage |    Start at  09:07:26
+   codemods:coverage |    Duration  22.68s (tests 90%, import 7%, transform 2%, setup 1%)
+   codemods:coverage | 
+   codemods:coverage | JSON report written to ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/codemods/.check/numbers/unit-tests.json
+   codemods:coverage |  % Coverage report from v8
+   codemods:coverage | No files with missing coverage.
+   codemods:coverage | 74 files fully covered.
+   codemods:coverage | 2 empty files skipped.
+   codemods:coverage | 
+   codemods:coverage | =============================== Coverage summary ===============================
+   codemods:coverage | Statements   : 100% ( 1993/1993 )
+   codemods:coverage | Branches     : 100% ( 983/983 )
+   codemods:coverage | Functions    : 100% ( 806/806 )
+   codemods:coverage | Lines        : 100% ( 1680/1680 )
+   codemods:coverage | ================================================================================
+▮▮▮▮ codemods:coverage (28s 80ms, 5129d901)
+
+ SUMMARY 
+
+skip SetupProto(0.62.2) (skipped)
+pass SyncWorkspace 
+pass SyncProject(brands) 
+pass SyncProject(facts) 
+pass SyncProject(shared-dalbo-folder) (1ms)
+skip SetupToolchain(node:26.15.1) (skipped, 2ms, 1bdef5b0)
+pass SyncProject(version-control) (1ms)
+pass SyncProject(vitest-preset) (1ms)
+pass SyncProject(version-control-git) (1ms)
+skip SetupToolchain(pnpm:12.30.1) (skipped, 4ms, f11eb422)
+skip SetupToolchain(javascript) (skipped)
+pass SyncProject(limits) (1ms)
+pass SetupEnvironment(javascript) (1ms, d6a6c8cc)
+skip InstallDependencies(javascript) (skipped)
+pass SyncProject(codemods) (1ms)
+pass RunTask(codemods:integration) (8s 955ms, 36213710)
+pass RunTask(codemods:coverage) (28s 180ms, 5129d901)
+
+ STATS 
+
+Actions: 12 completed, 5 skipped
+   Time: 28s 189ms
+
+codemods:integration | vitest-preset: 6 of 13 workers for dalbo-mono-repo codemods:integration
+   codemods:coverage | vitest-preset: 7 of 13 workers for dalbo-mono-repo codemods:unit

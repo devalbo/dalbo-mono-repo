@@ -76,3 +76,11 @@ At `4e351943`, 13:57 to 14:24 UTC, 27 minutes by the clock, slice-047g's candida
 24 of 24, 1,631 tries, none failed, in 38 m 8 s at `fb5da3f1`, seed 19264.
 
 **For the next daily, look at STRESS-03 first.** It failed on two sets of stores in cl-rp1's whole run on slice-057f, with StrykerJS and other runs beside it, and passed by itself (cl-rp1/1071). Slice-057f changes the stores' lock code, and its hand-off no longer waits for a whole run: devalbo, 2026-12-30T20:19:36.230Z, "yes", to leaving it to the next daily.
+
+## 2026-12-31
+
+23 of 24, 1,637 tries in 41 m 18 s at `d7c4090e`, seed 38609. **STRESS-04 failed on all the stores together, 256 of 408 tries, and the case is what's wrong.** It kills a `slice add`, runs `slices`, and wants the stores alike then. Since slice-062g, which landed after the last run, a read writes nothing and the next write finishes what was stopped. In each failed try's own words, `slices` exited 0 and said so. Killed by hand at 16 moments, the next write left SQLite and the JSON store alike each time (`historic/dailies/2026-12-31/killed-partway.py`). How the case should read is asked of cl-albo1 (1746).
+
+**STRESS-03, looked at first as the last note asked,** passed by itself at the landing, and passed here on all four sets.
+
+**What it says of when they're run:** a slice that changes what a killed command leaves changes a stress case, and no landing runs those. The daily found it a day later.

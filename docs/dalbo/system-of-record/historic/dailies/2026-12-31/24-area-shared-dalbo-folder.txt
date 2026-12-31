@@ -1,0 +1,709 @@
+▮▮▮▮ shared-dalbo-folder:coverage (954e6b48)
+▮▮▮▮ shared-dalbo-folder:integration (31966fec)
+   shared-dalbo-folder:coverage | 
+   shared-dalbo-folder:coverage |  RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder
+   shared-dalbo-folder:coverage |       Coverage enabled with v8
+   shared-dalbo-folder:coverage | 
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/open/longAmidSmall.test.ts (2 tests) 366ms
+   shared-dalbo-folder:coverage |    ✓ a long suite with small ones coming all the time (2)
+   shared-dalbo-folder:coverage |      ✓ would wait out its patience if its row kept saying its least 346ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/reset/reset.test.ts (23 tests) 356ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/node/life.test.ts (18 tests) 423ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/decide/orders.test.ts (1 test) 431ms
+   shared-dalbo-folder:coverage |    ✓ made-up orders of suites (1)
+   shared-dalbo-folder:coverage |      ✓ never go over a limit, and leave nobody waiting 430ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/reset/longUse.test.ts (1 test) 448ms
+   shared-dalbo-folder:coverage |    ✓ a record that was torn where SQLite's own check doesn't look (1)
+   shared-dalbo-folder:coverage |      ✓ is put right all the same, and is well once it's been used for long 445ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/open/asksForFewer.test.ts (13 tests) 643ms
+   shared-dalbo-folder:coverage |    ✓ a long suite with 4 workers free for as long as it waits (4)
+   shared-dalbo-folder:coverage |      ✓ says in its row 9, then 7, then 4, which it starts with: in SQLite 300ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/reset/turn.test.ts (5 tests) 706ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/node/record.test.ts (12 tests) 110ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/reset/meanwhile.test.ts (7 tests) 804ms
+   shared-dalbo-folder:coverage |    ✓ a record that another has (1)
+   shared-dalbo-folder:coverage |      ✓ is busy, once it has waited as long as it may, and nothing is changed then or after 714ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/node/onNode.test.ts (6 tests) 368ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/reset/stopped.test.ts (25 tests) 240ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/decide/bothAges.test.ts (2 tests) 221ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/decide/workersInAll.test.ts (13 tests) 4ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/reset/putOver.test.ts (6 tests) 282ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/reset/after.test.ts (4 tests) 92ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/node/view.test.ts (4 tests) 39ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/cases/abandoned.test.ts (11 tests) 47ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/reset/command.test.ts (2 tests) 32ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/node/rowsKept.test.ts (4 tests) 51ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/look/notSeen.test.ts (9 tests) 95ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/open/suiteStarting.test.ts (15 tests) 29ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/cases/holding.test.ts (8 tests) 13ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/node/freed.test.ts (6 tests) 41ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/look/lookAtChecks.test.ts (8 tests) 72ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/open/openShared.test.ts (14 tests) 15ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/node/formats.test.ts (12 tests) 80ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/cases/starting.test.ts (9 tests) 18ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/open/tidying.test.ts (5 tests) 11ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/open/suiteHere.test.ts (13 tests) 11ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/open/waiting.test.ts (5 tests) 15ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/say/broken.test.ts (8 tests) 57ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/node/recordShared.test.ts (5 tests) 46ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/open/told.test.ts (3 tests) 17ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/node/anothersRow.test.ts (3 tests) 53ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/cases/progress.test.ts (8 tests) 11ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/open/saidAndShown.test.ts (3 tests) 11ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/cases/view.test.ts (7 tests) 10ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/node/underTheHome.test.ts (1 test) 23ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/look/changesNothing.test.ts (1 test) 14ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/decide/abandonedNow.test.ts (7 tests) 4ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/node/settings.test.ts (4 tests) 12ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/decide/workersFor.test.ts (22 tests) 6ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/cases/decision.test.ts (16 tests) 9ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/decide/askingNow.test.ts (17 tests) 4ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/reset/said.test.ts (12 tests) 6ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/say/waiting.test.ts (2 tests) 3ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/decide/checksNow.test.ts (8 tests) 3ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/decide/mostItCouldHave.test.ts (6 tests) 2ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/node/busyKinds.test.ts (7 tests) 3ms
+   shared-dalbo-folder:coverage |  ✓ |unit| tests/unit/cases/orders.test.ts (17 tests) 5608ms
+   shared-dalbo-folder:coverage |    ✓ 9 and 10: made-up orders (12)
+   shared-dalbo-folder:coverage |      ✓ never pass a limit or give one out twice, and leave nobody waiting: part 0 414ms
+   shared-dalbo-folder:coverage |      ✓ never pass a limit or give one out twice, and leave nobody waiting: part 1 335ms
+   shared-dalbo-folder:coverage |      ✓ never pass a limit or give one out twice, and leave nobody waiting: part 2 310ms
+   shared-dalbo-folder:coverage |      ✓ never pass a limit or give one out twice, and leave nobody waiting: part 3 354ms
+   shared-dalbo-folder:coverage |      ✓ never pass a limit or give one out twice, and leave nobody waiting: part 4 373ms
+   shared-dalbo-folder:coverage |      ✓ never pass a limit or give one out twice, and leave nobody waiting: part 5 361ms
+   shared-dalbo-folder:coverage |      ✓ never pass a limit or give one out twice, and leave nobody waiting: part 6 373ms
+   shared-dalbo-folder:coverage |      ✓ never pass a limit or give one out twice, and leave nobody waiting: part 7 347ms
+   shared-dalbo-folder:coverage |      ✓ never pass a limit or give one out twice, and leave nobody waiting: part 8 335ms
+   shared-dalbo-folder:coverage |      ✓ never pass a limit or give one out twice, and leave nobody waiting: part 9 318ms
+   shared-dalbo-folder:coverage |    ✓ 12: a fault in the decision, one at a time (3)
+   shared-dalbo-folder:coverage |      ✓ is caught where a run left open isn't taken out of the limit 1189ms
+   shared-dalbo-folder:coverage |      ✓ is caught where a project's own limit isn't counted 860ms
+   shared-dalbo-folder:coverage | 
+   shared-dalbo-folder:coverage |  Test Files  50 passed (50)
+   shared-dalbo-folder:coverage |       Tests  420 passed (420)
+   shared-dalbo-folder:coverage |    Start at  09:08:27
+   shared-dalbo-folder:coverage |    Duration  5.92s (tests 61%, import 15%, transform 12%, setup 10%, worker 2%)
+   shared-dalbo-folder:coverage | 
+   shared-dalbo-folder:coverage | JSON report written to ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/.check/numbers/unit-tests.json
+   shared-dalbo-folder:coverage |  % Coverage report from v8
+   shared-dalbo-folder:coverage | No files with missing coverage.
+   shared-dalbo-folder:coverage | 55 files fully covered.
+   shared-dalbo-folder:coverage | 2 empty files skipped.
+   shared-dalbo-folder:coverage | 
+   shared-dalbo-folder:coverage | =============================== Coverage summary ===============================
+   shared-dalbo-folder:coverage | Statements   : 100% ( 1303/1303 )
+   shared-dalbo-folder:coverage | Branches     : 100% ( 420/420 )
+   shared-dalbo-folder:coverage | Functions    : 100% ( 405/405 )
+   shared-dalbo-folder:coverage | Lines        : 100% ( 1102/1102 )
+   shared-dalbo-folder:coverage | ================================================================================
+▮▮▮▮ shared-dalbo-folder:coverage (6s 292ms, 954e6b48)
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration |  RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration |  ✓ |integration| tests/integration/reset/command.test.ts (18 tests) 4787ms
+shared-dalbo-folder:integration |    ✓ the command (15)
+shared-dalbo-folder:integration |      ✓ puts it right, and a suite then starts: a row that can't be read 584ms
+shared-dalbo-folder:integration |    ✓ the command, with others about (3)
+shared-dalbo-folder:integration |      ✓ refuses beside a real suite, and puts it right once that has ended: no table 343ms
+shared-dalbo-folder:integration |      ✓ refuses beside a real suite, and puts it right once that has ended: not SQLite's 340ms
+shared-dalbo-folder:integration |  ✓ |integration| tests/integration/cases/overTheLimit.test.ts (7 tests) 8229ms
+shared-dalbo-folder:integration |    ✓ 22: a number that's typed (3)
+shared-dalbo-folder:integration |      ✓ --maxWorkers=6 is waited for, and Vitest settles on that many 2265ms
+shared-dalbo-folder:integration |      ✓ --maxWorkers=50% is waited for, and Vitest settles on that many 1668ms
+shared-dalbo-folder:integration |      ✓ VITEST_MAX_WORKERS=6 is waited for, and Vitest settles on that many 1642ms
+shared-dalbo-folder:integration |    ✓ 22: what Vitest settles on, told by a way the preset doesn't read (2)
+shared-dalbo-folder:integration |      ✓ goes on where it's fewer 519ms
+shared-dalbo-folder:integration |    ✓ 23: a Vitest that a test starts (1)
+shared-dalbo-folder:integration |      ✓ has 1, and the record has no suite and no worker more for it 1035ms
+shared-dalbo-folder:integration |    ✓ 24: a watching run (1)
+shared-dalbo-folder:integration |      ✓ has 1, still has it once its tests have ended, and gives it back as it's closed 778ms
+shared-dalbo-folder:integration |  ✓ |integration| tests/integration/reset/held.test.ts (9 tests) 8100ms
+shared-dalbo-folder:integration |    ✓ a process that has had the record open since before (2)
+shared-dalbo-folder:integration |      ✓ starts its suite in the new one, beside a newcomer, no worker given twice: well 702ms
+shared-dalbo-folder:integration |      ✓ starts its suite in the new one, beside a newcomer, no worker given twice: torn 345ms
+shared-dalbo-folder:integration |    ✓ a file that had to be cut, and that another holds still (7)
+shared-dalbo-folder:integration |      ✓ is busy, with its copy named; nobody gets a worker meanwhile, and run again it's put right: not SQLite's 1010ms
+shared-dalbo-folder:integration |      ✓ is busy, with its copy named; nobody gets a worker meanwhile, and run again it's put right: cut to half its pages 999ms
+shared-dalbo-folder:integration |      ✓ is busy, with its copy named; nobody gets a worker meanwhile, and run again it's put right: cut to its first page 989ms
+shared-dalbo-folder:integration |      ✓ is busy, with its copy named; nobody gets a worker meanwhile, and run again it's put right: cut in the middle of a page 997ms
+shared-dalbo-folder:integration |      ✓ is busy, with its copy named; nobody gets a worker meanwhile, and run again it's put right: of another page size 1009ms
+shared-dalbo-folder:integration |      ✓ is busy, with its copy named; nobody gets a worker meanwhile, and run again it's put right: made with other pages 1024ms
+shared-dalbo-folder:integration |      ✓ is busy, with its copy named; nobody gets a worker meanwhile, and run again it's put right: of a format SQLite hasn't 1007ms
+shared-dalbo-folder:integration |  ✓ |integration| tests/integration/cases/commands.test.ts (9 tests) 11197ms
+shared-dalbo-folder:integration |    ✓ 20: a ~/.dalbo that can't be written (3)
+shared-dalbo-folder:integration |      ✓ fails the suite, naming the folder, and runs no test 859ms
+shared-dalbo-folder:integration |      ✓ stops pnpm dead-code, which is knip from nothing: it loads the configs, and runs no suite 671ms
+shared-dalbo-folder:integration |      ✓ stops pnpm tests:list from nothing: it loads the configs, and runs no suite 641ms
+shared-dalbo-folder:integration |    ✓ 65: the five commands, as package.json has them, with a git and a moon that stand in (6)
+shared-dalbo-folder:integration |      ✓ check makes one run's row, and every suite it starts is in it 1362ms
+shared-dalbo-folder:integration |      ✓ check:all makes one run's row, and every suite it starts is in it 1263ms
+shared-dalbo-folder:integration |      ✓ quick makes one run's row, and every suite it starts is in it 1274ms
+shared-dalbo-folder:integration |      ✓ daily makes one run's row, and every suite it starts is in it 1722ms
+shared-dalbo-folder:integration |      ✓ stress makes one run's row, and every suite it starts is in it 1257ms
+shared-dalbo-folder:integration |      ✓ has nobody and nothing it's for, where neither variable is set 1924ms
+shared-dalbo-folder:integration |  ✓ |integration| tests/integration/cases/starting.test.ts (5 tests) 11465ms
+shared-dalbo-folder:integration |    ✓ 26: twenty suites at once, with no folder there (1)
+shared-dalbo-folder:integration |      ✓ make one record, with one `made`, and all twenty rows 9072ms
+shared-dalbo-folder:integration |    ✓ 11: ten suites that want four each, of thirteen (1)
+shared-dalbo-folder:integration |      ✓ by `changes` alone, never pass the limit, and each has its turn, on nothing one ahead of it needs 1368ms
+shared-dalbo-folder:integration |    ✓ 54: somebody who looks whether files are held, all the time (1)
+shared-dalbo-folder:integration |      ✓ stops nobody from locking its own 533ms
+shared-dalbo-folder:integration |  ✓ |integration| tests/integration/cases/killedInChange.test.ts (1 test) 6353ms
+shared-dalbo-folder:integration |    ✓ 27: killed at any step of a change (1)
+shared-dalbo-folder:integration |      ✓ leaves the record as it was before it or as after, and the last change agrees 6336ms
+shared-dalbo-folder:integration |  ✓ |integration| tests/integration/reset/killed.test.ts (2 tests) 2125ms
+shared-dalbo-folder:integration |    ✓ a reset that's killed (2)
+shared-dalbo-folder:integration |      ✓ at any moment loses nothing, and run again it's put right: written over 1246ms
+shared-dalbo-folder:integration |      ✓ at any moment loses nothing, and run again it's put right: cut first 821ms
+shared-dalbo-folder:integration |  ✓ |integration| tests/integration/cases/record.test.ts (14 tests) 5889ms
+shared-dalbo-folder:integration |    ✓ 28: a newer format's column and table, with values in (1)
+shared-dalbo-folder:integration |      ✓ are left by an older format's changes, in the rows it changed too 1307ms
+shared-dalbo-folder:integration |    ✓ 29: a record that allows no format under 2 (1)
+shared-dalbo-folder:integration |      ✓ refuses a dalbo of format 1, says which folder's to update, and isn't changed 428ms
+shared-dalbo-folder:integration |    ✓ 32: the tables (6)
+shared-dalbo-folder:integration |      ✓ name the file and the table of a row put in wrong: workers 321ms
+shared-dalbo-folder:integration |      ✓ name the file and the table of a row put in wrong: changes 459ms
+shared-dalbo-folder:integration |    ✓ 35: `select * from who_has_what` (1)
+shared-dalbo-folder:integration |      ✓ has a row a worker, and a row for a suite that waits 890ms
+shared-dalbo-folder:integration |    ✓ 21 and 36: the settings and the view, as files (2)
+shared-dalbo-folder:integration |      ✓ 21: a setting it doesn't know is said, and the suite starts 670ms
+shared-dalbo-folder:integration |      ✓ 36: the view is the record's last change, an older one isn't, and one that can't be read is none 327ms
+shared-dalbo-folder:integration |  ✓ |integration| tests/integration/cases/lookAtOnce.test.ts (1 test) 1763ms
+shared-dalbo-folder:integration |    ✓ a look, over and over, as suites come and go (1)
+shared-dalbo-folder:integration |      ✓ never fails, and stops none of them 1761ms
+shared-dalbo-folder:integration |  ✓ |integration| tests/integration/reset/amid.test.ts (2 tests) 6396ms
+shared-dalbo-folder:integration |    ✓ suites that start while resets go on (2)
+shared-dalbo-folder:integration |      ✓ each have workers that nobody else has at the time, and the record is whole after: the record well 2783ms
+shared-dalbo-folder:integration |      ✓ each have workers that nobody else has at the time, and the record is whole after: torn: none starts till it's put right 3610ms
+shared-dalbo-folder:integration |  ✓ |integration| tests/integration/cases/ending.test.ts (6 tests) 15635ms
+shared-dalbo-folder:integration |    ✓ 43: one that's there and does nothing (2)
+shared-dalbo-folder:integration |      ✓ is ended, and the one that waits starts: SIGSTOP 3613ms
+shared-dalbo-folder:integration |      ✓ is ended, and the one that waits starts: spins 3112ms
+shared-dalbo-folder:integration |    ✓ 44: one stopped inside a change (1)
+shared-dalbo-folder:integration |      ✓ is found by its file with no row of its own yet, ended, and the next change goes in 3300ms
+shared-dalbo-folder:integration |    ✓ 44: one stopped inside a later change (1)
+shared-dalbo-folder:integration |      ✓ is found the same in a later change, with its row 3544ms
+shared-dalbo-folder:integration |    ✓ 45: a run's command, killed (1)
+shared-dalbo-folder:integration |      ✓ has its suites ended at the next look, not after two minutes 1785ms
+shared-dalbo-folder:integration |  ✓ |integration| tests/integration/cases/fewer.test.ts (2 tests) 5475ms
+shared-dalbo-folder:integration |    ✓ two long suites that ask in the same moment (1)
+shared-dalbo-folder:integration |      ✓ both start, the first asked with 9 and the other with its least, and never over 13 4037ms
+shared-dalbo-folder:integration |    ✓ a long suite that's killed as it waits (1)
+shared-dalbo-folder:integration |      ✓ has 9 kept for it till then, and they're free again after 1434ms
+▮▮▮▮ shared-dalbo-folder:integration (running for 30s)
+shared-dalbo-folder:integration |  ✓ |integration| tests/integration/reset/busy.test.ts (1 test) 30447ms
+shared-dalbo-folder:integration |    ✓ a process in the middle of a change (1)
+shared-dalbo-folder:integration |      ✓ is given up on within 30 seconds or so: the command ends, and nothing was changed 30445ms
+shared-dalbo-folder:integration |  ✓ |integration| tests/integration/cases/stepped.test.ts (1 test) 37874ms
+shared-dalbo-folder:integration |    ✓ 58: started with --inspect-brk, and paused, with another waiting (1)
+shared-dalbo-folder:integration |      ✓ is still there after one that makes no progress has been ended 37867ms
+▮▮▮▮ shared-dalbo-folder:integration (running for 60s)
+shared-dalbo-folder:integration |  ✓ |integration| tests/integration/cases/killed.test.ts (1 test) 60532ms
+shared-dalbo-folder:integration |    ✓ 25: processes killed at random for a minute (1)
+shared-dalbo-folder:integration |      ✓ never have more than the limit between them 60526ms
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration |  Test Files  15 passed (15)
+shared-dalbo-folder:integration |       Tests  79 passed (79)
+shared-dalbo-folder:integration |    Start at  09:08:33
+shared-dalbo-folder:integration |    Duration  61.00s (tests 97%, transform 2%, import 1%)
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | JSON report written to ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/.check/numbers/integration-tests.json
+▮▮▮▮ shared-dalbo-folder:integration (1m 7s 336ms, 31966fec)
+
+ SUMMARY 
+
+skip SetupProto(0.62.2) (skipped)
+pass SyncWorkspace 
+pass SyncProject(brands) (1ms)
+pass SyncProject(facts) (1ms)
+skip SetupToolchain(node:26.15.1) (skipped, 2ms, 1bdef5b0)
+pass SyncProject(version-control) (1ms)
+pass SyncProject(version-control-git) (1ms)
+pass SyncProject(vitest-preset) (1ms)
+skip SetupToolchain(pnpm:12.30.1) (skipped, 4ms, f11eb422)
+skip SetupToolchain(javascript) (skipped)
+pass SyncProject(shared-dalbo-folder) 
+pass SetupEnvironment(javascript) (1ms, 9cbc6063)
+skip InstallDependencies(javascript) (skipped)
+pass RunTask(shared-dalbo-folder:coverage) (6s 388ms, 954e6b48)
+pass RunTask(shared-dalbo-folder:integration) (1m 7s 433ms, 31966fec)
+
+ STATS 
+
+Actions: 10 completed, 5 skipped
+   Time: 1m 7s 442ms
+
+   shared-dalbo-folder:coverage | vitest-preset: 9 of 13 workers for dalbo-mono-repo shared-dalbo-folder:unit
+shared-dalbo-folder:integration | vitest-preset: 9 of 13 workers for dalbo-mono-repo shared-dalbo-folder:integration
+shared-dalbo-folder:integration | file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:75
+shared-dalbo-folder:integration |     return new Error(
+shared-dalbo-folder:integration |            ^
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | Error: /var/folders/w0/yxycw9p56hg94ny84289942w0000gn/T/shared-dalbo-yHUMuf/.dalbo/machine/shared.sqlite can't be read: no such table: record_format; this record is every project's on this computer, so no suite starts for anyone: `pnpm workers:reset` puts it right, once nothing is running
+shared-dalbo-folder:integration |     at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:75:12
+shared-dalbo-folder:integration |     at whereBroken (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:59:46)
+shared-dalbo-folder:integration |     at orNamesReset (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:70:3)
+shared-dalbo-folder:integration |     ... 3 lines matching cause stack trace ...
+shared-dalbo-folder:integration |     at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/tests/helpers/programs/asksForWorkers.ts:10:16
+shared-dalbo-folder:integration |     at #evaluateSync (node:internal/modules/esm/module_job:702:24)
+shared-dalbo-folder:integration |     at ModuleJobSync.runSync (node:internal/modules/esm/module_job:717:43)
+shared-dalbo-folder:integration |     at node:internal/modules/esm/loader:383:11 {
+shared-dalbo-folder:integration |   [cause]: Error: no such table: record_format
+shared-dalbo-folder:integration |       at Object.all (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/sqlite.ts:55:36)
+shared-dalbo-folder:integration |       at formatIn (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/rows.ts:70:31)
+shared-dalbo-folder:integration |       at allowed (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:33:29)
+shared-dalbo-folder:integration |       at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:81:5
+shared-dalbo-folder:integration |       at whereBroken (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:55:12)
+shared-dalbo-folder:integration |       at orNamesReset (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:70:3)
+shared-dalbo-folder:integration |       at recordInSqlite (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:80:3)
+shared-dalbo-folder:integration |       at needsOnNode (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/onNode.ts:25:42)
+shared-dalbo-folder:integration |       at onThisProcess (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/onThisProcess.ts:19:58)
+shared-dalbo-folder:integration |       at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/tests/helpers/programs/asksForWorkers.ts:10:16 {
+shared-dalbo-folder:integration |     code: 'ERR_SQLITE_ERROR',
+shared-dalbo-folder:integration |     errcode: 1,
+shared-dalbo-folder:integration |     errstr: 'SQL logic error'
+shared-dalbo-folder:integration |   }
+shared-dalbo-folder:integration | }
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | Node.js v26.15.1
+shared-dalbo-folder:integration | file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:60
+shared-dalbo-folder:integration |     if (given instanceof Error) throw given;
+shared-dalbo-folder:integration |                                 ^
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | Error: /var/folders/w0/yxycw9p56hg94ny84289942w0000gn/T/shared-dalbo-yHUMuf/.dalbo/machine/shared.sqlite can't be read: no such table: record_format; this record is every project's on this computer, so no suite starts for anyone: `pnpm workers:reset` puts it right, once nothing is running
+shared-dalbo-folder:integration |     at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:75:12
+shared-dalbo-folder:integration |     at whereBroken (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:59:46)
+shared-dalbo-folder:integration |     at orNamesReset (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:70:3)
+shared-dalbo-folder:integration |     ... 2 lines matching cause stack trace ...
+shared-dalbo-folder:integration |     at suiteStarted (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/suiteStarting.ts:181:18)
+shared-dalbo-folder:integration |     at Object.suiteStarting (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/suiteHere.ts:62:52)
+shared-dalbo-folder:integration |     at Object.suiteStarting (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/openShared.ts:61:26)
+shared-dalbo-folder:integration |     at process.<anonymous> (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/tests/helpers/programs/asksForWorkers.ts:34:30)
+shared-dalbo-folder:integration |     at process.emit (node:events:514:20) {
+shared-dalbo-folder:integration |   [cause]: Error: no such table: record_format
+shared-dalbo-folder:integration |       at Object.all (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/sqlite.ts:55:36)
+shared-dalbo-folder:integration |       at formatIn (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/rows.ts:70:31)
+shared-dalbo-folder:integration |       at allowed (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:33:29)
+shared-dalbo-folder:integration |       at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:56:7
+shared-dalbo-folder:integration |       at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:90:52
+shared-dalbo-folder:integration |       at whereBroken (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:55:12)
+shared-dalbo-folder:integration |       at orNamesReset (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:70:3)
+shared-dalbo-folder:integration |       at Object.atOnce (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:90:25)
+shared-dalbo-folder:integration |       at tried (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/changed.ts:25:23)
+shared-dalbo-folder:integration |       at suiteStarted (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/suiteStarting.ts:181:18) {
+shared-dalbo-folder:integration |     code: 'ERR_SQLITE_ERROR',
+shared-dalbo-folder:integration |     errcode: 1,
+shared-dalbo-folder:integration |     errstr: 'SQL logic error'
+shared-dalbo-folder:integration |   }
+shared-dalbo-folder:integration | }
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | Node.js v26.15.1
+shared-dalbo-folder:integration | file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:75
+shared-dalbo-folder:integration |     return new Error(
+shared-dalbo-folder:integration |            ^
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | Error: /var/folders/w0/yxycw9p56hg94ny84289942w0000gn/T/shared-dalbo-0QXol7/.dalbo/machine/shared.sqlite can't be read: no such table: record_format; this record is every project's on this computer, so no suite starts for anyone: `pnpm workers:reset` puts it right, once nothing is running
+shared-dalbo-folder:integration |     at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:75:12
+shared-dalbo-folder:integration |     at whereBroken (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:59:46)
+shared-dalbo-folder:integration |     at orNamesReset (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:70:3)
+shared-dalbo-folder:integration |     ... 3 lines matching cause stack trace ...
+shared-dalbo-folder:integration |     at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/tests/helpers/programs/asksForWorkers.ts:10:16
+shared-dalbo-folder:integration |     at #evaluateSync (node:internal/modules/esm/module_job:702:24)
+shared-dalbo-folder:integration |     at ModuleJobSync.runSync (node:internal/modules/esm/module_job:717:43)
+shared-dalbo-folder:integration |     at node:internal/modules/esm/loader:383:11 {
+shared-dalbo-folder:integration |   [cause]: Error: no such table: record_format
+shared-dalbo-folder:integration |       at Object.all (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/sqlite.ts:55:36)
+shared-dalbo-folder:integration |       at formatIn (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/rows.ts:70:31)
+shared-dalbo-folder:integration |       at allowed (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:33:29)
+shared-dalbo-folder:integration |       at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:81:5
+shared-dalbo-folder:integration |       at whereBroken (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:55:12)
+shared-dalbo-folder:integration |       at orNamesReset (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:70:3)
+shared-dalbo-folder:integration |       at recordInSqlite (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:80:3)
+shared-dalbo-folder:integration |       at needsOnNode (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/onNode.ts:25:42)
+shared-dalbo-folder:integration |       at onThisProcess (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/onThisProcess.ts:19:58)
+shared-dalbo-folder:integration |       at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/tests/helpers/programs/asksForWorkers.ts:10:16 {
+shared-dalbo-folder:integration |     code: 'ERR_SQLITE_ERROR',
+shared-dalbo-folder:integration |     errcode: 1,
+shared-dalbo-folder:integration |     errstr: 'SQL logic error'
+shared-dalbo-folder:integration |   }
+shared-dalbo-folder:integration | }
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | Node.js v26.15.1
+shared-dalbo-folder:integration | file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:60
+shared-dalbo-folder:integration |     if (given instanceof Error) throw given;
+shared-dalbo-folder:integration |                                 ^
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | Error: /var/folders/w0/yxycw9p56hg94ny84289942w0000gn/T/shared-dalbo-0QXol7/.dalbo/machine/shared.sqlite can't be read: no such table: record_format; this record is every project's on this computer, so no suite starts for anyone: `pnpm workers:reset` puts it right, once nothing is running
+shared-dalbo-folder:integration |     at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:75:12
+shared-dalbo-folder:integration |     at whereBroken (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:59:46)
+shared-dalbo-folder:integration |     at orNamesReset (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:70:3)
+shared-dalbo-folder:integration |     ... 2 lines matching cause stack trace ...
+shared-dalbo-folder:integration |     at suiteStarted (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/suiteStarting.ts:181:18)
+shared-dalbo-folder:integration |     at Object.suiteStarting (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/suiteHere.ts:62:52)
+shared-dalbo-folder:integration |     at Object.suiteStarting (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/openShared.ts:61:26)
+shared-dalbo-folder:integration |     at process.<anonymous> (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/tests/helpers/programs/asksForWorkers.ts:34:30)
+shared-dalbo-folder:integration |     at process.emit (node:events:514:20) {
+shared-dalbo-folder:integration |   [cause]: Error: no such table: record_format
+shared-dalbo-folder:integration |       at Object.all (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/sqlite.ts:55:36)
+shared-dalbo-folder:integration |       at formatIn (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/rows.ts:70:31)
+shared-dalbo-folder:integration |       at allowed (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:33:29)
+shared-dalbo-folder:integration |       at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:56:7
+shared-dalbo-folder:integration |       at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:90:52
+shared-dalbo-folder:integration |       at whereBroken (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:55:12)
+shared-dalbo-folder:integration |       at orNamesReset (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:70:3)
+shared-dalbo-folder:integration |       at Object.atOnce (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:90:25)
+shared-dalbo-folder:integration |       at tried (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/changed.ts:25:23)
+shared-dalbo-folder:integration |       at suiteStarted (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/suiteStarting.ts:181:18) {
+shared-dalbo-folder:integration |     code: 'ERR_SQLITE_ERROR',
+shared-dalbo-folder:integration |     errcode: 1,
+shared-dalbo-folder:integration |     errstr: 'SQL logic error'
+shared-dalbo-folder:integration |   }
+shared-dalbo-folder:integration | }
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | Node.js v26.15.1
+shared-dalbo-folder:integration | file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:75
+shared-dalbo-folder:integration |     return new Error(
+shared-dalbo-folder:integration |            ^
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | Error: /var/folders/w0/yxycw9p56hg94ny84289942w0000gn/T/shared-dalbo-knLh3M/.dalbo/machine/shared.sqlite can't be read: no such table: record_format; this record is every project's on this computer, so no suite starts for anyone: `pnpm workers:reset` puts it right, once nothing is running
+shared-dalbo-folder:integration |     at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:75:12
+shared-dalbo-folder:integration |     at whereBroken (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:59:46)
+shared-dalbo-folder:integration |     at orNamesReset (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:70:3)
+shared-dalbo-folder:integration |     ... 3 lines matching cause stack trace ...
+shared-dalbo-folder:integration |     at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/tests/helpers/programs/asksForWorkers.ts:10:16
+shared-dalbo-folder:integration |     at #evaluateSync (node:internal/modules/esm/module_job:702:24)
+shared-dalbo-folder:integration |     at ModuleJobSync.runSync (node:internal/modules/esm/module_job:717:43)
+shared-dalbo-folder:integration |     at node:internal/modules/esm/loader:383:11 {
+shared-dalbo-folder:integration |   [cause]: Error: no such table: record_format
+shared-dalbo-folder:integration |       at Object.all (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/sqlite.ts:55:36)
+shared-dalbo-folder:integration |       at formatIn (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/rows.ts:70:31)
+shared-dalbo-folder:integration |       at allowed (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:33:29)
+shared-dalbo-folder:integration |       at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:81:5
+shared-dalbo-folder:integration |       at whereBroken (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:55:12)
+shared-dalbo-folder:integration |       at orNamesReset (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:70:3)
+shared-dalbo-folder:integration |       at recordInSqlite (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:80:3)
+shared-dalbo-folder:integration |       at needsOnNode (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/onNode.ts:25:42)
+shared-dalbo-folder:integration |       at onThisProcess (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/onThisProcess.ts:19:58)
+shared-dalbo-folder:integration |       at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/tests/helpers/programs/asksForWorkers.ts:10:16 {
+shared-dalbo-folder:integration |     code: 'ERR_SQLITE_ERROR',
+shared-dalbo-folder:integration |     errcode: 1,
+shared-dalbo-folder:integration |     errstr: 'SQL logic error'
+shared-dalbo-folder:integration |   }
+shared-dalbo-folder:integration | }
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | Node.js v26.15.1
+shared-dalbo-folder:integration | file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:60
+shared-dalbo-folder:integration |     if (given instanceof Error) throw given;
+shared-dalbo-folder:integration |                                 ^
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | Error: /var/folders/w0/yxycw9p56hg94ny84289942w0000gn/T/shared-dalbo-knLh3M/.dalbo/machine/shared.sqlite can't be read: no such table: record_format; this record is every project's on this computer, so no suite starts for anyone: `pnpm workers:reset` puts it right, once nothing is running
+shared-dalbo-folder:integration |     at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:75:12
+shared-dalbo-folder:integration |     at whereBroken (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:59:46)
+shared-dalbo-folder:integration |     at orNamesReset (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:70:3)
+shared-dalbo-folder:integration |     ... 2 lines matching cause stack trace ...
+shared-dalbo-folder:integration |     at suiteStarted (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/suiteStarting.ts:181:18)
+shared-dalbo-folder:integration |     at Object.suiteStarting (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/suiteHere.ts:62:52)
+shared-dalbo-folder:integration |     at Object.suiteStarting (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/openShared.ts:61:26)
+shared-dalbo-folder:integration |     at process.<anonymous> (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/tests/helpers/programs/asksForWorkers.ts:34:30)
+shared-dalbo-folder:integration |     at process.emit (node:events:514:20) {
+shared-dalbo-folder:integration |   [cause]: Error: no such table: record_format
+shared-dalbo-folder:integration |       at Object.all (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/sqlite.ts:55:36)
+shared-dalbo-folder:integration |       at formatIn (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/rows.ts:70:31)
+shared-dalbo-folder:integration |       at allowed (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:33:29)
+shared-dalbo-folder:integration |       at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:56:7
+shared-dalbo-folder:integration |       at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:90:52
+shared-dalbo-folder:integration |       at whereBroken (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:55:12)
+shared-dalbo-folder:integration |       at orNamesReset (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:70:3)
+shared-dalbo-folder:integration |       at Object.atOnce (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:90:25)
+shared-dalbo-folder:integration |       at tried (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/changed.ts:25:23)
+shared-dalbo-folder:integration |       at suiteStarted (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/suiteStarting.ts:181:18) {
+shared-dalbo-folder:integration |     code: 'ERR_SQLITE_ERROR',
+shared-dalbo-folder:integration |     errcode: 1,
+shared-dalbo-folder:integration |     errstr: 'SQL logic error'
+shared-dalbo-folder:integration |   }
+shared-dalbo-folder:integration | }
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | Node.js v26.15.1
+shared-dalbo-folder:integration | file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:75
+shared-dalbo-folder:integration |     return new Error(
+shared-dalbo-folder:integration |            ^
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | Error: /var/folders/w0/yxycw9p56hg94ny84289942w0000gn/T/shared-dalbo-lMiwWd/.dalbo/machine/shared.sqlite can't be read: no such table: record_format; this record is every project's on this computer, so no suite starts for anyone: `pnpm workers:reset` puts it right, once nothing is running
+shared-dalbo-folder:integration |     at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:75:12
+shared-dalbo-folder:integration |     at whereBroken (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:59:46)
+shared-dalbo-folder:integration |     at orNamesReset (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:70:3)
+shared-dalbo-folder:integration |     ... 3 lines matching cause stack trace ...
+shared-dalbo-folder:integration |     at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/tests/helpers/programs/asksForWorkers.ts:10:16
+shared-dalbo-folder:integration |     at #evaluateSync (node:internal/modules/esm/module_job:702:24)
+shared-dalbo-folder:integration |     at ModuleJobSync.runSync (node:internal/modules/esm/module_job:717:43)
+shared-dalbo-folder:integration |     at node:internal/modules/esm/loader:383:11 {
+shared-dalbo-folder:integration |   [cause]: Error: no such table: record_format
+shared-dalbo-folder:integration |       at Object.all (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/sqlite.ts:55:36)
+shared-dalbo-folder:integration |       at formatIn (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/rows.ts:70:31)
+shared-dalbo-folder:integration |       at allowed (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:33:29)
+shared-dalbo-folder:integration |       at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:81:5
+shared-dalbo-folder:integration |       at whereBroken (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:55:12)
+shared-dalbo-folder:integration |       at orNamesReset (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:70:3)
+shared-dalbo-folder:integration |       at recordInSqlite (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:80:3)
+shared-dalbo-folder:integration |       at needsOnNode (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/onNode.ts:25:42)
+shared-dalbo-folder:integration |       at onThisProcess (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/onThisProcess.ts:19:58)
+shared-dalbo-folder:integration |       at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/tests/helpers/programs/asksForWorkers.ts:10:16 {
+shared-dalbo-folder:integration |     code: 'ERR_SQLITE_ERROR',
+shared-dalbo-folder:integration |     errcode: 1,
+shared-dalbo-folder:integration |     errstr: 'SQL logic error'
+shared-dalbo-folder:integration |   }
+shared-dalbo-folder:integration | }
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | Node.js v26.15.1
+shared-dalbo-folder:integration | file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:60
+shared-dalbo-folder:integration |     if (given instanceof Error) throw given;
+shared-dalbo-folder:integration |                                 ^
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | Error: /var/folders/w0/yxycw9p56hg94ny84289942w0000gn/T/shared-dalbo-lMiwWd/.dalbo/machine/shared.sqlite can't be read: no such table: record_format; this record is every project's on this computer, so no suite starts for anyone: `pnpm workers:reset` puts it right, once nothing is running
+shared-dalbo-folder:integration |     at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:75:12
+shared-dalbo-folder:integration |     at whereBroken (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:59:46)
+shared-dalbo-folder:integration |     at orNamesReset (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:70:3)
+shared-dalbo-folder:integration |     ... 2 lines matching cause stack trace ...
+shared-dalbo-folder:integration |     at suiteStarted (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/suiteStarting.ts:181:18)
+shared-dalbo-folder:integration |     at Object.suiteStarting (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/suiteHere.ts:62:52)
+shared-dalbo-folder:integration |     at Object.suiteStarting (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/openShared.ts:61:26)
+shared-dalbo-folder:integration |     at process.<anonymous> (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/tests/helpers/programs/asksForWorkers.ts:34:30)
+shared-dalbo-folder:integration |     at process.emit (node:events:514:20) {
+shared-dalbo-folder:integration |   [cause]: Error: no such table: record_format
+shared-dalbo-folder:integration |       at Object.all (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/sqlite.ts:55:36)
+shared-dalbo-folder:integration |       at formatIn (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/rows.ts:70:31)
+shared-dalbo-folder:integration |       at allowed (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:33:29)
+shared-dalbo-folder:integration |       at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:56:7
+shared-dalbo-folder:integration |       at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:90:52
+shared-dalbo-folder:integration |       at whereBroken (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:55:12)
+shared-dalbo-folder:integration |       at orNamesReset (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:70:3)
+shared-dalbo-folder:integration |       at Object.atOnce (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:90:25)
+shared-dalbo-folder:integration |       at tried (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/changed.ts:25:23)
+shared-dalbo-folder:integration |       at suiteStarted (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/suiteStarting.ts:181:18) {
+shared-dalbo-folder:integration |     code: 'ERR_SQLITE_ERROR',
+shared-dalbo-folder:integration |     errcode: 1,
+shared-dalbo-folder:integration |     errstr: 'SQL logic error'
+shared-dalbo-folder:integration |   }
+shared-dalbo-folder:integration | }
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | Node.js v26.15.1
+shared-dalbo-folder:integration | file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:75
+shared-dalbo-folder:integration |     return new Error(
+shared-dalbo-folder:integration |            ^
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | Error: /var/folders/w0/yxycw9p56hg94ny84289942w0000gn/T/shared-dalbo-ohqm2l/.dalbo/machine/shared.sqlite can't be read: no such table: record_format; this record is every project's on this computer, so no suite starts for anyone: `pnpm workers:reset` puts it right, once nothing is running
+shared-dalbo-folder:integration |     at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:75:12
+shared-dalbo-folder:integration |     at whereBroken (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:59:46)
+shared-dalbo-folder:integration |     at orNamesReset (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:70:3)
+shared-dalbo-folder:integration |     ... 3 lines matching cause stack trace ...
+shared-dalbo-folder:integration |     at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/tests/helpers/programs/asksForWorkers.ts:10:16
+shared-dalbo-folder:integration |     at #evaluateSync (node:internal/modules/esm/module_job:702:24)
+shared-dalbo-folder:integration |     at ModuleJobSync.runSync (node:internal/modules/esm/module_job:717:43)
+shared-dalbo-folder:integration |     at node:internal/modules/esm/loader:383:11 {
+shared-dalbo-folder:integration |   [cause]: Error: no such table: record_format
+shared-dalbo-folder:integration |       at Object.all (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/sqlite.ts:55:36)
+shared-dalbo-folder:integration |       at formatIn (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/rows.ts:70:31)
+shared-dalbo-folder:integration |       at allowed (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:33:29)
+shared-dalbo-folder:integration |       at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:81:5
+shared-dalbo-folder:integration |       at whereBroken (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:55:12)
+shared-dalbo-folder:integration |       at orNamesReset (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:70:3)
+shared-dalbo-folder:integration |       at recordInSqlite (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:80:3)
+shared-dalbo-folder:integration |       at needsOnNode (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/onNode.ts:25:42)
+shared-dalbo-folder:integration |       at onThisProcess (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/onThisProcess.ts:19:58)
+shared-dalbo-folder:integration |       at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/tests/helpers/programs/asksForWorkers.ts:10:16 {
+shared-dalbo-folder:integration |     code: 'ERR_SQLITE_ERROR',
+shared-dalbo-folder:integration |     errcode: 1,
+shared-dalbo-folder:integration |     errstr: 'SQL logic error'
+shared-dalbo-folder:integration |   }
+shared-dalbo-folder:integration | }
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | Node.js v26.15.1
+shared-dalbo-folder:integration | file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:60
+shared-dalbo-folder:integration |     if (given instanceof Error) throw given;
+shared-dalbo-folder:integration |                                 ^
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | Error: /var/folders/w0/yxycw9p56hg94ny84289942w0000gn/T/shared-dalbo-ohqm2l/.dalbo/machine/shared.sqlite can't be read: no such table: record_format; this record is every project's on this computer, so no suite starts for anyone: `pnpm workers:reset` puts it right, once nothing is running
+shared-dalbo-folder:integration |     at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:75:12
+shared-dalbo-folder:integration |     at whereBroken (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:59:46)
+shared-dalbo-folder:integration |     at orNamesReset (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:70:3)
+shared-dalbo-folder:integration |     ... 2 lines matching cause stack trace ...
+shared-dalbo-folder:integration |     at suiteStarted (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/suiteStarting.ts:181:18)
+shared-dalbo-folder:integration |     at Object.suiteStarting (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/suiteHere.ts:62:52)
+shared-dalbo-folder:integration |     at Object.suiteStarting (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/openShared.ts:61:26)
+shared-dalbo-folder:integration |     at process.<anonymous> (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/tests/helpers/programs/asksForWorkers.ts:34:30)
+shared-dalbo-folder:integration |     at process.emit (node:events:514:20) {
+shared-dalbo-folder:integration |   [cause]: Error: no such table: record_format
+shared-dalbo-folder:integration |       at Object.all (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/sqlite.ts:55:36)
+shared-dalbo-folder:integration |       at formatIn (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/rows.ts:70:31)
+shared-dalbo-folder:integration |       at allowed (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:33:29)
+shared-dalbo-folder:integration |       at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:56:7
+shared-dalbo-folder:integration |       at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:90:52
+shared-dalbo-folder:integration |       at whereBroken (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:55:12)
+shared-dalbo-folder:integration |       at orNamesReset (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:70:3)
+shared-dalbo-folder:integration |       at Object.atOnce (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:90:25)
+shared-dalbo-folder:integration |       at tried (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/changed.ts:25:23)
+shared-dalbo-folder:integration |       at suiteStarted (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/suiteStarting.ts:181:18) {
+shared-dalbo-folder:integration |     code: 'ERR_SQLITE_ERROR',
+shared-dalbo-folder:integration |     errcode: 1,
+shared-dalbo-folder:integration |     errstr: 'SQL logic error'
+shared-dalbo-folder:integration |   }
+shared-dalbo-folder:integration | }
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | Node.js v26.15.1
+shared-dalbo-folder:integration | file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:75
+shared-dalbo-folder:integration |     return new Error(
+shared-dalbo-folder:integration |            ^
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | Error: /var/folders/w0/yxycw9p56hg94ny84289942w0000gn/T/shared-dalbo-nVWLqP/.dalbo/machine/shared.sqlite can't be read: no such table: record_format; this record is every project's on this computer, so no suite starts for anyone: `pnpm workers:reset` puts it right, once nothing is running
+shared-dalbo-folder:integration |     at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:75:12
+shared-dalbo-folder:integration |     at whereBroken (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:59:46)
+shared-dalbo-folder:integration |     at orNamesReset (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:70:3)
+shared-dalbo-folder:integration |     ... 3 lines matching cause stack trace ...
+shared-dalbo-folder:integration |     at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/tests/helpers/programs/asksForWorkers.ts:10:16
+shared-dalbo-folder:integration |     at #evaluateSync (node:internal/modules/esm/module_job:702:24)
+shared-dalbo-folder:integration |     at ModuleJobSync.runSync (node:internal/modules/esm/module_job:717:43)
+shared-dalbo-folder:integration |     at node:internal/modules/esm/loader:383:11 {
+shared-dalbo-folder:integration |   [cause]: Error: no such table: record_format
+shared-dalbo-folder:integration |       at Object.all (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/sqlite.ts:55:36)
+shared-dalbo-folder:integration |       at formatIn (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/rows.ts:70:31)
+shared-dalbo-folder:integration |       at allowed (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:33:29)
+shared-dalbo-folder:integration |       at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:81:5
+shared-dalbo-folder:integration |       at whereBroken (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:55:12)
+shared-dalbo-folder:integration |       at orNamesReset (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:70:3)
+shared-dalbo-folder:integration |       at recordInSqlite (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:80:3)
+shared-dalbo-folder:integration |       at needsOnNode (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/onNode.ts:25:42)
+shared-dalbo-folder:integration |       at onThisProcess (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/onThisProcess.ts:19:58)
+shared-dalbo-folder:integration |       at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/tests/helpers/programs/asksForWorkers.ts:10:16 {
+shared-dalbo-folder:integration |     code: 'ERR_SQLITE_ERROR',
+shared-dalbo-folder:integration |     errcode: 1,
+shared-dalbo-folder:integration |     errstr: 'SQL logic error'
+shared-dalbo-folder:integration |   }
+shared-dalbo-folder:integration | }
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | Node.js v26.15.1
+shared-dalbo-folder:integration | file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:60
+shared-dalbo-folder:integration |     if (given instanceof Error) throw given;
+shared-dalbo-folder:integration |                                 ^
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | Error: /var/folders/w0/yxycw9p56hg94ny84289942w0000gn/T/shared-dalbo-nVWLqP/.dalbo/machine/shared.sqlite can't be read: no such table: record_format; this record is every project's on this computer, so no suite starts for anyone: `pnpm workers:reset` puts it right, once nothing is running
+shared-dalbo-folder:integration |     at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:75:12
+shared-dalbo-folder:integration |     at whereBroken (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:59:46)
+shared-dalbo-folder:integration |     at orNamesReset (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:70:3)
+shared-dalbo-folder:integration |     ... 2 lines matching cause stack trace ...
+shared-dalbo-folder:integration |     at suiteStarted (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/suiteStarting.ts:181:18)
+shared-dalbo-folder:integration |     at Object.suiteStarting (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/suiteHere.ts:62:52)
+shared-dalbo-folder:integration |     at Object.suiteStarting (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/openShared.ts:61:26)
+shared-dalbo-folder:integration |     at process.<anonymous> (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/tests/helpers/programs/asksForWorkers.ts:34:30)
+shared-dalbo-folder:integration |     at process.emit (node:events:514:20) {
+shared-dalbo-folder:integration |   [cause]: Error: no such table: record_format
+shared-dalbo-folder:integration |       at Object.all (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/sqlite.ts:55:36)
+shared-dalbo-folder:integration |       at formatIn (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/rows.ts:70:31)
+shared-dalbo-folder:integration |       at allowed (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:33:29)
+shared-dalbo-folder:integration |       at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:56:7
+shared-dalbo-folder:integration |       at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:90:52
+shared-dalbo-folder:integration |       at whereBroken (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:55:12)
+shared-dalbo-folder:integration |       at orNamesReset (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:70:3)
+shared-dalbo-folder:integration |       at Object.atOnce (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:90:25)
+shared-dalbo-folder:integration |       at tried (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/changed.ts:25:23)
+shared-dalbo-folder:integration |       at suiteStarted (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/suiteStarting.ts:181:18) {
+shared-dalbo-folder:integration |     code: 'ERR_SQLITE_ERROR',
+shared-dalbo-folder:integration |     errcode: 1,
+shared-dalbo-folder:integration |     errstr: 'SQL logic error'
+shared-dalbo-folder:integration |   }
+shared-dalbo-folder:integration | }
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | Node.js v26.15.1
+shared-dalbo-folder:integration | file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:75
+shared-dalbo-folder:integration |     return new Error(
+shared-dalbo-folder:integration |            ^
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | Error: /var/folders/w0/yxycw9p56hg94ny84289942w0000gn/T/shared-dalbo-aQhhuJ/.dalbo/machine/shared.sqlite can't be read: no such table: record_format; this record is every project's on this computer, so no suite starts for anyone: `pnpm workers:reset` puts it right, once nothing is running
+shared-dalbo-folder:integration |     at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:75:12
+shared-dalbo-folder:integration |     at whereBroken (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:59:46)
+shared-dalbo-folder:integration |     at orNamesReset (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:70:3)
+shared-dalbo-folder:integration |     ... 3 lines matching cause stack trace ...
+shared-dalbo-folder:integration |     at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/tests/helpers/programs/asksForWorkers.ts:10:16
+shared-dalbo-folder:integration |     at #evaluateSync (node:internal/modules/esm/module_job:702:24)
+shared-dalbo-folder:integration |     at ModuleJobSync.runSync (node:internal/modules/esm/module_job:717:43)
+shared-dalbo-folder:integration |     at node:internal/modules/esm/loader:383:11 {
+shared-dalbo-folder:integration |   [cause]: Error: no such table: record_format
+shared-dalbo-folder:integration |       at Object.all (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/sqlite.ts:55:36)
+shared-dalbo-folder:integration |       at formatIn (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/rows.ts:70:31)
+shared-dalbo-folder:integration |       at allowed (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:33:29)
+shared-dalbo-folder:integration |       at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:81:5
+shared-dalbo-folder:integration |       at whereBroken (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:55:12)
+shared-dalbo-folder:integration |       at orNamesReset (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:70:3)
+shared-dalbo-folder:integration |       at recordInSqlite (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:80:3)
+shared-dalbo-folder:integration |       at needsOnNode (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/onNode.ts:25:42)
+shared-dalbo-folder:integration |       at onThisProcess (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/onThisProcess.ts:19:58)
+shared-dalbo-folder:integration |       at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/tests/helpers/programs/asksForWorkers.ts:10:16 {
+shared-dalbo-folder:integration |     code: 'ERR_SQLITE_ERROR',
+shared-dalbo-folder:integration |     errcode: 1,
+shared-dalbo-folder:integration |     errstr: 'SQL logic error'
+shared-dalbo-folder:integration |   }
+shared-dalbo-folder:integration | }
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | Node.js v26.15.1
+shared-dalbo-folder:integration | file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:60
+shared-dalbo-folder:integration |     if (given instanceof Error) throw given;
+shared-dalbo-folder:integration |                                 ^
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | Error: /var/folders/w0/yxycw9p56hg94ny84289942w0000gn/T/shared-dalbo-aQhhuJ/.dalbo/machine/shared.sqlite can't be read: no such table: record_format; this record is every project's on this computer, so no suite starts for anyone: `pnpm workers:reset` puts it right, once nothing is running
+shared-dalbo-folder:integration |     at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:75:12
+shared-dalbo-folder:integration |     at whereBroken (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:59:46)
+shared-dalbo-folder:integration |     at orNamesReset (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:70:3)
+shared-dalbo-folder:integration |     ... 2 lines matching cause stack trace ...
+shared-dalbo-folder:integration |     at suiteStarted (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/suiteStarting.ts:181:18)
+shared-dalbo-folder:integration |     at Object.suiteStarting (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/suiteHere.ts:62:52)
+shared-dalbo-folder:integration |     at Object.suiteStarting (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/openShared.ts:61:26)
+shared-dalbo-folder:integration |     at process.<anonymous> (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/tests/helpers/programs/asksForWorkers.ts:34:30)
+shared-dalbo-folder:integration |     at process.emit (node:events:514:20) {
+shared-dalbo-folder:integration |   [cause]: Error: no such table: record_format
+shared-dalbo-folder:integration |       at Object.all (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/sqlite.ts:55:36)
+shared-dalbo-folder:integration |       at formatIn (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/rows.ts:70:31)
+shared-dalbo-folder:integration |       at allowed (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:33:29)
+shared-dalbo-folder:integration |       at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:56:7
+shared-dalbo-folder:integration |       at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:90:52
+shared-dalbo-folder:integration |       at whereBroken (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:55:12)
+shared-dalbo-folder:integration |       at orNamesReset (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:70:3)
+shared-dalbo-folder:integration |       at Object.atOnce (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:90:25)
+shared-dalbo-folder:integration |       at tried (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/changed.ts:25:23)
+shared-dalbo-folder:integration |       at suiteStarted (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/open/suiteStarting.ts:181:18) {
+shared-dalbo-folder:integration |     code: 'ERR_SQLITE_ERROR',
+shared-dalbo-folder:integration |     errcode: 1,
+shared-dalbo-folder:integration |     errstr: 'SQL logic error'
+shared-dalbo-folder:integration |   }
+shared-dalbo-folder:integration | }
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | Node.js v26.15.1
+shared-dalbo-folder:integration | file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:75
+shared-dalbo-folder:integration |     return new Error(
+shared-dalbo-folder:integration |            ^
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | Error: /var/folders/w0/yxycw9p56hg94ny84289942w0000gn/T/shared-dalbo-wfDwTI/.dalbo/machine/shared.sqlite isn't whole: database disk image is malformed; this record is every project's on this computer, so no suite starts for anyone: `pnpm workers:reset` puts it right, once nothing is running
+shared-dalbo-folder:integration |     at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:75:12
+shared-dalbo-folder:integration |     at whereBroken (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:59:46)
+shared-dalbo-folder:integration |     at orNamesReset (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:70:3)
+shared-dalbo-folder:integration |     ... 3 lines matching cause stack trace ...
+shared-dalbo-folder:integration |     at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/tests/helpers/programs/asksForWorkers.ts:10:16
+shared-dalbo-folder:integration |     at #evaluateSync (node:internal/modules/esm/module_job:702:24)
+shared-dalbo-folder:integration |     at ModuleJobSync.runSync (node:internal/modules/esm/module_job:717:43)
+shared-dalbo-folder:integration |     at node:internal/modules/esm/loader:383:11 {
+shared-dalbo-folder:integration |   [cause]: Error: database disk image is malformed
+shared-dalbo-folder:integration |       at Object.all (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/sqlite.ts:55:49)
+shared-dalbo-folder:integration |       at formatIn (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/rows.ts:70:31)
+shared-dalbo-folder:integration |       at allowed (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:33:29)
+shared-dalbo-folder:integration |       at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:81:5
+shared-dalbo-folder:integration |       at whereBroken (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:55:12)
+shared-dalbo-folder:integration |       at orNamesReset (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/say/broken.ts:70:3)
+shared-dalbo-folder:integration |       at recordInSqlite (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/record.ts:80:3)
+shared-dalbo-folder:integration |       at needsOnNode (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/onNode.ts:25:42)
+shared-dalbo-folder:integration |       at onThisProcess (file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/src/node/onThisProcess.ts:19:58)
+shared-dalbo-folder:integration |       at file://~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/shared-dalbo-folder/tests/helpers/programs/asksForWorkers.ts:10:16 {
+shared-dalbo-folder:integration |     code: 'ERR_SQLITE_ERROR',
+shared-dalbo-folder:integration |     errcode: 11,
+shared-dalbo-folder:integration |     errstr: 'database disk image is malformed'
+shared-dalbo-folder:integration |   }
+shared-dalbo-folder:integration | }
+shared-dalbo-folder:integration | 
+shared-dalbo-folder:integration | Node.js v26.15.1

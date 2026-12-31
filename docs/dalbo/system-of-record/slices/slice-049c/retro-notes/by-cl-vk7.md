@@ -33,3 +33,11 @@ None yet.
 
 - StrykerJS left 62 of 657 faults in my own new check, which had 100% coverage, my planted faults and a review. 39 of them are held now, by 19 tests. The code was right in each, so what was missing was only the holding.
 - I'd planted the faults I thought of. Most of what it found is what I hadn't thought could go wrong: a second row beside the first, an order, two counts that cancel out.
+
+## Once it's landed
+
+- **Went well:** the count came out as the plan's script had it, on the first run.
+- **Didn't:** 62 small faults got by full coverage, my own planted ones and a review.
+- **Differently:** for a new check, plant a second row, another order, and two counts that cancel out.
+
+Done: 2026-12-31.

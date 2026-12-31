@@ -1,0 +1,30 @@
+read: brands unit, 85 tests timed, run 2026-12-31 14:07 UTC
+read: codemods integration, 91 tests timed, run 2026-12-31 14:07 UTC
+read: codemods unit, 567 tests timed, run 2026-12-31 14:07 UTC
+read: dalbo integration, 362 tests timed, run 2026-12-31 14:15 UTC
+read: dalbo property, 102 tests timed, run 2026-12-31 14:17 UTC
+read: dalbo scenarios-whole, 2654 tests timed, run 2026-12-31 14:17 UTC
+left out, not 2026-12-31's: dalbo seams, run 2026-12-27 13:42 UTC
+left out, not 2026-12-31's: dalbo stress, run 2026-12-30 05:44 UTC
+read: dalbo unit, 3405 tests timed, run 2026-12-31 14:15 UTC
+read: facts unit, 280 tests timed, run 2026-12-31 14:07 UTC
+read: limits unit, 879 tests timed, run 2026-12-31 14:07 UTC
+read: lint integration, 125 tests timed, run 2026-12-31 14:08 UTC
+read: lint unit, 1451 tests timed, run 2026-12-31 14:08 UTC
+read: shared-dalbo-folder integration, 79 tests timed, run 2026-12-31 14:08 UTC
+read: shared-dalbo-folder unit, 420 tests timed, run 2026-12-31 14:08 UTC
+read: store-combined unit, 228 tests timed, run 2026-12-31 14:09 UTC
+read: store-evolu unit, 205 tests timed, run 2026-12-31 14:09 UTC
+read: store-interface unit, 149 tests timed, run 2026-12-31 14:09 UTC
+read: store-json unit, 503 tests timed, run 2026-12-31 14:09 UTC
+read: store-sqlite unit, 252 tests timed, run 2026-12-31 14:09 UTC
+read: store-tests integration, 575 tests timed, run 2026-12-31 14:10 UTC
+read: store-tests unit, 33 tests timed, run 2026-12-31 14:10 UTC
+read: version-control-git integration, 39 tests timed, run 2026-12-31 14:15 UTC
+read: version-control-git unit, 204 tests timed, run 2026-12-31 14:15 UTC
+read: version-control unit, 33 tests timed, run 2026-12-31 14:15 UTC
+read: vitest-preset unit, 1127 tests timed, run 2026-12-31 14:15 UTC
+     61 s  shared-dalbo-folder integration  25: processes killed at random for a minute never have more than the limit between them
+     38 s  shared-dalbo-folder integration  58: started with --inspect-brk, and paused, with another waiting is still there after one that makes no progress has been ended
+     30 s  shared-dalbo-folder integration  a process in the middle of a change is given up on within 30 seconds or so: the command ends, and nothing was changed
+3 tests quiet for 30 s or more; 0 for 2 minutes or more

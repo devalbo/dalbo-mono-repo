@@ -4,7 +4,7 @@ Branch `slice-078-tooling-spike`, which nothing is merged from. Decided by deval
 
 Affects: nothing on `main`; `docs/dalbo/system-of-record/slices/slice-078/` on `records`
 
-**State: approved by devalbo, 2026-12-30T16:27:27.029Z: "yes" (ask 327), to be done once the open candidate has landed. By cl-albo1, 2026-12-30 (UTC), read against `main` at `fb5da3f1d1239750d10ac333ed9410150c78fbe6`. What it's to find out is agreed by devalbo, 2026-12-30T14:01:13.913Z, and that this comes first, 14:04:46.895Z. Nobody else has read it.** slice-078, `r7u6dxCi`; second on the roadmap, in quality of life improvements. Nobody owns it. Its second part, what costs us most and whether a tool would take it away, has a plan of its own once this is done.
+**State: approved by devalbo, 2026-12-30T16:27:27.029Z: "yes" (ask 327), to be done once the open candidate has landed. By cl-albo1, 2026-12-30 (UTC), read against `main` at `fb5da3f1d1239750d10ac333ed9410150c78fbe6`. What it's to find out is agreed by devalbo, 2026-12-30T14:01:13.913Z, and that this comes first, 14:04:46.895Z. Nobody else has read it.** slice-078, `r7u6dxCi`; second on the roadmap, in quality of life improvements. Nobody owns it. **Its second part, what costs us most, is a weekly now** (devalbo, 2026-12-31T14:50:16.890Z), [its first page](../../weeklies/2026-12-31.what-costs-most.md) kept, so nothing of it is left here, **and the slice ends with this part** (devalbo, 2026-12-31T15:09:27.724Z, "yes", ask 349).
 
 ## Why this slice
 

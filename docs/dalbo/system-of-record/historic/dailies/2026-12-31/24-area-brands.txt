@@ -1,0 +1,64 @@
+▮▮▮▮ brands:coverage (19ba888d)
+
+ RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/brands
+      Coverage enabled with v8
+
+ ✓ |unit| tests/unit/brandNames.test.ts (14 tests) 3ms
+ ✓ |unit| tests/unit/words.test.ts (7 tests) 7ms
+ ✓ |unit| tests/unit/nfcText.test.ts (8 tests) 3ms
+ ✓ |unit| tests/unit/inferred.test.ts (2 tests) 2ms
+ ✓ |unit| tests/unit/notBuilt.test.ts (2 tests) 2ms
+ ✓ |unit| tests/unit/checks/checkPrinted.test.ts (10 tests) 6ms
+ ✓ |unit| tests/unit/declaredLeaves.test.ts (11 tests) 4ms
+ ✓ |unit| tests/unit/brandRegistry.test.ts (9 tests) 4ms
+ ✓ |unit| tests/unit/checks/checkCounts.test.ts (4 tests) 4ms
+ ✓ |unit| tests/unit/familyBranded.test.ts (5 tests) 4ms
+ ✓ |unit| tests/unit/checks/approvedList.test.ts (6 tests) 3ms
+ ✓ |unit| tests/unit/brandTypes.test.ts (4 tests) 3ms
+ ✓ |unit| tests/unit/brandChecks.test.ts (3 tests) 3ms
+
+ Test Files  13 passed (13)
+      Tests  85 passed (85)
+   Start at  09:07:19
+   Duration  1.35s (setup 62%, worker 14%, transform 13%, tests 8%, import 3%)
+
+    Isolate  13 workers spawned · ~47ms startup each (spawn + environment, per file)
+             at least ~559ms faster with isolate: false — reuses workers across files instead of one per file
+
+JSON report written to ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/brands/.check/numbers/unit-tests.json
+ % Coverage report from v8
+No files with missing coverage.
+12 files fully covered.
+2 empty files skipped.
+
+=============================== Coverage summary ===============================
+Statements   : 100% ( 218/218 )
+Branches     : 100% ( 48/48 )
+Functions    : 100% ( 81/81 )
+Lines        : 100% ( 195/195 )
+================================================================================
+▮▮▮▮ brands:coverage (1s 989ms, 19ba888d)
+
+ SUMMARY 
+
+skip SetupProto(0.62.2) (skipped)
+pass SyncWorkspace (1ms)
+pass SyncProject(shared-dalbo-folder) (1ms)
+pass SyncProject(facts) (1ms)
+pass SyncProject(version-control) (1ms)
+skip SetupToolchain(node:26.15.1) (skipped, 4ms, 1bdef5b0)
+pass SyncProject(version-control-git) (1ms)
+pass SyncProject(vitest-preset) (1ms)
+pass SyncProject(brands) 
+skip SetupToolchain(pnpm:12.30.1) (skipped, 5ms, f11eb422)
+skip SetupToolchain(javascript) (skipped)
+pass SetupEnvironment(javascript) (1ms, 664a87e8)
+skip InstallDependencies(javascript) (skipped)
+pass RunTask(brands:coverage) (2s 82ms, 19ba888d)
+
+ STATS 
+
+Actions: 9 completed, 5 skipped
+   Time: 2s 94ms
+
+vitest-preset: 1 of 13 workers for dalbo-mono-repo brands:unit

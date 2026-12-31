@@ -1,0 +1,93 @@
+▮▮▮▮ store-json:coverage (3b04140d)
+
+ RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/store-json
+      Coverage enabled with v8
+
+ ✓ |unit| tests/unit/writing/jsonStoreStops.test.ts (8 tests) 186ms
+ ✓ |unit| tests/unit/reading/logsNeeded.test.ts (50 tests) 204ms
+ ✓ |unit| tests/unit/pagesAfter/meeting.test.ts (2 tests) 79ms
+ ✓ |unit| tests/unit/reading/unreadable.test.ts (35 tests) 156ms
+ ✓ |unit| tests/unit/reading/readings.test.ts (44 tests) 52ms
+ ✓ |unit| tests/unit/sharedStore.test.ts (28 tests) 208ms
+ ✓ |unit| tests/unit/pagesAfter/stopped.test.ts (5 tests) 49ms
+ ✓ |unit| tests/unit/reading/several.test.ts (18 tests) 29ms
+ ✓ |unit| tests/unit/jsonStore.test.ts (10 tests) 42ms
+ ✓ |unit| tests/unit/reading/logFolders.test.ts (38 tests) 39ms
+ ✓ |unit| tests/unit/pages/pagesAfter.test.ts (7 tests) 20ms
+ ✓ |unit| tests/unit/readOnce.test.ts (10 tests) 20ms
+ ✓ |unit| tests/unit/pages/pagesLeft.test.ts (13 tests) 19ms
+ ✓ |unit| tests/unit/keeping/jsonRewrite.test.ts (9 tests) 20ms
+ ✓ |unit| tests/unit/journal.test.ts (9 tests) 21ms
+ ✓ |unit| tests/unit/keeping/jsonKeeping.test.ts (19 tests) 17ms
+ ✓ |unit| tests/unit/logs.test.ts (79 tests) 22ms
+ ✓ |unit| tests/unit/pages/storePages.test.ts (11 tests) 14ms
+ ✓ |unit| tests/unit/pages/partsTimed.test.ts (5 tests) 13ms
+ ✓ |unit| tests/unit/writing/asItsOwn.test.ts (6 tests) 13ms
+ ✓ |unit| tests/unit/pagesAfter/migrated.test.ts (2 tests) 24ms
+ ✓ |unit| tests/unit/pagesAfter/leftOver.test.ts (7 tests) 19ms
+ ✓ |unit| tests/unit/reading/twoAtOnce.test.ts (4 tests) 20ms
+ ✓ |unit| tests/unit/jsonStoreRead.test.ts (9 tests) 15ms
+ ✓ |unit| tests/unit/writing/refusedWrite.test.ts (5 tests) 15ms
+ ✓ |unit| tests/unit/reading/givenHold.test.ts (4 tests) 12ms
+ ✓ |unit| tests/unit/pages/pagesWritten.test.ts (9 tests) 14ms
+ ✓ |unit| tests/unit/pages/shared/meanwhile.test.ts (4 tests) 11ms
+ ✓ |unit| tests/unit/reading/eachOnce.test.ts (5 tests) 10ms
+ ✓ |unit| tests/unit/pages/pagesRendered.test.ts (3 tests) 8ms
+ ✓ |unit| tests/unit/pages/shared/turns.test.ts (5 tests) 8ms
+ ✓ |unit| tests/unit/pages/shared/movedOn.test.ts (4 tests) 8ms
+ ✓ |unit| tests/unit/memoryFileOps.test.ts (3 tests) 4ms
+ ✓ |unit| tests/unit/pages/leftToPage.test.ts (7 tests) 8ms
+ ✓ |unit| tests/unit/reading/logGone.test.ts (1 test) 3ms
+ ✓ |unit| tests/unit/pages/staleNames.test.ts (3 tests) 4ms
+ ✓ |unit| tests/unit/pages/nextOfTurn.test.ts (13 tests) 3ms
+ ✓ |unit| tests/unit/writing/failedWhere.test.ts (5 tests) 3ms
+ ✓ |unit| tests/unit/pages/pagesOff.test.ts (4 tests) 13ms
+
+ Test Files  39 passed (39)
+      Tests  503 passed (503)
+   Start at  09:09:48
+   Duration  8.06s (import 62%, transform 14%, tests 11%, setup 10%, worker 2%)
+
+     Import  |unit| 335 modules were evaluated 9906 times · 7.76s total, 62% of tracked time
+             ~3.64s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+JSON report written to ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily/packages/store-json/.check/numbers/unit-tests.json
+ % Coverage report from v8
+No files with missing coverage.
+33 files fully covered.
+2 empty files skipped.
+
+=============================== Coverage summary ===============================
+Statements   : 100% ( 1027/1027 )
+Branches     : 100% ( 272/272 )
+Functions    : 100% ( 361/361 )
+Lines        : 100% ( 868/868 )
+================================================================================
+▮▮▮▮ store-json:coverage (8s 458ms, 3b04140d)
+
+ SUMMARY 
+
+skip SetupProto(0.62.2) (skipped)
+pass SyncWorkspace 
+pass SyncProject(brands) (1ms)
+pass SyncProject(facts) (1ms)
+skip SetupToolchain(node:26.15.1) (skipped, 2ms, 1bdef5b0)
+pass SyncProject(shared-dalbo-folder) (1ms)
+pass SyncProject(version-control) (1ms)
+pass SyncProject(version-control-git) (1ms)
+pass SyncProject(vitest-preset) (1ms)
+pass SyncProject(store-interface) (1ms)
+skip SetupToolchain(pnpm:12.30.1) (skipped, 4ms, f11eb422)
+skip SetupToolchain(javascript) (skipped)
+pass SyncProject(store-json) (1ms)
+pass SetupEnvironment(javascript) (1ms, 5539118c)
+skip InstallDependencies(javascript) (skipped)
+pass RunTask(store-json:coverage) (8s 565ms, 3b04140d)
+
+ STATS 
+
+Actions: 11 completed, 5 skipped
+   Time: 8s 573ms
+
+vitest-preset: 2 of 13 workers for dalbo-mono-repo store-json:unit

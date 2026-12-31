@@ -43,11 +43,11 @@ None written.
 
 ## Once it's landed
 
-- **Went well:**
-- **Didn't:**
-- **Differently:**
+- **Went well:** its plan's trials on clones found what no test had. slices after it can move files without counting imports by hand.
+- **Didn't:** three rounds of review, each for a kind of repo that ours isn't: a file at the root, conditions in `exports`, entries that change places.
+- **Differently:** cases from outside our own packages, written as a table before the first build.
 
-Done: not yet.
+Done: 2026-12-31.
 
 ## My place, saved 04:20 UTC, 2026-12-30, at an interrupt
 

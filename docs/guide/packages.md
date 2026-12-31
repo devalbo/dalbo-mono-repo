@@ -56,8 +56,8 @@ Left out of the picture: whatever uses a package may use what's under it too, as
 | `lint`                | our own checks: code smells, doc links, lists written twice                                                                                                                                              | no                |
 | `limits`              | the size limits on files, functions and folders; which package may use which                                                                                                                             | yes               |
 
-dalbo's parts are to be packages, and each may use only the ground and the words: `subject-uses` counts what still goes against that, and `pnpm subject-uses --of <part>` lists a part's (slice-049c, from its landing).
+dalbo's parts are to be packages, and each may use only the ground and the words: `subject-uses` counts what still goes against that, and `pnpm subject-uses --of <part>` lists a part's (slice-049c).
 
-To make a part a package, run the move without `--write`, `pnpm codemod move`: what it lists as reaching back is what's to be done first (slice-064b, from its landing).
+To make a part a package, run the move without `--write`, `pnpm codemod move`: what it lists as reaching back is what's to be done first (slice-064b).
 
 **Also in the repo:** `packages/dalbo/skills/`, the two skills that ship with dalbo; `archive/`, the version from before this repo, never changed; and the `records` branch, with the plans, this guide and the messages.
