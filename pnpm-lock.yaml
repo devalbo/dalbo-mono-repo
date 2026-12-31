@@ -302,6 +302,13 @@ importers:
       '@optique/core':
         specifier: 1.4.0
         version: 1.4.0
+      drizzle-orm:
+        specifier: 1.0.0-rc.6
+        version: 1.0.0-rc.6(zod@4.6.7)
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
       dalbo-brands:
         specifier: workspace:*
         version: link:../brands
@@ -332,13 +339,6 @@ importers:
       dalbo-version-control-git:
         specifier: workspace:*
         version: link:../version-control-git
-      drizzle-orm:
-        specifier: 1.0.0-rc.6
-        version: 1.0.0-rc.6(zod@4.6.7)
-      zod:
-        specifier: 4.6.7
-        version: 4.6.7
-    devDependencies:
       dalbo-vitest-preset:
         specifier: workspace:*
         version: link:../vitest-preset

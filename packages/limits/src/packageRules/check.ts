@@ -40,14 +40,40 @@ const notByHere = (folder: RepoPath, manifest: Manifest, names: readonly Package
       })),
   );
 
+/** What's installed with a package, wherever it's installed. */
+const installedWith = ({
+  dependencies,
+  optionalDependencies,
+  peerDependencies,
+}: Manifest): Listed => ({ ...dependencies, ...optionalDependencies, ...peerDependencies });
+
+/** Each of ours in its `devDependencies`, but the tests' settings: what a package that's built has inside it. */
+const forItsBuild = ({ devDependencies }: Manifest, names: readonly PackageName[]) =>
+  localIn(devDependencies, names).filter((name) => name !== TESTS_ONLY);
+
+/** Each of ours that's in the wrong list: beside a package that's built, or for the tests of one that isn't. */
+const inTheWrongList = (
+  { folder, manifest }: PackageAsIs,
+  { built }: PackageRule,
+  names: readonly PackageName[],
+) =>
+  built
+    ? localIn(installedWith(manifest), names).map((name) => ({
+        of: "built-and-installed-with-it",
+        line: `✗ ${folder} is built with ${name} inside it: it goes in devDependencies, or no other repo can install it`,
+      }))
+    : forItsBuild(manifest, names).map((name) => ({
+        of: "for-its-tests-alone",
+        line: `✗ ${folder} has ${name} in devDependencies: only ${TESTS_ONLY} may be there`,
+      }));
+
 /** What a package uses against what its row says it does, each way. */
 const usesDiffering = (
   { folder, manifest }: PackageAsIs,
   rule: PackageRule,
   names: readonly PackageName[],
 ) => {
-  const { dependencies, optionalDependencies, peerDependencies } = manifest;
-  const used = localIn({ ...dependencies, ...optionalDependencies, ...peerDependencies }, names);
+  const used = rule.built ? forItsBuild(manifest, names) : localIn(installedWith(manifest), names);
   return [
     ...used
       .filter((name) => !rule.uses.includes(name))
@@ -80,12 +106,7 @@ const differing = (
           },
         ]),
     ...usesDiffering(each, rule, names),
-    ...localIn(manifest.devDependencies, names)
-      .filter((name) => name !== TESTS_ONLY)
-      .map((name) => ({
-        of: "for-its-tests-alone",
-        line: `✗ ${folder} has ${name} in devDependencies: only ${TESTS_ONLY} may be there`,
-      })),
+    ...inTheWrongList(each, rule, names),
     ...notByHere(folder, manifest, names),
   ].map(({ of, line }) => ({ of, in: folder, line: shownWords(line) }));
 };
