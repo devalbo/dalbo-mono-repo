@@ -171,7 +171,9 @@ describe("the part, where one commit can't be read", () => {
       lines: ["✗ main's history couldn't be read: it broke"],
     });
   });
+});
 
+describe("the part, asked of a commit that isn't here", () => {
   it("is 2, naming the commit, where one of main's isn't here", async () => {
     // Arrange
     const commit = commitAt(1);

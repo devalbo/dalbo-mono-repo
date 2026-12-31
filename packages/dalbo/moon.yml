@@ -87,6 +87,9 @@ tasks:
         "/packages/vitest-preset/bin/testsKept.ts",
         "/packages/vitest-preset/bin/kept/*.ts",
         "/packages/vitest-preset/bin/ran.ts",
+        # And `pnpm quick`, tried over a git that fails (slice-057o).
+        "/packages/vitest-preset/bin/{quick,versions}.ts",
+        "/packages/vitest-preset/bin/quick/*.ts",
         # What ends a program a test started, once its suite is gone (slice-031h2).
         "/packages/vitest-preset/bin/endsLeft.ts",
         # The repo's own program for its checks, and those it starts, which another runs (slice-003a4).

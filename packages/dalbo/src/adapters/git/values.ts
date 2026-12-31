@@ -39,6 +39,12 @@ export const folderValues = (folder: WorkingFolder): ValuesOf<WorkingFolder> => 
   unsettled: (cwd) => valueOf(folder.unsettled(cwd)),
 });
 
+/** The one question that's served another way in a test's store, so by itself too. */
+export const filesAtValue =
+  (filesAt: History["filesAt"]): ValuesOf<History>["filesAt"] =>
+  (cwd, commit, folder) =>
+    valueOf(filesAt(cwd, commit, folder));
+
 export const historyValues = (history: History): ValuesOf<History> => ({
   whichRepo: (cwd) => valueOf(history.whichRepo(cwd)),
   isWhole: (cwd) => valueOf(history.isWhole(cwd)),
@@ -51,7 +57,7 @@ export const historyValues = (history: History): ValuesOf<History> => ({
   steps: (cwd, since) => valueOf(history.steps(cwd, since)),
   has: (cwd, branch, path) => valueOf(history.has(cwd, branch, path)),
   textsAt: (cwd, commit, paths) => valueOf(history.textsAt(cwd, commit, paths)),
-  filesAt: (cwd, commit, folder) => valueOf(history.filesAt(cwd, commit, folder)),
+  filesAt: filesAtValue(history.filesAt),
 });
 
 export const branchesValues = ({
