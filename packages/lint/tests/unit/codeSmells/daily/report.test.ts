@@ -147,18 +147,25 @@ describe("the part, where version control can't answer", () => {
       lines: ["✗ main's history couldn't be read: it broke"],
     });
   });
+});
 
+/** The same, but that nothing can be read at `broken`. */
+const unreadAt = (asks: AsksDaily, broken: ReturnType<typeof commitAt>): AsksDaily => ({
+  ...asks,
+  textsAt: (root, commit, paths) =>
+    commit === broken ? unread() : asks.textsAt(root, commit, paths),
+});
+
+describe("the part, where one commit can't be read", () => {
   it.each([
     ["on its own side", 2],
     ["on the side before it", 1],
   ])("is 2 where a landing's files can't be read %s", async (_which, broken) => {
     // Arrange
     const asks = asksOver([START, START, START, START]);
-    const textsAt: AsksDaily["textsAt"] = (root, commit, paths) =>
-      commit === commitAt(broken) ? unread() : asks.textsAt(root, commit, paths);
 
     // Act
-    const answer = await codeSmellsDaily([], { ...asks, textsAt });
+    const answer = await codeSmellsDaily([], unreadAt(asks, commitAt(broken)));
 
     // Assert
     expect(answer).toStrictEqual({

@@ -1,4 +1,3 @@
-import { type ShownWords, shownWords } from "dalbo-brands";
 import type {
   AnswerAt,
   Branches,
@@ -11,25 +10,17 @@ import type {
   ValuesOf,
   WorkingFolder,
 } from "dalbo-version-control";
+import { VersionControlFailedError } from "./failedError.ts";
+import { CommitUnknownError } from "./unknownError.ts";
 
 /**
  * Version control's parts as dalbo's own commands have them: each question's answer alone, and a failure ends the command, by the one
  * throw there is for it. Until those commands are brought to answers too, in the slice that clears dalbo of its throws (slice-057o).
  */
 
-/** What ended the command, by the name and in the words it's always been printed with. */
-class CouldNotAnswerError extends Error {
-  override readonly name: "CommitUnknownError" | "VersionControlFailedError";
-
-  constructor(name: CouldNotAnswerError["name"], said: ShownWords) {
-    super(said);
-    this.name = name;
-  }
-}
-const endedBy = (came: CommitUnknown | Failed): CouldNotAnswerError =>
-  came.is === "failed"
-    ? new CouldNotAnswerError("VersionControlFailedError", came.said)
-    : new CouldNotAnswerError("CommitUnknownError", shownWords(`no commit ${came.commit} here`));
+/** What ends the command, printed as it's always been. */
+const endedBy = (came: CommitUnknown | Failed): CommitUnknownError | VersionControlFailedError =>
+  came.is === "failed" ? new VersionControlFailedError(came.said) : new CommitUnknownError(came);
 
 /** The answer to one question. */
 export const valueOf = async <Value>(asked: Promise<AnswerAt<Value>>): Promise<Value> => {

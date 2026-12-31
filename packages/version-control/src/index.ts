@@ -57,6 +57,7 @@ export {
   stepWordSchema,
 } from "./startSteps.contract.ts";
 export type { TriedMerges } from "./triedMerges.contract.ts";
+export { whyNot } from "./whyNot.ts";
 export {
   type ChangedAsked,
   type ChangedSince,

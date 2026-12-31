@@ -1410,18 +1410,6 @@
     },
     {
       "rule": "unwritable/no-throw",
-      "package": "packages/version-control-git",
-      "part": "src",
-      "most": 6,
-      "approvedBy": {
-        "approver": "devalbo",
-        "at": "2026-12-29T18:29:24.388Z",
-        "asked": "Do you approve both for slice-066: the list of 26 files and 43 uses in `starts-git.approved.json`, and a row of 6 throws for `packages/version-control-git` in `lint-counts.approved.json`?",
-        "words": "yes"
-      }
-    },
-    {
-      "rule": "unwritable/no-throw",
       "package": "packages/vitest-preset",
       "part": "src",
       "most": 33

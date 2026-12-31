@@ -45,7 +45,7 @@ const NEW = [
 
 /** Each file git names, and the letter for how it stands: `:<modes and hashes> M`, a NUL, its name, a NUL. */
 const NAMED = /:[^\0]* (?<letter>[A-Z])\0(?<name>[^\0]+)\0/gu;
-/** New, gone, changed, or another kind of thing now, as a link is. A letter that isn't one of these is a throw. */
+/** New, gone, changed, or another kind of thing now, as a link is. A letter that isn't one of these is refused by the schema, and thrown. */
 const namedSchema = z.object({ letter: z.enum(["A", "D", "M", "T"]), name: filePathSchema });
 
 /** Between the files' names and the patch. */

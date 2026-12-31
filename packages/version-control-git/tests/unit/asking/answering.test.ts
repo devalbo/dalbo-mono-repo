@@ -9,7 +9,7 @@ const failedBy = (words: ReturnType<typeof String.raw>): Failed => ({
   is: "failed",
   said: shownWords(words),
 });
-const NEVER = () => {
+const never = () => {
   throw new Error("a failure was read as an answer");
 };
 
@@ -29,7 +29,7 @@ describe("what's made of an answer", () => {
     const failed: Answer<null> = failedBy("fatal: no");
 
     // Act
-    const each = [readAs(failed, NEVER), onward(failed, NEVER)];
+    const each = [readAs(failed, never), onward(failed, never)];
 
     // Assert
     expect(each).toStrictEqual([failed, failed]);

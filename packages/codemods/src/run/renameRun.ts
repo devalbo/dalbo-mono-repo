@@ -1,6 +1,5 @@
 import { join } from "node:path";
 import type { Project } from "ts-morph";
-import type { Saving } from "#src/codemod.contract.ts";
 import { wordOf } from "#src/mentions/inCode.ts";
 import { withOthers } from "#src/mentions/withOthers.ts";
 import type { MovingAround, MovingRefused, MovingReport } from "#src/moving.contract.ts";
@@ -15,7 +14,7 @@ import { saved } from "./saved.ts";
 /** What a run's asked, whether it saves, and what it's given. */
 export interface Renaming {
   readonly asked: RenameAsked;
-  readonly saving: Saving;
+  readonly saving: MovingReport["saving"];
   readonly around: MovingAround;
 }
 

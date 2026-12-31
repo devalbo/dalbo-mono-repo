@@ -78,8 +78,11 @@ describe("a file that can't be merged by line", () => {
     ],
     ["one side made it a link", [`100644 ${WAS} 1\ta`, `120000 ${US} 2\ta`, `100644 ${THEM} 3\ta`]],
   ])("is named with no versions, where %s", async (_why, lines) => {
+    // Arrange
+    const list = printed(listOf(...lines));
+
     // Act, Assert
-    await expect(valueOf(asked({ [LIST]: printed(listOf(...lines)) }))).resolves.toStrictEqual([
+    await expect(valueOf(asked({ [LIST]: list }))).resolves.toStrictEqual([
       { file: "a", versions: null },
     ]);
   });

@@ -1,6 +1,5 @@
 import { branchNameSchema, commitSchema, filePathSchema, planPathSchema } from "dalbo-facts";
 import {
-  type AnswerAt,
   checkpointPathSchema,
   checkpointSubjectSchema,
   stagedTreeSchema,
@@ -20,7 +19,7 @@ import { commandsOf, ended, printed, scripted } from "#tests/helpers/scriptedGit
 /** A question that's several of git's: whichever of them can't be asked, that's what's said, and no answer is made of the rest (slice-057o). */
 
 type Script = Parameters<typeof scripted>[0];
-type Asks = (runner: Runner) => Promise<AnswerAt<unknown>>;
+type Asks = (runner: Runner) => Parameters<typeof failureOf>[0];
 
 /** What's said with each command that `ask` comes to stopped in its turn, beside what it's to be. */
 const stoppedAtEach = async (script: Script, ask: Asks) => {

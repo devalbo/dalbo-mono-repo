@@ -1,4 +1,4 @@
-import { type Commit, commitSchema, type FilePath } from "dalbo-facts";
+import { type BranchName, type Commit, commitSchema, type FilePath } from "dalbo-facts";
 import type { Answer, Branches, BranchStart, DoSteps } from "dalbo-version-control";
 import { answered, onward, readAs } from "#src/answering.ts";
 import { addedFrom } from "./added.ts";
@@ -30,12 +30,13 @@ const ADDED = [
   "--ignore-submodules=none",
   "--diff-filter=A",
 ];
-/** A branch that began with this commit: where from, and what it added. */
+/** A branch that began with this commit: where from, and what it added; `empty` with none. */
 const beganWith = async (
   runner: Runner,
   cwd: FilePath,
-  commit: Commit,
+  commit: Commit | null,
 ): Promise<Answer<BranchStart>> => {
+  if (commit === null) return answered({ kind: "empty" });
   const parent = await parentOf(runner, cwd, commit);
   if (parent.is === "failed") return parent;
   const added = await runner.git(cwd, "diff-tree", ...ADDED, parent.answer, commit);
@@ -45,6 +46,16 @@ const beganWith = async (
     parent: parent.answer,
     added: files,
   }));
+};
+/** The first commit `branch` has of its own, by first parents, that `onto` hasn't; null where it has none. */
+const firstOf = async (
+  { git }: Runner,
+  cwd: FilePath,
+  [branch, onto]: readonly [BranchName, BranchName],
+): Promise<Answer<Commit | null>> => {
+  const line = ["--reverse", "--first-parent", headOf(branch), `^${headOf(onto)}`];
+  const own = await git(cwd, "rev-list", ...line);
+  return readAs(own, (said) => commitSchema.nullable().parse(/^\S+/u.exec(said)?.[0] ?? null));
 };
 /** What `branch` began with, against `onto`: its first commit of its own, by first parents. */
 const sliceStartIn =
@@ -56,12 +67,8 @@ const sliceStartIn =
     const from = await headCommit(runner, cwd, onto);
     if (from.is === "failed") return from;
     if (from.answer === null) return answered({ kind: "onto-missing" });
-    const line = ["--reverse", "--first-parent", headOf(branch), `^${headOf(onto)}`];
-    const own = await runner.git(cwd, "rev-list", ...line);
-    if (own.is === "failed") return own;
-    const first = /^\S+/u.exec(own.answer);
-    if (first === null) return answered({ kind: "empty" });
-    return beganWith(runner, cwd, commitSchema.parse(first[0]));
+    const first = await firstOf(runner, cwd, [branch, onto]);
+    return onward(first, (commit) => beganWith(runner, cwd, commit));
   };
 
 /** `byHand` takes a start's steps where it's handed nothing that runs them. */

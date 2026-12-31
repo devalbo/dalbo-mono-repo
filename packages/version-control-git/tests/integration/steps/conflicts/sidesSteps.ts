@@ -85,16 +85,16 @@ When(
   /^I ask the first what's in conflict, then write "settled" in "both\.txt", say that it's settled, and ask again$/u,
   async (told: Told) => {
     const [{ conflicts }, repo] = [asksOf(told), repoOf(told)];
-    await once.from(told, valueOf(conflicts.inConflict(repo.folder)));
+    await once.answeredBy(told, conflicts.inConflict(repo.folder));
     writes(repo, BOTH, "settled\n");
     await valueOf(conflicts.settled(repo.folder, pathOf(BOTH)));
-    await twice.from(told, valueOf(conflicts.inConflict(repo.folder)));
+    await twice.answeredBy(told, conflicts.inConflict(repo.folder));
   },
 );
 When("I ask the second what's in conflict", async (told: Told) => {
-  await second.from(
+  await second.answeredBy(
     told,
-    valueOf(asksOf(told).conflicts.inConflict(repoCalled(told, "second").folder)),
+    asksOf(told).conflicts.inConflict(repoCalled(told, "second").folder),
   );
 });
 

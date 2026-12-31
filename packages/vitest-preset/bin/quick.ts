@@ -1,5 +1,5 @@
 import { parseArgs } from "node:util";
-import { shownWords } from "dalbo-brands";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { changedSince } from "#bin/quick/changedSince.ts";
 import { askedOf } from "#bin/quick/looked.ts";
 import { runAll } from "#bin/quick/runAll.ts";
@@ -18,6 +18,10 @@ import { type StepRun, stepRunOf } from "#src/runs/steps.ts";
 const started = Date.now();
 /** What it exits with where it ran nothing, having nothing to go by. */
 const NOT_STARTED = 2;
+const notStarted = (why: ShownWords): typeof NOT_STARTED => {
+  say(shownWords(`quick: ${why}`));
+  return NOT_STARTED;
+};
 
 const quick = async ({ rest, toldIn }: Handed, run: StepRun) => {
   const { values, positionals } = parseArgs({
@@ -29,14 +33,11 @@ const quick = async ({ rest, toldIn }: Handed, run: StepRun) => {
   const asked = askedOf(positionals);
   const base = branchSchema.parse(values.base);
   const changed = await changedSince(base);
-  if (changed.is === "failed") {
-    say(shownWords(`quick: ${changed.said}`));
-    return NOT_STARTED;
-  }
-  if (changed.answer === null) {
-    say(shownWords(`quick: ${base} is no branch here: --base takes a branch's name, as main`));
-    return NOT_STARTED;
-  }
+  if (changed.is === "failed") return notStarted(changed.said);
+  if (changed.answer === null)
+    return notStarted(
+      shownWords(`${base} is no branch here: --base takes a branch's name, as main`),
+    );
   const { from, files } = changed.answer;
   if (files.length > 0 || asked.length > 0)
     return runAll({ base, asked, files, runs: run.runs, started }, telling);

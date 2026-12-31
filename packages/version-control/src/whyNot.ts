@@ -1,5 +1,5 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
-import type { CommitUnknown, Failed } from "dalbo-version-control";
+import type { CommitUnknown, Failed } from "./answers.contract.ts";
 
 /** Why version control had no answer, in words: its own, or which commit isn't here (slice-057o). */
 export const whyNot = (came: Failed | CommitUnknown): ShownWords =>

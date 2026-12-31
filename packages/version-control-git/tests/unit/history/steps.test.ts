@@ -19,11 +19,10 @@ describe("what one commit has and another hasn't", () => {
   it("is each commit with all it says, newest first", async () => {
     // Arrange
     const said = `${THREE}\nthree\n\nand more\n\0${TWO}\n\0`;
+    const { runner } = scripted({ [ASKED]: printed(said) });
 
     // Act
-    const found = await valueOf(
-      gitHistory(scripted({ [ASKED]: printed(said) }).runner).said(HERE, ONE, THREE),
-    );
+    const found = await valueOf(gitHistory(runner).said(HERE, ONE, THREE));
 
     // Assert
     expect(found).toStrictEqual([

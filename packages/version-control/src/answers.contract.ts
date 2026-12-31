@@ -32,7 +32,7 @@ export type Answer<Value> = Answered<Value> | Failed;
 export type AnswerAt<Value> = Answer<Value> | CommitUnknown;
 
 /** What an answer has in it; `never` for what isn't one. */
-type ValueIn<Came> = Extract<Came, Answered<unknown>>["answer"];
+type ValueIn<Came> = Came extends Answered<infer Value> ? Value : never;
 
 /**
  * A part as dalbo's own commands have it, until they're brought to answers too: each question gives its value alone. In `packages/dalbo/src/adapters/git/`, where dalbo puts version control
@@ -43,7 +43,7 @@ export type ValuesOf<Part> = {
   readonly [Question in keyof Part]: Part[Question] extends (
     ...asked: infer Asked
   ) => Promise<infer Came>
-    ? [Extract<Came, Answered<unknown>>] extends [never]
+    ? [ValueIn<Came>] extends [never]
       ? Part[Question]
       : (...asked: Asked) => Promise<ValueIn<Came>>
     : Part[Question];

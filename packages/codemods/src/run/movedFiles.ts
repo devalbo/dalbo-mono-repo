@@ -4,8 +4,7 @@ import { type FolderPath, type RepoPath, repoPathSchema } from "dalbo-limits";
 import type { Among } from "#src/move/among.ts";
 import type { Changes } from "#src/move/changes.ts";
 import type { Moved } from "#src/move/plan/moved.ts";
-import type { CodemodRefused } from "#src/codemod.contract.ts";
-import type { MovingAround } from "#src/moving.contract.ts";
+import type { MovingAround, MovingRefused } from "#src/moving.contract.ts";
 import type { Text } from "#src/sweeps/code.ts";
 import { isThere, isUnder } from "#src/workspace/project.ts";
 import { cantAsk } from "./cantAsk.ts";
@@ -48,7 +47,7 @@ export const savedMove = async (
   among: Among,
   { texts }: Changes,
   { root, notCommitted, format }: MovingAround,
-): Promise<CodemodRefused | null> => {
+): Promise<MovingRefused | null> => {
   const { moved } = among;
   const uncommitted = await notCommitted(touchedBy(among, texts));
   if (uncommitted.is === "failed") return cantAsk(uncommitted);

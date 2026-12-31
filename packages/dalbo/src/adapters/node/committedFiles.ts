@@ -16,11 +16,7 @@ type FilesThere = Extract<
   { readonly is: "answered" }
 >["answer"];
 /** Every file under `path`, a folder walked through `files`, each named from `root`. */
-const walked = async (
-  files: Files,
-  root: FilePath,
-  path: FilePath,
-): Promise<FilesThere> => {
+const walked = async (files: Files, root: FilePath, path: FilePath): Promise<FilesThere> => {
   const isFolder = await files.isFolder(path);
   if (!isFolder) {
     const text = await files.readText(path);

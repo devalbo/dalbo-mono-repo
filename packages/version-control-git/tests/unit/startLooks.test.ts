@@ -44,12 +44,13 @@ describe("whether a start's branch is there", () => {
   });
 });
 
+/** The branch is there, and the line has one commit. */
+const ON_IT = { [THERE]: alone(TWO), [LINE]: alone(ONE) };
+
 describe("what a start's branch has of its own", () => {
   it("is nothing, at a commit on the line", async () => {
     // Act
-    const has = await valueOf(
-      branchBy({ [THERE]: alone(TWO), [LINE]: alone(ONE), [OWN]: alone(ONE) }),
-    );
+    const has = await valueOf(branchBy({ ...ON_IT, [OWN]: alone(ONE) }));
 
     // Assert
     expect(has).toStrictEqual({ is: "nothing", from: ONE });
@@ -59,8 +60,7 @@ describe("what a start's branch has of its own", () => {
     // Act
     const has = await valueOf(
       branchBy({
-        [THERE]: alone(TWO),
-        [LINE]: alone(ONE),
+        ...ON_IT,
         [OWN]: printed(`${String(TWO)}\n${String(ONE)}\n`),
         [OTHERS]: printed(""),
         [ADDED]: printed(`:000000 100644 ${"0".repeat(40)} ${BLOB} A\0plan.md\0`),
@@ -83,8 +83,7 @@ describe("what a start's branch has of its own", () => {
     // Act
     const has = await valueOf(
       branchBy({
-        [THERE]: alone(TWO),
-        [LINE]: alone(ONE),
+        ...ON_IT,
         [OWN]: printed(own),
         [OTHERS]: printed("changed.md\0"),
       }),

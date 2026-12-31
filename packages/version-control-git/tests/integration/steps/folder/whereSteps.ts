@@ -1,5 +1,4 @@
 import { basename, join } from "node:path";
-import type { Commit } from "dalbo-facts";
 import type { OnBranch } from "dalbo-version-control";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
@@ -49,7 +48,7 @@ Given(
 interface Where {
   readonly branch: StepWord;
   readonly top: StepWord;
-  readonly at: Commit | null;
+  readonly at: Awaited<ReturnType<typeof headOf>> | null;
 }
 const branchSaid = (on: OnBranch | null): StepWord => {
   if (on === null) return "none";

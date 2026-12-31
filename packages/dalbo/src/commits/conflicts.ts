@@ -1,6 +1,6 @@
 import { MAIN } from "#src/commands/sliceStart.ts";
 import type { Commit, FilePath } from "dalbo-facts";
-import type { ConflictRow, ConflictsOf, SliceToTry } from "./conflicts.contract.ts";
+import type { ConflictRow, ConflictsOf, ContextMerges, SliceToTry } from "./conflicts.contract.ts";
 
 /**
  * Which slices' branches conflict with `main` (slice-048, Designs 2 and 9): data, for whatever asks. Each branch is tried

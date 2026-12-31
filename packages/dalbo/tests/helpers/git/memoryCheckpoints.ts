@@ -1,11 +1,10 @@
 import { createHash } from "node:crypto";
 import { type FileText, type BranchName, commitSchema, measureValueSchema } from "dalbo-facts";
-import { RECORDS } from "#src/commits/checkpoint.contract.ts";
+import { type ContextCheckpoints, RECORDS } from "#src/commits/checkpoint.contract.ts";
 import type { CommitMade, GitByHand } from "./gitByHand.ts";
 import {
   type ChangedFile,
   type CheckpointPath,
-  type Checkpoints,
   type CheckpointSubject,
   inByteOrder,
   type MayStage,
@@ -45,7 +44,11 @@ const differing = (one: Texts, other: Texts): readonly ChangedFile[] =>
 const under = (name: ChangedFile, path: CheckpointPath) => `${name}/`.startsWith(`${path}/`);
 
 /** `Checkpoints` over `repo`, whose folder also has what `also` gives. */
-const over = (repo: Repo, folder: () => Texts, head: () => Texts): Checkpoints => {
+const over = (
+  repo: Repo,
+  folder: () => Texts,
+  head: () => Texts,
+): ContextCheckpoints["checkpoints"] => {
   const changed = () =>
     inByteOrder([...differing(folder(), repo.index), ...differing(repo.index, head())]);
   const staging = (paths: readonly CheckpointPath[], may: MayStage) =>
@@ -130,7 +133,7 @@ const byHand = (repo: Repo, folder: () => Texts, head: () => Texts): GitByHand =
 /** On `records`, nothing committed yet, nothing staged. */
 export const memoryCheckpoints = (
   also: AlsoThere,
-): { readonly checkpoints: Checkpoints; readonly git: GitByHand } => {
+): ContextCheckpoints & { readonly git: GitByHand } => {
   const repo: Repo = {
     branch: RECORDS,
     merging: false,

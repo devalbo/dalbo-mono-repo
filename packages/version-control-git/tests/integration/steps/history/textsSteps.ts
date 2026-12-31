@@ -89,9 +89,9 @@ When(
   /^I ask for every file in "docs" at the first commit, and for the hash that "docs\/b\.md"'s text would have if it were kept$/u,
   async (told: Told) => {
     const [{ history, depths }, { folder }] = [asksOf(told), repoOf(told)];
-    await files.from(told, valueOf(history.filesAt(folder, first.get(told), pathOf("docs"))));
+    await files.answeredBy(told, history.filesAt(folder, first.get(told), pathOf("docs")));
     const text = fileTextSchema.parse(texts.get(told).get("docs/b.md"));
-    await hash.from(told, valueOf(depths.hashOf(folder, text)));
+    await hash.answeredBy(told, depths.hashOf(folder, text));
   },
 );
 Then(
@@ -125,7 +125,7 @@ When(
   async (told: Told, names: StepWord) => {
     const paths = quoted(names).map((path) => pathOf(path));
     const [{ history }, { folder }] = [asksOf(told), repoOf(told)];
-    await inOrder.from(told, valueOf(history.textsAt(folder, first.get(told), paths)));
+    await inOrder.answeredBy(told, history.textsAt(folder, first.get(told), paths));
   },
 );
 Then(

@@ -10,7 +10,8 @@ import {
   type BranchAsked,
   type BranchAt,
   branchAtSchema,
-  type BranchesAt,
+  type Branches,
+  type ValuesOf,
 } from "dalbo-version-control";
 import { z } from "zod";
 import type { SliceFacts } from "#src/commands/sliceView.ts";
@@ -134,7 +135,7 @@ export type SliceItIsOn = (facts: SliceFacts, slice: SliceId) => SliceId | null;
 
 /** What `LandingsOf` asks git by, and from where. */
 export interface LandingAsks {
-  readonly branchesAt: BranchesAt;
+  readonly branchesAt: ValuesOf<Branches>["branchesAt"];
   readonly cwd: FilePath;
 }
 

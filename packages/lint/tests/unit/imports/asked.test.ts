@@ -90,10 +90,7 @@ describe("what --settle asks and can't be told", () => {
     ]);
 
     // Assert
-    expect(each.map((one) => (one.is === "failed" ? one.said : one.is))).toStrictEqual([
-      "it broke",
-      "it broke",
-      "it broke",
-    ]);
+    const failed = { is: "failed", said: "it broke" };
+    expect(each).toStrictEqual([failed, failed, failed]);
   });
 });

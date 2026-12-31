@@ -5,7 +5,6 @@ import {
   type JudgedReport,
   printedAsJson,
   printedInWords,
-  type ReadAt,
   type SaysReadAt,
   shownWords,
   withoutJson,
@@ -23,7 +22,9 @@ const WORDS = "✗ a.ts: a let\nlets ✗: 1\n";
 
 /** What the files were read at: `COMMIT`, all of them as committed. */
 const readAs =
-  (answer: ReadAt): SaysReadAt =>
+  (
+    answer: Extract<Awaited<ReturnType<SaysReadAt>>, { readonly is: "answered" }>["answer"],
+  ): SaysReadAt =>
   () =>
     Promise.resolve({ is: "answered", answer });
 const clean = readAs({ commit: COMMIT, isChanged: false });

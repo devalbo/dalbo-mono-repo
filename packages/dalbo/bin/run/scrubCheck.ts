@@ -29,16 +29,14 @@ import { rowsAt } from "#src/secrets/scan/row.ts";
 
 tellsItsTimes(process.env);
 
-const { workingFolder, readAt } = gitAnswers(timingOn(() => performance.now()).processes(nodeProcesses));
+const { workingFolder, readAt } = gitAnswers(
+  timingOn(() => performance.now()).processes(nodeProcesses),
+);
 
 /** The repo's files, from its root, where this is run. */
 const listed = async (): Promise<readonly FilePath[] | null> => {
-  try {
-    const files = await workingFolder.files(filePathSchema.parse(process.cwd()));
-    return files;
-  } catch {
-    return null;
-  }
+  const files = await workingFolder.files(filePathSchema.parse(process.cwd()));
+  return files.is === "failed" ? null : files.answer;
 };
 
 /** Gone is not found, and nothing else. */

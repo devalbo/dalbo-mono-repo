@@ -15,7 +15,7 @@ import { colorWanted, paintFor, sayFor, widthWanted } from "./paint.ts";
 import { timedOn } from "#src/adapters/timings/timedOn.ts";
 import type { Watching } from "#src/adapters/timings/watchedBy.ts";
 import { nodeVersionSchema } from "#src/commands/nodeVersion.ts";
-import { filePathSchema, realClock, storeFolderSchema } from "dalbo-facts";
+import { filePathSchema, realClock, type StoreFolder, storeFolderSchema } from "dalbo-facts";
 import { killedBy } from "#src/adapters/opening/killedBy.ts";
 import {
   type Context,
@@ -123,6 +123,12 @@ const runningIn = ({ testStoreDir }: Context["env"]): Context["itself"]["running
     testStoreDir === null ? commitByFiles(folder) : Promise.resolve(null),
   );
 
+/** A commit's files, from the folder beside a test's store. */
+const filesInFolders = (storeDir: StoreFolder): ContextVersions["history"]["filesAt"] => {
+  const filesAt = folderFilesAt(nodeFiles, filePathSchema.parse(`${storeDir}.code`));
+  return (cwd, commit, folder) => valueOf(filesAt(cwd, commit, folder));
+};
+
 /** Version control, and which dalbo this is by it. Under TEST_DALBO_STORE_DIR git is never asked: a commit's files are a folder beside the store (answer 8). */
 const versionsBy = ({
   processes,
@@ -132,10 +138,6 @@ const versionsBy = ({
   Pick<Context, "checkpoints" | "merges" | "itself"> => {
   const asked = gitAsked(processes);
   const { history } = asked;
-  const inFolders = folderFilesAt(
-    nodeFiles,
-    filePathSchema.parse(`${env.testStoreDir ?? ""}.code`),
-  );
   return {
     ...asked,
     history:
@@ -143,7 +145,7 @@ const versionsBy = ({
         ? history
         : {
             ...history,
-            filesAt: (...asked) => valueOf(inFolders(...asked)),
+            filesAt: filesInFolders(env.testStoreDir),
           },
     branches: gitBranchesBy(processes, printSteps(print, paint)),
     itself: { running: runningIn(env), landed: landedBy(asked, nodeFiles) },

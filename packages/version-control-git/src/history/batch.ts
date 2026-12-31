@@ -47,8 +47,9 @@ const readFrom = ({ all, from, path, object }: Asked): Answer<Read> => {
   const to = end + 1 + Number(size);
   // It's a folder there, or its bytes aren't the text git counted.
   if (size === undefined || all[to] !== LINE_END) return noTextFor(path);
+  const said = text.decode(all.slice(end + 1, to));
   return answered({
-    text: fileTextSchema.parse(text.decode(all.slice(end + 1, to))),
+    text: fileTextSchema.parse(said),
     next: byteAtSchema.parse(to + 1),
   });
 };

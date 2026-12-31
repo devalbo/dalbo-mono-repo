@@ -1,4 +1,3 @@
-import type { Commit } from "dalbo-facts";
 import type { Said, Step } from "dalbo-version-control";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
@@ -118,7 +117,7 @@ Given("what B says is:", async (told: Told, words: Under) => {
   await makesPlanned(told, rows);
 });
 
-const leftSaid = (told: Told, at: Commit | null): StepWord =>
+const leftSaid = (told: Told, at: Said["commit"] | null): StepWord =>
   at === null ? "none" : nameOf(told, at);
 Given(/^a folder "at-rest" on "slice"$/u, async (told: Told) => {
   const repo = repoOf(told);
@@ -200,7 +199,7 @@ Given(
 const said = kept<readonly Said[]>("what was said");
 When("I ask what M has that A hasn't", async (told: Told) => {
   const [{ history }, { folder }] = [asksOf(told), repoOf(told)];
-  await said.from(told, valueOf(history.said(folder, commitOf(told, "A"), commitOf(told, "M"))));
+  await said.answeredBy(told, history.said(folder, commitOf(told, "A"), commitOf(told, "M")));
 });
 Then("I'm given M, B and S, in that order, and not A", (told: Told) => {
   expect(said.get(told).map(({ commit }) => nameOf(told, commit))).toStrictEqual(["M", "B", "S"]);

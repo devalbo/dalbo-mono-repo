@@ -135,6 +135,13 @@ const leftBy = (file: RepoPath, why: Parameters<typeof shownWords>[0]): Settled 
   is: "answered",
   answer: shownWords(`${file}: ${why}`),
 });
+const touchedSince = (file: RepoPath, isMarked: boolean): Settled =>
+  leftBy(
+    file,
+    isMarked
+      ? "a real one, marked in it already"
+      : "changed since the merge stopped, so it's let be: `git add` it once it's done",
+  );
 const settling = async (ports: ByNamePorts, { file, versions }: Conflict): Promise<Settled> => {
   if (versions === null) return leftBy(file, "a side has no such file");
   if (!isReadable(versions)) {
@@ -147,13 +154,7 @@ const settling = async (ports: ByNamePorts, { file, versions }: Conflict): Promi
   if (isUntouched.is === "failed") return isUntouched;
   const { is, text } = merged.answer;
   const isReal = is === "still-in-conflict";
-  if (!isUntouched.answer)
-    return isReal && ports.readText(file) === text
-      ? leftBy(file, "a real one, marked in it already")
-      : leftBy(
-          file,
-          "changed since the merge stopped, so it's let be: `git add` it once it's done",
-        );
+  if (!isUntouched.answer) return touchedSince(file, isReal && ports.readText(file) === text);
   ports.writeText(file, text);
   return isReal ? leftBy(file, "a real one, marked in it") : ports.add(file);
 };

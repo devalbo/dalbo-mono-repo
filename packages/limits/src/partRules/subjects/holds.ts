@@ -21,8 +21,11 @@ const PATHS: Readonly<Record<Exclude<Subject, "program">, readonly Path[]>> = {
     "sliks",
   ],
   slices: [
+    "adapters/git/failedError.ts",
     "adapters/git/git.ts",
     "adapters/git/startsPrograms.ts",
+    "adapters/git/unknownError.ts",
+    "adapters/git/values.ts",
     "commands/planning",
     "commands/sliceAdd.ts",
     "commands/slicePlan.ts",

@@ -173,10 +173,11 @@ const saidOf = async (told: Told, name: StepWord): Promise<readonly StepWord[]> 
     valueOf(history.headOf(folder, branch)),
     valueOf(history.sharedHeadOf(folder, branch)),
   ]);
+  const one = commitOf(told, "one");
   const is = await Promise.all([
     valueOf(history.has(folder, branch, pathOf("a.txt"))),
     valueOf(history.has(folder, branch, pathOf("b.txt"))),
-    valueOf(history.beenAt(folder, branch, commitOf(told, "one"))),
+    valueOf(history.beenAt(folder, branch, one)),
   ]);
   return [
     ...heads.map((head) => (head === null ? "not there" : nameOf(told, head))),

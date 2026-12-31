@@ -3,7 +3,12 @@ import { type FilePath, branchNameSchema, type Commit, type MeasureValue } from 
 import type { CommandError, CommandResult } from "#src/commands/result.ts";
 import type { WriteArgs } from "#src/commands/storeAccess.ts";
 import type { PagesFound } from "dalbo-store-interface";
-import type { CheckpointPath, Checkpoints, CheckpointSubject, ValuesOf } from "dalbo-version-control";
+import type {
+  CheckpointPath,
+  Checkpoints,
+  CheckpointSubject,
+  ValuesOf,
+} from "dalbo-version-control";
 
 /**
  * slice-033b's contract as code: types and schemas, so it typechecks and runs nothing. What each does, the refusals and

@@ -1,16 +1,16 @@
 import { shownWords } from "dalbo-brands";
 import { branchNameSchema, filePathSchema, storeFolderSchema } from "dalbo-facts";
 import { checksOnDisk } from "dalbo-shared-dalbo-folder/shared-test";
-import type { WorkingFolder } from "dalbo-version-control";
 import { tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
+import type { ContextVersions } from "#src/adapters/ports.ts";
 import { checksLook } from "#src/adapters/node/kept/checksLook.ts";
 
 /** This computer's checks as dalbo is told them (slice-046f1), from a real record under a home of the test's own. */
 
 const REPO = filePathSchema.parse("/repos/one");
 const ONE = branchNameSchema.parse("slice-001-one");
-type OnBranch = WorkingFolder["onBranch"];
+type OnBranch = ContextVersions["workingFolder"]["onBranch"];
 const failing: OnBranch = () => Promise.reject(new Error("no such folder"));
 const { look } = checksLook({ onBranch: failing }, { testStoreDir: null });
 

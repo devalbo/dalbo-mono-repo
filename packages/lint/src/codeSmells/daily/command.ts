@@ -8,12 +8,17 @@ import {
   type RepoPath,
   repoPathSchema,
 } from "dalbo-limits";
-import type { AnswerAt, History, Step, WorkingFolder } from "dalbo-version-control";
+import {
+  type AnswerAt,
+  type History,
+  type Step,
+  type WorkingFolder,
+  whyNot,
+} from "dalbo-version-control";
 import { z } from "zod";
 import type { Argv } from "#src/codeSmells/asked.ts";
 import { LIST_FILE } from "#src/codeSmells/check.ts";
 import { codeSmellsListSchema } from "#src/codeSmells/codeSmells.contract.ts";
-import { whyNot } from "#src/repo/whyNot.ts";
 import { changesCounts, landingRead, readOf } from "./landing.ts";
 import type { Commit, Landed, Read, TextAt } from "./landing.ts";
 import { dailyOf } from "./report.ts";
