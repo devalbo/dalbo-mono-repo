@@ -25,7 +25,7 @@ import { madeIn, openIn, storeFolderIn } from "#tests/helpers/realStores.ts";
 
 const AGENT_A = agentSchema.parse("agent-a");
 const AGENT_B = agentSchema.parse("agent-b");
-const [ONE, TWO] = [sliceAddedFact(), sliceAddedFact({ sliceId: "slice-002" })];
+const [ONE, TWO] = [sliceAddedFact({}), sliceAddedFact({ sliceId: "slice-002" })];
 
 /** The two made in a folder of the test's own. */
 const made = async (): Promise<FilePath> => {
@@ -45,7 +45,7 @@ const inEvolu = (top: FilePath, author: Agent): Promise<FactStore<DalboFacts>> =
     folder: evoluFolderSchema.parse(folder),
     author,
     relay: NO_RELAY,
-    clock: steppedClock(),
+    clock: steppedClock(0),
     running: nodeProcesses.running,
   });
 };

@@ -20,7 +20,7 @@ const settled = async (
   written: ReturnType<typeof pages>,
   refused: ReturnType<typeof pages>,
 ) => {
-  const { ops, files, done } = memoryFileOps();
+  const { ops, files, done } = memoryFileOps(new Map(), new Set());
   if (before.length > 0) {
     files.set(FILES.pagesStale, before.map((page) => `{"page":"${page}"}\n`).join(""));
   }

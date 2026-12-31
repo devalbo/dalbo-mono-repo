@@ -10,8 +10,11 @@ const RELAY = wsAt("localhost:4000/");
 const OTHER = wsAt("localhost:5000/");
 const KEY = joined("-----BEGIN ", "PRIVATE KEY-----");
 
-const asked = (files: FakeFiles, place: z.input<typeof placeSchema>, list = "[]") =>
-  rowsAt(fakeScan({ [LIST]: list, ...files }), placeSchema.parse(place), LIST);
+const asked = (
+  files: FakeFiles,
+  place: z.input<typeof placeSchema>,
+  list: FakeFiles[typeof LIST],
+) => rowsAt(fakeScan({ [LIST]: list, ...files }), placeSchema.parse(place), LIST);
 
 const rowLine = async (...[file, text]: Parameters<typeof rowOf>) => {
   const hash = await hashOf(text);
@@ -21,7 +24,7 @@ const rowLine = async (...[file, text]: Parameters<typeof rowOf>) => {
 describe("rowsAt, a row for each different match (Design 5)", () => {
   it("prints a row for each different match on the line, its words left to fill in", async () => {
     // Act
-    const said = await asked({ "a.md": `x\n${RELAY} ${OTHER} ${RELAY}` }, "a.md:2");
+    const said = await asked({ "a.md": `x\n${RELAY} ${OTHER} ${RELAY}` }, "a.md:2", "[]");
 
     // Assert
     const row = await rowLine("a.md", RELAY);
@@ -75,7 +78,7 @@ describe("rowsAt, the place it's given", () => {
 describe("rowsAt, no row (Design 5)", () => {
   it.each(["a.md:1", "a.md:9"])("exits 1 with no match on the line: %s", async (place) => {
     // Act
-    const said = await asked({ "a.md": `clean\n${RELAY}` }, place);
+    const said = await asked({ "a.md": `clean\n${RELAY}` }, place, "[]");
 
     // Assert
     expect(said).toStrictEqual({
@@ -87,7 +90,7 @@ describe("rowsAt, no row (Design 5)", () => {
 
   it("exits 1 for a private key, beside a row for what else is on its line", async () => {
     // Act
-    const said = await asked({ "a.md": `${RELAY} ${KEY}` }, "a.md:1");
+    const said = await asked({ "a.md": `${RELAY} ${KEY}` }, "a.md:1", "[]");
 
     // Assert
     const row = await rowLine("a.md", RELAY);
@@ -103,7 +106,7 @@ describe("rowsAt, no row (Design 5)", () => {
     const file = "packages/dalbo/tests/a.test.ts";
 
     // Act
-    const said = await asked({ [file]: RELAY }, `${file}:1`);
+    const said = await asked({ [file]: RELAY }, `${file}:1`, "[]");
 
     // Assert
     expect(said).toStrictEqual({
@@ -117,8 +120,8 @@ describe("rowsAt, no row (Design 5)", () => {
 describe("rowsAt, what it can't read (Design 5)", () => {
   it("exits 2 for a file it can't read, one not there, and a list it can't use", async () => {
     // Act
-    const unread = await asked({ "a.md": null }, "a.md:1");
-    const gone = await asked({}, "gone.md:1");
+    const unread = await asked({ "a.md": null }, "a.md:1", "[]");
+    const gone = await asked({}, "gone.md:1", "[]");
     const badList = await asked({ "a.md": RELAY }, "a.md:1", "{");
 
     // Assert

@@ -31,11 +31,14 @@ describe("a rule in the repo's lint", () => {
 describe("a folder in a package, named as one the lint skips at the root", () => {
   it.each(["docs", "ideas", "legacy"])("is linted: %s", (folder) => {
     // Act
-    const { status, said } = linted({
-      "src/a.ts": "export const a = 1;\n",
-      [`tests/unit/${folder}/a.ts`]: FAULT,
-      [`${folder}/a.ts`]: FAULT,
-    });
+    const { status, said } = linted(
+      {
+        "src/a.ts": "export const a = 1;\n",
+        [`tests/unit/${folder}/a.ts`]: FAULT,
+        [`${folder}/a.ts`]: FAULT,
+      },
+      "error",
+    );
 
     // Assert
     expect(status, said).toBe(1);
@@ -45,10 +48,13 @@ describe("a folder in a package, named as one the lint skips at the root", () =>
 
   it.each(["dist", "coverage"])("isn't where a tool makes it: %s", (folder) => {
     // Act
-    const { status, said } = linted({
-      "src/a.ts": "export const a = 1;\n",
-      [`${folder}/a.ts`]: FAULT,
-    });
+    const { status, said } = linted(
+      {
+        "src/a.ts": "export const a = 1;\n",
+        [`${folder}/a.ts`]: FAULT,
+      },
+      "error",
+    );
 
     // Assert
     expect(status, said).toBe(0);

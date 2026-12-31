@@ -29,10 +29,10 @@ const broken = (url: Words, status?: Words): Link => ({
 
 /** The check over `files`, linkinator printing `links`, or words of its own; and what it was asked. */
 type Asked = Parameters<Parameters<typeof docLinksRun>[1]["linksAt"]>;
-const run = async (links: Words | readonly Link[], files: Files = DOCS, argv: Argv = []) => {
+const run = async (links: Words | readonly Link[], files: Files, argv: Argv) => {
   const asked: { readonly root: Asked[0]; readonly words: Asked[1] }[] = [];
   const report = await docLinksRun(argv, {
-    portsAt: repoOf(files),
+    portsAt: repoOf(files, "lists"),
     linksAt: (root, words) => {
       asked.push({ root, words });
       return linksPrintedSchema.parse(
@@ -82,7 +82,7 @@ describe("doc-links, what it asks", () => {
 describe("doc-links, judging", () => {
   it("passes where each link goes somewhere", async () => {
     // Act
-    const { report } = await run([...READ, THERE]);
+    const { report } = await run([...READ, THERE], DOCS, []);
 
     // Assert
     expect(report).toStrictEqual({
@@ -103,7 +103,7 @@ describe("doc-links, judging", () => {
     ];
 
     // Act
-    const { report } = await run(links);
+    const { report } = await run(links, DOCS, []);
 
     // Assert
     expect(report).toStrictEqual({
@@ -130,7 +130,7 @@ describe("doc-links, a doc not got", () => {
     const links = [README, { url: "docs/plan.md", status: "404", state: "BROKEN" }, THERE];
 
     // Act
-    const { report } = await run(links);
+    const { report } = await run(links, DOCS, []);
 
     // Assert
     expect(report.lines[0]).toBe("✗ a doc itself: docs/plan.md: not there");
@@ -146,7 +146,7 @@ describe("doc-links, refusing to judge", () => {
     ["a doc wasn't read", [README, THERE], "1 of 2 docs, and 1 links"],
   ])("fails where %s", async (_where, links, said) => {
     // Act
-    const { report } = await run(links);
+    const { report } = await run(links, DOCS, []);
 
     // Assert
     expect(report).toStrictEqual({
@@ -158,7 +158,7 @@ describe("doc-links, refusing to judge", () => {
 
   it.each([[""], ["{}"]])("fails where linkinator printed %j", async (printed) => {
     // Act
-    const { report } = await run(printed);
+    const { report } = await run(printed, DOCS, []);
 
     // Assert
     expect(report.lines).toStrictEqual(["✗ linkinator didn't print what it found as JSON"]);
@@ -169,7 +169,7 @@ describe("doc-links, refusing to judge", () => {
     const ports = { portsAt: repoOf({}, "can't"), linksAt: () => linksPrintedSchema.parse("") };
 
     // Act
-    const none = await run(READ, {});
+    const none = await run(READ, {}, []);
     const unlisted = await docLinksRun([], ports);
     const two = await run(READ, DOCS, ["a", "b"]);
 
@@ -188,8 +188,8 @@ describe("doc-links, a name that can't be decoded", () => {
     const files = { ...DOCS, "docs/100%.txt": "" };
 
     // Act
-    const listed = await run([...READ, odd("docs/100%.txt")], files);
-    const not = await run([...READ, odd("docs/10%.txt")], files);
+    const listed = await run([...READ, odd("docs/100%.txt")], files, []);
+    const not = await run([...READ, odd("docs/10%.txt")], files, []);
 
     // Assert
     expect(listed.report.exit).toBe(0);

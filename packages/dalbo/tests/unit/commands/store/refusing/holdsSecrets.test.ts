@@ -10,7 +10,7 @@ import { EVOLU_OLDER, SQLITE_OLDER } from "#tests/unit/commands/store/migrating/
 
 /** A folder where each answers what the other does: SQLite's backups hold secrets, and Evolu's its facts. */
 const otherWayRound = (seen: FolderSeen): Fake => {
-  const fake = fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen });
+  const fake = fakeContext({ files: workspaceFiles("dalbo-mono-repo"), author: "cl-vk7", seen });
   const { facts } = fake.ctx;
   const inFolder: FolderPorts["inFolder"] = (folder) => {
     const [sqlite, evolu] = facts.inFolder(folder);

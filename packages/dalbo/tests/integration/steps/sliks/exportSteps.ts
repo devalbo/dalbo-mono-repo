@@ -47,7 +47,8 @@ export const exported = async (
   // export refuses a zip already there, and a scenario may read its export twice (G7)
   await rm(world.path("check.zip"), { force: true });
   await world.setUp("pnpm dalbo facts export check.zip --author devalbo");
-  const read = filesOf(await readFile(world.path("check.zip")));
+  const contents = await readFile(world.path("check.zip"));
+  const read = filesOf(contents);
   if (read.is !== "read") throw new Error(`the store's export can't be read: ${read.why}`);
   const manifest = manifestSchema.parse(
     JSON.parse(new TextDecoder().decode(read.files.find(({ name }) => name === MANIFEST)?.bytes)),
@@ -78,7 +79,9 @@ Then("every id a row of the store's export names is a row there", async (world: 
       .filter((field) => typeof row[field] === "string")
       .map((field) => `${String(row.type)}.${field} ${String(row[field])}`),
   );
-  expect(named.filter((each) => !ids.has(fieldTextSchema.parse(each.split(" ")[1])))).toEqual([]);
+  expect(named.filter((each) => !ids.has(fieldTextSchema.parse(each.split(" ")[1])))).toStrictEqual(
+    [],
+  );
 });
 
 Then(
@@ -86,14 +89,14 @@ Then(
   async (world: Scenario) => {
     const { rows } = await exported(world);
     const written = rows.filter((row) => row.type === "slikWritten");
-    expect(written).not.toEqual([]);
-    expect(written.filter((row) => String(row.id).startsWith("slik"))).toEqual([]);
+    expect(written).not.toStrictEqual([]);
+    expect(written.filter((row) => String(row.id).startsWith("slik"))).toStrictEqual([]);
     const labelled = new Set(
       rows
         .filter((row) => row.type === "rowLabelled" && row.label === "migrated")
         .map((row) => row.aboutId),
     );
-    expect(written.filter((row) => !labelled.has(row.id))).toEqual([]);
+    expect(written.filter((row) => !labelled.has(row.id))).toStrictEqual([]);
   },
 );
 
@@ -113,8 +116,8 @@ Then("the JSON store's logs hold the export's slik ids", async (world: Scenario)
   const sliks = rows
     .filter((row) => String(row.type).startsWith("slik"))
     .map((row) => String(row.id));
-  expect(sliks).not.toEqual([]);
-  expect(sliks.filter((id) => !logged.has(id))).toEqual([]);
+  expect(sliks).not.toStrictEqual([]);
+  expect(sliks.filter((id) => !logged.has(id))).toStrictEqual([]);
 });
 
 // B at import (H4): a label's row in an export, one cell made otherwise, the store built again from it.
@@ -202,11 +205,13 @@ const logsAt = async (world: Scenario): Promise<FileText> => {
 const noted = new WeakMap<Scenario, FileText>();
 
 Given("the JSON store's logs are noted", async (world: Scenario) => {
-  noted.set(world, await logsAt(world));
+  const logs = await logsAt(world);
+  noted.set(world, logs);
 });
 
 Then("the JSON store's logs are as they were", async (world: Scenario) => {
-  expect(await logsAt(world)).toBe(noted.get(world));
+  const logs = await logsAt(world);
+  expect(logs).toBe(noted.get(world));
 });
 
 Then("the root holds no JSON store", (world: Scenario) => {

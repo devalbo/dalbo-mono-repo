@@ -89,11 +89,11 @@ describe("an author's database, made whole beside another author's", () => {
       // Arrange
       const { folder, opened } = given();
       const first = await opened(CL);
-      await first.write([sliceAddedFact()]);
+      await first.write([sliceAddedFact({})]);
       const second = await opened(VK7);
 
       // Act, Assert
-      await expect(second.write([sliceAddedFact()])).resolves.toMatchObject({ written: 1 });
+      await expect(second.write([sliceAddedFact({})])).resolves.toMatchObject({ written: 1 });
       await second[Symbol.asyncDispose]();
       await first[Symbol.asyncDispose]();
 

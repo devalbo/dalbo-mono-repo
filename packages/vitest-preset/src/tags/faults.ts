@@ -87,7 +87,7 @@ interface Judged {
   readonly firstWith: ReturnType<typeof idsMet>;
 }
 type Found = Pick<TagFault, "code" | "also"> | null;
-const found = (code: TagFault["code"], also: TagFault["also"] = null): Found => ({ code, also });
+const found = (code: TagFault["code"], also: TagFault["also"]): Found => ({ code, also });
 
 /** The type a test is of: as it's tagged, or its folder's. */
 const typeOf = ({ carrying, before }: Judged) => {
@@ -111,13 +111,13 @@ const idFault = (judged: Judged): Found => {
   }
   const first = firstWith({ ...written, file });
   if (first !== undefined) return found("ID_TWICE", { file: first.file, line: first.line });
-  return formOf(judged).test(cut(written.tag).value) ? null : found("ID_OF_ANOTHER_TYPE");
+  return formOf(judged).test(cut(written.tag).value) ? null : found("ID_OF_ANOTHER_TYPE", null);
 };
 
 const typeFault = ({ carrying: { file }, written }: Judged): Found => {
-  if (placeOf(file) === "shared-test") return found("TYPE_IN_SHARED_TEST");
+  if (placeOf(file) === "shared-test") return found("TYPE_IN_SHARED_TEST", null);
   const strict = file.includes("/tests/unit/") && String(cut(written.tag).value) !== "unit";
-  return strict ? found("TYPE_IN_UNIT_FOLDER") : null;
+  return strict ? found("TYPE_IN_UNIT_FOLDER", null) : null;
 };
 
 /** What's wrong with a tag whatever its group: it has ended, there's none such, or it's said twice. */
@@ -126,8 +126,8 @@ const saidFault = (
   retired: readonly RetiredTag[],
 ): Found => {
   // Asked first: one that has ended may be out of the list, and what took its place is what helps.
-  if (retiredBy(written.tag, retired) !== undefined) return found("TAG_RETIRED");
-  if (!testTagSchema.safeParse(written.tag).success) return found("TAG_NOT_KNOWN");
+  if (retiredBy(written.tag, retired) !== undefined) return found("TAG_RETIRED", null);
+  if (!testTagSchema.safeParse(written.tag).success) return found("TAG_NOT_KNOWN", null);
   const { group } = cut(written.tag);
   const said = SEVERAL.some((each) => each === group)
     ? undefined
@@ -138,7 +138,7 @@ const saidFault = (
 };
 
 const joinsFault = ({ carrying: { file } }: Judged): Found =>
-  isOfAPair(file) ? null : found("PAIR_OUT_OF_PLACE");
+  isOfAPair(file) ? null : found("PAIR_OUT_OF_PLACE", null);
 
 /** The first tag of a group among those of what's given. */
 const firstOf = (group: TagGroup, carriers: readonly Tagged[]): Written | undefined =>
@@ -151,7 +151,7 @@ const besideBlocked = (file: TestFile, other: Written | undefined): Found =>
 /** `not-built:` is a scenario's, or an `Examples`'. */
 const notBuiltFault = ({ carrying }: Judged): Found => {
   const { file, on, above } = carrying;
-  if (on !== "scenario" && on !== "examples") return found("NOT_BUILT_OUT_OF_PLACE");
+  if (on !== "scenario" && on !== "examples") return found("NOT_BUILT_OUT_OF_PLACE", null);
   return besideBlocked(file, firstOf("blocked-by", [...above, carrying]));
 };
 /** Under one that waits to be built. Where both are on one thing, or this is above it, the other says so. */
@@ -171,7 +171,7 @@ const FAULT_OF: ReadonlyMap<TagCut["group"], (judged: Judged) => Found> = new Ma
 ]);
 const commandFault = ({ written }: Judged, commands: Parameters<TagFaults>[1]): Found => {
   const known = TAG_GROUPS.command.safeParse(cut(written.tag).value).data;
-  return known === undefined || commands.has(known) ? null : found("COMMAND_NOT_KNOWN");
+  return known === undefined || commands.has(known) ? null : found("COMMAND_NOT_KNOWN", null);
 };
 
 /** What's wrong with a tag by its own group's rule. */

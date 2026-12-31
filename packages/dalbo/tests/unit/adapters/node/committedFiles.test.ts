@@ -25,6 +25,9 @@ describe("filesAt from the scenarios' folder", () => {
         [`${CODE}/${AT}/${BOXES}/a/msg-2.md`, "two\n"],
         [`${CODE}/${AT}/other.md`, "not under\n"],
       ]),
+      [],
+      {},
+      new Map(),
     ),
     CODE,
   );

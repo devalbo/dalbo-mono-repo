@@ -8,10 +8,7 @@ export interface OnceASecond {
   readonly atLast: () => void;
 }
 
-export const onceASecond = (
-  work: () => void,
-  byAnother: () => boolean = () => false,
-): OnceASecond => {
+export const onceASecond = (work: () => void, byAnother: () => boolean): OnceASecond => {
   const state = new Set<"done" | "wanted">();
   const atLast = () => {
     if (state.delete("wanted")) work();

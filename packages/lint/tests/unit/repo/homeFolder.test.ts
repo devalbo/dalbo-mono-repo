@@ -32,7 +32,7 @@ const REFUSED = [
 describe("one-way-to-home", () => {
   it.each(REFUSED)("refuses %s", async (_what, text, fault) => {
     // Act
-    const report = await homeFolderRun([], repoOf({ [ELSEWHERE]: text }));
+    const report = await homeFolderRun([], repoOf({ [ELSEWHERE]: text }, "lists"));
 
     // Assert
     expect(report).toStrictEqual({
@@ -53,21 +53,26 @@ describe("one-way-to-home", () => {
     "reads %s too",
     async (path) => {
       // Act
-      const { exit } = await homeFolderRun([], repoOf({ [path]: `"${FOLDER}/x"` }));
+      const { exit } = await homeFolderRun([], repoOf({ [path]: `"${FOLDER}/x"` }, "lists"));
 
       // Assert
       expect(exit).toBe(1);
     },
   );
+});
 
+describe("what one-way-to-home lets by", () => {
   it("lets the one package there by, and names that only look like the folder", async () => {
     // Arrange
-    const repo = repoOf({
-      "packages/shared-dalbo-folder/src/places.ts": `"${FOLDER}/x"`,
-      "archive/dalbo/src/a.ts": `"${FOLDER}/x"`,
-      "packages/room/src/a.d.ts": `"${FOLDER}/x"`,
-      [ELSEWHERE]: `import { join } from "node:path"; const all = ["a${FOLDER}", "${FOLDER}-relay/x", 1, os.tmpdir(), os["x"], os[a.b], { "a": 1 }, "homedir"];`,
-    });
+    const repo = repoOf(
+      {
+        "packages/shared-dalbo-folder/src/places.ts": `"${FOLDER}/x"`,
+        "archive/dalbo/src/a.ts": `"${FOLDER}/x"`,
+        "packages/room/src/a.d.ts": `"${FOLDER}/x"`,
+        [ELSEWHERE]: `import { join } from "node:path"; const all = ["a${FOLDER}", "${FOLDER}-relay/x", 1, os.tmpdir(), os["x"], os[a.b], { "a": 1 }, "homedir"];`,
+      },
+      "lists",
+    );
 
     // Act
     const report = await homeFolderRun([], repo);
@@ -83,7 +88,7 @@ describe("what one-way-to-home says", () => {
     const text = `const a = "${FOLDER}";\nconst b = os.homedir();\nconst c = "${FOLDER}";`;
 
     // Act
-    const { counts, lines } = await homeFolderRun([], repoOf({ [ELSEWHERE]: text }));
+    const { counts, lines } = await homeFolderRun([], repoOf({ [ELSEWHERE]: text }, "lists"));
 
     // Assert
     expect(lines.slice(0, 3)).toStrictEqual(
@@ -121,7 +126,7 @@ describe("a run that can't judge", () => {
     ],
   ])("fails with %s", async (_what, argv, files, line) => {
     // Act
-    const { exit, lines } = await homeFolderRun(argv, repoOf(files));
+    const { exit, lines } = await homeFolderRun(argv, repoOf(files, "lists"));
 
     // Assert
     expect([exit, lines[0]]).toStrictEqual([2, line]);

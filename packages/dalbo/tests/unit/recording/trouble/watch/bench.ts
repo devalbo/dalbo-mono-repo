@@ -190,7 +190,7 @@ const waitingBench = () => {
 };
 
 export const bench = ({ limits, keeps }: Given): Bench => {
-  const fake = workspace();
+  const fake = workspace({});
   const { reportsIn, ...reports } = reportsBench(keeps);
   const { moment, waitingFrom, going, since, ...locks } = lockBench();
   const waiting = waitingBench();

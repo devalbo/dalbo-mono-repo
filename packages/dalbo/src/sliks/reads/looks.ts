@@ -71,7 +71,7 @@ export const lookedForBy =
   <T extends { readonly who: Who }>(
     command: CommandId,
     words: Parser<"sync", T>,
-    skips: (asked: T) => boolean = () => false,
+    skips: (asked: T) => boolean,
   ): LookedFor =>
   ({ author, ran }): Agent | null => {
     if (String(ran.commandName) !== command) return null;

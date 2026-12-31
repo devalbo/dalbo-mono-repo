@@ -142,7 +142,7 @@ describe("what's been left by a write that was killed", () => {
     const old = storage.files.get(at(SLICE_001));
     await store.locking(async (held) => {
       const killed = await storage.open(AUTHOR, { held });
-      await killed.write([stateSetFact()]);
+      await killed.write([stateSetFact({})]);
     });
 
     // Act

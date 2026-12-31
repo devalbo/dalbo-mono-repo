@@ -14,6 +14,7 @@ import { type FakeFiles, fakePorts, fakePortsAt, pathsOf } from "#tests/helpers/
 import { printedBy } from "#tests/helpers/printedBy.ts";
 import type { Count, Words } from "#tests/helpers/written.ts";
 import type { Asking } from "./ways.ts";
+import { keptNowhere } from "#tests/helpers/written.ts";
 
 /**
  * What `store-named`'s tests are given (slice-062e, Design 6). **It's the one place that has a name the contract doesn't:** `storesNamedIn`, which
@@ -87,7 +88,10 @@ const MANIFESTS = {
 export const ranOver = (files: FakeFiles): Promise<CheckReport> => {
   const repo = { [FILE]: 'const a = "sqlite";', "packages/facts/src/a.ts": "", ...files };
   const ports = {
-    portsAt: fakePortsAt(fakePorts({ ...MANIFESTS, "packages/dalbo/bin/dalbo.ts": "", ...repo })),
+    portsAt: fakePortsAt(
+      fakePorts({ ...MANIFESTS, "packages/dalbo/bin/dalbo.ts": "", ...repo }, "git lists them"),
+      keptNowhere(),
+    ),
     lintAt: (_root: FolderPath, asked: readonly RepoPath[]) =>
       printedBy(
         "partRules",

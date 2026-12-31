@@ -27,5 +27,6 @@ export const pagesLeft = (
 ): Promise<PagesCameTo | null> =>
   orLeft(ctx, async () => {
     await using store = await ctx.facts.openPages(judged, as);
-    return (await store?.pagesLeft()) ?? null;
+    const left = await store?.pagesLeft();
+    return left ?? null;
   });

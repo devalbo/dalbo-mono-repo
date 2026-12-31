@@ -79,7 +79,7 @@ describe("the evolu store's every row of an id", () => {
   it("is the one row an author's own database has of it", async () => {
     // Arrange
     await using store = await opened(freshFolder(), AGENT_A, NO_RELAY);
-    await store.write([sliceAddedFact()]);
+    await store.write([sliceAddedFact({})]);
     const ids = await store.idsOf("sliceAdded");
 
     // Act
@@ -118,7 +118,7 @@ describe("the evolu store's syncing", () => {
     });
 
     // Act, Assert
-    await expect(offline.write([sliceAddedFact()])).resolves.toMatchObject({
+    await expect(offline.write([sliceAddedFact({})])).resolves.toMatchObject({
       written: 1,
       skipped: 0,
     });

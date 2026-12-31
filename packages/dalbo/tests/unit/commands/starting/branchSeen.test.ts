@@ -15,7 +15,7 @@ import { ALL, DEVALBO, IN_REPO, READ, workspace } from "#tests/helpers/sliceComm
 
 /** What `slices` says of a started slice's branch. */
 
-const START = sliceStartedOnBranchFact();
+const START = sliceStartedOnBranchFact({});
 const PLAN_BLOB = START.docBlob ?? "";
 const PLAN = START.docLocation ?? "";
 const COMMIT = commitSchema.parse("1".repeat(40));
@@ -44,7 +44,7 @@ const seenIn = async (
     },
   });
   const facts = [
-    sliceAddedFact(),
+    sliceAddedFact({}),
     START,
     ...(state === null ? [] : [stateSetFact({ sliceState: state })]),
   ];

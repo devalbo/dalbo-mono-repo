@@ -39,13 +39,15 @@ After(async (world: Scenario) => {
   await store?.[Symbol.asyncDispose]();
 });
 
-const slicesIn = async (store: DisposableStore<DalboFacts>): Promise<readonly SliceId[]> =>
-  (await store.list("sliceAdded")).map(({ sliceId }) => sliceId);
+const slicesIn = async (store: DisposableStore<DalboFacts>): Promise<readonly SliceId[]> => {
+  const rows = await store.list("sliceAdded");
+  return rows.map(({ sliceId }) => sliceId);
+};
 
 Given(
   /^(\S+) has the store open, and has listed its slices$/u,
   async (world: Scenario, agent: Agent) => {
-    const facts = parityOver(factsOver(factsGiven()));
+    const facts = parityOver(factsOver(factsGiven({})));
     const folder = storeFolderSchema.parse(storeOf(world.folder));
     const { config } = await facts.look(folder);
     if (config.is !== "read") throw new Error(`the store's config is ${config.is}`);
@@ -65,7 +67,7 @@ Given(
 );
 
 Then(/^\S+'s open store lists (slice-\d+)$/u, async (world: Scenario, slice: SliceId) => {
-  expect(await slicesIn(openOf(world))).toContain(slice);
+  await expect(slicesIn(openOf(world))).resolves.toContain(slice);
 });
 
 // As a command reads before it writes: the list inside the store's own `exclusive`.
@@ -73,6 +75,6 @@ Then(
   /^\S+'s open store lists (slice-\d+), every other writer held off$/u,
   async (world: Scenario, slice: SliceId) => {
     const store = openOf(world);
-    expect(await store.exclusive(() => slicesIn(store))).toContain(slice);
+    await expect(store.exclusive(() => slicesIn(store))).resolves.toContain(slice);
   },
 );

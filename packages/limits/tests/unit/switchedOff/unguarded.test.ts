@@ -4,7 +4,8 @@ import { rulesOffIn } from "#src/switchedOff/rulesOff.ts";
 import { heldSourceSchema, lintConfigSchema } from "#src/switchedOff/switchedOff.contract.ts";
 import { fakePorts, fakePortsAt } from "#tests/helpers/fakePorts.ts";
 import type { Fields, Words } from "#tests/helpers/written.ts";
-import { found, judged, NEXT, RULE_OFF } from "./asked.ts";
+import { found, judged, NEXT, RULE_OFF, SRC, listOf, TEST } from "./asked.ts";
+import { keptNowhere } from "#tests/helpers/written.ts";
 
 /** What faults planted in slice-040 got by, at 2a04324b (cl-vk7, who wrote its checks and didn't build it). */
 
@@ -48,7 +49,11 @@ describe("a config in JSON with comments", () => {
     };
 
     // Act
-    const report = await switchedOffRun([], fakePortsAt(fakePorts(files)), configAt);
+    const report = await switchedOffRun(
+      [],
+      fakePortsAt(fakePorts(files, "git lists them"), keptNowhere()),
+      configAt,
+    );
 
     // Assert
     expect(report.exit).toBe(1);
@@ -59,10 +64,14 @@ describe("a config in JSON with comments", () => {
 describe("the last line's count of each kind", () => {
   it("is in one order, whichever was found first", () => {
     // Arrange
-    const [one, other] = [found(RULE_OFF), found(NEXT)];
+    const [one, other] = [found(RULE_OFF, SRC, 1), found(NEXT, SRC, 1)];
 
     // Act, Assert
-    expect(judged([one, other]).last).toContain("1 coverage-hidden, 1 lint-rule-off");
-    expect(judged([other, one]).last).toBe(judged([one, other]).last);
+    expect(judged([one, other], listOf(), [SRC, TEST], [SRC, TEST]).last).toContain(
+      "1 coverage-hidden, 1 lint-rule-off",
+    );
+    expect(judged([other, one], listOf(), [SRC, TEST], [SRC, TEST]).last).toBe(
+      judged([one, other], listOf(), [SRC, TEST], [SRC, TEST]).last,
+    );
   });
 });

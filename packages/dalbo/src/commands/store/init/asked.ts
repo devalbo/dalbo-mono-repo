@@ -41,7 +41,8 @@ const storeAsked = async (
     value: store,
     words: INIT_OFFERS[store].words,
   }));
-  return succeeded(await ctx.ask.choose(shownWords("which store should this repo keep?"), choices));
+  const choose = await ctx.ask.choose(shownWords("which store should this repo keep?"), choices);
+  return succeeded(choose);
 };
 
 /**
@@ -55,7 +56,8 @@ const rootOf = async (
 ): Promise<CommandResult<JsonRoot>> => {
   const whole = typed.startsWith("~/") ? `${ctx.env.home}${typed.slice(1)}` : typed;
   const path = whole.startsWith("/") ? whole : `${from}/${whole}`;
-  const root = jsonRootSchema.safeParse(await ctx.files.realPath(filePathSchema.parse(path)));
+  const realPath = await ctx.files.realPath(filePathSchema.parse(path));
+  const root = jsonRootSchema.safeParse(realPath);
   return root.success
     ? succeeded(root.data)
     : failed(
@@ -77,15 +79,10 @@ const rootAsked = async (
       message`the JSON store's root isn't given, and there's no terminal to ask in${lineBreak()}say it, the system of record's folder: ${optionNamed("root")} <folder>`,
     );
   }
-  return rootOf(
-    ctx,
-    from,
-    await ctx.ask.text(
-      shownWords(
-        "which folder is this repo's system of record? the JSON store goes in its store/:",
-      ),
-    ),
+  const typed = await ctx.ask.text(
+    shownWords("which folder is this repo's system of record? the JSON store goes in its store/:"),
   );
+  return rootOf(ctx, from, typed);
 };
 
 /** What to keep, and the JSON store's root with it; a root given for no JSON store is refused. */

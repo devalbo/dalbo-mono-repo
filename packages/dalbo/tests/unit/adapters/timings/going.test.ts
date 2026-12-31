@@ -22,7 +22,7 @@ describe("a command's holds and steps (slice-033d)", () => {
     await naming.notesIn(FOLDER).had("folder", naming.me());
     const told: ReturnType<typeof going>[] = [];
     const { run } = timing.processes({
-      ...noProcesses(),
+      ...noProcesses([]),
       run: () => {
         told.push(going());
         return Promise.reject(new Error("no git"));

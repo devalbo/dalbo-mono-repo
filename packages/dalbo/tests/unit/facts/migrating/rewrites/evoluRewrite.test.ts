@@ -71,8 +71,8 @@ describe(
       // Arrange
       const folder = storeFolder();
       const evolu = evoluIn(folder);
-      await evoluOldAuthorMade(evolu, VK7);
-      await evoluOldAuthorMade(evolu, ALBO1);
+      await evoluOldAuthorMade(evolu, VK7, "old");
+      await evoluOldAuthorMade(evolu, ALBO1, "old");
       const expected = await rewriteOld(OLD_MESSAGES, REWRITER);
 
       // Act
@@ -92,7 +92,7 @@ describe(
       // Arrange
       const folder = storeFolder();
       const evolu = evoluIn(folder);
-      await evoluOldAuthorMade(evolu, VK7);
+      await evoluOldAuthorMade(evolu, VK7, "old");
       await broughtUp(folder, "evolu");
 
       // Act, Assert

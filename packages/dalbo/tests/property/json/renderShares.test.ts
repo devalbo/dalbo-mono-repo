@@ -79,7 +79,8 @@ const lost = async (run: Rendered, only: (page: PagePath) => boolean) => {
   const { records } = run;
   const stale = new Set(records.stale());
   const asked = await askedFor(run);
-  return (await records.made())
+  const made = await records.made();
+  return made
     .filter(({ page, text }) => records.storage.files.get(pathOf(page)) !== text)
     .map(({ page }) => page)
     .filter((page) => only(page) && !stale.has(page) && !asked.has(page));
@@ -106,12 +107,15 @@ const expectUnwrittenSaid = (run: Rendered, pages: PagesFound["pages"]): void =>
 
 const endedWell = async (run: Rendered, { pages }: PagesFound): Promise<void> => {
   const { records, world } = run;
-  expect(await lost(run, () => true)).toEqual([]);
-  expect(pages.map(({ page }) => page)).toEqual(expect.arrayContaining([...records.states.keys()]));
+  await expect(lost(run, () => true)).resolves.toStrictEqual([]);
+  expect(pages.map(({ page }) => page)).toStrictEqual(
+    expect.arrayContaining([...records.states.keys()]),
+  );
   expectUnwrittenSaid(run, pages);
   if (world.writes.stopped > 0) return;
   // A name's taken out once its page is right, written or not.
-  for (const { page, text } of await records.made()) {
+  const made = await records.made();
+  for (const { page, text } of made) {
     if (records.storage.files.get(pathOf(page)) === text) {
       expect(records.stale(), `${page} is right, and still named`).not.toContain(page);
     }
@@ -121,8 +125,8 @@ const endedWell = async (run: Rendered, { pages }: PagesFound): Promise<void> =>
 const stoppedByANewer = async (run: Extract<Ran, { readonly is: "refused" }>): Promise<void> => {
   const { course, touched } = run.world;
   expect(run.error).toBe(course.movedOn?.thrown);
-  expect(new Map(run.records.storage.files)).toEqual(course.movedOn?.files);
-  expect(await lost(run, (page) => touched.has(page))).toEqual([]);
+  expect(new Map(run.records.storage.files)).toStrictEqual(course.movedOn?.files);
+  await expect(lost(run, (page) => touched.has(page))).resolves.toStrictEqual([]);
 };
 
 const endedRight = (run: Ran): Promise<void> =>
@@ -130,7 +134,7 @@ const endedRight = (run: Ran): Promise<void> =>
 
 const everyWay = ({ world }: Rendered): void => {
   const { holds, broken, waiting } = world.course;
-  expect(broken).toEqual([]);
+  expect(broken).toStrictEqual([]);
   const longest = SHARED_LOCK.holdAtMost + PAGE_MS + STALE_MS;
   for (const { ms, after, pages } of holds) {
     // Pages written right after the logs changed were made in that hold, which may be long.
@@ -138,7 +142,7 @@ const everyWay = ({ world }: Rendered): void => {
   }
   // A turn that wrote, let go and paused, and another after it: whoever waited then has been let in.
   if (waiting !== null) {
-    expect(holds.slice(waiting, -1).filter(({ pages }) => pages > 0)).toEqual([]);
+    expect(holds.slice(waiting, -1).filter(({ pages }) => pages > 0)).toStrictEqual([]);
   }
 };
 
@@ -186,7 +190,7 @@ describe("P-RENDER: a render that shares its lock (property)", () => {
       });
 
       // Assert
-      expect(Object.entries(met).filter(([, times]) => times === 0)).toEqual([]);
+      expect(Object.entries(met).filter(([, times]) => times === 0)).toStrictEqual([]);
     },
     SEEDS_MS,
   );
@@ -199,7 +203,7 @@ describe("P-RENDER: a render that shares its lock (property)", () => {
     // The render's holds and the staging's: refused after each but the last, when it's too late to matter.
     expect(all.length).toBeGreaterThan(2);
     for (const { refused, asAnOpen, changed, staged, commits } of all.slice(0, -1)) {
-      expect({ refused, changed, staged, commits }).toEqual({
+      expect({ refused, changed, staged, commits }).toStrictEqual({
         refused: asAnOpen,
         changed: [],
         staged: [],

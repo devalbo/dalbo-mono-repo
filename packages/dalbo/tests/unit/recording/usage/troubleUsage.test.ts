@@ -19,7 +19,7 @@ import { filed, refusedBy, reportWith } from "#tests/unit/recording/trouble/repo
 const withReports = (reports: readonly (Report | KilledReport | null)[]) => {
   const all = vi.fn<ReportsThere["all"]>(() => Promise.resolve(filed(reports)));
   const folders: FilePath[] = [];
-  const fake = workspace();
+  const fake = workspace({});
   const troubleReports = (folder: FilePath): ReportsThere => {
     folders.push(folder);
     return { all };
@@ -145,7 +145,7 @@ describe("which reports dalbo usage --trouble adds up (slice-033d)", () => {
 describe("dalbo usage --trouble, where it can't be answered (slice-033d)", () => {
   it("is refused outside a repo, as usage is", async () => {
     // Arrange
-    const fake = fakeContext();
+    const fake = fakeContext({});
 
     // Act
     const [ran, plain] = await Promise.all([usage(fake), cli(fake, "usage")]);
@@ -157,7 +157,7 @@ describe("dalbo usage --trouble, where it can't be answered (slice-033d)", () =>
 
   it("says there's none where nothing keeps reports", async () => {
     // Act
-    const { printed } = await usage(workspace());
+    const { printed } = await usage(workspace({}));
 
     // Assert
     expect(printed).toStrictEqual(["dalbo: no trouble reported"]);
@@ -168,7 +168,7 @@ describe("dalbo usage --trouble, where it can't be answered (slice-033d)", () =>
     ["with the locks", ["usage", "--trouble", "--locks"]],
   ])("is a usage error %s", async (_what, words) => {
     // Act
-    const { code } = await cli(workspace(), ...words);
+    const { code } = await cli(workspace({}), ...words);
 
     // Assert
     expect(code).toBe(2);

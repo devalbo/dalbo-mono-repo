@@ -45,8 +45,8 @@ const partWords = (part: WordGiven | readonly [OptionId, WordGiven]): readonly W
  */
 export const suggested = <C extends CommandId>(
   id: C,
-  parts: readonly Part<C>[] = [],
-  asMe: AsMeFor<C> | "" = "",
+  parts: readonly Part<C>[],
+  asMe: AsMeFor<C> | "",
 ): ShownWords =>
   shownWords(
     [PROGRAM, commandWords(id), ...parts.flatMap((part) => partWords(part))].join(" ") + asMe,

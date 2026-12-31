@@ -15,7 +15,7 @@ const VK7 = agentSchema.parse("cl-vk7");
 
 /** cl-rv1's two messages to cl-vk7. */
 const twoSent = async () => {
-  const fake = await txWorld();
+  const fake = await txWorld("sqlite");
   await tx(fake, "one", "--to", "cl-vk7", "--author", "cl-rv1");
   await tx(fake, "two", "--to", "cl-vk7", "--author", "cl-rv1");
   return fake;

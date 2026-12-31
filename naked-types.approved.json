@@ -42,10 +42,6 @@
       "most": 1
     },
     {
-      "file": "packages/dalbo/src/commands/nodeVersion.ts",
-      "most": 4
-    },
-    {
       "file": "packages/dalbo/src/commands/store/importRows.ts",
       "most": 9
     },
@@ -64,10 +60,6 @@
     {
       "file": "packages/dalbo/src/poll/hook.ts",
       "most": 11
-    },
-    {
-      "file": "packages/dalbo/src/recording/usage/pendingFiles.ts",
-      "most": 1
     },
     {
       "file": "packages/dalbo/src/recording/usage/table.ts",
@@ -90,10 +82,6 @@
       "most": 3
     },
     {
-      "file": "packages/dalbo/tests/helpers/across/txWorld.ts",
-      "most": 6
-    },
-    {
       "file": "packages/dalbo/tests/helpers/cli.ts",
       "most": 2
     },
@@ -102,27 +90,11 @@
       "most": 24
     },
     {
-      "file": "packages/dalbo/tests/helpers/exportZips.ts",
-      "most": 10
-    },
-    {
-      "file": "packages/dalbo/tests/helpers/featureTexts.ts",
-      "most": 5
-    },
-    {
       "file": "packages/dalbo/tests/helpers/git/standIn/state.ts",
       "most": 17
     },
     {
-      "file": "packages/dalbo/tests/helpers/jsonStoreHeld.ts",
-      "most": 14
-    },
-    {
       "file": "packages/dalbo/tests/helpers/locks/otherProcess.ts",
-      "most": 4
-    },
-    {
-      "file": "packages/dalbo/tests/helpers/locks/pending/pendingFiles.ts",
       "most": 4
     },
     {
@@ -130,16 +102,8 @@
       "most": 5
     },
     {
-      "file": "packages/dalbo/tests/helpers/locks/ran.ts",
-      "most": 5
-    },
-    {
       "file": "packages/dalbo/tests/helpers/locks/storeBefore.ts",
       "most": 2
-    },
-    {
-      "file": "packages/dalbo/tests/helpers/older/oldMessages.ts",
-      "most": 5
     },
     {
       "file": "packages/dalbo/tests/helpers/scenarioOutput.ts",
@@ -148,14 +112,6 @@
     {
       "file": "packages/dalbo/tests/helpers/sets/setStore.ts",
       "most": 1
-    },
-    {
-      "file": "packages/dalbo/tests/helpers/sliceCommands.ts",
-      "most": 2
-    },
-    {
-      "file": "packages/dalbo/tests/helpers/sliceStarting.ts",
-      "most": 9
     },
     {
       "file": "packages/dalbo/tests/helpers/storeCounts.ts",

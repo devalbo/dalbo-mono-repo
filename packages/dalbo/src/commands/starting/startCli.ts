@@ -91,17 +91,15 @@ const startingOf = (asked: StartWords): Starting | null => {
 };
 
 /** By hand: the rows, and the commands for a person to run. */
-const byHand = async (ctx: Context, starting: Starting, { write, cwd }: StartRun) =>
-  settle(
-    ctx,
-    await (starting.purpose === null
-      ? startSlice(ctx, cwd, write, starting)
-      : startPurpose(ctx, cwd, write, starting)),
-    (started) => {
-      printStarted(ctx, starting.slice, started, starting.purpose);
-      return PASSED;
-    },
-  );
+const byHand = async (ctx: Context, starting: Starting, { write, cwd }: StartRun) => {
+  const made = await (starting.purpose === null
+    ? startSlice(ctx, cwd, write, starting)
+    : startPurpose(ctx, cwd, write, starting));
+  return settle(ctx, made, (started) => {
+    printStarted(ctx, starting.slice, started, starting.purpose);
+    return PASSED;
+  });
+};
 
 /** By `--in`: each step run by dalbo, in the folder, its install the workspace's own setting. */
 const byDalbo = async (
@@ -118,11 +116,8 @@ const byDalbo = async (
   const { slice, purpose } = starting;
   const preparing: Preparing =
     starting.purpose === null ? planPreparing(ctx, cwd, starting) : purposePreparing(ctx, starting);
-  return settle(
-    ctx,
-    await startIn(ctx, cwd, write, { slice, folder, install, usage }, preparing),
-    (started) => printStartedIn(ctx, slice, started, { purpose, install }),
-  );
+  const made = await startIn(ctx, cwd, write, { slice, folder, install, usage }, preparing);
+  return settle(ctx, made, (started) => printStartedIn(ctx, slice, started, { purpose, install }));
 };
 
 /**

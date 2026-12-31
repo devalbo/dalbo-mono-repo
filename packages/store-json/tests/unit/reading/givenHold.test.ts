@@ -22,7 +22,7 @@ const underLock = (
   body: (hold: LockHold) => Promise<void>,
 ): Promise<void> =>
   holdLock(
-    { lock: storage.lock.port, timing: timedBy(steppedClock()), folder, lockWait: TEN_SECONDS },
+    { lock: storage.lock.port, timing: timedBy(steppedClock(0)), folder, lockWait: TEN_SECONDS },
     body,
   );
 
@@ -35,8 +35,8 @@ describe("the hold it's given (chosen 2)", () => {
     await underLock(storage, LOCK_FOLDER, async (hold) => {
       const store = await storage.open(AUTHOR, { held: hold });
       const tries = storage.lock.tries();
-      await store.write([sliceAddedFact()]);
-      await store.exclusive(() => store.write([stateSetFact()]));
+      await store.write([sliceAddedFact({})]);
+      await store.exclusive(() => store.write([stateSetFact({})]));
       expect(storage.lock.tries()).toBe(tries);
       await expect(store.list("sliceStateSet")).resolves.toHaveLength(1);
     });
@@ -49,9 +49,9 @@ describe("the hold it's given (chosen 2)", () => {
     // Act, Assert
     await underLock(storage, LOCK_FOLDER, async (hold) => {
       const store = await storage.open(AUTHOR, { held: hold });
-      await store.writeHeld([sliceAddedFact()], hold);
+      await store.writeHeld([sliceAddedFact({})], hold);
       const files = new Map(storage.files);
-      const again = await store.writeHeld([sliceAddedFact()], hold);
+      const again = await store.writeHeld([sliceAddedFact({})], hold);
       expect(again.written).toBe(0);
       await again.undo();
       expect(storage.files).toStrictEqual(files);
@@ -68,7 +68,7 @@ describe("a hold that isn't the store's, or a lock another has (chosen 2)", () =
 
     // Act, Assert
     await underLock(storage, other, async (hold) => {
-      await expect(store.writeHeld([sliceAddedFact()], hold)).rejects.toThrow(
+      await expect(store.writeHeld([sliceAddedFact({})], hold)).rejects.toThrow(
         "a hold of /stores/other's lock, not /stores/repo's",
       );
       await expect(store.keepHeld([], hold)).rejects.toThrow("not /stores/repo's");
@@ -82,6 +82,6 @@ describe("a hold that isn't the store's, or a lock another has (chosen 2)", () =
     await storage.lock.port.tryTake(LOCK_FOLDER);
 
     // Act, Assert
-    await expect(store.write([sliceAddedFact()])).rejects.toThrow("another dalbo holds");
+    await expect(store.write([sliceAddedFact({})])).rejects.toThrow("another dalbo holds");
   });
 });

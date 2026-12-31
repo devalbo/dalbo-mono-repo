@@ -1,10 +1,17 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { z } from "zod";
-import { defaultBranded, type Inferred } from "dalbo-brands";
-import { type FilePath, filePathSchema, JSONL_FS } from "dalbo-facts";
+import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
+import {
+  type FilePath,
+  filePathSchema,
+  type FileText,
+  fileTextSchema,
+  JSONL_FS,
+} from "dalbo-facts";
 import { KIND_SCHEMAS_FOLDER } from "#src/workspace/shippedFiles.ts";
 import { dalbo, freshWorkspace, type RealRun, storeOf } from "./realDalbo.ts";
+import type { Counts } from "./storeCounts.ts";
 
 /**
  * A JSON store on disk, read as a person would, by its files (cl-rv1's verification of slice-003a3,
@@ -29,13 +36,13 @@ const logLineSchema = defaultBranded("LogLine", z.string()).schema();
 export type LogLine = Inferred<typeof logLineSchema>;
 
 /** Both streams and the exit of each run: what a failure prints, so it's read from one failure. */
-export const saidBy = (...runs: readonly RealRun[]): string =>
-  runs
-    .map(
-      (run, at) =>
-        `run ${String(at + 1)}, exit ${String(run.code)}\nstdout: ${run.stdout}\nstderr: ${run.stderr}`,
-    )
-    .join("\n");
+export const saidBy = (...runs: readonly RealRun[]): ShownWords => {
+  const said = runs.map(
+    (run, at) =>
+      `run ${String(at + 1)}, exit ${String(run.code)}\nstdout: ${run.stdout}\nstderr: ${run.stderr}`,
+  );
+  return shownWords(said.join("\n"));
+};
 
 /** A run that has to end well before a check can go on. */
 export const passed = (run: RealRun): RealRun => {
@@ -46,44 +53,54 @@ export const passed = (run: RealRun): RealRun => {
 export const initJson = (workspace: FilePath, store: typeof JSONL_FS | "trio"): Promise<RealRun> =>
   dalbo(workspace, ["init", "--store", store, "--root", rootOf(workspace)], AS);
 
-export const setUpJson = async (store: typeof JSONL_FS | "trio" = JSONL_FS): Promise<FilePath> => {
+export const setUpJson = async (store: typeof JSONL_FS | "trio"): Promise<FilePath> => {
   const workspace = await freshWorkspace();
-  passed(await initJson(workspace, store));
+  const made = await initJson(workspace, store);
+  passed(made);
   return workspace;
 };
 
+type Texts = Readonly<Record<z.input<typeof filePathSchema>, FileText>>;
+
 /** Every file under `folder`, by its path from there, to its bytes as text; none, no folder. */
-export const filesUnder = async (folder: FilePath): Promise<Readonly<Record<string, string>>> => {
+export const filesUnder = async (folder: FilePath): Promise<Texts> => {
   const entries = await readdir(folder, { withFileTypes: true, recursive: true }).catch(() => []);
   const files = entries.filter((entry) => entry.isFile());
-  return Object.fromEntries(
-    await Promise.all(
-      files.map(async (entry): Promise<readonly [string, string]> => {
-        const path = join(entry.parentPath, entry.name);
-        return [relative(folder, path), await readFile(path, "utf8")];
-      }),
-    ),
+  const all = await Promise.all(
+    files.map(async (entry): Promise<readonly [path: FilePath, text: FileText]> => {
+      const path = join(entry.parentPath, entry.name);
+      const contents = await readFile(path, "utf8");
+      return [filePathSchema.parse(relative(folder, path)), fileTextSchema.parse(contents)];
+    }),
   );
+  return Object.fromEntries(all);
 };
 
 /** What's in the store's own folder, by name: the JSON store keeps only its config and lock there. */
-export const besideConfig = async (workspace: FilePath): Promise<readonly string[]> =>
-  Object.keys(await filesUnder(storeOf(workspace))).filter(
-    (name) => name !== "dalbo-store.json" && !name.startsWith("dalbo-store.lock"),
-  );
+export const besideConfig = async (workspace: FilePath): Promise<readonly FilePath[]> => {
+  const files = await filesUnder(storeOf(workspace));
+  return Object.keys(files)
+    .filter((name) => name !== "dalbo-store.json" && !name.startsWith("dalbo-store.lock"))
+    .map((name) => filePathSchema.parse(name));
+};
 
-const lineSchema = z.looseObject({ type: z.string(), id: z.string(), author: z.string() });
+const lineSchema = z.looseObject({
+  type: defaultBranded("LoggedKind", z.string()).schema(),
+  id: defaultBranded("LoggedId", z.string()).schema(),
+  author: defaultBranded("LoggedAuthor", z.string()).schema(),
+});
 
 /** A log's line: the log it's in, from `store/`, its text, and its fact. */
 export interface Logged {
-  readonly log: string;
+  readonly log: FilePath;
   readonly line: LogLine;
-  readonly fact: z.infer<typeof lineSchema>;
+  readonly fact: Inferred<typeof lineSchema>;
 }
 
 /** Every line of every log, each a whole JSON fact, or this throws naming the log and the line. */
-export const loggedIn = async (workspace: FilePath): Promise<readonly Logged[]> =>
-  Object.entries(await filesUnder(logsOf(workspace)))
+export const loggedIn = async (workspace: FilePath): Promise<readonly Logged[]> => {
+  const files = await filesUnder(logsOf(workspace));
+  return Object.entries(files)
     .filter(([log]) => log.endsWith(".log.jsonl"))
     .flatMap(([log, text]) => {
       if (!text.endsWith("\n")) throw new Error(`${log} doesn't end with a newline: ${text}`);
@@ -93,7 +110,7 @@ export const loggedIn = async (workspace: FilePath): Promise<readonly Logged[]> 
         .map((line, at) => {
           try {
             return {
-              log,
+              log: filePathSchema.parse(log),
               line: logLineSchema.parse(line),
               fact: lineSchema.parse(JSON.parse(line)),
             };
@@ -104,6 +121,7 @@ export const loggedIn = async (workspace: FilePath): Promise<readonly Logged[]> 
           }
         });
     });
+};
 
 /** The lines but `commandRan`'s, which every command adds to. */
 export const withoutRan = (logged: readonly Logged[]): readonly LogLine[] =>
@@ -116,29 +134,26 @@ export const withoutRan = (logged: readonly Logged[]): readonly LogLine[] =>
  * What the JSON store's root holds, for "nothing was written" (H1, H3): its lines counted by kind,
  * `jsonl-fs <type>`, but `commandRan`'s, and every other file whole, the pages among them; none, no root.
  */
-export const jsonCounts = async (
-  workspace: FilePath,
-): Promise<Readonly<Record<string, number | string>>> => {
-  const counts: Record<string, number | string> = {};
-  for (const { fact } of await loggedIn(workspace)) {
-    if (fact.type === "commandRan") continue;
-    counts[`${JSONL_FS} ${fact.type}`] = Number(counts[`${JSONL_FS} ${fact.type}`] ?? 0) + 1;
-  }
-  for (const [name, text] of Object.entries(await filesUnder(rootOf(workspace)))) {
-    if (!name.endsWith(".log.jsonl")) counts[`json file ${name}`] = text;
-  }
-  return counts;
+export const jsonCounts = async (workspace: FilePath): Promise<Counts> => {
+  const logged = await loggedIn(workspace);
+  const kinds = logged.map(({ fact }) => fact.type).filter((kind) => kind !== "commandRan");
+  const byKind = Map.groupBy(kinds, (kind) => `${JSONL_FS} ${kind}`);
+  const files = await filesUnder(rootOf(workspace));
+  const others = Object.entries(files).filter(([name]) => !name.endsWith(".log.jsonl"));
+  return {
+    ...Object.fromEntries([...byKind].map(([name, all]) => [name, all.length])),
+    ...Object.fromEntries(others.map(([name, text]) => [`json file ${name}`, text])),
+  };
 };
 
 const PACKAGE = join(import.meta.dirname, "..", "..");
 
 /** Why a line isn't valid by its kind's JSON Schema file, or none (slice-003a2a's files). */
-export const refusedBySchema = async ({ fact }: Logged): Promise<string | null> => {
+export const refusedBySchema = async ({ fact }: Logged): Promise<ShownWords | null> => {
   const file = join(PACKAGE, KIND_SCHEMAS_FOLDER, `${fact.type}.schema.json`);
-  const schema = z.fromJSONSchema(
-    z.looseObject({}).parse(JSON.parse(await readFile(file, "utf8"))),
-  );
+  const contents = await readFile(file, "utf8");
+  const schema = z.fromJSONSchema(z.looseObject({}).parse(JSON.parse(contents)));
   const { type, id: _id, author: _author, ...fields } = fact;
   const read = schema.safeParse(fields);
-  return read.success ? null : `${type}: ${read.error.message}`;
+  return read.success ? null : shownWords(`${type}: ${read.error.message}`);
 };

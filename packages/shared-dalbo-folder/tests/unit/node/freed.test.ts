@@ -5,8 +5,15 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { lifeInFiles } from "#src/node/life.ts";
 import { placesIn } from "#src/node/places.ts";
 import { momentSchema } from "#src/sharedRecord.contract.ts";
-import { aFolder, newId } from "#tests/helpers/lifeFolder.ts";
-import { aHome, byHand, change, homeWithOne, opened } from "#tests/helpers/recordOnDisk.ts";
+import { aFolder, newId, waits } from "#tests/helpers/lifeFolder.ts";
+import {
+  aHome,
+  byHand,
+  change,
+  homeWithOne,
+  opened,
+  NOTHING,
+} from "#tests/helpers/recordOnDisk.ts";
 
 /** What slice-057d's review found that no test held of what's freed, and of whose files stay, by faults put in on purpose. */
 
@@ -14,7 +21,7 @@ describe("the next change", () => {
   it("frees the workers of a suite whose run has ended", () => {
     // Arrange
     const places = homeWithOne();
-    byHand(places, shownWords("update check_runs set endedAt = since"));
+    byHand(places, shownWords("update check_runs set endedAt = since"), NOTHING);
 
     // Act
     change(places, { ended: [] });
@@ -29,7 +36,7 @@ describe("the next change", () => {
     // Arrange
     const places = aHome();
     const { record } = opened(places);
-    byHand(places, shownWords("update record_format set format = 2, oldestAllowed = 2"));
+    byHand(places, shownWords("update record_format set format = 2, oldestAllowed = 2"), NOTHING);
 
     // Act
     const changing = () => record.atOnce(() => ({ changes: { ended: [] }, answer: null }));
@@ -42,7 +49,7 @@ describe("the next change", () => {
 describe("the file of a process that isn't one of ours", () => {
   it("stays where we may not signal it", () => {
     // Arrange
-    const { life, running } = aFolder();
+    const { life, running } = aFolder(waits);
     const theirs = join(running, `${newId()}.999999`);
     writeFileSync(theirs, "");
     const kill = vi.spyOn(process, "kill").mockImplementation(() => {
@@ -61,7 +68,7 @@ describe("the file of a process that isn't one of ours", () => {
 
   it("stays while somebody holds it, though that process is gone", () => {
     // Arrange
-    const { life, home, running } = aFolder();
+    const { life, home, running } = aFolder(waits);
     const id = newId();
     lifeInFiles(placesIn(home), 999_999, () => {}).hold(id);
 
@@ -89,7 +96,7 @@ const refusingTheKill = (code: ShownWords) => {
 describe("a process that's to be ended", () => {
   it("is ended where it went between the look and the kill", () => {
     // Arrange
-    const { life } = aFolder();
+    const { life } = aFolder(waits);
     refusingTheKill(shownWords("ESRCH"));
 
     // Act
@@ -103,7 +110,7 @@ describe("a process that's to be ended", () => {
 
   it("is thrown where we may not end it", () => {
     // Arrange
-    const { life } = aFolder();
+    const { life } = aFolder(waits);
     refusingTheKill(shownWords("EPERM"));
 
     // Act

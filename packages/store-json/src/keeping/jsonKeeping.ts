@@ -1,4 +1,11 @@
-import { type Agent, type FactSchemas, JSONL_FS, lockedOver, type StoreFolder } from "dalbo-facts";
+import {
+  type Agent,
+  type FactSchemas,
+  JSONL_FS,
+  lockedOver,
+  type StoreFolder,
+  DEFAULT_LISTS,
+} from "dalbo-facts";
 import {
   type KeepsPages,
   type KeptWhole,
@@ -83,7 +90,7 @@ export const jsonKeeping =
       everyRow: () => everyRowOf(kept),
       opened: async (author) => {
         const at = { root, lockFolder: folder };
-        const store = await openJsonStore(schemas, at, ports, author, held);
+        const store = await openJsonStore(schemas, at, ports, author, held, DEFAULT_LISTS);
         return { ...store, fileIs: jsonFileIs };
       },
     };

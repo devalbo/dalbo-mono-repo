@@ -18,7 +18,7 @@ const setIn = (fake: Fake) =>
 describe("a read's row, pending until its author's next write", () => {
   it("keeps a read's row in the pending file, then writes it in with the next write, its own beside it", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
 
     // Act
     const { code } = await cli(fake, "slices");
@@ -47,7 +47,7 @@ describe("a read's row, pending until its author's next write", () => {
 
   it("leaves another author's rows for theirs, and keeps a refused write's row with its code", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
     await cli(fake, "slices", "--author", "cl-rv1");
 
     // Act, Assert
@@ -83,7 +83,7 @@ describe("rows a store is still missing, and what's carried", () => {
 
   it("drops a torn line, and keeps a write that wrote nothing as a read", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
     fake.files.set(PENDING, '{"fact": {"type": "commandRan"');
 
     // Act

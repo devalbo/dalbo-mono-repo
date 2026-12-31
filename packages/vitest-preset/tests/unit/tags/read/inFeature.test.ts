@@ -24,7 +24,7 @@ describe("a feature's tags", () => {
     expect(read(parseTo(FEATURE))).toStrictEqual({
       is: "read",
       tagged: [
-        said(titled(carrying("feature", 2, ["slice:012d"]), "a"), 1),
+        said(titled(carrying("feature", 2, ["slice:012d"], []), "a"), 1),
         said(titled(carrying("scenario", 7, ["test-id:AB-01"], [2]), "one"), 6),
         said(titled(carrying("rule", 12, ["store-setup:none"], [2]), "a rule"), 11),
         said(titled(carrying("scenario", 15, ["command:label"], [2, 12]), "two"), 14),

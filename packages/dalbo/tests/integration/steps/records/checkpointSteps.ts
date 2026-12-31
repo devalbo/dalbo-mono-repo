@@ -100,11 +100,12 @@ Then(said.made.pattern, async (world: Scenario, ...words: Captures) => {
   expect(
     made.map(({ subject }) => subject),
     saidBy(world.ran),
-  ).toEqual([said.made.captured(words).subject]);
+  ).toStrictEqual([said.made.captured(words).subject]);
 });
 
 Then(said.notMade.pattern, async (world: Scenario) => {
-  expect(await madeByLast(world), saidBy(world.ran)).toEqual([]);
+  const made = await madeByLast(world);
+  expect(made, saidBy(world.ran)).toStrictEqual([]);
 });
 
 Then(said.inCommit.pattern, async (world: Scenario, ...words: Captures) => {
@@ -134,20 +135,23 @@ Then(said.holds.pattern, async (world: Scenario, ...words: Captures) => {
   const { slice } = said.holds.captured(words);
   const { logs, pages } = await naming(world, slice);
   expect(logs, saidBy(world.ran)).toContain(`records/store/slices/${slice}/slice.log.jsonl`);
-  expect(pages).toEqual(
+  expect(pages).toStrictEqual(
     expect.arrayContaining(["records/slices.md", `records/slices/${slice}/slice.md`]),
   );
 });
 
 Then(said.holdsNothing.pattern, async (world: Scenario, ...words: Captures) => {
   const { slice } = said.holdsNothing.captured(words);
-  expect(await naming(world, slice), saidBy(world.ran)).toEqual({ logs: [], pages: [] });
+  const named = await naming(world, slice);
+  expect(named, saidBy(world.ran)).toStrictEqual({ logs: [], pages: [] });
 });
 
 Then(said.unstaged.pattern, async (world: Scenario) => {
-  expect(await repoOf(world).git.staged(), saidBy(world.ran)).toEqual([]);
+  const staged = await repoOf(world).git.staged();
+  expect(staged, saidBy(world.ran)).toStrictEqual([]);
 });
 
 Then(said.stillStaged.pattern, async (world: Scenario, ...words: Captures) => {
-  expect(await repoOf(world).git.staged()).toContain(said.stillStaged.captured(words).path);
+  const staged = await repoOf(world).git.staged();
+  expect(staged).toContain(said.stillStaged.captured(words).path);
 });

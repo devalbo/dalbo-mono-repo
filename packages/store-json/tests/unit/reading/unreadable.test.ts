@@ -75,8 +75,8 @@ describe.each(WRONG)("$what in $folder", (wrong) => {
     await using every = await keepingOver({ ...storage, ops }, madeUp(), {}).everyRow();
 
     // Act, Assert
-    await expect(store.write([factOf("agentAdded")])).rejects.toThrow(LineUnreadableError);
-    await expect(store.write([factOf("sliceAdded")])).rejects.toThrow(LineUnreadableError);
+    await expect(store.write([factOf("agentAdded", {})])).rejects.toThrow(LineUnreadableError);
+    await expect(store.write([factOf("sliceAdded", {})])).rejects.toThrow(LineUnreadableError);
     await expect(every.list("measured")).rejects.toThrow(LineUnreadableError);
     await expect(everyPageOver(ops, false)).rejects.toThrow(LineUnreadableError);
     expect(storage.files).toStrictEqual(before);

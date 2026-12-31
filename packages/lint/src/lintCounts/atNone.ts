@@ -45,7 +45,7 @@ export const AT_NONE = rulesNamed({
     no-interpolation-in-snapshots no-large-snapshots no-mocks-import no-restricted-matchers
     no-restricted-vi-methods no-test-prefixes no-test-return-statement no-unneeded-async-expect-function
     prefer-called-exactly-once-with prefer-called-times prefer-called-with prefer-each prefer-equality-matcher
-    prefer-expect-type-of prefer-import-in-mock prefer-importing-vitest-globals prefer-mock-promise-shorthand
+    prefer-expect-resolves prefer-expect-type-of prefer-import-in-mock prefer-importing-vitest-globals prefer-mock-promise-shorthand
     prefer-mock-return-shorthand prefer-snapshot-hint prefer-spy-on prefer-to-be prefer-to-be-object
     prefer-to-have-been-called-times prefer-todo require-awaited-expect-poll
     require-local-test-context-for-concurrent-snapshots require-to-throw-message valid-describe-callback valid-expect valid-expect-in-promise

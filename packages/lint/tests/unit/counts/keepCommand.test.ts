@@ -15,14 +15,14 @@ const FOUR = CHECKERS.filter(({ checker }) =>
   ["folder-sizes", "limits-approved", "package-rules", "naked-types"].includes(checker),
 );
 const NAKED = CHECKERS.filter(({ checker }) => checker === "naked-types");
-const RESULT = resultWith({ checker: "naked-types", counts: [count("string", "a.ts", 1)] });
+const RESULT = resultWith({ checker: "naked-types", counts: [count("string", "a.ts", 1, true)] });
 const printed = (result: typeof RESULT): Ran => ({
   exit: 0,
   stdout: fileTextSchema.parse(resultText(result)),
   stderr: NOTHING,
 });
 /** A repo at FIRST whose one checker finds what its list lets by, but as `over` says. */
-const portsWith = (over: Partial<KeepPorts> = {}) => {
+const portsWith = (over: Partial<KeepPorts>) => {
   const keep = vi.fn<KeepPorts["keep"]>();
   const ports: KeepPorts = {
     head: () => Promise.resolve(commitSchema.parse(FIRST)),
@@ -36,7 +36,7 @@ const portsWith = (over: Partial<KeepPorts> = {}) => {
   };
   return { ports, keep };
 };
-const kept = (over: Partial<KeepPorts>, checkers: readonly Checker[] = NAKED) => {
+const kept = (over: Partial<KeepPorts>, checkers: readonly Checker[]) => {
   const { ports, keep } = portsWith(over);
   return { answer: keepRun(["runs"], checkers, ports), keep };
 };
@@ -75,7 +75,7 @@ const REFUSED = [
   },
   {
     what: "another checker's",
-    result: resultWith(),
+    result: resultWith({}),
     says: ["not kept: naked-types says it's lint-dailies"],
   },
   {
@@ -91,7 +91,7 @@ const REFUSED = [
 describe("counts:keep, given a result", () => {
   it.each(REFUSED)("keeps none that read $what", async ({ result, says }) => {
     // Arrange
-    const { answer, keep } = kept({ run: () => Promise.resolve(printed(result)) });
+    const { answer, keep } = kept({ run: () => Promise.resolve(printed(result)) }, NAKED);
 
     // Act
     const said = await answer;
@@ -104,7 +104,10 @@ describe("counts:keep, given a result", () => {
   it("keeps a failed one as it is, since its list was found wrong already", async () => {
     // Arrange
     const failed = resultWith({ checker: "naked-types", passed: false });
-    const { answer, keep } = kept({ run: () => Promise.resolve({ ...printed(failed), exit: 1 }) });
+    const { answer, keep } = kept(
+      { run: () => Promise.resolve({ ...printed(failed), exit: 1 }) },
+      NAKED,
+    );
 
     // Act
     const { exit } = await answer;
@@ -128,9 +131,12 @@ describe("counts:keep, where a checker has no result", () => {
     async ({ ran }) => {
       // Arrange
       const stderr = fileTextSchema.parse("no git\n\n");
-      const { answer, keep } = kept({
-        run: () => Promise.resolve({ ...printed(RESULT), ...ran, stderr }),
-      });
+      const { answer, keep } = kept(
+        {
+          run: () => Promise.resolve({ ...printed(RESULT), ...ran, stderr }),
+        },
+        NAKED,
+      );
 
       // Act
       const said = await answer;
@@ -152,7 +158,7 @@ describe("counts:keep, where a checker has no result", () => {
     const words = { ...printed(RESULT), stdout: fileTextSchema.parse("✓") };
 
     // Act
-    const said = await kept({ run: () => Promise.resolve(words) }).answer;
+    const said = await kept({ run: () => Promise.resolve(words) }, NAKED).answer;
 
     // Assert
     expect(said).toStrictEqual({
@@ -165,7 +171,7 @@ describe("counts:keep, where a checker has no result", () => {
 describe("counts:keep, run again", () => {
   it("exits 2, naming the file, where one kept already isn't a result", async () => {
     // Act
-    const said = await kept({ kept: () => fileTextSchema.parse("{") }).answer;
+    const said = await kept({ kept: () => fileTextSchema.parse("{") }, NAKED).answer;
 
     // Assert
     expect(said).toStrictEqual({
@@ -179,7 +185,7 @@ describe("counts:keep, run again", () => {
     const run = vi.fn<KeepPorts["run"]>();
 
     // Act
-    const said = await kept({ run, kept: () => printed(RESULT).stdout }).answer;
+    const said = await kept({ run, kept: () => printed(RESULT).stdout }, NAKED).answer;
 
     // Assert
     expect(said).toStrictEqual({ exit: 0, lines: [`already kept: naked-types at ${FIRST}`] });
@@ -201,7 +207,7 @@ describe("counts:keep, where it can't begin", () => {
     },
   ])("exits 2 where $what", async ({ over, says }) => {
     // Act
-    const said = await kept(over).answer;
+    const said = await kept(over, NAKED).answer;
 
     // Assert
     expect(said).toStrictEqual({ exit: 2, lines: [says] });
@@ -212,7 +218,7 @@ describe("counts:keep, where it can't begin", () => {
     const ours = new TypeError("a fault of ours");
 
     // Act
-    const { answer } = kept({ head: () => Promise.reject(ours) });
+    const { answer } = kept({ head: () => Promise.reject(ours) }, NAKED);
 
     // Assert
     await expect(answer).rejects.toBe(ours);
@@ -220,7 +226,7 @@ describe("counts:keep, where it can't begin", () => {
 
   it.each([[[]], [["--json"]], [["runs", "more"]]])("gives its usage for %j", async (argv) => {
     // Act
-    const said = await keepRun(argv, NAKED, portsWith().ports);
+    const said = await keepRun(argv, NAKED, portsWith({}).ports);
 
     // Assert
     expect(said).toStrictEqual({ exit: 2, lines: [KEEP_USAGE] });

@@ -7,6 +7,7 @@ import type { OwnKind, PackageManifest, PackageRoot } from "./preset.ts";
 import { reportersWith } from "#src/expected/reporters.ts";
 import type { NotForThisRun } from "#src/expected/skipsItself.contract.ts";
 import { everyPackageWithWorkers, withWorkers } from "#src/pool/withWorkers.ts";
+import { THIS_HOST } from "#src/pool/host.ts";
 
 /** The package's package.json, read by the preset's schema; a field it lacks is said by zod. */
 export const manifestIn = (root: PackageRoot): PackageManifest => {
@@ -26,7 +27,7 @@ export const packageConfig = (given: Given): ViteUserConfig => {
  * Vitest takes no reporter from a project, so the run has those that judge each package's own (slice-040b).
  */
 export const everyPackageConfig = (given: Given): ViteUserConfig => {
-  const config = everyPackageWithWorkers(packageRootSchema.parse(given));
+  const config = everyPackageWithWorkers(packageRootSchema.parse(given), THIS_HOST);
   return { ...config, test: { ...config.test, reporters: reportersWith({}) } };
 };
 

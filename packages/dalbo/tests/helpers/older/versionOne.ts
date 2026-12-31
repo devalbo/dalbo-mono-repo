@@ -75,12 +75,13 @@ export const makeVersionOne = async (
   store: StoreFolder | FilePath,
   kind: "sqlite" | "evolu" | "parity",
   relay: RelayAddress,
-  migrations = VERSION_1.length,
-  facts: readonly Authored[] = VERSION_1_FACTS,
+  migrations: (typeof VERSION_1)["length"],
+  facts: readonly Authored[],
 ): Promise<void> => {
   await mkdir(store, { recursive: true });
   if (kind !== "evolu") {
-    const schema = v1SqliteOf(await versionOneMigrations(VERSION_1.slice(0, migrations)));
+    const folder = await versionOneMigrations(VERSION_1.slice(0, migrations));
+    const schema = v1SqliteOf(folder);
     const file = sqliteFileSchema.parse(join(store, STORE_FILES.sqlite));
     makeSqliteStore(schema, file, TEN_SECONDS, NODE_TIMING);
     for (const author of authorsOf(facts)) {

@@ -19,7 +19,7 @@ import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 const copierOf = (writer: SignedAs, { author, copiedBy }: ParityGap): ShownWords =>
   copiedBy === "anybody" || author === null || author === writer.me
     ? suggested("facts copy", [], writer.asMe)
-    : suggested("facts copy", [["author", author]]);
+    : suggested("facts copy", [["author", author]], "");
 
 /** A row as an error carries it, where it's known. */
 const over = (row: RowAt | null): Pick<CommandError, "row"> => (row === null ? {} : { row });

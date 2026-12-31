@@ -64,7 +64,7 @@ describe("a store's old rows rewritten", () => {
     { tags: ["test-id:U-JSON-REWRITE-01", "guarantee:store/rewritten-whole"] },
     async () => {
       // Arrange
-      const memory = memoryFileOps(holding(OLD, KEPT, OTHER));
+      const memory = memoryFileOps(holding(OLD, KEPT, OTHER), new Set());
 
       // Act, Assert
       const gone = [{ type: "sliceAdded", id: OLD.id }];
@@ -75,7 +75,7 @@ describe("a store's old rows rewritten", () => {
 
   it("writes nothing when no row is old", { tags: ["test-id:U-JSON-REWRITE-02"] }, async () => {
     // Arrange
-    const memory = memoryFileOps(holding(KEPT));
+    const memory = memoryFileOps(holding(KEPT), new Set());
 
     // Act, Assert
     await expect(migratedBy(memory, becoming)).resolves.toStrictEqual([]);
@@ -89,7 +89,7 @@ describe("a store's old rows rewritten, some of it done already", () => {
     { tags: ["test-id:U-JSON-REWRITE-03", "guarantee:store/rewritten-whole"] },
     async () => {
       // Arrange
-      const memory = memoryFileOps(holding(OLD, KEPT, OTHER, ...NEW));
+      const memory = memoryFileOps(holding(OLD, KEPT, OTHER, ...NEW), new Set());
 
       // Act
       await migratedBy(memory, becoming);
@@ -104,15 +104,15 @@ describe("a store's old rows rewritten, some of it done already", () => {
     { tags: ["test-id:U-JSON-REWRITE-04", "guarantee:store/rewritten-whole", "also-in:STORE-20"] },
     async () => {
       // Arrange
-      const whole = memoryFileOps(holding(OLD, KEPT, OTHER));
+      const whole = memoryFileOps(holding(OLD, KEPT, OTHER), new Set());
       await migratedBy(whole, becoming);
 
       // Act, Assert
       for (const count of whole.done.keys()) {
-        const stopped = memoryFileOps(holding(OLD, KEPT, OTHER));
+        const stopped = memoryFileOps(holding(OLD, KEPT, OTHER), new Set());
         stopped.stopAfter(count);
         await expect(migratedBy(stopped, becoming)).rejects.toThrow("stopped after");
-        const next = memoryFileOps(stopped.files);
+        const next = memoryFileOps(stopped.files, new Set());
         await migratedBy(next, becoming);
         expect(logsIn(next.files)).toStrictEqual(REWRITTEN);
       }
@@ -126,7 +126,7 @@ describe("an old row whose line is in its log twice", () => {
     { tags: ["test-id:U-JSON-REWRITE-05", "guarantee:store/rewritten-whole"] },
     async () => {
       // Arrange
-      const memory = memoryFileOps(holding(OLD, OLD, KEPT, OTHER));
+      const memory = memoryFileOps(holding(OLD, OLD, KEPT, OTHER), new Set());
 
       // Act
       await migratedBy(memory, becoming);
@@ -147,7 +147,7 @@ describe("a rewrite's steps, each on the disk before the next", () => {
     { tags: ["test-id:U-JSON-REWRITE-06", "guarantee:store/rewritten-whole"] },
     async () => {
       // Arrange
-      const memory = memoryFileOps(holding(OLD, KEPT, OTHER));
+      const memory = memoryFileOps(holding(OLD, KEPT, OTHER), new Set());
 
       // Act
       await migratedBy(memory, becoming);
@@ -171,13 +171,13 @@ describe("every page, where a rewrite may have changed what's on it", () => {
     { tags: ["test-id:U-JSON-REWRITE-07", "guarantee:store/pages-follow"] },
     async () => {
       // Arrange
-      const whole = memoryFileOps(holding(OLD, KEPT, OTHER));
+      const whole = memoryFileOps(holding(OLD, KEPT, OTHER), new Set());
       await migratedBy(whole, becoming);
       const before = [...holding(OLD, KEPT, OTHER)];
 
       // Act
       const stops = [...whole.done.keys()].map(async (count) => {
-        const stopped = memoryFileOps(holding(OLD, KEPT, OTHER));
+        const stopped = memoryFileOps(holding(OLD, KEPT, OTHER), new Set());
         stopped.stopAfter(count);
         await expect(migratedBy(stopped, becoming)).rejects.toThrow("stopped after");
         return stopped.files;
@@ -204,7 +204,7 @@ describe("a store with a line that can't be rewritten", () => {
       // Arrange
       const files = holding(OLD);
       files.set(logFor(OLD), fileTextSchema.parse(`${line}${lineFor(OLD)}`));
-      const memory = memoryFileOps(new Map(files));
+      const memory = memoryFileOps(new Map(files), new Set());
 
       // Act
       const refused = migratedBy(memory, becoming);

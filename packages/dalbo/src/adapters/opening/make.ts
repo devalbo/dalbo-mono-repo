@@ -116,7 +116,11 @@ export const makeJson = async ({ recordsFolder }: JudgedStore): Promise<JsonMade
 };
 
 /** A folder moved whole, copied then deleted where a rename can't, as across two disks. */
-export const moved = async (from: FilePath, to: FilePath, renaming = rename): Promise<void> => {
+export const moved = async (
+  from: FilePath,
+  to: FilePath,
+  renaming: typeof rename,
+): Promise<void> => {
   try {
     await renaming(from, to);
   } catch {
@@ -157,7 +161,7 @@ export const importingInto = async (
         await rename(join(at, STORE_FILES.evolu), join(folder, STORE_FILES.evolu));
       if (root !== null) {
         const [from, to] = [jsonLogsAt(built), jsonLogsAt(root)];
-        await moved(filePathSchema.parse(from), filePathSchema.parse(to));
+        await moved(filePathSchema.parse(from), filePathSchema.parse(to), rename);
       }
       await drop();
     },

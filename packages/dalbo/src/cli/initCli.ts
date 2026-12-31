@@ -105,15 +105,12 @@ const printInit = (ctx: Context, { folder, found, done, named }: InitSaid): Exit
 };
 
 /** `dalbo init`: the store's folder set up, its config written. */
-export const INIT = recorded(nameOf("init"), initWords, async (ctx, asked, cwd) =>
-  settle(
-    ctx,
-    await init(ctx, cwd, {
-      author: asked.author ?? null,
-      relay: null,
-      store: asked.store ?? null,
-      root: asked.root ?? null,
-    }),
-    (said) => printInit(ctx, said),
-  ),
-);
+export const INIT = recorded(nameOf("init"), initWords, async (ctx, asked, cwd) => {
+  const made = await init(ctx, cwd, {
+    author: asked.author ?? null,
+    relay: null,
+    store: asked.store ?? null,
+    root: asked.root ?? null,
+  });
+  return settle(ctx, made, (said) => printInit(ctx, said));
+});

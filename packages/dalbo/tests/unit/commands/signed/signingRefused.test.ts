@@ -16,7 +16,12 @@ describe("facts written together, a store refusing one", () => {
     ["parity", "sqlite"],
   ])("are none of them kept when the %s store refuses the second", async (store, failing) => {
     // Arrange
-    const fake = fakeContext({ files: workspaceFiles(), store, failing, failAtFact: 2 });
+    const fake = fakeContext({
+      files: workspaceFiles("dalbo-mono-repo"),
+      store,
+      failing,
+      failAtFact: 2,
+    });
 
     // Act
     const result = await writeSigned(fake.ctx, RUN, TWO);
@@ -36,7 +41,7 @@ const settledTwo = {
 describe("SQLite's COMMIT failing at a write's end (slice-003a1, V10, B5, V21)", () => {
   it("after Evolu stored: Evolu holds them, SQLite none, and copying completes it", async () => {
     // Arrange
-    const fake = fakeContext({ files: workspaceFiles(), failingCommit: true });
+    const fake = fakeContext({ files: workspaceFiles("dalbo-mono-repo"), failingCommit: true });
 
     // Act
     const result = await writeSigned(fake.ctx, RUN, TWO);
@@ -52,7 +57,11 @@ describe("SQLite's COMMIT failing at a write's end (slice-003a1, V10, B5, V21)",
 
   it("after Evolu refused: nothing held, run it again", async () => {
     // Arrange
-    const fake = fakeContext({ files: workspaceFiles(), failingCommit: true, failing: "evolu" });
+    const fake = fakeContext({
+      files: workspaceFiles("dalbo-mono-repo"),
+      failingCommit: true,
+      failing: "evolu",
+    });
 
     // Act
     const result = await writeSigned(fake.ctx, RUN, TWO);
@@ -69,7 +78,11 @@ describe("SQLite's COMMIT failing at a write's end (slice-003a1, V10, B5, V21)",
 describe("a write failing with no other store to hold it (V21)", () => {
   it("in SQLite alone: nothing written, run it again", async () => {
     // Arrange
-    const fake = fakeContext({ files: workspaceFiles(), failingCommit: true, store: "sqlite" });
+    const fake = fakeContext({
+      files: workspaceFiles("dalbo-mono-repo"),
+      failingCommit: true,
+      store: "sqlite",
+    });
 
     // Act
     const result = await settleAndWrite(fake.ctx, RUN, settledTwo);
@@ -84,7 +97,7 @@ describe("a write failing with no other store to hold it (V21)", () => {
 
   it("isn't said of any other failure, which is let through", async () => {
     // Arrange
-    const fake = fakeContext({ files: workspaceFiles() });
+    const fake = fakeContext({ files: workspaceFiles("dalbo-mono-repo") });
 
     // Act
     const broken = checkAndWrite(

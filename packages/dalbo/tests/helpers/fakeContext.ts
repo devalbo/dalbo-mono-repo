@@ -176,7 +176,8 @@ const factsOver = (
 /** Words said as dalbo says them; marked with their style's name when `options.marked`. */
 const sayOver =
   (options: FakeOptions): Say =>
-  (said, { within = null } = {}) => {
+  (said, how) => {
+    const within = how?.within ?? null;
     const words = formatMessage(said, { quotes: false });
     return shownWords(
       options.marked === true && within !== null ? `<${within}>${words}</${within}>` : words,
@@ -220,9 +221,9 @@ const printing = (): Printing => {
 };
 
 /** A context of fakes: files in memory, git answering from fixed state, stores in memory. */
-export const fakeContext = (options: FakeOptions = {}): Fake => {
+export const fakeContext = (options: FakeOptions): Fake => {
   const say = sayOver(options);
-  const files = heldFrom(options.files);
+  const files = heldFrom(options.files ?? {});
   const bytes: BytesHeld = new Map();
   const { printed, printedError, ports } = printing();
   const opened: Opened[] = [];
@@ -232,8 +233,8 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
   const startsAsked: SliceStartAsked[] = [];
   const folder = fakeLayout(options, json.lock.port);
   const ctx: Context = {
-    ...withoutProcesses(options.running),
-    files: filesOver(files, options.readOnly, options.links, bytes),
+    ...withoutProcesses(options.running ?? []),
+    files: filesOver(files, options.readOnly ?? [], options.links ?? {}, bytes),
     ...versionsOver(options.code ?? {}, startsAsked),
     facts: parityOver({
       ...factsOver(options, { rows, json }, opened, heldIn(folder.facts)),

@@ -5,13 +5,13 @@ import type { JsonStorage } from "dalbo-store-json/shared-test";
 import { combining, partsBy, saidAs, sqliteInMemory } from "#shared-test/saidAs.ts";
 import { devParityStore } from "dalbo-store-combined";
 import { jsonStorage } from "#tests/helpers/jsonStores.ts";
-import { configOf } from "#tests/helpers/storeConfigs.ts";
+import { configOf, newest } from "#tests/helpers/storeConfigs.ts";
 
 /** All three stores in memory, the JSON store with dalbo's own pages (slice-003a3, Design 5). */
 
 /** A store folder set up as the trio, every store there, for the fake context's `seen`. */
 export const TRIO_SEEN: StoreSeen = {
-  config: { is: "read", repoId: null, config: configOf("trio", null) },
+  config: { is: "read", repoId: null, config: configOf("trio", null, newest) },
   sqlite: "there",
   evolu: "there",
   [JSONL_FS]: "there",

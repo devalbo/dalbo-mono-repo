@@ -22,7 +22,7 @@ describe("a failure as the first lock is taken", () => {
     const together = failingAtTheLock(["evolu", JSONL_FS]);
 
     // Act
-    const written = together.write([sliceAddedFact()]);
+    const written = together.write([sliceAddedFact({})]);
 
     // Assert
     await expect(written).rejects.toMatchObject({ store: JSONL_FS, heldBy: [] });
@@ -33,7 +33,7 @@ describe("a failure as the first lock is taken", () => {
     const together = failingAtTheLock(["sqlite", "evolu", JSONL_FS]);
 
     // Act
-    const written = together.write([sliceAddedFact()]);
+    const written = together.write([sliceAddedFact({})]);
 
     // Assert
     await expect(written).rejects.toMatchObject({ store: "sqlite", heldBy: [] });

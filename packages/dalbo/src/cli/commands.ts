@@ -222,6 +222,20 @@ const helpShown = (ctx: Context, cwd: FilePath, call: Call, page: DocPage): Retu
     { name: HELP.name, options: namedIn(COMMANDS, call.words)?.options ?? HELP.options },
   );
 
+const versionShown = async (ctx: Context, cwd: FilePath, call: Call): ReturnType<Bound> => {
+  const line = await versionOf(ctx);
+  return unread(
+    ctx,
+    cwd,
+    call,
+    (inner) => {
+      inner.print(line);
+      return PASSED;
+    },
+    null,
+  );
+};
+
 /**
  * dalbo's command line: words that start no command print the usage and exit 2; `help` prints it
  * and exits 0, as `--help` prints a command's page; any other runs on a Node the repo's `.nvmrc`
@@ -234,20 +248,20 @@ export const runCli = async (
 ): ReturnType<Bound> => {
   const call: Call = { words: args, usage: USAGE };
   const [name] = args;
-  if (name === VERSION_OPTION && args.length === 1) {
-    const line = await versionOf(ctx);
-    return unread(ctx, cwd, call, (inner) => {
-      inner.print(line);
-      return PASSED;
-    });
-  }
+  if (name === VERSION_OPTION && args.length === 1) return versionShown(ctx, cwd, call);
   const parser = name === HELP_OPTION ? ROOT : BY_FIRST_WORD.get(shownWords(name ?? ""));
   if (name === undefined || parser === undefined) {
     // Words that name no command: the usage, kept as a run with no command's name (chosen 6).
-    return unread(ctx, cwd, call, (inner) => {
-      inner.print(shownWords(USAGE));
-      return UNABLE;
-    });
+    return unread(
+      ctx,
+      cwd,
+      call,
+      (inner) => {
+        inner.print(shownWords(USAGE));
+        return UNABLE;
+      },
+      null,
+    );
   }
   const read = readOf(parser, args);
   if (typeof read !== "function" && read.is === "help") return helpShown(ctx, cwd, call, read.page);

@@ -36,9 +36,8 @@ const branchSeenOf = async (
     return { kind: "not-made" };
   }
   if (found.kind === "empty") {
-    return (await ctx.history.has(root, start.onto, filePathSchema.parse(plan.path)))
-      ? { kind: "merged" }
-      : { kind: "no-commit" };
+    const has = await ctx.history.has(root, start.onto, filePathSchema.parse(plan.path));
+    return has ? { kind: "merged" } : { kind: "no-commit" };
   }
   if (found.kind === "onto-missing") {
     return found;
@@ -53,12 +52,13 @@ const branchSeenOf = async (
  * A view with what its branch holds, when it's started with a plan and still open; a start with no
  * plan has no first commit to tell (a purpose's, part 6).
  */
-const withBranch = async (ctx: Context, root: FilePath, view: SliceView): Promise<SliceView> =>
-  view.started === null ||
-  view.started.plan === null ||
-  (view.state !== null && ENDED.includes(view.state))
-    ? view
-    : { ...view, branch: await branchSeenOf(ctx, root, view.started, view.started.plan) };
+const withBranch = async (ctx: Context, root: FilePath, view: SliceView): Promise<SliceView> => {
+  const { started, state } = view;
+  if (started === null || started.plan === null) return view;
+  if (state !== null && ENDED.includes(state)) return view;
+  const branch = await branchSeenOf(ctx, root, started, started.plan);
+  return { ...view, branch };
+};
 
 /** `dalbo slices`: every slice as it is now, or those in a state or with an owner. */
 export const listSlices = async (
@@ -67,9 +67,10 @@ export const listSlices = async (
   args: ReadArgs,
   filter: SliceFilter,
 ): Promise<CommandResult<readonly SliceView[]>> => {
-  const read = await withStore(ctx, from, args, async (store, { repoId, root }) =>
-    succeeded({ facts: await sliceFactsOf(store.list, repoId), root }),
-  );
+  const read = await withStore(ctx, from, args, async (store, { repoId, root }) => {
+    const facts = await sliceFactsOf(store.list, repoId);
+    return succeeded({ facts, root });
+  });
   if (!read.success) {
     return read;
   }
@@ -78,5 +79,6 @@ export const listSlices = async (
       (filter.state === null || view.state === filter.state) &&
       (filter.owner === null || view.owner === filter.owner),
   );
-  return succeeded(await Promise.all(shown.map((view) => withBranch(ctx, read.data.root, view))));
+  const all = await Promise.all(shown.map((view) => withBranch(ctx, read.data.root, view)));
+  return succeeded(all);
 };

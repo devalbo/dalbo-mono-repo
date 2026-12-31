@@ -47,7 +47,7 @@ const ANSWER = row("slikAnswers", "C", {
   answersSlikId: idOf("A"),
 });
 const ON_ANSWER = row("rowLabelled", "D", {
-  ...rawRowOf("rowLabelled"),
+  ...rawRowOf("rowLabelled", {}),
   atTime: at(3),
   aboutKind: "slikAnswers",
   aboutId: idOf("C"),

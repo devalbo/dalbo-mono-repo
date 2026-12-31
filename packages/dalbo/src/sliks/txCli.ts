@@ -69,7 +69,7 @@ const headerOf = ({ writer, to, at, number, also, relations, firstLine }: Sent) 
     ),
   ];
   const whom = to.length === 0 ? "nobody" : to.join(", ");
-  return `${writer} → ${whom} @ ${timeSaid(at)} UTC [${tags.join(", ")}]: ${firstLine}`;
+  return `${writer} → ${whom} @ ${timeSaid(at, true)} UTC [${tags.join(", ")}]: ${firstLine}`;
 };
 
 /** A message's lines: its header, its page's path where there's a JSON store, a `poll` for each it's to. */

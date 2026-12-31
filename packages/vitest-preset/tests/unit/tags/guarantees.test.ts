@@ -87,7 +87,7 @@ describe("a scenario that tries a guarantee", () => {
     "json: It's whole",
   ])("isn't in full: %s", (title) => {
     // Arrange
-    const file = [titled(carrying("scenario", 3, [WHOLE]), title)];
+    const file = [titled(carrying("scenario", 3, [WHOLE], []), title)];
 
     // Act
     const faults = faultsIn({ [FEATURE]: file });
@@ -98,7 +98,7 @@ describe("a scenario that tries a guarantee", () => {
 
   it("isn't in full with no title at all", () => {
     // Arrange
-    const file = [carrying("scenario", 3, [WHOLE])];
+    const file = [carrying("scenario", 3, [WHOLE], [])];
 
     // Act
     const faults = faultsIn({ [FEATURE]: file });
@@ -111,7 +111,7 @@ describe("a scenario that tries a guarantee", () => {
 describe("a scenario that tries a guarantee of version control's", () => {
   it("is right with its words after a version control system's", () => {
     // Arrange
-    const file = [titled(carrying("scenario", 3, [WHOLE]), "<system>: It's whole")];
+    const file = [titled(carrying("scenario", 3, [WHOLE], []), "<system>: It's whole")];
 
     // Act
     const faults = faultsIn({ [FEATURE]: file });
@@ -124,13 +124,13 @@ describe("a scenario that tries a guarantee of version control's", () => {
 describe("a scenario that tries two", () => {
   it("isn't alone with another beside it, on its Feature, or on its Examples", () => {
     // Arrange
-    const beside = [titled(carrying("scenario", 3, [WHOLE, EACH]), RIGHT)];
+    const beside = [titled(carrying("scenario", 3, [WHOLE, EACH], []), RIGHT)];
     const above = [
-      carrying("feature", 1, [EACH]),
+      carrying("feature", 1, [EACH], []),
       titled(carrying("scenario", 3, [WHOLE], [1]), RIGHT),
     ];
     const below = [
-      titled(carrying("scenario", 3, [WHOLE]), RIGHT),
+      titled(carrying("scenario", 3, [WHOLE], []), RIGHT),
       carrying("examples", 6, [EACH], [3]),
     ];
 
@@ -150,8 +150,8 @@ describe("a tag that names what there isn't", () => {
   it("is a guarantee in no list, and an ID that no test has, in the order of their lines", () => {
     // Arrange
     const file = [
-      titled(carrying("scenario", 9, ["guarantee:store/gone"]), "<store>: Gone"),
-      carrying("scenario", 3, ["test-id:AB-01"]),
+      titled(carrying("scenario", 9, ["guarantee:store/gone"], []), "<store>: Gone"),
+      carrying("scenario", 3, ["test-id:AB-01"], []),
     ];
 
     // Act
@@ -186,7 +186,7 @@ describe("a tag that names what there isn't", () => {
 describe("a TypeScript test's tags of guarantees", () => {
   it("are let by, several of each on one test", () => {
     // Arrange
-    const ids = [3, 5].map((line) => carrying("scenario", line, [`test-id:AB-0${line}`]));
+    const ids = [3, 5].map((line) => carrying("scenario", line, [`test-id:AB-0${line}`], []));
 
     // Act
     const faults = faultsIn({
@@ -204,9 +204,9 @@ describe("a guarantee that nothing tries", () => {
     // Arrange
     const files = filesOf({
       [FEATURE]: [
-        titled(carrying("scenario", 3, [WHOLE]), RIGHT),
-        carrying("scenario", 5, [EACH, "blocked-by:slice-062f"]),
-        carrying("scenario", 7, ["guarantee:pool/one-worker", "test-phase:by-hand"]),
+        titled(carrying("scenario", 3, [WHOLE], []), RIGHT),
+        carrying("scenario", 5, [EACH, "blocked-by:slice-062f"], []),
+        carrying("scenario", 7, ["guarantee:pool/one-worker", "test-phase:by-hand"], []),
       ],
       [CASES]: test(EACH),
     });

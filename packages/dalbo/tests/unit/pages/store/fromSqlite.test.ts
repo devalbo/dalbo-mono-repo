@@ -32,7 +32,7 @@ describe("a page's text", () => {
     // Arrange
     const trio = await trioOf();
     const message = factOf("slikWritten", { writtenByAgent: agentSchema.parse("cl-vk7") });
-    await trio.parity.write([sliceAddedFact(), stateSetFact(), message]);
+    await trio.parity.write([sliceAddedFact({}), stateSetFact({}), message]);
     const rows = await rowsOf(trio);
 
     // Act

@@ -75,7 +75,7 @@ describe("52: a suite killed", () => {
       // Assert
       await vi.waitFor(
         () => {
-          expect(left(its)).toEqual([]);
+          expect(left(its)).toStrictEqual([]);
         },
         { timeout: A_MINUTE_MS, interval: 200 },
       );

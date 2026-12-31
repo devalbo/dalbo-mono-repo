@@ -5,7 +5,7 @@ import { combining, togetherBy } from "#tests/helpers/together.ts";
 
 /** Two stores put together, whichever two: a write through them, and what a refusal leaves (slices 003a1 and 003a3). */
 
-const FACT = sliceAddedFact();
+const FACT = sliceAddedFact({});
 const fails = () => Promise.reject(new Error("disk full"));
 
 describe("parity over SQLite and Evolu", () => {

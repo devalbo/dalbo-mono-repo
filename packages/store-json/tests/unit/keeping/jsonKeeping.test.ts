@@ -18,8 +18,8 @@ import { madeUp } from "#tests/helpers/madeUp.ts";
 const FILES = jsonFilesAt(JSON_ROOT);
 const ME = agentSchema.parse("cl-vk7");
 const ANOTHER = agentSchema.parse("cl-rv1");
-const ADDED = sliceAddedFact();
-const SET = stateSetFact();
+const ADDED = sliceAddedFact({});
+const SET = stateSetFact({});
 const MINE = { ...ADDED, id: idOf(ADDED, ME), author: ME };
 const THEIRS = { ...SET, id: idOf(SET, ANOTHER), author: ANOTHER };
 const LOG = FILES.at(logOf(placedSchema.parse(ADDED)));
@@ -29,7 +29,7 @@ const movedOn = () => Promise.reject(new Error("moved on"));
 
 /** A store holding `rows`, and its files. */
 const holding = (rows: Parameters<typeof logged>[1], options: KeepingOptions) => {
-  const memory = memoryFileOps();
+  const memory = memoryFileOps(new Map(), new Set());
   logged(memory.files, rows);
   return { memory, store: keepingOver(memory, madeUp(), options) };
 };

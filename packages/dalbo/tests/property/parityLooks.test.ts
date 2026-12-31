@@ -67,14 +67,14 @@ const judge = (
   const missing = stranded.get(kind);
   if (missing !== undefined) {
     const said = gave.is === "parity" ? new Set(gave.missing) : gave;
-    expect(said, kind).toEqual(new Set([missing]));
+    expect(said, kind).toStrictEqual(new Set([missing]));
     return;
   }
   if (gave.is === "parity") {
     throw new Error(`${kind}: nothing is missing, and it said ${gave.missing.join(", ")}`);
   }
-  expect(before.filter((slice) => !gave.slices.includes(slice))).toEqual([]);
-  expect(gave.slices.filter((slice) => !landed[kind].includes(slice))).toEqual([]);
+  expect(before.filter((slice) => !gave.slices.includes(slice))).toStrictEqual([]);
+  expect(gave.slices.filter((slice) => !landed[kind].includes(slice))).toStrictEqual([]);
 };
 
 /** A command's `exclusive`, held for a while; and a list as it's let go. */
@@ -97,12 +97,14 @@ const story = async (random: Random): Promise<void> => {
   const stranded = new Map<Kind, FactId>();
   if (random.below(3) === 0) {
     const kind = pick(random);
-    stranded.set(kind, await strand(factOf(kind, 99)));
+    const id = await strand(factOf(kind, 99));
+    stranded.set(kind, id);
   }
   const listing = listingOver(parity, landed);
   const outside = Array.from({ length: 1 + random.below(4) }, async () => {
     await turnsGone(random.below(12));
-    return [await listing(pick(random))];
+    const listed = await listing(pick(random));
+    return [listed];
   });
   const landings = Array.from({ length: random.below(6) }, async (_, n) => {
     const kind = pick(random);
@@ -114,7 +116,8 @@ const story = async (random: Random): Promise<void> => {
   const bodies = async (): Promise<readonly Listed[]> => {
     const all: Listed[] = [];
     for (const _ of Array.from({ length: random.below(3) }).keys()) {
-      all.push(await bodyOver(random, parity, listing));
+      const listed = await bodyOver(random, parity, listing);
+      all.push(listed);
     }
     return all;
   };

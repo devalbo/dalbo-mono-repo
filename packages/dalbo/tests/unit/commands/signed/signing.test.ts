@@ -11,7 +11,10 @@ import { ME, RUN, making, TWO } from "#tests/unit/commands/signed/makings.ts";
 describe("a command's fact", () => {
   it("is made from who, when and which repo, and written to both stores; the same again isn't new", async () => {
     // Arrange
-    const fake = fakeContext({ files: workspaceFiles(), clock: [Date.UTC(2026, 11, 5, 23, 10)] });
+    const fake = fakeContext({
+      files: workspaceFiles("dalbo-mono-repo"),
+      clock: [Date.UTC(2026, 11, 5, 23, 10)],
+    });
     const fact = sliceAddedFact({ atTime: "2026-12-05T23:10:00.000Z" });
     const seen: Signing[] = [];
     const added = making((_, signing) => {
@@ -39,15 +42,17 @@ describe("a command's fact", () => {
       succeeded({ signed: [{ ...signed, written: false }], extra: null }),
     );
   });
+});
 
+describe("a command's fact that can't be made", () => {
   it("isn't written when it can't be made, and why is said", async () => {
     // Arrange
-    const fake = fakeContext({ files: workspaceFiles() });
+    const fake = fakeContext({ files: workspaceFiles("dalbo-mono-repo") });
     const refusal = failed("SLICE_NOT_FOUND", shownWords("no slice-009"));
 
     // Act
     const result = await checkAndWrite(fake.ctx, RUN, {
-      ...making(() => Promise.resolve({ facts: [sliceAddedFact()], extra: path("/repo") })),
+      ...making(() => Promise.resolve({ facts: [sliceAddedFact({})], extra: path("/repo") })),
       check: () => Promise.resolve(refusal),
     });
 
@@ -60,7 +65,7 @@ describe("a command's fact", () => {
 describe("facts written together, one write a command (slice-003a1, V7)", () => {
   it("are given back in order, each new or already there by the ids the write added", async () => {
     // Arrange
-    const fake = fakeContext({ files: workspaceFiles() });
+    const fake = fakeContext({ files: workspaceFiles("dalbo-mono-repo") });
     await writeSigned(fake.ctx, RUN, [TWO[0]]);
 
     // Act
@@ -79,7 +84,7 @@ describe("facts written together, one write a command (slice-003a1, V7)", () => 
 
   it("are one write, all of them", async () => {
     // Arrange
-    const fake = fakeContext({ files: workspaceFiles() });
+    const fake = fakeContext({ files: workspaceFiles("dalbo-mono-repo") });
     const writes: (typeof TWO)["length"][] = [];
     const open: typeof fake.ctx.facts.open = async (folder, choice) => {
       const store = await fake.ctx.facts.open(folder, choice);
@@ -105,7 +110,7 @@ type Settle = Parameters<typeof settleAndWrite<never, null>>[2]["settle"];
 describe("a command that may have nothing to write", () => {
   it("writes none where another's write left it nothing, by the rows there are under the lock", async () => {
     // Arrange
-    const fake = fakeContext({ files: workspaceFiles() });
+    const fake = fakeContext({ files: workspaceFiles("dalbo-mono-repo") });
     const settle = vi
       .fn<Settle>()
       .mockReturnValue(succeeded({ factsAt: null, extra: null }))
@@ -121,7 +126,7 @@ describe("a command that may have nothing to write", () => {
 
   it("is refused by those rows too", async () => {
     // Arrange
-    const fake = fakeContext({ files: workspaceFiles() });
+    const fake = fakeContext({ files: workspaceFiles("dalbo-mono-repo") });
     const refusal = failed("SLICE_NOT_FOUND", shownWords("no slice-009"));
     const settle = vi
       .fn<Settle>()

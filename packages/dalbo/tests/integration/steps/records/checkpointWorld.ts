@@ -32,7 +32,9 @@ export const repoOf = (world: Scenario): StandInRepo => {
 /** The commits kept, where the scenario has a repo: just before each command. */
 export const countCommits = async (world: Scenario): Promise<void> => {
   const repo = repos.get(world);
-  if (repo !== undefined) before.set(world, await repo.git.commits());
+  if (repo === undefined) return;
+  const commits = await repo.git.commits();
+  before.set(world, commits);
 };
 
 /** Those its last command made. */
@@ -43,7 +45,8 @@ export const madeByLast = async (world: Scenario): Promise<Commits> => {
 
 /** The last commit there is. */
 export const lastCommit = async (world: Scenario): Promise<Commits[number]> => {
-  const made = (await repoOf(world).git.commits()).at(-1);
+  const commits = await repoOf(world).git.commits();
+  const made = commits.at(-1);
   if (made === undefined) throw new Error(`nothing has been committed\n${saidBy(world.ran)}`);
   return made;
 };
@@ -110,7 +113,8 @@ export const runWhileHeld = async (world: Scenario, command: Typed): Promise<voi
   const until = Date.now() + READY_MS;
   while (!existsSync(journal)) {
     if (writer.ended || Date.now() > until) {
-      throw new Error(`the write was never seen partway\n${saidBy(await writing)}`);
+      const ended = await writing;
+      throw new Error(`the write was never seen partway\n${saidBy(ended)}`);
     }
     await sleep(5);
   }

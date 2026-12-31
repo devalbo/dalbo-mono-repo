@@ -10,9 +10,9 @@ type Text = z.input<typeof csvTextSchema>;
 
 const head = (type: FactType<DalboFacts>): Text => `${columnsOf(type).join(",")}\r\n`;
 
-const { type: _type, ...slice } = sliceAddedFact();
+const { type: _type, ...slice } = sliceAddedFact({});
 
-const SLICE_ID = idOf(sliceAddedFact(), CLANKER);
+const SLICE_ID = idOf(sliceAddedFact({}), CLANKER);
 
 /** A slice's row in its file, with `fields` over its own. */
 const sliceLineWith = (author: Text, fields: Readonly<Record<PropertyKey, Text>>, id: Text): Text =>

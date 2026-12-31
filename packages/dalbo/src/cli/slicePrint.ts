@@ -122,7 +122,7 @@ export const printStartedIn = (
   if (install === null) {
     printWarning(
       ctx,
-      message`no install was run: this workspace has none set, as ${commandLine(suggested("config", ["sliceStart.install"]))} shows`,
+      message`no install was run: this workspace has none set, as ${commandLine(suggested("config", ["sliceStart.install"], ""))} shows`,
     );
   }
   printStart(ctx, slice, started, purpose);

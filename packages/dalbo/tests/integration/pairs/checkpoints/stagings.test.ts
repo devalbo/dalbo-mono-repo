@@ -35,7 +35,7 @@ describe.each(WORLDS)(
       const { checkpoints, git, top } = await make();
 
       // Act, Assert
-      expect(await checkpoints.state(top)).toEqual({
+      await expect(checkpoints.state(top)).resolves.toStrictEqual({
         branch: "records",
         merging: false,
         staged: [],
@@ -48,7 +48,8 @@ describe.each(WORLDS)(
       for (const file of names("é.md", "b.md", "a/z.md", "Z.md")) await git.stage(file);
 
       // Act, Assert
-      expect(await checkpoints.state(top)).toEqual({
+      const state = await checkpoints.state(top);
+      expect(state).toStrictEqual({
         branch: "main",
         merging: true,
         staged: names("Z.md", "a/z.md", "b.md", "é.md"),
@@ -58,7 +59,8 @@ describe.each(WORLDS)(
       await git.branch(null);
 
       // Act, Assert
-      expect((await checkpoints.state(top)).branch).toBeNull();
+      const { branch } = await checkpoints.state(top);
+      expect(branch).toBeNull();
     });
   },
 );
@@ -86,9 +88,8 @@ describe.each(WORLDS)(
       ];
 
       // Act, Assert
-      expect(await checkpoints.changed(top, paths(...asked))).toEqual(
-        paths("docs", "docs/changed.md", "gone.md", "new.md"),
-      );
+      const changed = await checkpoints.changed(top, paths(...asked));
+      expect(changed).toStrictEqual(paths("docs", "docs/changed.md", "gone.md", "new.md"));
     });
   },
 );
@@ -116,19 +117,19 @@ describe.each(WORLDS)(
 
       // Assert
       expect(staging).toMatchObject({ is: "staged", files: 3 });
-      expect(await git.staged()).toEqual(
-        names("docs/changed.md", "docs/deep/new.md", "docs/gone.md"),
-      );
+      const staged = await git.staged();
+      expect(staged).toStrictEqual(names("docs/changed.md", "docs/deep/new.md", "docs/gone.md"));
 
       // Act
       const made = await checkpoints.commit(top, subject(), treeOf(staging));
 
       // Assert
       expect(commitOf(made)).toMatch(/^[0-9a-f]{40}$/u);
-      expect(await git.staged()).toEqual([]);
-      const last = (await git.commits()).at(-1);
+      await expect(git.staged()).resolves.toStrictEqual([]);
+      const commits = await git.commits();
+      const last = commits.at(-1);
       expect(last?.subject).toBe(subject());
-      expect(Object.fromEntries(last?.files ?? [])).toEqual({
+      expect(Object.fromEntries(last?.files ?? [])).toStrictEqual({
         "docs/changed.md": "changed\n",
         "docs/deep/new.md": "docs/deep/new.md, as first written\n",
         "other.md": "other.md, as first written\n",
@@ -148,16 +149,19 @@ describe.each(WORLDS)(
       await written(git, "store/journal.jsonl", "store/a.log.jsonl", "store/deep/b.log.jsonl");
 
       // Act, Assert
-      expect(await checkpoints.stage(top, paths("store/journal.jsonl"), notTheJournal)).toEqual({
+      await expect(
+        checkpoints.stage(top, paths("store/journal.jsonl"), notTheJournal),
+      ).resolves.toStrictEqual({
         is: "nothing",
       });
-      expect(await git.staged()).toEqual([]);
+      await expect(git.staged()).resolves.toStrictEqual([]);
 
       // Act
       await treeOfWhat(world, paths("store", "store/journal.jsonl"), notTheJournal);
 
       // Assert
-      expect(await git.staged()).toEqual(names("store/a.log.jsonl", "store/deep/b.log.jsonl"));
+      const staged = await git.staged();
+      expect(staged).toStrictEqual(names("store/a.log.jsonl", "store/deep/b.log.jsonl"));
     });
 
     it("stage: nothing changed under the paths, with another file changed: nothing, and none staged", async () => {
@@ -169,8 +173,10 @@ describe.each(WORLDS)(
 
       // Act, Assert
       for (const asked of [paths("docs"), paths("none"), []]) {
-        expect(await checkpoints.stage(top, asked, anyFile)).toEqual({ is: "nothing" });
-        expect(await git.staged()).toEqual([]);
+        await expect(checkpoints.stage(top, asked, anyFile)).resolves.toStrictEqual({
+          is: "nothing",
+        });
+        await expect(git.staged()).resolves.toStrictEqual([]);
       }
     });
   },
@@ -191,12 +197,14 @@ describe.each(WORLDS)(
       await stagedTree(world, paths("docs/*.md", ":(top)x", "a name.md", "in"));
 
       // Assert
-      expect(await git.staged()).toEqual(
+      const staged = await git.staged();
+      expect(staged).toStrictEqual(
         names(":(top)x", "a name.md", "docs/*.md", "in/two\nlines.md", "in/two\u2028more.md"),
       );
 
       // Act, Assert
-      expect((await checkpoints.state(top)).staged).toEqual(await git.staged());
+      const state = await checkpoints.state(top);
+      await expect(git.staged()).resolves.toStrictEqual(state.staged);
     });
   },
 );

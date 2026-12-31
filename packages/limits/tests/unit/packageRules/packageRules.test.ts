@@ -8,6 +8,7 @@ import type { Argv } from "#src/report.ts";
 import { fakePorts, fakePortsAt } from "#tests/helpers/fakePorts.ts";
 import { rule } from "#tests/helpers/packageRule.ts";
 import type { Words } from "#tests/helpers/written.ts";
+import { keptNowhere } from "#tests/helpers/written.ts";
 
 /** package-rules (slice-031b, case 2): each package.json held to its row, over a repo stood in. */
 
@@ -25,28 +26,31 @@ type Manifest = Readonly<Record<PropertyKey, Words | Readonly<Record<PropertyKey
 type Manifests = Readonly<Record<PropertyKey, Manifest>>;
 
 /** The check over packages whose package.json's are `manifests`, by folder, each named for it unless it says; and the root's. */
-const checked = (manifests: Manifests, rules = RULES, root: Manifest = {}) => {
+const checked = (manifests: Manifests, rules: typeof RULES, root: Manifest) => {
   const files = Object.fromEntries(
     Object.entries(manifests).map(([folder, manifest]) => [
       `packages/${folder}/package.json`,
       JSON.stringify({ name: folder, ...manifest }),
     ]),
   );
-  const ports = fakePorts({
-    "package.json": JSON.stringify({ name: "root", ...root }),
-    ...files,
-  });
-  return packageRulesRun([], fakePortsAt(ports), rules);
+  const ports = fakePorts(
+    {
+      "package.json": JSON.stringify({ name: "root", ...root }),
+      ...files,
+    },
+    "git lists them",
+  );
+  return packageRulesRun([], fakePortsAt(ports, keptNowhere()), rules);
 };
 const linesOf = async (argv: Argv, ports: Ports) => {
-  const { lines } = await packageRulesRun(argv, fakePortsAt(ports), RULES);
+  const { lines } = await packageRulesRun(argv, fakePortsAt(ports, keptNowhere()), RULES);
   return lines;
 };
 
 describe("package-rules, passing", () => {
   it("passes each package with what its row names, the tests' settings and what's from outside", async () => {
     // Act, Assert
-    await expect(checked(RIGHT)).resolves.toStrictEqual({
+    await expect(checked(RIGHT, RULES, {})).resolves.toStrictEqual({
       exit: 0,
       counts: [],
       lines: ["package-rules ✓: 3 packages, each as its row says"],
@@ -129,7 +133,7 @@ const refusals: readonly Refused[] = [
 describe("package-rules, refusing", () => {
   it.each(refusals)("refuses $what", async ({ manifests, counted, lines }) => {
     // Act, Assert
-    await expect(checked(manifests)).resolves.toStrictEqual({
+    await expect(checked(manifests, RULES, {})).resolves.toStrictEqual({
       exit: 1,
       counts: counted.map((each) => ({ ...each, many: 1, needsApproval: false })),
       lines: [...lines, `package-rules ✗: ${String(lines.length)} refused`],
@@ -139,7 +143,10 @@ describe("package-rules, refusing", () => {
   it("refuses a package.json that can't be read, git that can't list, and a second root", async () => {
     // Act, Assert
     await expect(
-      linesOf([], fakePorts({ "package.json": "{}", "packages/facts/package.json": "{" })),
+      linesOf(
+        [],
+        fakePorts({ "package.json": "{}", "packages/facts/package.json": "{" }, "git lists them"),
+      ),
     ).resolves.toStrictEqual([
       "✗ packages/facts/package.json: not JSON",
       "✗ package.json: not as it should be: name Invalid input: expected string, received undefined",
@@ -147,7 +154,9 @@ describe("package-rules, refusing", () => {
     await expect(linesOf([], fakePorts({}, "git can't"))).resolves.toStrictEqual([
       "✗ git couldn't list the root's files",
     ]);
-    await expect(linesOf(["a", "b"], fakePorts({}))).resolves.toStrictEqual([USAGE]);
+    await expect(linesOf(["a", "b"], fakePorts({}, "git lists them"))).resolves.toStrictEqual([
+      USAGE,
+    ]);
   });
 });
 
@@ -158,7 +167,7 @@ describe("package-rules, one of ours", () => {
     const byPath = { devDependencies: { "dalbo-vitest-preset": "link:../vitest-preset" } };
 
     // Act
-    const { lines } = await checked({ ...RIGHT, json: byVersion, facts: byPath });
+    const { lines } = await checked({ ...RIGHT, json: byVersion, facts: byPath }, RULES, {});
 
     // Assert
     expect(lines).toStrictEqual([
@@ -203,7 +212,7 @@ describe("package-rules, a ring", () => {
     };
 
     // Act
-    const { lines, counts } = await checked(manifests, rules);
+    const { lines, counts } = await checked(manifests, rules, {});
 
     // Assert
     expect(lines).toStrictEqual([
@@ -234,7 +243,7 @@ describe("package-rules, more than one ring", () => {
     );
 
     // Act
-    const { lines } = await checked(manifests, rules);
+    const { lines } = await checked(manifests, rules, {});
 
     // Assert
     expect(lines.slice(0, 2)).toStrictEqual([

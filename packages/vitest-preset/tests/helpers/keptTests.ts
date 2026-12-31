@@ -14,7 +14,7 @@ import { testFileSchema } from "#src/tags/tags.contract.ts";
 /** A unit test that every check runs, or as `level` says. */
 export const kept = (
   name: z.input<typeof testNameSchema>,
-  level: Readonly<Partial<Omit<KeptTest, "name">>> = {},
+  level: Readonly<Partial<Omit<KeptTest, "name">>>,
 ): KeptTest => ({
   name: testNameSchema.parse(name),
   type: "unit",

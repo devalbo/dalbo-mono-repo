@@ -44,7 +44,7 @@ interface Kept {
   readonly result: CheckResult | null;
 }
 /** Why it isn't kept, and what's wrong, a line each. */
-const notKept = (why: ShownWords, more: Kept["more"] = []): Kept => ({
+const notKept = (why: ShownWords, more: Kept["more"]): Kept => ({
   line: shownWords(`not kept: ${why}`),
   more,
   exit: 1,
@@ -66,14 +66,14 @@ const judged = (
   { checker, commit }: Wanted,
   { readText, packages }: KeepPorts,
 ): Kept => {
-  if (read.is === "wrong") return notKept(read.why);
+  if (read.is === "wrong") return notKept(read.why, []);
   const { result } = read;
   if (result.checker !== checker)
-    return notKept(shownWords(`${checker} says it's ${result.checker}`));
+    return notKept(shownWords(`${checker} says it's ${result.checker}`), []);
   if (result.readFrom.kind !== "commit")
-    return notKept(shownWords(`${checker} read files that aren't committed`));
+    return notKept(shownWords(`${checker} read files that aren't committed`), []);
   if (result.commit !== commit)
-    return notKept(shownWords(`${checker} read ${result.commit}, not ${commit}`));
+    return notKept(shownWords(`${checker} read ${result.commit}, not ${commit}`), []);
   const wrong = result.passed ? disagreements(result, readText, packages()) : [];
   return wrong.length === 0
     ? { line: shownWords(`kept: ${checker} at ${commit}`), more: [], exit: 0, result }

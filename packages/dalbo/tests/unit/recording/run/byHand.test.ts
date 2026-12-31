@@ -39,7 +39,7 @@ type Joining = Awaited<ReturnType<typeof joinedBy>>;
 describe("a run called by hand: its writes, and a throw", () => {
   it("carries its own row in its first write alone", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
     const carried: Joining[] = [];
 
     // Act
@@ -64,7 +64,7 @@ describe("a run called by hand: its writes, and a throw", () => {
 
   it("keeps a throw as failed, and passes it on", async () => {
     // Arrange
-    const fake = workspace({ files: workspaceFiles() });
+    const fake = workspace({ files: workspaceFiles("dalbo-mono-repo") });
 
     // Act, Assert
     await expect(

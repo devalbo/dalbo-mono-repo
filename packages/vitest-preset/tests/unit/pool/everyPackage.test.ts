@@ -4,7 +4,7 @@ import { shownWords } from "dalbo-brands";
 import { describe, expect, it, vi } from "vitest";
 import { loadedFor, ONLY_LISTS, RUN_HAS } from "#src/pool/loadedFor.ts";
 import { THIS_HOST } from "#src/pool/host.ts";
-import { everyPackageWithWorkers, withWorkers } from "#src/pool/withWorkers.ts";
+import { everyPackageWithWorkers, withWorkers, withWorkersOf } from "#src/pool/withWorkers.ts";
 import { everyPackageConfig } from "#src/index.ts";
 import { packageRootSchema } from "#src/preset.ts";
 import { CONFIG, hostWith, packageIn, RULES } from "#tests/helpers/hosts.ts";
@@ -17,7 +17,7 @@ const rootOf = (root: ReturnType<typeof packageIn>) =>
 describe("a run of every package's tests, from the root", () => {
   it("asks once for them all, by the files they have", () => {
     // Arrange
-    const { host, suiteStarting } = hostWith();
+    const { host, suiteStarting } = hostWith({});
     const root = packageIn(RULES);
     mkdirSync(join(root, "tests"));
     writeFileSync(join(root, "vitest.config.ts"), "");
@@ -25,7 +25,7 @@ describe("a run of every package's tests, from the root", () => {
 
     // Act
     const config = everyPackageWithWorkers(rootOf(root), host);
-    const itsOwn = withWorkers(root, "unit", CONFIG, host);
+    const itsOwn = withWorkersOf(host)(root, "unit", CONFIG);
 
     // Assert
     expect(config).toMatchObject({

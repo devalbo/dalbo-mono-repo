@@ -12,7 +12,7 @@ const FEATURE = "docs/dalbo/features/a.feature";
 const COMMANDS = commandsOf("sliks-tx", "slices", "commit-msg");
 
 type Tags = Parameters<typeof carrying>[2];
-const faultsIn = (files: Parameters<typeof filesOf>[0], retired: readonly RetiredTag[] = []) =>
+const faultsIn = (files: Parameters<typeof filesOf>[0], retired: readonly RetiredTag[]) =>
   tagFaults(filesOf(files), COMMANDS, retired).map(
     ({ code, file, line, tag, also }) =>
       `${file}:${line} ${code} ${tag ?? "-"}${also === null ? "" : ` ${also.file}:${also.line}`}`,
@@ -34,7 +34,7 @@ describe("one tag, wrong by itself", () => {
     [UNIT, "command:sliks-rx", "COMMAND_NOT_KNOWN"],
   ])("%s, %s: %s", (file, tag, code) => {
     // Act, Assert
-    expect(faultsIn({ [file]: test(tag) })).toStrictEqual([`${file}:1 ${code} ${tag}`]);
+    expect(faultsIn({ [file]: test(tag) }, [])).toStrictEqual([`${file}:1 ${code} ${tag}`]);
   });
 
   it("is an ID in a feature not of a feature's form, whatever type it's tagged", () => {
@@ -42,7 +42,7 @@ describe("one tag, wrong by itself", () => {
     const tagged = inFeature("test-type:e2e", "test-id:E-SLICE");
 
     // Act, Assert
-    expect(faultsIn({ [FEATURE]: tagged })).toStrictEqual([
+    expect(faultsIn({ [FEATURE]: tagged }, [])).toStrictEqual([
       `${FEATURE}:3 ID_OF_ANOTHER_TYPE test-id:E-SLICE`,
     ]);
   });
@@ -56,13 +56,13 @@ describe("one tag, wrong by itself", () => {
     [SHARED, ["test-id:C-WRITE", "command:commit-msg"]],
   ])("isn't there in %s, %j", (file, tags) => {
     // Act, Assert
-    expect(faultsIn({ [file]: test(...tags) })).toStrictEqual([]);
+    expect(faultsIn({ [file]: test(...tags) }, [])).toStrictEqual([]);
   });
 });
 
 /** An Outline whose two `Examples` have an ID each, and its own tags. */
 const outline = (...own: Tags) => [
-  carrying("feature", 1, []),
+  carrying("feature", 1, [], []),
   carrying("scenario", 3, own, [1]),
   carrying("examples", 5, ["test-id:AB-02"], [1, 3]),
   carrying("examples", 9, ["test-id:AB-03"], [1, 3]),
@@ -76,7 +76,7 @@ describe("two tags of a group that takes one", () => {
     const tags = ["store-setup:any", "store-setup:any", "test-phase:check+"];
 
     // Act, Assert
-    expect(faultsIn({ [UNIT]: test(...tags) })).toStrictEqual([
+    expect(faultsIn({ [UNIT]: test(...tags) }, [])).toStrictEqual([
       `${UNIT}:1 TAG_SAID_TWICE store-setup:any ${UNIT}:1`,
     ]);
   });
@@ -91,7 +91,7 @@ describe("two tags of a group that takes one", () => {
     ].join("\n");
 
     // Act, Assert
-    expect(faultsIn({ [UNIT]: text })).toStrictEqual([
+    expect(faultsIn({ [UNIT]: text }, [])).toStrictEqual([
       `${UNIT}:2 TAG_SAID_TWICE store-setup:each ${UNIT}:1`,
     ]);
   });
@@ -101,13 +101,13 @@ describe("two tags of a group that takes one", () => {
     const text = `describe("a", () => { ${setUp("any")} ${setUp("each")} });`;
 
     // Act, Assert
-    expect(faultsIn({ [UNIT]: text })).toStrictEqual([]);
+    expect(faultsIn({ [UNIT]: text }, [])).toStrictEqual([]);
   });
 
   it("are said of a scenario's ID and its examples', and not of two examples' own", () => {
     // Act, Assert
-    expect(faultsIn({ [FEATURE]: outline() })).toStrictEqual([]);
-    expect(faultsIn({ [FEATURE]: outline("test-id:AB-01") })).toStrictEqual([
+    expect(faultsIn({ [FEATURE]: outline() }, [])).toStrictEqual([]);
+    expect(faultsIn({ [FEATURE]: outline("test-id:AB-01") }, [])).toStrictEqual([
       `${FEATURE}:5 TAG_SAID_TWICE test-id:AB-02 ${FEATURE}:3`,
       `${FEATURE}:9 TAG_SAID_TWICE test-id:AB-03 ${FEATURE}:3`,
     ]);
@@ -123,7 +123,7 @@ describe("a test of two that must agree (slice-047g)", () => {
     const text = `${test(JOINS)}describe("b", () => {\n  it("c", () => {});\n});\n${test()}`;
 
     // Act
-    const said = faultsIn({ [PAIRS]: text });
+    const said = faultsIn({ [PAIRS]: text }, []);
 
     // Assert
     expect(said).toStrictEqual([`${PAIRS}:3 PAIR_NOT_NAMED -`, `${PAIRS}:5 PAIR_NOT_NAMED -`]);
@@ -134,7 +134,7 @@ describe("a test of two that must agree (slice-047g)", () => {
     const under = `describe("a", { tags: ["${JOINS}"] }, () => {\n  describe("b", () => {\n    it("c", f);\n  });\n});`;
 
     // Act
-    const said = faultsIn({ [PAIRS]: `${test(JOINS)}${under}` });
+    const said = faultsIn({ [PAIRS]: `${test(JOINS)}${under}` }, []);
 
     // Assert
     expect(said).toStrictEqual([]);
@@ -148,7 +148,7 @@ describe("a test of two that must agree (slice-047g)", () => {
     "packages/a/tests/integration/pairs.test.ts",
   ])("names one nowhere else: %s", (file) => {
     // Act
-    const said = faultsIn({ [file]: test(JOINS) });
+    const said = faultsIn({ [file]: test(JOINS) }, []);
 
     // Assert
     expect(said).toStrictEqual([`${file}:1 PAIR_OUT_OF_PLACE ${JOINS}`]);
@@ -161,7 +161,7 @@ describe("the pair a test names", () => {
     const text = `describe("a", { tags: ["${JOINS}"] }, () => {\n  it("b", { tags: ["joins:code+git"] }, f);\n});`;
 
     // Act
-    const said = faultsIn({ [PAIRS]: text });
+    const said = faultsIn({ [PAIRS]: text }, []);
 
     // Assert
     expect(said).toStrictEqual([`${PAIRS}:2 TAG_SAID_TWICE joins:code+git ${PAIRS}:1`]);
@@ -172,7 +172,10 @@ describe("the pair a test names", () => {
     const text = `import { it as check } from "vitest";\ncheck("a", () => {});\n`;
 
     // Act
-    const said = faultsIn({ [PAIRS]: text, "packages/a/tests/integration/pairs/rows.ts": text });
+    const said = faultsIn(
+      { [PAIRS]: text, "packages/a/tests/integration/pairs/rows.ts": text },
+      [],
+    );
 
     // Assert
     expect(said).toStrictEqual([`${PAIRS}:1 PAIR_NOT_NAMED -`]);
@@ -180,7 +183,7 @@ describe("the pair a test names", () => {
 
   it("written wrong is said so, and the test isn't said to name none", () => {
     // Act
-    const said = faultsIn({ [PAIRS]: test("joins:its-fake+code") });
+    const said = faultsIn({ [PAIRS]: test("joins:its-fake+code") }, []);
 
     // Assert
     expect(said).toStrictEqual([`${PAIRS}:1 TAG_NOT_KNOWN joins:its-fake+code`]);
@@ -194,7 +197,7 @@ describe("an ID", () => {
     const files = { [other]: inFeature("test-id:AB-01"), [FEATURE]: inFeature("test-id:AB-01") };
 
     // Act, Assert
-    expect(faultsIn(files)).toStrictEqual([`${other}:3 ID_TWICE test-id:AB-01 ${FEATURE}:3`]);
+    expect(faultsIn(files, [])).toStrictEqual([`${other}:3 ID_TWICE test-id:AB-01 ${FEATURE}:3`]);
   });
 
   it("is never what several are under: it's of the first test there, or of none", () => {
@@ -209,7 +212,7 @@ describe("an ID", () => {
     ].join("\n");
 
     // Act, Assert
-    expect(faultsIn({ [UNIT]: text })).toStrictEqual([
+    expect(faultsIn({ [UNIT]: text }, [])).toStrictEqual([
       `${UNIT}:1 ID_TWICE test-id:U-A ${UNIT}:3`,
       `${UNIT}:6 ID_TWICE test-id:U-D`,
     ]);
@@ -242,7 +245,7 @@ describe("a file", () => {
     const files = { [SHARED]: "const a = ;", [UNIT]: `it("a", { tags: T }, b);\n${test("no")}` };
 
     // Act, Assert
-    expect(faultsIn(files)).toStrictEqual([
+    expect(faultsIn(files, [])).toStrictEqual([
       `${SHARED}:1 FILE_NOT_PARSED -`,
       `${UNIT}:1 TAG_NOT_READ -`,
       `${UNIT}:2 TAG_NOT_KNOWN no`,

@@ -12,7 +12,7 @@ const HERE = "packages/facts/src/paths.ts";
 describe("brand-names", () => {
   it("passes where each name is in one file, saying how many names there are", async () => {
     // Arrange
-    const repo = repoOf({ [HERE]: TEXT + TEXT, "packages/limits/src/folders.ts": FOLDER });
+    const repo = repoOf({ [HERE]: TEXT + TEXT, "packages/limits/src/folders.ts": FOLDER }, "lists");
 
     // Act
     const { exit, lines } = await brandNamesRun([], repo);
@@ -34,7 +34,7 @@ describe("brand-names", () => {
     "packages/facts/src/again.ts",
   ])("refuses a name defined in %s too, naming both places", async (there) => {
     // Arrange
-    const repo = repoOf({ [HERE]: TEXT, [there]: `\n${TEXT}` });
+    const repo = repoOf({ [HERE]: TEXT, [there]: `\n${TEXT}` }, "lists");
 
     // Act
     const { exit, lines } = await brandNamesRun([], repo);
@@ -49,7 +49,7 @@ describe("brand-names", () => {
 describe("brand-names, of names that aren't written out and of many at once", () => {
   it("refuses a name given as a variable, though no name is in two files", async () => {
     // Arrange
-    const repo = repoOf({ [HERE]: `${TEXT}${HELPER}` });
+    const repo = repoOf({ [HERE]: `${TEXT}${HELPER}` }, "lists");
 
     // Act
     const { exit, lines } = await brandNamesRun([], repo);
@@ -61,10 +61,13 @@ describe("brand-names, of names that aren't written out and of many at once", ()
 
   it("says every one there is in one run", async () => {
     // Arrange
-    const repo = repoOf({
-      [HERE]: TEXT + FOLDER,
-      "packages/limits/src/paths.ts": TEXT + FOLDER + HELPER + HELPER,
-    });
+    const repo = repoOf(
+      {
+        [HERE]: TEXT + FOLDER,
+        "packages/limits/src/paths.ts": TEXT + FOLDER + HELPER + HELPER,
+      },
+      "lists",
+    );
 
     // Act
     const { counts, lines } = await brandNamesRun([], repo);
@@ -88,7 +91,7 @@ describe("brand-names, of files that aren't a package's own code", () => {
     "sites/one/src/paths.ts",
   ])("passes over %s", async (there) => {
     // Arrange
-    const repo = repoOf({ [HERE]: TEXT, [there]: TEXT + HELPER });
+    const repo = repoOf({ [HERE]: TEXT, [there]: TEXT + HELPER }, "lists");
 
     // Act
     const { exit } = await brandNamesRun([], repo);
@@ -101,15 +104,15 @@ describe("brand-names, of files that aren't a package's own code", () => {
 describe("brand-names, refusing to judge", () => {
   it.each([
     { where: "git can't list the files", repo: repoOf({}, "can't"), says: "git" },
-    { where: "no package has a file to read", repo: repoOf({}), says: "not judged" },
+    { where: "no package has a file to read", repo: repoOf({}, "lists"), says: "not judged" },
     {
       where: "a file doesn't parse",
-      repo: repoOf({ [HERE]: TEXT, "packages/limits/src/paths.ts": "const = ;" }),
+      repo: repoOf({ [HERE]: TEXT, "packages/limits/src/paths.ts": "const = ;" }, "lists"),
       says: "packages/limits/src/paths.ts",
     },
     {
       where: "a file is gone since git listed it",
-      repo: repoOf({ [HERE]: TEXT, "packages/limits/src/paths.ts": null }),
+      repo: repoOf({ [HERE]: TEXT, "packages/limits/src/paths.ts": null }, "lists"),
       says: "packages/limits/src/paths.ts",
     },
   ])("says so where $where", async ({ repo, says }) => {
@@ -123,7 +126,7 @@ describe("brand-names, refusing to judge", () => {
 
   it("gives its usage for more than one root", async () => {
     // Act
-    const report = await brandNamesRun([".", "more"], repoOf({}));
+    const report = await brandNamesRun([".", "more"], repoOf({}, "lists"));
 
     // Assert
     expect(report).toStrictEqual({ exit: 2, counts: [], lines: [BRAND_NAMES_USAGE] });

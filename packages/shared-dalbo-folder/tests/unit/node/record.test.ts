@@ -158,7 +158,7 @@ describe("a change", () => {
   it("that gives a worker out twice is refused, and leaves nothing of itself", () => {
     // Arrange
     const places = homeWithOne();
-    const [again] = having(RUN, [2]).suites;
+    const [again] = having(RUN, [2], {}).suites;
 
     // Act
     const twice = () => change(places, { ...again, ended: [] });

@@ -11,7 +11,7 @@ import { MADE_UP, madeUp } from "#tests/helpers/madeUp.ts";
 /** What a write leaves to be put on pages, and what's there after it (slice-033c, Design 13a). */
 
 const AUTHOR = agentSchema.parse("cl-vk7");
-const ONE = sliceAddedFact();
+const ONE = sliceAddedFact({});
 const TWO = sliceAddedFact({ sliceId: "slice-002" });
 const LEFT = `${JSON_ROOT}/store/pages-to-write/`;
 /** The name a write would give its own. */

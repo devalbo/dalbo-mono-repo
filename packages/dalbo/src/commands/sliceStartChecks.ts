@@ -123,7 +123,7 @@ const FIELDS = [
 export const startedAlready = <T>(held: HeldStart, why: Message): CommandResult<T> =>
   failed(
     "SLICE_STARTED",
-    message`${value(held.sliceId)} started already, at ${value(held.atTime)}, with ${value(held.docLocation ?? "no plan")} on ${value(held.sliceBranchName)}${lineBreak()}${why}${lineBreak()}a slice starts once: ${commandLine(suggested("slices"))} says how its branch stands`,
+    message`${value(held.sliceId)} started already, at ${value(held.atTime)}, with ${value(held.docLocation ?? "no plan")} on ${value(held.sliceBranchName)}${lineBreak()}${why}${lineBreak()}a slice starts once: ${commandLine(suggested("slices", [], ""))} says how its branch stands`,
   );
 
 /** The first of author and the fields that differs, held and given; or null, all agreeing. */
@@ -166,10 +166,13 @@ const planThere = async (
     return true;
   }
   const at = filePathSchema.parse(join(root, given.plan));
-  if (!(await ctx.files.exists(at))) {
+  const exists = await ctx.files.exists(at);
+  if (!exists) {
     return null;
   }
-  return (await ctx.depths.hashOf(root, await ctx.files.readText(at))) === given.planBlob;
+  const text = await ctx.files.readText(at);
+  const hash = await ctx.depths.hashOf(root, text);
+  return hash === given.planBlob;
 };
 
 /** A branch there already that isn't the start's own. */
@@ -193,8 +196,10 @@ export const firstStart = async (
   branch: BranchName,
   planPath: PlanPath,
 ): Promise<CommandResult<null>> => {
-  if ((await ctx.history.headOf(root, branch)) !== null) return branchTaken(branch);
-  return (await ctx.files.exists(filePathSchema.parse(join(root, planPath))))
+  const head = await ctx.history.headOf(root, branch);
+  if (head !== null) return branchTaken(branch);
+  const exists = await ctx.files.exists(filePathSchema.parse(join(root, planPath)));
+  return exists
     ? failed(
         "PLAN_EXISTS",
         message`${value(planPath)} is in the working copy already, where slice start writes the plan${lineBreak()}move it aside, or give ${optionNamed("short")} for another branch and plan`,
@@ -246,9 +251,10 @@ export const againOf = async (
         : message`its facts and its plan file are all there: nothing to finish`,
     );
   }
+  const head = await ctx.history.headOf(root, given.branch);
   return succeeded({
     ...same.data,
     planKept: plan === true,
-    made: (await ctx.history.headOf(root, given.branch)) !== null,
+    made: head !== null,
   });
 };

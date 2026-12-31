@@ -10,7 +10,7 @@ import {
   STORE_FILES,
   storeFolderSchema,
 } from "dalbo-facts";
-import { configOf } from "#tests/helpers/storeConfigs.ts";
+import { configOf, THIS_REPO, newest } from "#tests/helpers/storeConfigs.ts";
 import { sqliteIn, VERSION_1, storeWithList } from "dalbo-store-sqlite/shared-test";
 
 /** A store folder of a test's own, empty. */
@@ -24,7 +24,7 @@ const at = (
 
 /** The trio's config, its JSON store at `root`. */
 const trioAt = (root: ReturnType<typeof at>) => {
-  const config = configOf("trio");
+  const config = configOf("trio", THIS_REPO, newest);
   const stores = config.stores.map((entry) =>
     entry.type === JSONL_FS ? { ...entry, config: { root } } : entry,
   );
@@ -60,7 +60,10 @@ describe("a store folder, looked at (Design 1)", () => {
   it("reads the config, and that SQLite's file and Evolu's folder are there, changing nothing", async () => {
     // Arrange
     const folder = storeFolder();
-    writeFileSync(at(folder, STORE_FILES.config), JSON.stringify(configOf("parity")));
+    writeFileSync(
+      at(folder, STORE_FILES.config),
+      JSON.stringify(configOf("parity", THIS_REPO, newest)),
+    );
     storeWithList(sqliteIn(folder), VERSION_1.slice(0, 3));
     mkdirSync(at(folder, STORE_FILES.evolu));
     const before = snapshot(folder);
@@ -68,7 +71,7 @@ describe("a store folder, looked at (Design 1)", () => {
     // Act, Assert
     const look = await lookAt(folder);
     expect(look).toStrictEqual({
-      config: { is: "read", config: configOf("parity"), repoId: "a5e9d7879587" },
+      config: { is: "read", config: configOf("parity", THIS_REPO, newest), repoId: "a5e9d7879587" },
       sqlite: "there",
       evolu: "there",
       [JSONL_FS]: "absent",

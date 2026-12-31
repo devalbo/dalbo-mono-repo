@@ -58,11 +58,9 @@ const tellIt: Tell = (line) => {
   told().write(`${line}\n`);
 };
 
-/** `child`, which is ended if this process goes before it does. One that never started is as it was. `tell` is a test's to give. */
-export const endsWithSuite = <Child extends Pick<ChildProcess, "pid" | "once">>(
-  child: Child,
-  tell: Tell = tellIt,
-): Child => {
+type Started = Pick<ChildProcess, "pid" | "once">;
+/** `child`, `tell` told of it as it starts and as it ends. One that never started is as it was. */
+export const toldOf = <Child extends Started>(child: Child, tell: Tell): Child => {
   const { pid } = child;
   if (pid === undefined) return child;
   tell(lineSchema.parse(`started ${pid}`));
@@ -71,3 +69,6 @@ export const endsWithSuite = <Child extends Pick<ChildProcess, "pid" | "once">>(
   });
   return child;
 };
+
+/** `child`, which is ended if this process goes before it does. */
+export const endsWithSuite = <Child extends Started>(child: Child): Child => toldOf(child, tellIt);

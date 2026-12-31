@@ -5,7 +5,7 @@ import { EVOLU_SAYS } from "#src/faults/says.ts";
 
 /** An author's own database, in memory: what only they have written, before any sync. */
 export const databaseInMemory = (author: Agent): EvoluDatabase<DalboFacts> => ({
-  ...memoryStore({ facts: FACTS, rows: new Map<FactId, Row<DalboFacts>>() }, author),
+  ...memoryStore({ facts: FACTS, rows: new Map<FactId, Row<DalboFacts>>() }, author, {}),
   ...EVOLU_SAYS,
   neverTakes: () => null,
 });

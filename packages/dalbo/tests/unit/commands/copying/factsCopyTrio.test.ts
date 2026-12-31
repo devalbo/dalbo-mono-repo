@@ -50,7 +50,7 @@ describe("facts copy over the trio: what each store takes", () => {
     // Arrange
     const fake = trio(TRIO);
     await putIn(fake, ["sqlite", "evolu", JSONL_FS], FIRST, ME);
-    const id = await putIn(fake, ["sqlite"], stateSetFact(), OTHER);
+    const id = await putIn(fake, ["sqlite"], stateSetFact({}), OTHER);
 
     // Act, Assert
     const told = await copy(fake);
@@ -59,7 +59,7 @@ describe("facts copy over the trio: what each store takes", () => {
       `dalbo: sliceStateSet slice-001 ${id} isn't in evolu, and it's cl-albo1's\n  cl-albo1 copies it: pnpm dalbo facts copy --author cl-albo1`,
     ]);
     const kept = await inJson(fake, "sliceStateSet");
-    expect(kept).toStrictEqual([{ id: idOf(stateSetFact(), OTHER), author: OTHER }]);
+    expect(kept).toStrictEqual([{ id: idOf(stateSetFact({}), OTHER), author: OTHER }]);
     expect(fake.rows.evolu.size).toBe(1);
   });
 });

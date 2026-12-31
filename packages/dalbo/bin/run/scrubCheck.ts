@@ -53,21 +53,24 @@ const failed = (error: unknown): "gone" | "failed" => (isNotFound(error) ? "gone
 const nodeFiles: FilePorts = {
   look: async (path) => {
     try {
-      return (await lstat(path)).isSymbolicLink() ? "link" : "file";
+      const stats = await lstat(path);
+      return stats.isSymbolicLink() ? "link" : "file";
     } catch (error) {
       return failed(error);
     }
   },
   text: async (path) => {
     try {
-      return { is: "read", text: fileTextSchema.parse(await readFile(path, "utf8")) };
+      const contents = await readFile(path, "utf8");
+      return { is: "read", text: fileTextSchema.parse(contents) };
     } catch (error) {
       return { is: failed(error) };
     }
   },
   target: async (path) => {
     try {
-      return { is: "read", text: fileTextSchema.parse(await readlink(path)) };
+      const target = await readlink(path);
+      return { is: "read", text: fileTextSchema.parse(target) };
     } catch (error) {
       return { is: failed(error) };
     }

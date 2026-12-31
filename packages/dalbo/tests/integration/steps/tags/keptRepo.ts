@@ -67,9 +67,9 @@ export const keptRepo = (): KeptRepo => {
     write: (path, text) => {
       write(join("repo", path), text);
     },
-    landed: (commit, log = "") => {
+    landed: (commit, log) => {
       write("git/head.txt", `${commit}\n`);
-      write("git/log.txt", log);
+      write("git/log.txt", log ?? "");
     },
     asked: () => fileTextSchema.parse(readFileSync(join(top, "git/asked.txt"), "utf8")),
   };

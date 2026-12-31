@@ -40,8 +40,9 @@ type EveryPageOver = (
 /** A render's ports over `ops`, and how many times it took the lock. */
 export const renderingOf =
   (portsOver: (ops: FileOps, said?: RenderPorts["said"]) => RenderPorts): RenderingOver =>
-  (ops, options = {}) => {
-    const clock: Clock = options.clock ?? steppedClock();
+  (ops, asked) => {
+    const options = asked ?? {};
+    const clock: Clock = options.clock ?? steppedClock(0);
     const lock = memoryLock();
     const taken = { times: 0 };
     const flagged: RenderPorts = portsOver(ops, options.said);
@@ -65,5 +66,5 @@ export const renderingOf =
 /** Every page of the store in memory rendered, or looked at with `check`. */
 export const everyPageOf =
   (renderingOver: RenderingOver): EveryPageOver =>
-  (ops, check, options = {}) =>
+  (ops, check, options) =>
     everyPageShared(renderingOver(ops, options).ports, FILES, check);

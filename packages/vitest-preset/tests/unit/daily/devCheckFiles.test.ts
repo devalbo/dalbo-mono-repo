@@ -5,7 +5,7 @@ import type { fileTextSchema } from "#src/quick/quick.contract.ts";
 import { devCheckPlacesSchema } from "#src/daily/devCheck.contract.ts";
 import { placesIn, stepPlacesIn } from "#src/daily/devCheckFiles.ts";
 import { quickStepSchema } from "#src/daily/checkWords.contract.ts";
-import { changed, OURS, ourText, saidOf } from "./asked.ts";
+import { changed, changedIn, OURS, ourText, saidOf } from "./asked.ts";
 
 /** How moon's files are read for where each check runs (slice-038a, Design 8), on files made up here. */
 
@@ -28,7 +28,7 @@ const packagesOf = () =>
     .filter((file) => /^packages\/.+\/moon\.yml$/u.test(file))
     .map((file) => basename(dirname(file)));
 /** Which of lint, coverage and sizes one package runs, its moon.yml as given. */
-const runs = (own: Text, shared: Text = SHARED) => {
+const runs = (own: Text, shared: Text) => {
   const root = 'tasks:\n  format:\n    command: "oxfmt"\n';
   const places = placesIn({
     "moon.yml": root,
@@ -97,7 +97,7 @@ describe("a name dev-checks.json has and the list hasn't", () => {
     const files = changed("moon.yml", "\n  sizes:\n", "\n  size:\n");
 
     // Act, Assert
-    expect(saidOf(changed("dev-checks.json", '"sizes"', '"size"', files))).toStrictEqual([
+    expect(saidOf(changedIn(files, "dev-checks.json", '"sizes"', '"size"'))).toStrictEqual([
       "no-task sizes",
       "task-not-listed size",
     ]);
@@ -131,7 +131,7 @@ describe("the checks a package runs", () => {
     ],
   ])("%s", (_, own, expected) => {
     // Act, Assert
-    expect(runs(own)).toStrictEqual(expected);
+    expect(runs(own, SHARED)).toStrictEqual(expected);
   });
 
   // Moon makes such a task `noop` and passes it, so `pnpm check` would be green with nothing run.
@@ -140,8 +140,8 @@ describe("the checks a package runs", () => {
     const own = 'tasks:\n  coverage:\n    inputs: ["/a"]\n';
 
     // Act, Assert
-    expect(runs(`tags: ["library"]\n${own}`)).toStrictEqual(["lint", "coverage"]);
-    expect(runs(own)).toStrictEqual([]);
+    expect(runs(`tags: ["library"]\n${own}`, SHARED)).toStrictEqual(["lint", "coverage"]);
+    expect(runs(own, SHARED)).toStrictEqual([]);
   });
 });
 
@@ -166,9 +166,9 @@ describe("the checks a package runs, where a command is none or noop", () => {
 
   it("aren't one it turns to noop", () => {
     // Act, Assert
-    expect(runs('tags: ["library"]\ntasks:\n  lint:\n    command: "noop"\n')).toStrictEqual([
-      "coverage",
-    ]);
+    expect(runs('tags: ["library"]\ntasks:\n  lint:\n    command: "noop"\n', SHARED)).toStrictEqual(
+      ["coverage"],
+    );
   });
 });
 
@@ -191,8 +191,8 @@ describe("a form of moon's that isn't one of those read is refused, by its file 
     ["a line ended as Windows does", 'tasks:\r\n  lint:\r\n    command: "noop"\r\n', "tasks:"],
   ])("%s", (_, own, line) => {
     // Act, Assert
-    expect(() => runs(own)).toThrow(`packages/one/moon.yml has a line`);
-    expect(() => runs(own)).toThrow(`: "${line}`);
+    expect(() => runs(own, SHARED)).toThrow(`packages/one/moon.yml has a line`);
+    expect(() => runs(own, SHARED)).toThrow(`: "${line}`);
   });
 
   it("as is a shared file that isn't by tags, or says no way", () => {
@@ -205,13 +205,13 @@ describe("a form of moon's that isn't one of those read is refused, by its file 
 
   it("and tags that are a list broken off, or a task a package renames", () => {
     // Act, Assert
-    expect(() => runs('tags: ["library",\n')).toThrow(/tags isn't written/u);
+    expect(() => runs('tags: ["library",\n', SHARED)).toThrow(/tags isn't written/u);
 
     // Arrange
     const own = 'tags: ["library"]\nworkspace:\n  inheritedTasks:\n    rename:\n      lint: "a"\n';
 
     // Act, Assert
-    expect(() => runs(own)).toThrow(/renamed/u);
+    expect(() => runs(own, SHARED)).toThrow(/renamed/u);
   });
 });
 
@@ -222,7 +222,7 @@ describe("a form that isn't read is refused", () => {
       '# why\ntags: ["library"]\n\ntasks:\n  # one\n  sizes:\n    # two\n    command: "node"\n    options:\n      cache: false\n';
 
     // Act, Assert
-    expect(runs(own)).toStrictEqual(["lint", "coverage", "sizes"]);
+    expect(runs(own, SHARED)).toStrictEqual(["lint", "coverage", "sizes"]);
   });
 });
 

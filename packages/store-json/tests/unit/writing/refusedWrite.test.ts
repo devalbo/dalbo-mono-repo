@@ -14,7 +14,7 @@ const REFUSED = { name: "JsonRefusedError", store: "jsonl-fs", message: SAID, ca
 const started = async () => {
   const storage = jsonStorage();
   const store = await storage.open(AUTHOR);
-  await store.write([sliceAddedFact()]);
+  await store.write([sliceAddedFact({})]);
   return { store, ops: storage.last().ops };
 };
 
@@ -25,7 +25,7 @@ describe("a write that the computer refuses the JSON store, before any of it is 
     vi.spyOn(ops, "writeWhole").mockRejectedValueOnce(NODES);
 
     // Act
-    const written = store.write([stateSetFact()]);
+    const written = store.write([stateSetFact({})]);
 
     // Assert
     await expect(written).rejects.toMatchObject(REFUSED);
@@ -38,7 +38,7 @@ describe("a write that the computer refuses the JSON store, before any of it is 
     vi.spyOn(ops, "writeWhole").mockImplementationOnce(writeWhole).mockRejectedValueOnce(NODES);
 
     // Act
-    const written = store.write([stateSetFact()]);
+    const written = store.write([stateSetFact({})]);
 
     // Assert
     await expect(written).rejects.toMatchObject(REFUSED);
@@ -52,7 +52,7 @@ describe("a write that the computer refuses the JSON store at a log", () => {
     vi.spyOn(ops, "append").mockRejectedValueOnce(NODES);
 
     // Act
-    const written = store.write([stateSetFact()]);
+    const written = store.write([stateSetFact({})]);
 
     // Assert
     await expect(written).rejects.toMatchObject(REFUSED);
@@ -66,7 +66,7 @@ describe("a write that the computer refuses the JSON store at a log", () => {
     vi.spyOn(ops, "append").mockRejectedValueOnce(other);
 
     // Act
-    const written = store.write([stateSetFact()]);
+    const written = store.write([stateSetFact({})]);
 
     // Assert
     await expect(written).rejects.toBe(other);
@@ -79,7 +79,7 @@ describe("a write that the computer refuses the JSON store at a log", () => {
     vi.spyOn(ops, "remove").mockRejectedValueOnce(NODES);
 
     // Act
-    const written = store.write([stateSetFact()]);
+    const written = store.write([stateSetFact({})]);
 
     // Assert
     await expect(written).rejects.toMatchObject({ name: "StoreUndoFailedError", cause: NODES });

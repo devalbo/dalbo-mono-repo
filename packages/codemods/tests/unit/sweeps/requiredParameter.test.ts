@@ -45,9 +45,14 @@ const MOVED: readonly Row[] = [
     "const f = (a: number, b: string) => b;\nf(-1, 'x');\nf(3, 'x');\n",
   ],
   [
-    "left out after one that's optional",
-    "const f = (a?: number, b = true) => b;\nf();\n",
-    "const f = (a?: number, b: boolean) => b;\nf(undefined, true);\n",
+    "left out before one that's optional",
+    "const f = (b = true, a?: number) => b;\nf();\n",
+    "const f = (b: boolean, a?: number) => b;\nf(true);\n",
+  ],
+  [
+    "given what's never undefined",
+    "const m: number = 1;\nconst f = (n: number = 2) => n;\nf(m);\n",
+    "const m: number = 1;\nconst f = (n: number) => n;\nf(m);\n",
   ],
   [
     "left out inside another call of it",
@@ -193,6 +198,21 @@ const LEFT: readonly Row[] = [
     "of a call that spreads",
     "const f = (a: number, n = 2) => n;\nf(...[1]);\n",
     `f's n: a call spreads its arguments at ${FILE}:2`,
+  ],
+  [
+    "that a call gives what may be undefined",
+    "const f = (n: number = 2) => n;\nconst g = (m?: number) => f(m);\n",
+    `f's n: a call gives it what may be undefined, and so its default, at ${FILE}:2`,
+  ],
+  [
+    "that a call gives a field that may not be there",
+    "const f = (a: number, n = 'x') => n;\nconst g = (o: { n?: string }) => f(1, o.n);\n",
+    `f's n: a call gives it what may be undefined, and so its default, at ${FILE}:2`,
+  ],
+  [
+    "after one that's optional",
+    "const f = (a?: number, b = true) => b;\nf();\n",
+    "f's b: a, before it, is optional, and one that's required can't come after it",
   ],
 ];
 

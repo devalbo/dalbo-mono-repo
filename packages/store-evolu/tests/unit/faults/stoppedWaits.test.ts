@@ -14,7 +14,7 @@ import { READ_ONLY } from "./seen.ts";
 /** A clock whose first wait passes, as the open's, and no other's ever does. */
 const passingOnce = (): AlarmClock => {
   const laters = [realClock.later];
-  const still = steppedClock();
+  const still = steppedClock(0);
   return { ...realClock, later: (run, ms) => (laters.shift() ?? still.later)(run, ms) };
 };
 

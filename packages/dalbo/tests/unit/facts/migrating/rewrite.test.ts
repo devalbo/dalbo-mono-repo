@@ -57,21 +57,21 @@ const ROWS: readonly OldRow[] = [
   row("slikWritten", E, ALBO1, { ...written(9, null, 4), writtenByAgent: "cl-albo1" }),
   row("slikAnswers", F, ALBO1, { atTime: at(4), slikId: E, answersSlikId: B }),
   row("rowLabelled", G, ALBO1, {
-    ...rawRowOf("rowLabelled"),
+    ...rawRowOf("rowLabelled", {}),
     atTime: at(5),
     aboutKind: "slikWritten",
     aboutId: B,
     label: "accepted",
   }),
   row("rowLabelled", H, VK7, {
-    ...rawRowOf("rowLabelled"),
+    ...rawRowOf("rowLabelled", {}),
     atTime: at(6),
     aboutKind: "rowLabelled",
     aboutId: G,
     label: "comment",
     labelledBecause: "thanks",
   }),
-  row("sliceAdded", I, VK7, rawRowOf("sliceAdded")),
+  row("sliceAdded", I, VK7, rawRowOf("sliceAdded", {})),
 ];
 
 const NOTHING = { gone: [], written: [], ids: new Map(), madeOf: new Map() };
@@ -209,7 +209,7 @@ describe("the rewrite's ids, and what it leaves (slice-012c, R8; round 7's 21 an
   it("rewrites a row timed before the row it names, as when two agents' clocks differ", async () => {
     // Arrange
     const early = row("rowLabelled", idOf("0"), VK7, {
-      ...rawRowOf("rowLabelled"),
+      ...rawRowOf("rowLabelled", {}),
       atTime: at(0),
       aboutKind: "rowLabelled",
       aboutId: H,

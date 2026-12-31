@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { DevCheckType } from "#src/daily/checkList.contract.ts";
 import { devCheck } from "#src/daily/devChecks.ts";
-import { changed, OURS, rowsWith, saidOf, scripted, type Written } from "./asked.ts";
+import { changed, OURS, rowsWith, saidByRows, saidOf, scripted, type Written } from "./asked.ts";
 
 /** slice-038a, afresh for slice-047a: a check renamed in one place, or lost, is found, where moon drops it with no word. */
 
@@ -60,7 +60,7 @@ describe("DEVCHECK-02: this repo's own scripts, moon files and list", () => {
 
   it("don't where a name is changed in the list alone", () => {
     // Act
-    const said = saidOf(OURS, rowsWith("secrets-scan", { name: "secrets-scanned" }));
+    const said = saidByRows(rowsWith("secrets-scan", { name: "secrets-scanned" }));
 
     // Assert
     expect(said).toStrictEqual(["no-task secrets-scanned", "task-not-listed secrets-scan"]);
@@ -154,8 +154,7 @@ describe("DEVCHECK-03: a command that isn't the one that reads the list", () => 
 describe("DEVCHECK-03: a check no script runs", () => {
   it("is found where its row says stress runs it, and stress's script names another", () => {
     // Act
-    const said = saidOf(
-      OURS,
+    const said = saidByRows(
       rowsWith("property", { runs: ["check", "check:all", { daily: "property" }, "stress"] }),
     );
 
@@ -178,7 +177,7 @@ describe("DEVCHECK-03: a check no script runs", () => {
 
   it("is said of stress's script where the row doesn't say it runs it", () => {
     // Act
-    const said = saidOf(OURS, rowsWith("stress", { runs: [{ daily: "stress" }] }));
+    const said = saidByRows(rowsWith("stress", { runs: [{ daily: "stress" }] }));
 
     // Assert
     expect(said).toStrictEqual(["stress-names-another stress"]);

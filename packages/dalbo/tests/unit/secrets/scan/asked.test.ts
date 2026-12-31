@@ -6,7 +6,10 @@ import { askedOf } from "#src/secrets/scan/asked.ts";
 /** What `bin/scrubCheck.ts` is asked, from its words (slice-012a's, and slice-024's Designs 2, 3, 5). */
 
 const asked = (...words: readonly z.input<typeof cliWordSchema>[]) =>
-  askedOf(words.map((word) => cliWordSchema.parse(word)));
+  askedOf(
+    words.map((word) => cliWordSchema.parse(word)),
+    false,
+  );
 
 describe("askedOf, the repo and a row (slice-024)", () => {
   it("reads --repo, with a list when it's given", () => {

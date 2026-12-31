@@ -7,7 +7,7 @@ import { combining, lastOf, ME } from "#tests/helpers/together.ts";
 
 /** Parity's two looks (slice-033, Design 5; bug 2; cases 6 to 9 and 13). */
 
-const ONE = sliceAddedFact();
+const ONE = sliceAddedFact({});
 const TWO = sliceAddedFact({ sliceId: "slice-002" });
 
 const LOCKED = lockedBySomebody(storeFolderSchema.parse("/stores/a"), waitOf(40).ms(), "sqlite");

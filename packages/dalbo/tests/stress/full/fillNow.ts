@@ -1,4 +1,4 @@
-import { filePathSchema, withIds } from "dalbo-facts";
+import { factId, filePathSchema, withIds } from "dalbo-facts";
 import { NO_RELAY } from "dalbo-facts/shared-test";
 import { nodeContext } from "#src/adapters/node.ts";
 import { succeeded } from "#src/commands/result.ts";
@@ -17,7 +17,7 @@ const PART = 2500;
 /** One author's rows, made and kept. */
 const fillFor = async (author: (typeof AUTHORS)[number]): Promise<void> => {
   const facts = await usualRowsOf(author, Number(rows));
-  const named = await withIds(facts, author);
+  const named = await withIds(facts, author, factId);
   const kept = [...named].map(([id, fact]) => ({ id, author, fact }));
   const filled = await withStore(
     nodeContext(process.env),

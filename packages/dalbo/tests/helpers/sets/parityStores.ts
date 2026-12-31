@@ -29,7 +29,7 @@ import {
   sqliteFileSchema,
 } from "dalbo-store-sqlite";
 import { fakeContext, path, workspaceFiles } from "#tests/helpers/fakeContext.ts";
-import { configOf } from "#tests/helpers/storeConfigs.ts";
+import { configOf, newest } from "#tests/helpers/storeConfigs.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 
 /** A store folder, and its two stores' places, as `DevParityStore` finds them: SQLite made. */
@@ -49,9 +49,12 @@ export const freshStores = () => {
  * `folder`, set up as `init` sets version 1's pair up (slice-003a2c).
  */
 export const copiedOver = async (folder: StoreFolder, facts: Facts) => {
-  await writeConfig(folder, configOf("parity", null, VERSION_4.at(-1)));
+  await writeConfig(folder, configOf("parity", null, VERSION_4.at(-1) ?? newest));
   return copyFacts(
-    { ...fakeContext({ files: workspaceFiles(), testStoreDir: folder }).ctx, facts },
+    {
+      ...fakeContext({ files: workspaceFiles("dalbo-mono-repo"), testStoreDir: folder }).ctx,
+      facts,
+    },
     path("/repo/packages/p"),
     { author: agentSchema.parse("agent-a"), relay: relayAddressSchema.parse(wsAt("localhost:9/")) },
   );

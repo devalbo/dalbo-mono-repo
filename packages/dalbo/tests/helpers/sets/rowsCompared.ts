@@ -34,20 +34,21 @@ const textOf = (row: object): ShownWords => {
 const textsIn = async (store: FactStore<DalboFacts>): Promise<Texts> => {
   const texts = new Map<ShownWords, ShownWords>();
   for (const type of FACT_TYPES) {
-    for (const row of await store.list(type))
-      texts.set(shownWords(row.id), textOf({ ...row, type }));
+    const rows = await store.list(type);
+    for (const row of rows) texts.set(shownWords(row.id), textOf({ ...row, type }));
   }
   return texts;
 };
 
 const heldBy = async (workspace: FilePath): Promise<Readonly<Record<Held, Texts>>> => {
   const store = storeOf(workspace);
+  const sqlite = await ofSqlite(store, textsIn);
+  const evolu = await ofEvolu(store, textsIn);
+  const logged = await loggedIn(workspace);
   return {
-    sqlite: (await ofSqlite(store, textsIn)) ?? new Map<ShownWords, ShownWords>(),
-    evolu: new Map((await ofEvolu(store, textsIn)).flatMap((texts) => [...texts])),
-    "jsonl-fs": new Map(
-      (await loggedIn(workspace)).map(({ fact }) => [shownWords(fact.id), textOf(fact)]),
-    ),
+    sqlite: sqlite ?? new Map<ShownWords, ShownWords>(),
+    evolu: new Map(evolu.flatMap((texts) => [...texts])),
+    "jsonl-fs": new Map(logged.map(({ fact }) => [shownWords(fact.id), textOf(fact)])),
   };
 };
 

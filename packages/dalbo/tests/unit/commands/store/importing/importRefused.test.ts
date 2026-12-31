@@ -128,7 +128,7 @@ describe("facts import, refused for a zip or a row this dalbo can't take", () =>
     // Arrange
     const exported = await exportedOf(FACTS);
     const texts = textsOf(exported);
-    const zip = await zipWith({ ...texts, "sliceAdded.csv": "id\r\n" });
+    const zip = await zipWith({ ...texts, "sliceAdded.csv": "id\r\n" }, {});
 
     // Act, Assert
     await expect(refusal(into(zip))).resolves.toMatch(

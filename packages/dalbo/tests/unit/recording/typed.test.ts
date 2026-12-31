@@ -73,7 +73,9 @@ describe("a relay's address in what was typed (slice-013a, Design 2)", () => {
     ).toBe(
       String.raw`dalbo cmd blk-1 "dalbo slices --relay \"<withheld: a relay address>\"" "dalbo slices"`,
     );
-    expect(typedOf(words("status"), "git")).toBe("git status");
+    expect(typedOf(words("status"), "git", { named: 0, options: null, read: false })).toBe(
+      "git status",
+    );
   });
 });
 

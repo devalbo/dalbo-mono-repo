@@ -54,6 +54,7 @@ export const stepsKept = (ctx: Context, slice: SliceId, usage: Usage): StepsKept
     rows: async ({ me, repoId, root }, done) => {
       const endedAt = ctx.now();
       const words = [`${commandWords("slice start")} ${slice}`, "--", ...lines];
+      const { machineName } = await conditionsOf(ctx, usage);
       const started = await startedRow(ctx, {
         place: { repoId, root },
         cwd: root,
@@ -61,9 +62,10 @@ export const stepsKept = (ctx: Context, slice: SliceId, usage: Usage): StepsKept
         targets: targetsFreeTextSchema.parse(
           words.map((word) => quoted(cliWordSchema.parse(word))).join(" "),
         ),
-        machineName: (await conditionsOf(ctx, usage)).machineName,
+        machineName,
       });
-      const runId = runIdSchema.parse(await factId(started, me));
+      const id = await factId(started, me);
+      const runId = runIdSchema.parse(id);
       const last = lines.at(-1);
       const stopped: Stopped | null =
         done.is === "stopped" && last !== undefined

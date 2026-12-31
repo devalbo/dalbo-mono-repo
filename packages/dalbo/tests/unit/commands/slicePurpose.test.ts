@@ -42,7 +42,7 @@ describe("slice add --purpose", () => {
 
   it("names it by its parent's id when its parent's name would make one over the maximum", async () => {
     // Arrange
-    const fake = starting();
+    const fake = starting({});
     const long = sliceNameSchema.parse("x".repeat(490));
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ name: long }));
 

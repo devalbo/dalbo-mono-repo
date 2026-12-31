@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { CHECK_RUN_VARIABLE } from "dalbo-shared-dalbo-folder";
 import { describe, expect, it } from "vitest";
 import { ONLY_LISTS, RUN_HAS } from "#src/pool/loadedFor.ts";
-import { withWorkers } from "#src/pool/withWorkers.ts";
+import { withWorkersOf } from "#src/pool/withWorkers.ts";
 import {
   CONFIG,
   hostWith,
@@ -24,7 +24,7 @@ describe("a run about to run its tests", () => {
     const { host, suiteStarting, say } = hostWith({ env: { [CHECK_RUN_VARIABLE]: ID } });
 
     // Act
-    const config = withWorkers(packageIn(RULES), "unit", CONFIG, host);
+    const config = withWorkersOf(host)(packageIn(RULES), "unit", CONFIG);
 
     // Assert
     expect(config).toMatchObject({
@@ -58,10 +58,10 @@ describe("a run about to run its tests", () => {
 describe("a package whose folder has capitals, as StrykerJS's copy of one has", () => {
   it("is asked for in small letters", () => {
     // Arrange
-    const { host, suiteStarting } = hostWith();
+    const { host, suiteStarting } = hostWith({});
 
     // Act
-    withWorkers(packageCopied(RULES), "unit", CONFIG, host);
+    withWorkersOf(host)(packageCopied(RULES), "unit", CONFIG);
 
     // Assert
     expect(suiteStarting.mock.calls).toMatchObject([[{ package: "sandbox-wkbbzf" }]]);
@@ -71,12 +71,12 @@ describe("a package whose folder has capitals, as StrykerJS's copy of one has", 
 describe("a run that loads several configs", () => {
   it("asks once, however many configs it loads", () => {
     // Arrange
-    const { host, suiteStarting, say } = hostWith();
+    const { host, suiteStarting, say } = hostWith({});
     const root = packageIn(RULES);
-    withWorkers(root, "unit", CONFIG, host);
+    withWorkersOf(host)(root, "unit", CONFIG);
 
     // Act
-    const again = withWorkers(root, "property", CONFIG, host);
+    const again = withWorkersOf(host)(root, "property", CONFIG);
 
     // Assert
     expect(again.test?.maxWorkers).toBe(13);
@@ -87,11 +87,11 @@ describe("a run that loads several configs", () => {
 describe("the settings a run asks by", () => {
   it("asks for no more than its repo lets all its suites have", () => {
     // Arrange
-    const { host, suiteStarting } = hostWith();
+    const { host, suiteStarting } = hostWith({});
     const root = packageIn({ ...RULES, maxWorkersAllowed: 3 });
 
     // Act
-    withWorkers(root, "unit", CONFIG, host);
+    withWorkersOf(host)(root, "unit", CONFIG);
 
     // Assert
     expect(suiteStarting.mock.calls).toMatchObject([[{ most: 3, least: 3, workspaceMost: 3 }]]);
@@ -115,7 +115,7 @@ describe("the settings a run asks by", () => {
     const root = packageIn(settings);
 
     // Act, Assert
-    expect(() => withWorkers(root, "unit", CONFIG, host)).toThrow(names);
+    expect(() => withWorkersOf(host)(root, "unit", CONFIG)).toThrow(names);
   });
 });
 
@@ -143,7 +143,7 @@ describe("a number somebody typed, and a run a person has open", () => {
     const { host, suiteStarting } = hostWith(given);
 
     // Act
-    withWorkers(packageIn(RULES), "unit", CONFIG, host);
+    withWorkersOf(host)(packageIn(RULES), "unit", CONFIG);
 
     // Assert
     expect(suiteStarting.mock.calls).toMatchObject([[asks]]);
@@ -159,7 +159,7 @@ describe("a run's time, kept for the next", () => {
     /** A run given `args` whose one file took `ms`: how many workers it had. */
     const ran = (args: NodeJS.Process["argv"], ms: ReturnType<typeof Date.now>) => {
       const { host, atExit } = hostWith({ argv: [...RUN, ...args] });
-      const had = withWorkers(root, "unit", CONFIG, host).test?.maxWorkers;
+      const had = withWorkersOf(host)(root, "unit", CONFIG).test?.maxWorkers;
       const startTime = Date.now();
       const testResults = [{ startTime, endTime: startTime + ms }];
       const report = JSON.stringify({ startTime, success: true, testResults });
@@ -182,9 +182,9 @@ describe("a run's time, kept for the next", () => {
 
   it("ends well with no report left, and keeps no time", () => {
     // Arrange
-    const { host, atExit } = hostWith();
+    const { host, atExit } = hostWith({});
     const root = packageIn(RULES);
-    withWorkers(root, "unit", CONFIG, host);
+    withWorkersOf(host)(root, "unit", CONFIG);
 
     // Act, Assert
     expect(() => atExit.mock.calls[0]?.[0]()).not.toThrow();
@@ -205,7 +205,7 @@ describe("a config loaded for anything else", () => {
     const { host, shared, say } = hostWith(given);
 
     // Act
-    const config = withWorkers(packageIn(), "unit", CONFIG, host);
+    const config = withWorkersOf(host)(packageIn(), "unit", CONFIG);
 
     // Assert
     expect(config.test?.maxWorkers).toBe(many);

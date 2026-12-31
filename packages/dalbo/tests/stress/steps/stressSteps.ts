@@ -42,7 +42,10 @@ When("it sends two messages at once, {int} times", (world: StressCase, tries: Co
   return tryAll(world, { tries, needs }, async (one, seed) => {
     const ran = await atOnce(
       seed,
-      sends.map((sent) => async () => [await one.run(txOf(sent))]),
+      sends.map((sent) => async () => {
+        const sentNow = await one.run(txOf(sent));
+        return [sentNow];
+      }),
     );
     return judged(world, one, ran, { sends });
   });
@@ -58,9 +61,13 @@ When("it sends a message beside three reads, {int} times", (world: StressCase, t
   return tryAll(world, { tries, needs }, async (one, seed) => {
     const together = await atOnce(
       seed,
-      [txOf(send), ...READS].map((args) => async () => [await one.run(args)]),
+      [txOf(send), ...READS].map((args) => async () => {
+        const done = await one.run(args);
+        return [done];
+      }),
     );
-    const ran = [...together, await one.run(txOf(after))];
+    const last = await one.run(txOf(after));
+    const ran = [...together, last];
     return judged(world, one, ran, { sends: [send, after] });
   });
 });
@@ -98,12 +105,14 @@ When(
       world,
       { tries, needs },
       async (one, seed) => {
-        const works = authors.map(({ sent, answers }) => async () => [
-          await one.run(txOf(sent)),
-          await one.run(["label", answers, "accepted", "--author", sent.by]),
-          await one.run(["poll", sent.by, "--author", sent.by]),
-        ]);
-        const tried = await judged(world, one, await atOnce(seed, works), { sends, more });
+        const works = authors.map(({ sent, answers }) => async () => {
+          const ran = await one.run(txOf(sent));
+          const labelled = await one.run(["label", answers, "accepted", "--author", sent.by]);
+          const polled = await one.run(["poll", sent.by, "--author", sent.by]);
+          return [ran, labelled, polled];
+        });
+        const together = await atOnce(seed, works);
+        const tried = await judged(world, one, together, { sends, more });
         const usage = await one.run(["usage", "--locks", "--author", EARLIER]);
         const read = locksRead(usage, longest());
         locks.push(read.longest);

@@ -1,4 +1,5 @@
 import {
+  factId,
   CommitFailed,
   type LockHold,
   type Agent,
@@ -110,7 +111,7 @@ const writingBy = <S extends FactSchemas<S>>(
     taken({
       given: facts,
       rows: async () => {
-        const known = await withIds(facts, by);
+        const known = await withIds(facts, by, factId);
         return [...known].map(([id, fact]) => ({ id, author: by, fact }));
       },
       heldOpen: (store, then) => store.writeHeld(facts, then),

@@ -69,7 +69,7 @@ export interface Defaulted {
 const MAY_BE_UNDEFINED = ts.TypeFlags.VoidLike | ts.TypeFlags.Any | ts.TypeFlags.Unknown;
 
 /** Whether it may be given `undefined` with no word from the types: a call that does means its default. One that's settled at each call, as `T` is, may be whatever it extends; and anything, where it extends nothing. */
-const takesUndefined = (type: Type): boolean => {
+export const takesUndefined = (type: Type): boolean => {
   if (type.isUnion()) return type.getUnionTypes().some((each) => takesUndefined(each));
   if ((type.getFlags() & ts.TypeFlags.Instantiable) === 0)
     return (type.getFlags() & MAY_BE_UNDEFINED) !== 0;
@@ -90,12 +90,22 @@ const whyNot = (parameter: ParameterDeclaration, value: Code): Default["why"] =>
     : null;
 };
 
+/** Why it can't be required where it is: an optional one is before it, and TypeScript has none that's required after that. */
+const whyNotThere = (before: readonly ParameterDeclaration[]): Default["why"] => {
+  const optional = before.find((each) => each.hasQuestionToken());
+  return optional === undefined
+    ? null
+    : `${optional.getName()}, before it, is optional, and one that's required can't come after it`;
+};
+
 const defaultOf = (
   parameter: ParameterDeclaration,
   index: Default["index"],
+  before: readonly ParameterDeclaration[],
 ): readonly Default[] => {
   const value = parameter.getInitializer();
-  return value === undefined ? [] : [{ parameter, index, value, why: whyNot(parameter, value) }];
+  if (value === undefined) return [];
+  return [{ parameter, index, value, why: whyNot(parameter, value) ?? whyNotThere(before) }];
 };
 
 /** Every function that can have a default. */
@@ -138,7 +148,7 @@ export const defaultedIn = (file: SourceFile, pathOf: Sweeping["pathOf"]): reado
       defaults: owner
         .getParameters()
         .filter((each) => each.getName() !== "this")
-        .flatMap((each, at) => defaultOf(each, at)),
+        .flatMap((each, at, all) => defaultOf(each, at, all.slice(0, at))),
     }))
     .filter(({ defaults }) => defaults.length > 0)
     .map(({ owner, defaults }) => ({

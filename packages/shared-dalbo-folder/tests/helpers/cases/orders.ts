@@ -44,7 +44,7 @@ export interface Computer {
   readonly faults: readonly Fault[];
 }
 /** The fault, where it's so. */
-const fault = (what: Fault["what"], at: Step, so = true): readonly Fault[] =>
+const fault = (what: Fault["what"], at: Step, so: boolean): readonly Fault[] =>
   so ? [{ what, at }] : [];
 const NOBODY: Computer = { there: [], refused: [], faults: [] };
 
@@ -115,7 +115,7 @@ export const orderRun = (decide: WorkersFor, order: Step): Computer => {
   const ended = numbers(STEPS + 1, STEPS * 2).reduce(round(decide), begun);
   const stuck = ended.there
     .filter((each) => !running(each))
-    .flatMap(({ asked }) => fault("stuck", asked));
+    .flatMap(({ asked }) => fault("stuck", asked, true));
   return { ...ended, faults: [...ended.faults, ...stuck] };
 };
 

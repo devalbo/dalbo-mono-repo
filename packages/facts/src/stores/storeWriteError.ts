@@ -19,7 +19,7 @@ export class StoreWriteError extends Error {
    */
   readonly heldBy: readonly HeldStore[];
 
-  constructor(store: HeldStore, thrown: unknown, heldBy: readonly HeldStore[] = []) {
+  constructor(store: HeldStore, thrown: unknown, heldBy: readonly HeldStore[]) {
     super(`${store} didn't take them (${whyOf(thrown)})`, { cause: thrown });
     this.name = "StoreWriteError";
     this.store = store;

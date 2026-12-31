@@ -29,7 +29,7 @@ const storeTelling = async (
   sliceId: SliceId,
   closed: () => void,
 ): Promise<EvoluDatabase<DalboFacts>> => {
-  const store = memoryStore({ facts: FACTS, rows: new Map() }, author);
+  const store = memoryStore({ facts: FACTS, rows: new Map() }, author, {});
   await store.write([sliceAddedFact({ sliceId })]);
   return {
     ...saidAs("evolu", store),
@@ -61,8 +61,10 @@ const othersOpening = (opening: () => Promise<void>) => {
 
 const othersIn = () => othersOpening(() => Promise.resolve());
 
-const slicesOf = async (store: DisposableStore<DalboFacts>): Promise<readonly SliceId[]> =>
-  (await store.list("sliceAdded")).map(({ sliceId }) => sliceId).toSorted();
+const slicesOf = async (store: DisposableStore<DalboFacts>): Promise<readonly SliceId[]> => {
+  const rows = await store.list("sliceAdded");
+  return rows.map(({ sliceId }) => sliceId).toSorted();
+};
 
 describe(
   "the other authors, looked for at each list",
@@ -71,17 +73,18 @@ describe(
     it("O1: one there only at the second list is opened then, and its rows given (case 5)", async () => {
       // Arrange
       const { seen, others } = othersIn();
-      const store = everyEvoluStore(await storeOf(AUTHOR, FIRST), others);
+      const own = await storeOf(AUTHOR, FIRST);
+      const store = everyEvoluStore(own, others);
 
       // Act, Assert
-      expect(await slicesOf(store)).toEqual(["slice-001"]);
+      await expect(slicesOf(store)).resolves.toStrictEqual(["slice-001"]);
 
       // Arrange
       seen.there = [OTHER];
 
       // Act, Assert
-      expect(await slicesOf(store)).toEqual(["slice-001", "slice-002"]);
-      expect(await slicesOf(store)).toEqual(["slice-001", "slice-002"]);
+      await expect(slicesOf(store)).resolves.toStrictEqual(["slice-001", "slice-002"]);
+      await expect(slicesOf(store)).resolves.toStrictEqual(["slice-001", "slice-002"]);
 
       // Act
       await store[Symbol.asyncDispose]();
@@ -97,7 +100,8 @@ describe(
         await waiting;
       });
       seen.there = [OTHER];
-      const store = everyEvoluStore(await storeOf(AUTHOR, FIRST), others);
+      const own = await storeOf(AUTHOR, FIRST);
+      const store = everyEvoluStore(own, others);
 
       // Act
       const both = Promise.all([slicesOf(store), slicesOf(store)]);
@@ -105,7 +109,7 @@ describe(
       // Assert
       open(null);
       const whole = ["slice-001", "slice-002"];
-      expect(await both).toEqual([whole, whole]);
+      await expect(both).resolves.toStrictEqual([whole, whole]);
       await store[Symbol.asyncDispose]();
       expect(seen).toMatchObject({ opened: 1, closed: 1 });
     });
@@ -123,11 +127,12 @@ describe(
       opening.mockRejectedValueOnce(failure);
       const { seen, others } = othersOpening(opening);
       seen.there = [OTHER];
-      const store = everyEvoluStore(await storeOf(AUTHOR, FIRST), others);
+      const own = await storeOf(AUTHOR, FIRST);
+      const store = everyEvoluStore(own, others);
 
       // Act, Assert
       await expect(slicesOf(store)).rejects.toBe(failure);
-      expect(await slicesOf(store)).toEqual(["slice-001", "slice-002"]);
+      await expect(slicesOf(store)).resolves.toStrictEqual(["slice-001", "slice-002"]);
 
       // Act
       await store[Symbol.asyncDispose]();

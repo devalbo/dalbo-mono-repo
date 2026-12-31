@@ -174,7 +174,10 @@ const answered = async (folder: Word, args: readonly Word[]): Promise<Answer | n
   const words = args.join(" ");
   if (words === STATUS) return status(state);
   if (words === ADD) return add(state);
-  if (words === "write-tree") return writeTree(await afterPause(folder, state));
+  if (words === "write-tree") {
+    const paused = await afterPause(folder, state);
+    return writeTree(paused);
+  }
   if (words === "reset --quiet") {
     return state.busy ? locked(state) : { code: 0, state: { ...state, index: headOf(state) } };
   }
@@ -190,8 +193,8 @@ const [, , folder = "", ...args] = process.argv;
 const { top } = readState(folder);
 const verb = args.find((arg) => !arg.startsWith("--")) ?? "";
 const atTop = realpathSync(process.cwd()) === top;
-const answer =
-  atTop || args.join(" ") === "rev-parse --show-toplevel" ? await answered(folder, args) : null;
+const isAsked = atTop || args.join(" ") === "rev-parse --show-toplevel";
+const answer = isAsked ? await answered(folder, args) : null;
 if (answer === null) {
   process.stderr.write(
     `the stand-in git isn't asked this by the contract: git ${args.join(" ")}, in ${process.cwd()}\n`,

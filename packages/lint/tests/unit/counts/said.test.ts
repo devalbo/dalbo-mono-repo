@@ -12,20 +12,20 @@ describe("what moved between two", () => {
     // Arrange
     const was = resultWith({
       counts: [
-        count("a", "1", 1),
-        count("a", "2", 5),
-        count("a", "3", 9),
-        count("b", "1", 2),
-        count("c", "1", 1),
+        count("a", "1", 1, true),
+        count("a", "2", 5, true),
+        count("a", "3", 9, true),
+        count("b", "1", 2, true),
+        count("c", "1", 1, true),
       ],
     });
     const now = resultWith({
       counts: [
-        count("a", "1", 2),
-        count("a", "2", 4),
-        count("a", "3", 1),
-        count("b", "1", 2),
-        count("d", "1", 4),
+        count("a", "1", 2, true),
+        count("a", "2", 4, true),
+        count("a", "3", 1, true),
+        count("b", "1", 2, true),
+        count("d", "1", 4, true),
       ],
     });
 
@@ -51,9 +51,12 @@ describe("what's said of two commits", () => {
     const naked = { checker: "naked-types" };
     const was = [
       resultWith({ measuredBy: ["oxlint 1"] }),
-      resultWith({ ...naked, counts: [count("string", "a.ts", 1)] }),
+      resultWith({ ...naked, counts: [count("string", "a.ts", 1, true)] }),
     ];
-    const now = [resultWith(), resultWith({ ...naked, counts: [count("string", "a.ts", 2)] })];
+    const now = [
+      resultWith({}),
+      resultWith({ ...naked, counts: [count("string", "a.ts", 2, true)] }),
+    ];
 
     // Act
     const said = betweenSaid(was, now);
@@ -72,12 +75,12 @@ describe("what's said where one fell, or none did", () => {
   it("is none where the last went, and names a checker that wasn't run at the second", () => {
     // Arrange
     const was = [
-      resultWith({ counts: [count("a", "1", 2)] }),
+      resultWith({ counts: [count("a", "1", 2, true)] }),
       resultWith({ checker: "naked-types" }),
     ];
 
     // Act
-    const said = betweenSaid(was, [resultWith()]);
+    const said = betweenSaid(was, [resultWith({})]);
 
     // Assert
     expect(said).toStrictEqual([
@@ -90,7 +93,7 @@ describe("what's said where one fell, or none did", () => {
   it("is that nothing moved, once, where nothing did", () => {
     // Arrange
     const both = [
-      resultWith({ counts: [count("a", "1", 2)] }),
+      resultWith({ counts: [count("a", "1", 2, true)] }),
       resultWith({ checker: "naked-types" }),
     ];
 
@@ -103,7 +106,7 @@ describe("what's said where one fell, or none did", () => {
 
   it("names a checker that was first run at the second, and doesn't say nothing moved", () => {
     // Act
-    const said = betweenSaid([], [resultWith()]);
+    const said = betweenSaid([], [resultWith({})]);
 
     // Assert
     expect(said).toStrictEqual([
@@ -120,16 +123,16 @@ describe("the trend", () => {
         commit: THIRD,
         countedAt: "2026-12-26T00:00:00Z",
         measuredBy: ["oxlint 2"],
-        counts: [count("a", "1", 1), count("a", "2", 1)],
+        counts: [count("a", "1", 1, true), count("a", "2", 1, true)],
       }),
-      resultWith({ checker: "naked-types", counts: [count("string", "1", 4)] }),
+      resultWith({ checker: "naked-types", counts: [count("string", "1", 4, true)] }),
       resultWith({
         commit: SECOND,
         countedAt: "2026-12-25T00:00:00Z",
         measuredBy: ["oxlint 1"],
-        counts: [count("a", "1", 2)],
+        counts: [count("a", "1", 2, true)],
       }),
-      resultWith({ measuredBy: ["oxlint 1"], counts: [count("b", "1", 3)] }),
+      resultWith({ measuredBy: ["oxlint 1"], counts: [count("b", "1", 3, true)] }),
     ];
 
     // Act

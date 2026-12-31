@@ -101,7 +101,7 @@ const committing =
 export const heldOver = <S extends FactSchemas<S>>(
   store: MemoryStore<S>,
   rows: Map<FactId, Row<S>>,
-  failingCommit: () => boolean = () => false,
+  failingCommit: () => boolean,
 ): HeldInMemory<S> => {
   const holding = { rows, inBody: new InBody(), failingCommit };
   const held = heldBy(holding);

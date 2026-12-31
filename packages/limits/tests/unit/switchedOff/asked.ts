@@ -25,7 +25,7 @@ export const wordsOf = (what: What): Words =>
   isNever(what) ? what : Object.values(what).join(" ");
 
 /** What's found in a file's text, by line: `3 lint-rule-hidden no-eval`; or that it isn't parsed. */
-export const foundIn = (text: Words, file: Words = SRC): "not-parsed" | readonly Words[] => {
+export const foundIn = (text: Words, file: Words): "not-parsed" | readonly Words[] => {
   const said = switchedOffIn(heldSourceSchema.parse({ file, text }));
   if (said.is === "not-parsed") return "not-parsed";
   return said.found
@@ -33,7 +33,7 @@ export const foundIn = (text: Words, file: Words = SRC): "not-parsed" | readonly
     .map(({ line, what }) => `${String(line)} ${wordsOf(what)}`);
 };
 
-export const found = (what: What, file: Words = SRC, line: Count = 1): SwitchedOffFound =>
+export const found = (what: What, file: Words, line: Count): SwitchedOffFound =>
   switchedOffFoundSchema.parse({
     is: isNever(what) ? "never-allowed" : "listable",
     file,
@@ -43,7 +43,7 @@ export const found = (what: What, file: Words = SRC, line: Count = 1): SwitchedO
 
 type ListText = Inferred<typeof switchedOffListSchema>;
 /** A row of the list, as it's written there, right or wrong. */
-export const row = (what: Fields, over: Fields = {}): Fields => ({
+export const row = (what: Fields, over: Fields): Fields => ({
   ...what,
   file: SRC,
   most: 1,
@@ -66,9 +66,9 @@ interface Said {
 /** Judged, each file found in both held and read, unless said. */
 export const judged = (
   finds: readonly SwitchedOffFound[],
-  list = listOf(),
-  held: readonly Words[] = [SRC, TEST],
-  read = held,
+  list: ReturnType<typeof listOf>,
+  held: readonly Words[],
+  read: typeof held,
 ): Said => {
   const { exit, lines } = switchedOffJudged({
     found: finds,

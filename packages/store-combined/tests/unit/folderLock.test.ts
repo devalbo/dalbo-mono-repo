@@ -6,7 +6,7 @@ import { combining, togetherBy, TRIO } from "#tests/helpers/together.ts";
 
 /** The store folder's lock, which every set's write takes before the held store's (slice-062f, Design 2). */
 
-const FACT = sliceAddedFact();
+const FACT = sliceAddedFact({});
 
 /** SQLite and Evolu, which have no lock of the folder's between them, and what was asked of SQLite. */
 const pair = () => {

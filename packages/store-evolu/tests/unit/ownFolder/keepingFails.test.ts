@@ -20,7 +20,7 @@ import { spoiltIn } from "#tests/unit/faults/spoiltIn.ts";
 
 const keptIn = evoluKeeping(DALBO_EVOLU, {
   relay: NO_RELAY,
-  clock: steppedClock(),
+  clock: steppedClock(0),
   running,
   lockWait: TEN_SECONDS,
 });

@@ -24,8 +24,8 @@ const ADVICE = "a slice starts once: pnpm dalbo slices says how its branch stand
 
 /** slice-001 added and started on `fake`, the start's result. */
 const startedOn = async (fake: ReturnType<typeof starting>) => {
-  await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
-  return startSlice(fake.ctx, IN_REPO, WRITE, start());
+  await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
+  return startSlice(fake.ctx, IN_REPO, WRITE, start({}));
 };
 
 /** Each fact written, by type, and whether the store took it new. */
@@ -60,7 +60,7 @@ describe("slice start refused, nothing written, then run again (V12, item 56)", 
     expect(fake.files.has(PLAN_FILE)).toBe(false);
 
     // Act
-    const again = await startSlice(fake.ctx, IN_REPO, WRITE, start());
+    const again = await startSlice(fake.ctx, IN_REPO, WRITE, start({}));
 
     // Assert
     expect(writtenOf(again)).toStrictEqual([
@@ -85,7 +85,7 @@ describe("slice start whose plan couldn't be written, run again (V13)", () => {
     readOnly.splice(0);
 
     // Act
-    const again = await startSlice(fake.ctx, IN_REPO, WRITE, start());
+    const again = await startSlice(fake.ctx, IN_REPO, WRITE, start({}));
 
     // Assert
     expect(writtenOf(again)).toStrictEqual([
@@ -100,12 +100,12 @@ describe("slice start whose plan couldn't be written, run again (V13)", () => {
 describe("slice start run again: the held start the run's own, or SLICE_STARTED (V14)", () => {
   it("refuses another author's start, saying whose", async () => {
     // Arrange
-    const fake = starting();
+    const fake = starting({});
     await startedOn(fake);
     fake.files.delete(PLAN_FILE);
 
     // Act
-    const result = await startSlice(fake.ctx, IN_REPO, { ...WRITE, author: CLANKER }, start());
+    const result = await startSlice(fake.ctx, IN_REPO, { ...WRITE, author: CLANKER }, start({}));
 
     // Assert
     expect(plainError(errorOf(result))).toStrictEqual({
@@ -116,7 +116,7 @@ describe("slice start run again: the held start the run's own, or SLICE_STARTED 
 
   it("refuses a start held with no author, saying so", async () => {
     // Arrange
-    const fake = starting();
+    const fake = starting({});
     await startedOn(fake);
     for (const rows of [fake.rows.sqlite, fake.rows.evolu]) {
       for (const [key, row] of rows) {
@@ -125,7 +125,7 @@ describe("slice start run again: the held start the run's own, or SLICE_STARTED 
     }
 
     // Act, Assert
-    const refusal = await refused(fake);
+    const refusal = await refused(fake, {});
     expect(refusal?.message).toContain("this run's author is devalbo, not none");
   });
 });
@@ -164,7 +164,7 @@ describe("slice start run again: each field the held start's, or SLICE_STARTED (
   it("refuses a start whose branch to start on differs, for a subslice", async () => {
     // Arrange
     const fake = starting({ branches: { main: MAIN_HEAD, other: MAIN_HEAD } });
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }));
     const sub = { slice: id("slice-001a"), onto: branchNameSchema.parse("main") };
     await startSlice(fake.ctx, IN_REPO, WRITE, start(sub));
@@ -181,8 +181,8 @@ describe("slice start run again: each field the held start's, or SLICE_STARTED (
 describe("slice start run again over a held start with no plan, as dalbo doesn't write one", () => {
   it("says the held start had no plan, and that this run's plan isn't its none", async () => {
     // Arrange
-    const fake = starting();
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    const fake = starting({});
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
     const held = sliceStartedOnBranchFact({
       sliceBranchName: BRANCH,
       docLocation: null,
@@ -193,7 +193,7 @@ describe("slice start run again over a held start with no plan, as dalbo doesn't
     seedBoth(fake.rows, held, DEVALBO);
 
     // Act, Assert
-    const refusal = await refused(fake);
+    const refusal = await refused(fake, {});
     expect(refusal?.message).toBe(
       `slice-001 started already, at 2026-12-05T23:00:01.000Z, with no plan on ${BRANCH}\nthis run's plan's path is docs/dalbo/plans/${BRANCH}.md, not none\n${ADVICE}`,
     );
@@ -203,12 +203,12 @@ describe("slice start run again over a held start with no plan, as dalbo doesn't
 describe("slice start run again: its own plan file and branch, there already (B6)", () => {
   it("keeps its plan file, the same text, and writes the fact missing", async () => {
     // Arrange
-    const fake = starting();
+    const fake = starting({});
     await startedOn(fake);
     plannedGone(fake);
 
     // Act
-    const again = await startSlice(fake.ctx, IN_REPO, WRITE, start());
+    const again = await startSlice(fake.ctx, IN_REPO, WRITE, start({}));
 
     // Assert
     expect(writtenOf(again)).toStrictEqual([
@@ -220,13 +220,13 @@ describe("slice start run again: its own plan file and branch, there already (B6
 
   it("refuses another text at its plan's path, PLAN_EXISTS", async () => {
     // Arrange
-    const fake = starting();
+    const fake = starting({});
     await startedOn(fake);
     plannedGone(fake);
     fake.files.set(PLAN_FILE, "someone's own\n");
 
     // Act, Assert
-    await expect(refused(fake)).resolves.toStrictEqual({
+    await expect(refused(fake, {})).resolves.toStrictEqual({
       code: "PLAN_EXISTS",
       message: `docs/dalbo/plans/${BRANCH}.md is in the working copy already, not slice-001's plan as it started\nmove it aside, then run it again`,
     });
@@ -243,7 +243,7 @@ describe("slice start run again: its branch there already (B6)", () => {
     for (const [key, row] of first.rows.evolu) fake.rows.evolu.set(key, row);
 
     // Act, Assert
-    const started = await startSlice(fake.ctx, IN_REPO, WRITE, start());
+    const started = await startSlice(fake.ctx, IN_REPO, WRITE, start({}));
     expect(started.success).toBe(true);
     expect(fake.startsAsked).toMatchObject([{ branch: BRANCH, made: true }]);
   });

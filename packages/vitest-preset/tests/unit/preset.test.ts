@@ -139,7 +139,7 @@ describe("a run's setup files (slice-031a, item 132)", () => {
   it("are the preset's two alone when a run has none of its own", () => {
     // Act, Assert
     expect(settingsOf(HERE, {}).test?.setupFiles).toStrictEqual(PRESETS);
-    expect(setupFilesWith()).toStrictEqual(PRESETS);
+    expect(setupFilesWith([])).toStrictEqual(PRESETS);
   });
 });
 

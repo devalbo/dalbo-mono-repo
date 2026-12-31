@@ -24,12 +24,12 @@ describe("the sqlite store's writes, all or none (slice-003a1, Design 3)", () =>
     // Arrange
     const file = madeFile();
     const store = openSqliteStore(DALBO_SQLITE, file, null, TEN_SECONDS, NODE_TIMING);
-    refusingIn(file, "sliceStateSet");
+    refusingIn(file, "sliceStateSet", "ABORT");
 
     // Act
     // As signAndWriteWith does: the refusal comes back as a result, and the body returns.
     const refused = await store.exclusive(() =>
-      refusalOf(store.write([sliceAddedFact(), stateSetFact()])),
+      refusalOf(store.write([sliceAddedFact({}), stateSetFact({})])),
     );
 
     // Assert
@@ -48,10 +48,10 @@ describe("the sqlite store's writes, all or none (slice-003a1, Design 3)", () =>
     // Arrange
     const file = madeFile();
     const store = openSqliteStore(DALBO_SQLITE, file, null, TEN_SECONDS, NODE_TIMING);
-    refusingIn(file, "sliceStateSet");
+    refusingIn(file, "sliceStateSet", "ABORT");
 
     // Act, Assert
-    await expect(store.write([sliceAddedFact(), stateSetFact()])).rejects.toMatchObject({
+    await expect(store.write([sliceAddedFact({}), stateSetFact({})])).rejects.toMatchObject({
       message: "sqlite didn't take them (refused by the test)",
     });
     await expect(store.list("sliceAdded")).resolves.toStrictEqual([]);
@@ -67,12 +67,12 @@ describe("the sqlite store's writes, their transaction ended by the refusal (sli
     refusingIn(file, "sliceStateSet", "ROLLBACK");
 
     // Act, Assert
-    await expect(store.write([sliceAddedFact(), stateSetFact()])).rejects.toMatchObject({
+    await expect(store.write([sliceAddedFact({}), stateSetFact({})])).rejects.toMatchObject({
       message: "sqlite didn't take them (refused by the test)",
     });
     // Under the lock, the refusal ends exclusive's transaction too, so its COMMIT finds none.
     await expect(
-      store.exclusive(() => store.write([sliceAddedFact(), stateSetFact()]).catch(() => null)),
+      store.exclusive(() => store.write([sliceAddedFact({}), stateSetFact({})]).catch(() => null)),
     ).rejects.toThrow(CommitFailed);
     await expect(store.list("sliceAdded")).resolves.toStrictEqual([]);
     await store[Symbol.asyncDispose]();
@@ -89,9 +89,9 @@ describe("the sqlite store's held write (slice-003a1, the pair's hold)", () => {
     const store = openSqliteStore(DALBO_SQLITE, MEMORY, null, TEN_SECONDS, NODE_TIMING);
 
     // Act, Assert
-    await expect(store.writeHeld([sliceAddedFact()], failing)).rejects.toThrow("evolu refused");
+    await expect(store.writeHeld([sliceAddedFact({})], failing)).rejects.toThrow("evolu refused");
     await expect(store.list("sliceAdded")).resolves.toStrictEqual([]);
-    await expect(store.writeHeld([sliceAddedFact()], passing)).resolves.toMatchObject({
+    await expect(store.writeHeld([sliceAddedFact({})], passing)).resolves.toMatchObject({
       written: 1,
       skipped: 0,
     });
@@ -105,7 +105,7 @@ describe("the sqlite store's held write (slice-003a1, the pair's hold)", () => {
 
     // Act, Assert
     await store.exclusive(async () => {
-      await expect(store.writeHeld([sliceAddedFact()], failing)).rejects.toThrow("evolu refused");
+      await expect(store.writeHeld([sliceAddedFact({})], failing)).rejects.toThrow("evolu refused");
       await store.writeHeld([sliceAddedFact({ sliceId: "slice-002" })], passing);
     });
     const rows = await store.list("sliceAdded");
@@ -119,10 +119,10 @@ describe("the sqlite store's refusal, in SQLite's words (cl-rv1's sign-off, find
     // Arrange
     const file = madeFile();
     const store = openSqliteStore(DALBO_SQLITE, file, null, TEN_SECONDS, NODE_TIMING);
-    refusingIn(file, "sliceAdded");
+    refusingIn(file, "sliceAdded", "ABORT");
 
     // Act
-    const refused = await refusalOf(store.write([sliceAddedFact()]));
+    const refused = await refusalOf(store.write([sliceAddedFact({})]));
 
     // Assert
     expect(refused).toBeInstanceOf(StoreWriteError);
@@ -143,7 +143,7 @@ describe("the sqlite store's COMMIT failing (slice-003a1, CommitFailed)", () => 
     failingCommitsIn(file, "sliceAdded");
 
     // Act
-    const refused = await refusalOf(store.write([sliceAddedFact()]));
+    const refused = await refusalOf(store.write([sliceAddedFact({})]));
 
     // Assert
     expect(refused).toBeInstanceOf(CommitFailed);
@@ -166,8 +166,8 @@ describe("the sqlite store's COMMIT failing (slice-003a1, CommitFailed)", () => 
     // Act, Assert
     await expect(
       store.exclusive(async () => {
-        await store.write([stateSetFact()]);
-        await store.write([sliceAddedFact()]);
+        await store.write([stateSetFact({})]);
+        await store.write([sliceAddedFact({})]);
       }),
     ).rejects.toThrow(CommitFailed);
     await expect(store.list("sliceAdded")).resolves.toStrictEqual([]);

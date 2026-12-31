@@ -7,7 +7,7 @@ import { combining, lastOf, ME, togetherBy, trio } from "#tests/helpers/together
 
 /** What the stores together are told of each, as they say it (slice-062f). */
 
-const FACT = sliceAddedFact();
+const FACT = sliceAddedFact({});
 const AUTHORS_ALONE = { gaps: [{ missingFrom: "evolu", copiedBy: "its-author" }] };
 
 describe("a fact that the last store alone lacks", () => {

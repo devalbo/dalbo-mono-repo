@@ -20,7 +20,7 @@ type Tags = Readonly<
 /** A feature at line 1, a scenario at 3 and its `Examples` at 8, each with its tags. */
 const tagged = ({ feature, scenario, examples }: Tags) => ({
   [FEATURE]: [
-    carrying("feature", 1, feature ?? []),
+    carrying("feature", 1, feature ?? [], []),
     carrying("scenario", 3, scenario ?? [], [1]),
     carrying("examples", 8, examples ?? [], [1, 3]),
   ],
@@ -43,7 +43,7 @@ describe("not-built:, where it may be", () => {
     // Arrange
     const files = {
       [FEATURE]: [
-        carrying("feature", 1, []),
+        carrying("feature", 1, [], []),
         carrying("scenario", 3, [], [1]),
         carrying("examples", 8, [TAG], [1, 3]),
         carrying("examples", 12, [OTHER], [1, 3]),

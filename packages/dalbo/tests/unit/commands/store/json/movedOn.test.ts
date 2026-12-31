@@ -7,7 +7,7 @@ import { type Fake, fakeContext, workspaceFiles } from "#tests/helpers/fakeConte
 import { FAKE_REPO, SET_UP } from "#tests/helpers/fakeLayout.ts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import { JSON_ROOT } from "dalbo-store-json/shared-test";
-import { configOf } from "#tests/helpers/storeConfigs.ts";
+import { configOf, newest } from "#tests/helpers/storeConfigs.ts";
 
 /**
  * slice-033b, case 8: a journal left, and the store judged again before it's replayed, by the judging the command
@@ -19,20 +19,20 @@ type StoreSeen = typeof SET_UP;
 const FILES = jsonFilesAt(JSON_ROOT);
 const TRIO: StoreSeen = {
   ...SET_UP,
-  config: readConfig(JSON.stringify(configOf("trio", FAKE_REPO))),
+  config: readConfig(JSON.stringify(configOf("trio", FAKE_REPO, newest))),
   [JSONL_FS]: "there",
 };
 const LOST: StoreSeen = { ...TRIO, sqlite: "absent" };
 /** The config a migration to a newer dalbo leaves. */
 const MOVED_ON: StoreSeen = {
   ...TRIO,
-  config: readConfig(JSON.stringify({ ...configOf("trio", FAKE_REPO), format: 2 })),
+  config: readConfig(JSON.stringify({ ...configOf("trio", FAKE_REPO, newest), format: 2 })),
 };
-const FACT = sliceAddedFact();
+const FACT = sliceAddedFact({});
 const JOURNAL = journalOf([{ ...FACT, id: idOf(FACT, "devalbo"), author: "devalbo" }]);
 
 const on = (seen: StoreSeen, journal: Parameters<Fake["json"]["files"]["set"]>[1]): Fake => {
-  const fake = fakeContext({ files: workspaceFiles(), author: "devalbo", seen });
+  const fake = fakeContext({ files: workspaceFiles("dalbo-mono-repo"), author: "devalbo", seen });
   fake.json.files.set(FILES.journal, journal);
   return fake;
 };

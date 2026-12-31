@@ -6,7 +6,7 @@ import { cli } from "#tests/helpers/cli.ts";
 import { factsWith } from "#tests/helpers/fakeFolder/factsWith.ts";
 import { type FakeOptions, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { FAKE_REPO, SET_UP } from "#tests/helpers/fakeLayout.ts";
-import { configOf, type FolderSeen, UNREADABLE } from "#tests/helpers/storeConfigs.ts";
+import { configOf, type FolderSeen, UNREADABLE, newest } from "#tests/helpers/storeConfigs.ts";
 import { agentSchema, type Clock, lockWaitMsSchema, filePathSchema, JSONL_FS } from "dalbo-facts";
 import { evoluFolderSchema, evoluUnreadable } from "dalbo-store-evolu";
 import { slowRefused } from "#src/commands/store/refusals.ts";
@@ -17,12 +17,17 @@ import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 const BACKUPS = "/home/me/.local/share/dalbo/backups/dalbo-mono-repo-0123456789ab";
 const THERE: FakeOptions = { backupsThere: ["2026-12-11T08-00-00Z", "2026-12-12T08-00-00Z"] };
 const said = async (seen: FolderSeen, more: FakeOptions) => {
-  const fake = fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen, ...more });
+  const fake = fakeContext({
+    files: workspaceFiles("dalbo-mono-repo"),
+    author: "cl-vk7",
+    seen,
+    ...more,
+  });
   const told = await cli(fake, "slices");
   return told.printed.join("\n");
 };
 const oneSqlite = (sqlite: Pick<FolderSeen, "sqlite" | "list">): FolderSeen => ({
-  config: readConfig(JSON.stringify(configOf("sqlite", FAKE_REPO))),
+  config: readConfig(JSON.stringify(configOf("sqlite", FAKE_REPO, newest))),
   ...sqlite,
   evolu: "absent",
   [JSONL_FS]: "absent",
@@ -42,13 +47,13 @@ describe("refusals naming the newest backup (choice 8)", () => {
 
   it("no store left to fill from, and an unreadable file with one store: the newest backup", async () => {
     // Arrange
-    const newest = `\\n {2}the newest backup: ${BACKUPS}-sqlite-2026-12-12T08-00-00Z\\n {2}move any dalbo-db.sqlite-wal and -shm aside before one of its is put back: SQLite would write them over it\\n {2}or start with an empty store`;
+    const backupSaid = `\\n {2}the newest backup: ${BACKUPS}-sqlite-2026-12-12T08-00-00Z\\n {2}move any dalbo-db.sqlite-wal and -shm aside before one of its is put back: SQLite would write them over it\\n {2}or start with an empty store`;
 
     // Act, Assert
     const outcome = await said(oneSqlite({ sqlite: "absent" }), THERE);
-    expect(outcome).toMatch(new RegExp(newest, "u"));
+    expect(outcome).toMatch(new RegExp(backupSaid, "u"));
     const unread = await said(oneSqlite({ sqlite: "there", list: UNREADABLE }), THERE);
-    expect(unread).toMatch(new RegExp(newest, "u"));
+    expect(unread).toMatch(new RegExp(backupSaid, "u"));
   });
 
   it("puts the mv's paths in double quotes, escaping what a shell would read", async () => {
@@ -69,7 +74,11 @@ describe("a spoilt SQLite file, and what's beside it (slice-033d2)", () => {
   it("moves what SQLite keeps beside a spoilt file with it, by names that still belong together", async () => {
     // Arrange
     const file = "/tmp/a/dalbo-db.sqlite";
-    const files = { ...workspaceFiles(), [`${file}-wal`]: "", [`${file}-shm`]: "" };
+    const files = {
+      ...workspaceFiles("dalbo-mono-repo"),
+      [`${file}-wal`]: "",
+      [`${file}-shm`]: "",
+    };
     const aside = `${file}-aside-19700101T000000Z`;
 
     // Act
@@ -98,7 +107,12 @@ const RELAY_SLOW = `dalbo: RELAY_SLOW: the relay at ${wsAt("localhost:4398/")} d
 type Command = readonly ("copy" | "facts" | "slices")[];
 /** A command run with every store's opening refused by `thrown`: a relay silent past the wait, but where it's said. */
 const refusedOver = (thrown: Error, command: Command) => {
-  const fake = fakeContext({ clock: [0], files: workspaceFiles(), author: "cl-vk7", seen: SET_UP });
+  const fake = fakeContext({
+    clock: [0],
+    files: workspaceFiles("dalbo-mono-repo"),
+    author: "cl-vk7",
+    seen: SET_UP,
+  });
   const open = () => Promise.reject(thrown);
   // The stores read together, and each made whole.
   const facts = { ...factsWith(fake.ctx.facts, { open }), open };

@@ -25,7 +25,7 @@ const writtenAs = (fact: FactOf<DalboFacts>): RowAsWritten => {
 export const FIRST = writtenAs(sliceAddedFact({ sliceName: "first" }));
 export const SECOND = writtenAs(sliceAddedFact({ sliceName: "second" }));
 /** One of another kind. */
-export const STATE_SET = writtenAs(stateSetFact());
+export const STATE_SET = writtenAs(stateSetFact({}));
 /** The same row, said to be somebody else's. */
 export const sameBy = (row: RowAsWritten, author: Agent): RowAsWritten => ({ ...row, author });
 
@@ -43,6 +43,7 @@ const listOf = (rows: readonly RowAsWritten[]): FactStore<DalboFacts>["list"] =>
           rows: new Map([[id, { author, fact: ANY_FACT.parse({ type, ...fields }) }]]),
         },
         ME,
+        {},
       ).list,
   );
   return async (kind) => {

@@ -16,7 +16,10 @@ type Nvmrc = z.input<typeof fileTextSchema> | null;
 const on = (node: Node, nvmrc: Nvmrc) =>
   fakeContext({
     node,
-    files: { ...workspaceFiles(), ...(nvmrc === null ? {} : { "/repo/.nvmrc": nvmrc }) },
+    files: {
+      ...workspaceFiles("dalbo-mono-repo"),
+      ...(nvmrc === null ? {} : { "/repo/.nvmrc": nvmrc }),
+    },
   });
 
 const fits = async (node: Node, nvmrc: Nvmrc) => {

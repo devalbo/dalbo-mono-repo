@@ -7,7 +7,7 @@ import { StoreWriteError } from "./storeWriteError.ts";
  */
 export class CommitFailed extends StoreWriteError {
   constructor(thrown: unknown) {
-    super("sqlite", thrown);
+    super("sqlite", thrown, []);
     this.name = "CommitFailed";
   }
 }

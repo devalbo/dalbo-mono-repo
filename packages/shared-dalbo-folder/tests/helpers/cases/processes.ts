@@ -19,7 +19,7 @@ export type Count = z.input<typeof workersSchema>;
 export const askedSchema = suiteStartingSchema.partial();
 export type Asked = z.input<typeof askedSchema>;
 
-export const asks = (more: Asked = {}): SuiteStarting =>
+export const asks = (more: Asked): SuiteStarting =>
   suiteStartingSchema.parse({
     package: "dalbo",
     tests: "unit",
@@ -46,7 +46,7 @@ export const CHECK = checkRunStartingSchema.parse({
 export const opened = (
   machine: MachineInMemory,
   pid: Count,
-  own: Partial<SharedFolderNeeds> = {},
+  own: Partial<SharedFolderNeeds>,
 ): SharedDalboFolder =>
   openSharedDalboFolder({ ...processOn(machine, suiteSchema.shape.pid.parse(pid)), ...own });
 export const pidOf = (pid: Count): Suite["pid"] => suiteSchema.shape.pid.parse(pid);

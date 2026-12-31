@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ROOT, txWorld } from "#tests/helpers/across/txWorld.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { workspace } from "#tests/helpers/sliceCommands.ts";
-import { askOf } from "./asksText.ts";
+import { askOf, BODY } from "./asksText.ts";
 
 /** `dalbo view questions` (slice-046b): which files it reads, and what it refuses. */
 
@@ -12,7 +12,7 @@ const MINE = fileTextSchema.parse("for-devalbo/from-cl-rp1.md");
 const asks = async () => {
   const fake = await txWorld("trio");
   const put = (name: FileText, question: FileText) =>
-    fake.files.set(at(name), askOf(question).text);
+    fake.files.set(at(name), askOf(question, BODY).text);
   put(MINE, fileTextSchema.parse("land it?"));
   put(fileTextSchema.parse("for-cl-vk7/from-cl-rp1.md"), fileTextSchema.parse("build it?"));
   put(fileTextSchema.parse("README.md"), fileTextSchema.parse("a form?"));

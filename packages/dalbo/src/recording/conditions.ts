@@ -57,12 +57,12 @@ export const machineNameOf = ({ machine }: Pick<Context["env"], "machine">): Mac
 export const blobOf = async (
   algorithm: "SHA-256" | "SHA-1",
   bytes: Uint8Array<ArrayBuffer>,
-): Promise<Blob> =>
-  blobSchema.parse(
-    [...new Uint8Array(await crypto.subtle.digest(algorithm, bytes))]
-      .map((byte) => byte.toString(16).padStart(2, "0"))
-      .join(""),
+): Promise<Blob> => {
+  const digest = await crypto.subtle.digest(algorithm, bytes);
+  return blobSchema.parse(
+    [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join(""),
   );
+};
 
 /**
  * The run's conditions (chosen 16): dalbo's commit, its build's or its checkout's, and
@@ -72,9 +72,10 @@ export const blobOf = async (
  */
 export const conditionsOf = async (ctx: Context, usage: Usage): Promise<Conditions> => {
   const dalboVersion = await dalboVersionOf(ctx);
+  const catalogBlob = await blobOf("SHA-256", new TextEncoder().encode(usage));
   return {
     dalboVersion,
-    catalogBlob: await blobOf("SHA-256", new TextEncoder().encode(usage)),
+    catalogBlob,
     machineName: machineNameOf(ctx.env),
   };
 };
@@ -119,5 +120,6 @@ export const keepOutput = async (
   const location = docLocationSchema.parse(`outputs/${repoId}/${crypto.randomUUID()}.txt`);
   const bytes = new TextEncoder().encode(printed.map((words) => `${words}\n`).join(""));
   await ctx.files.writeBytes(filePathSchema.parse(`${baseOf(ctx.env)}/${location}`), bytes);
-  return { location, blob: await gitBlobOf(bytes) };
+  const blob = await gitBlobOf(bytes);
+  return { location, blob };
 };

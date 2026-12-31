@@ -30,7 +30,7 @@ const freshStorage: FreshStorage = () => {
     other,
     otherApart: other,
     refusing: (type) => {
-      const lift = refusingIn(sqliteIn(folder), type);
+      const lift = refusingIn(sqliteIn(folder), type, "ABORT");
       return Promise.resolve(() => {
         lift();
         return Promise.resolve();

@@ -30,7 +30,7 @@ const ASKED = {
 /** A start whose steps are run by a program that ends 3 and says nothing. */
 const startedWith = (planText: Parameters<typeof runSteps>[0]["planText"]) => {
   const doSteps = runSteps({
-    run: () => Promise.resolve(out("", 3)),
+    run: () => Promise.resolve(out("", 3, "")),
     writeText: () => Promise.resolve(),
     planText,
     already: planText === null ? [] : ["write-plan"],
@@ -39,7 +39,7 @@ const startedWith = (planText: Parameters<typeof runSteps>[0]["planText"]) => {
       // Nothing's kept here: what came of each step is told by what's given back.
     },
   });
-  return scripted({}).branches.startSlice(AT, ASKED, doSteps);
+  return scripted({}, (_style, words) => words).branches.startSlice(AT, ASKED, doSteps);
 };
 
 describe("a start's steps, run", () => {

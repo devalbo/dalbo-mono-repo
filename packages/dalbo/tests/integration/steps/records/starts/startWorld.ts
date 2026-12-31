@@ -50,11 +50,15 @@ export const tryEach = async (
   start: (repo: StartRepo, first: boolean) => Promise<RealRun>,
 ): Promise<void> => {
   const done = await Promise.all(
-    allOf(world).map(async (repo, at) => ({
-      repo,
-      before: await standing(repo, folders.get(world)),
-      run: await start(repo, at === 0),
-    })),
+    allOf(world).map(async (repo, at) => {
+      const before = await standing(repo, folders.get(world));
+      const run = await start(repo, at === 0);
+      return {
+        repo,
+        before,
+        run,
+      };
+    }),
   );
   tried.set(world, done);
   for (const { run } of done) world.ranAlready(run);

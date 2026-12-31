@@ -22,7 +22,7 @@ describe("logs with a row of no kind, and a line that's no row in a later one", 
     };
     const next = jsonPathSchema.parse(`${JSON_ROOT}/store/days/2026-12-14.log.jsonl`);
     const files = new Map([...storeOf([odd]), [next, fileTextSchema.parse("{not JSON\n")]]);
-    const memory = memoryFileOps(new Map(files));
+    const memory = memoryFileOps(new Map(files), new Set());
     const labelsBlob = await defaultLabelsBlob();
     const by = { runner: ME, migration: REWRITES, labelsBlob };
 

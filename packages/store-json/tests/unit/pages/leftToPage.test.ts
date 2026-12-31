@@ -34,7 +34,7 @@ const portsOver = (ops: MemoryFileOps["ops"], before: () => Promise<void>): Page
 describe("what a write leaves", () => {
   it("is a file of its own, by a name never made from its rows, synced once it's whole", async () => {
     // Arrange
-    const { ops, done } = memoryFileOps();
+    const { ops, done } = memoryFileOps(new Map(), new Set());
 
     // Act
     const one = await leave(ops, FILES, [A]);
@@ -53,7 +53,7 @@ describe("what a write leaves", () => {
 
   it("comes to the rows that are in the logs, each once, or every page where one says so", async () => {
     // Arrange
-    const { ops } = memoryFileOps();
+    const { ops } = memoryFileOps(new Map(), new Set());
     await leave(ops, FILES, [A, B]);
     await leave(ops, FILES, [A]);
 
@@ -71,7 +71,7 @@ describe("what a write leaves", () => {
 describe("whoever finds its own gone", () => {
   it("has nothing to do, before the pages' lock is asked for or once it's had", async () => {
     // Arrange
-    const { ops, files } = memoryFileOps();
+    const { ops, files } = memoryFileOps(new Map(), new Set());
     const file = await leave(ops, FILES, [A]);
     const own = new Set([file]);
     const locked: "asked"[] = [];
@@ -94,7 +94,7 @@ describe("whoever finds its own gone", () => {
 describe("whoever finds its own still there", () => {
   it("reads the logs once it has the pages' lock, so what's written meanwhile is on its pages", async () => {
     // Arrange
-    const { ops } = memoryFileOps();
+    const { ops } = memoryFileOps(new Map(), new Set());
     const file = await leave(ops, FILES, [A]);
     const order: ("has the lock" | "reads the logs")[] = [];
     const ports = portsOver(ops, () => {
@@ -118,7 +118,7 @@ describe("whoever finds its own still there", () => {
 
 describe("a migration that rewrites rows", () => {
   const AGENT = agentSchema.parse("cl-vk7");
-  const ROW = sliceAddedFact();
+  const ROW = sliceAddedFact({});
   const held = { ...ROW, id: idOf(ROW, AGENT), author: AGENT };
 
   it.each([
@@ -131,7 +131,7 @@ describe("a migration that rewrites rows", () => {
     { does: "leaves none where it rewrites none", rewrites: false, left: [], first: [] },
   ])("$does", async ({ rewrites, left, first }) => {
     // Arrange
-    const memory = memoryFileOps();
+    const memory = memoryFileOps(new Map(), new Set());
     logged(memory.files, [held]);
     const gone = [goneRowSchema.parse({ type: held.type, id: held.id })].filter(() => rewrites);
 
@@ -149,7 +149,7 @@ describe("a migration that rewrites rows", () => {
 describe("a file left that's gone as it's read", () => {
   it("is every page's: which it named isn't known", async () => {
     // Arrange
-    const { ops } = memoryFileOps();
+    const { ops } = memoryFileOps(new Map(), new Set());
     const file = await leave(ops, FILES, [A]);
 
     // Act

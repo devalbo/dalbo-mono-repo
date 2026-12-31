@@ -12,6 +12,7 @@ import {
   NOTHING,
   SET_UP,
   UNREADABLE,
+  newest,
 } from "#tests/helpers/storeConfigs.ts";
 import { SIXTH } from "#tests/unit/facts/layout/version/seen.ts";
 
@@ -21,10 +22,10 @@ const NEWER = listOf([...VERSION_1, SIXTH]);
 const ALONE: FolderSeen = {
   ...SET_UP,
   evolu: "absent",
-  config: readConfig(JSON.stringify(configOf("sqlite", FAKE_REPO))),
+  config: readConfig(JSON.stringify(configOf("sqlite", FAKE_REPO, newest))),
 };
 const fakeOn = (seen: FolderSeen): ReturnType<typeof fakeContext> =>
-  fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen });
+  fakeContext({ files: workspaceFiles("dalbo-mono-repo"), author: "cl-vk7", seen });
 
 const DIFFERING: readonly {
   readonly code: ErrorCode;

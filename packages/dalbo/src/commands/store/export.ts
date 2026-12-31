@@ -74,8 +74,10 @@ const inOrder = (rows: readonly CsvRow[]): readonly CsvRow[] => {
 export type Listing = Pick<FactStore<DalboFacts>, "list">;
 
 /** A kind's file: every row the store lists, as a CSV. */
-const kindFile = async (store: Listing, type: FactType<DalboFacts>): Promise<Counted> =>
-  fileOf(type, await store.list(type));
+const kindFile = async (store: Listing, type: FactType<DalboFacts>): Promise<Counted> => {
+  const rows = await store.list(type);
+  return fileOf(type, rows);
+};
 
 /** A kind's file of `stored`, its rows as a store gives them, as a CSV. */
 const fileOf = (type: FactType<DalboFacts>, stored: readonly unknown[]): Counted => {
@@ -97,7 +99,8 @@ export interface KindFile extends Counted {
 export const kindFiles = async (store: Listing): Promise<readonly KindFile[]> => {
   const kinds = [];
   for (const type of FACT_TYPES) {
-    kinds.push({ type, ...(await kindFile(store, type)) });
+    const file = await kindFile(store, type);
+    kinds.push({ type, ...file });
   }
   return kinds;
 };
@@ -131,7 +134,8 @@ export const exportFacts = (
   to: FilePath,
 ): Promise<CommandResult<Exported>> =>
   withStore(ctx, from, args, async (store, writer) => {
-    if (await ctx.files.exists(to)) {
+    const exists = await ctx.files.exists(to);
+    if (exists) {
       return failed(
         "EXPORT_EXISTS",
         message`${value(to)} is there already${lineBreak()}an export is written new, never over a file: name another`,

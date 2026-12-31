@@ -50,12 +50,12 @@ const lineOf = (words: Parameters<typeof FEATURE.includes>[0]) =>
 describe("a feature's scenarios", () => {
   it("each have the tags of all they're under, an Outline's rows their own Examples'", async () => {
     // Act
-    const tests = await small.ran();
+    const tests = await small.ran([], "check");
 
     // Assert
     const under = ["slice:012d", "store-setup:none"];
     const outline = [...under, "command:label", "test-phase:check+"];
-    expect(tests.map(({ status, tags }) => ({ status, tags }))).toEqual([
+    expect(tests.map(({ status, tags }) => ({ status, tags }))).toStrictEqual([
       { status: "passed", tags: ["slice:012d", "test-id:AB-01"] },
       { status: "passed", tags: [...outline, "test-id:AB-02"] },
       { status: "passed", tags: [...outline, "test-id:AB-02"] },
@@ -69,20 +69,20 @@ describe("a feature's scenarios", () => {
     ["Scenario: last", ["Scenario: last"]],
   ])("is run alone by its file and line: %s", async (words, titles) => {
     // Act
-    const tests = await small.ran([`features/small.feature:${lineOf(words)}`]);
+    const tests = await small.ran([`features/small.feature:${lineOf(words)}`], "check");
 
     // Assert
-    expect(passedIn(tests)).toEqual(titles);
+    expect(passedIn(tests)).toStrictEqual(titles);
   });
 });
 
 describe("a feature's scenarios, by a Rule's line or an Outline's", () => {
   it("are all a Rule's by the Rule's own line, and never by another's", async () => {
     // Act
-    const tests = await small.ran([`features/small.feature:${lineOf("Rule: a rule")}`]);
+    const tests = await small.ran([`features/small.feature:${lineOf("Rule: a rule")}`], "check");
 
     // Assert
-    expect(passedIn(tests)).toEqual([
+    expect(passedIn(tests)).toStrictEqual([
       "Scenario Outline: row 1",
       "Scenario Outline: row 2",
       "Scenario Outline: row 3",
@@ -92,9 +92,14 @@ describe("a feature's scenarios, by a Rule's line or an Outline's", () => {
 
   it("is run by its line though a tag would skip it, an Outline's rows all together", async () => {
     // Act
-    const tests = await small.ran([`features/small.feature:${lineOf("Scenario Outline")}`]);
+    const tests = await small.ran(
+      [`features/small.feature:${lineOf("Scenario Outline")}`],
+      "check",
+    );
 
     // Assert
-    expect(passedIn(tests)).toEqual(["1", "2", "3"].map((row) => `Scenario Outline: row ${row}`));
+    expect(passedIn(tests)).toStrictEqual(
+      ["1", "2", "3"].map((row) => `Scenario Outline: row ${row}`),
+    );
   });
 });

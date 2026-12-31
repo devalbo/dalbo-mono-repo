@@ -82,5 +82,5 @@ export const isSlikPage = (page: PagePath): boolean =>
 /** The pages a write's `rows` touch, with every row `held` (the write's among them) to name by. */
 export const pagesTouched = (
   rows: readonly PageRow[],
-  held: readonly PageRow[] = rows,
+  held: readonly PageRow[],
 ): readonly PagePath[] => pagesTouchedBy(rows, () => slikRowsOf(held));

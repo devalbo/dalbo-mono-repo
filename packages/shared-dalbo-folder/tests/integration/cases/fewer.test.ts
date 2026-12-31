@@ -14,11 +14,16 @@ describe("two long suites that ask in the same moment", () => {
     const home = aHomeUnset();
     const at = Date.now() + 2000;
     const both = [1, 2].map(() =>
-      acting(home, [
-        { does: "opens-at", at },
-        { does: "asks", asked: { patienceMs: 2000 } },
-        { does: "stays" },
-      ]),
+      acting(
+        home,
+        [
+          { does: "opens-at", at },
+          { does: "asks", asked: { patienceMs: 2000 } },
+          { does: "stays" },
+        ],
+        null,
+        14,
+      ),
     );
 
     // Act
@@ -37,9 +42,9 @@ describe("a long suite that's killed as it waits", () => {
   it("has 9 kept for it till then, and they're free again after", async () => {
     // Arrange
     const home = aHomeUnset();
-    const holds = acting(home, [{ does: "asks" }, { does: "stays" }]);
+    const holds = acting(home, [{ does: "asks" }, { does: "stays" }], null, 14);
     await holds.had("asks");
-    const waits = acting(home, [{ does: "asks", asked: { patienceMs: 60_000 } }]);
+    const waits = acting(home, [{ does: "asks", asked: { patienceMs: 60_000 } }], null, 14);
     const its = "select least, had from suites where startedAt is null order by asked";
     await vi.waitFor(
       () => {
@@ -47,7 +52,12 @@ describe("a long suite that's killed as it waits", () => {
       },
       { timeout: 20_000 },
     );
-    const small = acting(home, [{ does: "asks", asked: { most: 1, least: 1 } }, { does: "stays" }]);
+    const small = acting(
+      home,
+      [{ does: "asks", asked: { most: 1, least: 1 } }, { does: "stays" }],
+      null,
+      14,
+    );
     await vi.waitFor(
       () => {
         expect(rowsOf(home, its)).toStrictEqual([

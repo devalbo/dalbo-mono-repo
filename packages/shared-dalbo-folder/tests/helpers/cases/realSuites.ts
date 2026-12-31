@@ -55,12 +55,7 @@ const envUnder = (home: FolderPath, more: Env): NodeJS.ProcessEnv => {
 
 const FILES_MADE = { many: 0 };
 /** `args` run by Node in `cwd`, what it writes kept in a file under the home. It's stopped with the test. */
-export const started = (
-  home: FolderPath,
-  cwd: FolderPath,
-  words: Words,
-  more: Env = {},
-): Started => {
+export const started = (home: FolderPath, cwd: FolderPath, words: Words, more: Env): Started => {
   const [program, ...args] = wordsSchema.parse(words);
   FILES_MADE.many += 1;
   const file = join(home, `wrote-${FILES_MADE.many}.txt`);
@@ -81,7 +76,7 @@ export const started = (
 };
 
 /** Vitest in the made-up package, as a person or moon starts it. */
-export const suiteIn = (home: FolderPath, made: FolderPath, args: Words, more: Env = {}): Started =>
+export const suiteIn = (home: FolderPath, made: FolderPath, args: Words, more: Env): Started =>
   started(
     home,
     made,

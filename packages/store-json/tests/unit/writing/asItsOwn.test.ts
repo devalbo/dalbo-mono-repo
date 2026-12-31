@@ -10,11 +10,11 @@ import { jsonStorage, madeUp } from "#tests/helpers/madeUp.ts";
 /** What planted faults found nothing tried (slice-057f): the logs told apart, and what a write notes, asks and keeps. */
 
 const AUTHOR = agentSchema.parse("cl-rp1");
-const SLICE = sliceAddedFact();
+const SLICE = sliceAddedFact({});
 /** On no made-up page. */
-const PAGELESS = factOf("repoNamed");
+const PAGELESS = factOf("repoNamed", {});
 /** On a page the flags can turn off. */
-const FLAGGED = factOf("slikWritten");
+const FLAGGED = factOf("slikWritten", {});
 
 /** A config that can't be read. */
 const noFlags = () => () => Promise.reject(new Error("not a config"));

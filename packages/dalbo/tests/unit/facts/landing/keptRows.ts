@@ -65,7 +65,7 @@ const statesOf = ({ slice, state }: SliceKept) =>
 
 const startsOf = ({ slice, start }: SliceKept) => {
   if (start === null) return [];
-  const { docBlob } = rawRowOf("sliceStartedOnBranch");
+  const { docBlob } = rawRowOf("sliceStartedOnBranch", {});
   const plan =
     start.plan === "a plan"
       ? { docLocation: `docs/dalbo/plans/${start.branch}.md`, docBlob }

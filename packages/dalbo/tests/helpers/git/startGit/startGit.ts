@@ -63,7 +63,7 @@ export const startGit = (held: FilesHeld, top: FilePath, first: Tree): StartGit 
   };
   const ran: (readonly ToolArg[])[] = [];
   const failing: (readonly Word[])[] = [];
-  const run: Processes["run"] = (tool, args, cwd, input = null) => {
+  const run: Processes["run"] = (tool, args, cwd, input) => {
     const words = [toolArgSchema.parse(tool), ...args];
     ran.push(words);
     const stop = failing.findIndex((given) => given.every((word, at) => words[at] === word));
@@ -71,11 +71,13 @@ export const startGit = (held: FilesHeld, top: FilePath, first: Tree): StartGit 
       failing.splice(stop, 1);
       return Promise.resolve(out("", 1, "stopped here"));
     }
-    return Promise.resolve(tool === "git" ? answered(repo, cwd, args, input) : out(""));
+    return Promise.resolve(
+      tool === "git" ? answered(repo, cwd, args, input ?? null) : out("", 0, ""),
+    );
   };
   return {
     ...repo,
-    processes: { ...noProcesses(), run },
+    processes: { ...noProcesses([]), run },
     ran,
     failAt: (...words) => {
       failing.push(words);

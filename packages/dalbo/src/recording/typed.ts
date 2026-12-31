@@ -16,7 +16,6 @@ import {
   type ReadWords,
   readWords,
   takesValueIn,
-  UNREAD,
 } from "./reader.ts";
 import { byShapeAlone, scrubWords } from "./scrub.ts";
 
@@ -45,8 +44,8 @@ const lineOf = (program: Program, read: ReadWords): CommandLine => {
  */
 export const typedOf = (
   words: readonly CliWord[],
-  program: Program = "dalbo",
-  reading: Reading = UNREAD,
+  program: Program,
+  reading: Reading,
 ): CommandLine => lineOf(program, readWords(words, reading));
 
 /** An option's value: inline after `=`, the next word when it's read as its, `""` with none, or null for a flag. */

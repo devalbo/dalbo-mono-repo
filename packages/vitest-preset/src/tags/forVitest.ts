@@ -40,12 +40,13 @@ export const tagsForVitest: TagsForVitest = (files, run) => {
 };
 
 const rawSchema = freeText("what DALBO_TEST_RUN is set to, by whoever runs the tests");
-/** Which run this is, by `DALBO_TEST_RUN`: a check where it isn't set; any other word stops the run. */
-export const testRunOf = (
-  raw: z.input<typeof rawSchema> = process.env.DALBO_TEST_RUN ?? "",
-): TestRun => {
+/** The run a word names: a check where there's none; any other word stops the run. */
+export const testRunNamed = (raw: z.input<typeof rawSchema>): TestRun => {
   const run = testRunSchema.safeParse(raw === "" ? "check" : raw);
   if (run.success) return run.data;
   // A word nobody knows would run other tests than were asked for.
   throw new Error(`DALBO_TEST_RUN is one of ${testRunSchema.options.join(", ")}, not ${raw}`);
 };
+
+/** Which run this is, by `DALBO_TEST_RUN`. */
+export const testRunOf = (): TestRun => testRunNamed(process.env.DALBO_TEST_RUN ?? "");

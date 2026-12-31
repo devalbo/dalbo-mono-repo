@@ -111,7 +111,8 @@ const folderOwn = async (
   if (tree.main) return folderTaken(folder, shownWords("is the main checkout"));
   if (!there) return folderGone(looking, tree);
   if (tree.branch === branch) return succeeded(tree);
-  return tree.branch === null && own === null && (await asLeft(ctx, looking, tree))
+  const isLeft = await (tree.branch === null && own === null && asLeft(ctx, looking, tree));
+  return isLeft
     ? succeeded(tree)
     : folderTaken(folder, shownWords("is there, and isn't this start's"));
 };
@@ -121,6 +122,12 @@ interface SoFar extends Pick<Found, "from"> {
   readonly tree: Worktree | null;
   readonly committed: boolean;
 }
+
+const soFarOf = (tree: Worktree | null, own: OwnBranch | null, { ontoCommit }: Looking): SoFar => ({
+  from: own?.from ?? tree?.head ?? ontoCommit,
+  tree,
+  committed: own?.committed === true,
+});
 
 /** The plan's steps done: all three by its commit, or its file alone; refused where the file there is another's, a folder not made yet looked at in the commit it's to be made from. */
 const planDone = async (
@@ -140,8 +147,10 @@ const planDone = async (
         );
   }
   const file = filePathSchema.parse(join(folder, plan.path));
-  if (!(await ctx.files.exists(file))) return succeeded([]);
-  const blob = await ctx.depths.hashOf(root, await ctx.files.readText(file));
+  const exists = await ctx.files.exists(file);
+  if (!exists) return succeeded([]);
+  const text = await ctx.files.readText(file);
+  const blob = await ctx.depths.hashOf(root, text);
   return blob === plan.blob ? succeeded(["write-plan"]) : planTaken(plan.path, slice);
 };
 
@@ -157,9 +166,10 @@ export const foundBefore = async (
   ctx: Context,
   looking: Looking,
 ): Promise<CommandResult<Found>> => {
-  const { root, folder, branch, onto, ontoCommit } = looking;
+  const { root, folder, branch, onto } = looking;
   const { startLooks } = ctx;
-  const own = branchOwn(looking, await startLooks.branchHas(root, branch, onto));
+  const branchHas = await startLooks.branchHas(root, branch, onto);
+  const own = branchOwn(looking, branchHas);
   if (!own.success) return own;
   const trees = await startLooks.worktrees(root);
   const elsewhere = trees.find((each) => each.branch === branch && each.folder !== folder);
@@ -171,13 +181,12 @@ export const foundBefore = async (
   }
   const tree = await folderOwn(ctx, looking, trees, own.data);
   if (!tree.success) return tree;
-  const from = own.data?.from ?? tree.data?.head ?? ontoCommit;
-  const soFar = { from, tree: tree.data, committed: own.data?.committed === true };
+  const soFar = soFarOf(tree.data, own.data, looking);
   const plan = await planDone(ctx, looking, soFar);
   if (!plan.success) return plan;
   return succeeded({
     already: [...(tree.data === null ? [] : folderDone(looking, tree.data)), ...plan.data],
-    from,
+    from: soFar.from,
     made: own.data !== null,
   });
 };

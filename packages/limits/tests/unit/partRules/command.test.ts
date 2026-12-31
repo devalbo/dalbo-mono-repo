@@ -6,6 +6,7 @@ import { type FakeFiles, fakePorts, fakePortsAt } from "#tests/helpers/fakePorts
 import type { Keeps, Words } from "#tests/helpers/written.ts";
 import { tableOf as storesOf } from "#tests/unit/partRules/storeNamed/given.ts";
 import { A, ADAPTER, JSON_STORE, LOADER, TABLE, TABLE_AT } from "./asked.ts";
+import { keptNowhere } from "#tests/helpers/written.ts";
 
 /** part-rules over a repo, git, the files and the lint stood in (src/partRules/command.ts; slice-063). */
 
@@ -67,7 +68,7 @@ const ALLOWED: readonly Words[] = ["used: dalbo-facts"];
 const ran = async (argv: readonly Words[], files: FakeFiles, said: readonly Words[]) => {
   const asked: (readonly RepoPath[])[] = [];
   const ports: PartPorts = {
-    portsAt: fakePortsAt(fakePorts(files)),
+    portsAt: fakePortsAt(fakePorts(files, "git lists them"), keptNowhere()),
     lintAt: lintSaying(said, asked),
   };
   const report = await partRulesRun(argv, ports, TABLES);
@@ -168,7 +169,7 @@ describe("part-rules, where git or the lint can't be asked", () => {
   it("says when git can't list the files", async () => {
     // Arrange
     const ports: PartPorts = {
-      portsAt: fakePortsAt(fakePorts(REPO, "git can't")),
+      portsAt: fakePortsAt(fakePorts(REPO, "git can't"), keptNowhere()),
       lintAt: vi.fn<LintAt>(),
     };
 
@@ -192,7 +193,7 @@ describe("part-rules, where what the lint says can't be read", () => {
     // Act
     const report = await partRulesRun(
       [],
-      { portsAt: fakePortsAt(fakePorts(REPO)), lintAt },
+      { portsAt: fakePortsAt(fakePorts(REPO, "git lists them"), keptNowhere()), lintAt },
       TABLES,
     );
 

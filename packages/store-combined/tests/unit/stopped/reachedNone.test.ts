@@ -58,7 +58,7 @@ describe("a write that no store had, one of its rows there from before", () => {
 describe("a write that no store had, a row of another kind there from before", () => {
   it("isn't told as finished, though that kind is there whole", async () => {
     // Arrange
-    const fact = stateSetFact();
+    const fact = stateSetFact({});
     const earlier = { id: idOf(fact, ME), author: ME, fact };
     const { id, author } = earlier;
     const type = factTypeNameSchema.parse(fact.type);

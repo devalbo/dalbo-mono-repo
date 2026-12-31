@@ -47,7 +47,7 @@ export interface Stopwatch {
   readonly kept: () => readonly Timing[];
 }
 
-export const stopwatch = (now: () => Milliseconds = () => performance.now()): Stopwatch => {
+export const stopwatch = (now: () => Milliseconds): Stopwatch => {
   const timings: Timing[] = [];
   return {
     step: async (name, run) => {

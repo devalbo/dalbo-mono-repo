@@ -11,10 +11,7 @@ export type FakeFiles = Readonly<Record<PropertyKey, Words>>;
  * A repo for the checks' unit tests: its files by path, each with its text, as git would list
  * them; or git unable to list them. Nothing here runs git or touches a disk.
  */
-export const fakePorts = (
-  files: FakeFiles,
-  listed: "git lists them" | "git can't" = "git lists them",
-): Ports => {
+export const fakePorts = (files: FakeFiles, listed: "git lists them" | "git can't"): Ports => {
   const texts = new Map(Object.entries(files));
   return {
     readText: (path) => fileTextSchema.nullable().parse(texts.get(path) ?? null),
@@ -29,7 +26,7 @@ export const fakePorts = (
 
 /** The ports at any root, each root asked for kept in `asked`. */
 export const fakePortsAt =
-  (ports: Ports, asked: Keeps<FolderPath> = Array.of<FolderPath>()): PortsAt =>
+  (ports: Ports, asked: Keeps<FolderPath>): PortsAt =>
   (root) => {
     asked.push(root);
     return ports;

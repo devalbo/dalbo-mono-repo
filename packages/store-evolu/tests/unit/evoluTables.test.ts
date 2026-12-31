@@ -100,7 +100,7 @@ describe("a fact's yes or no in evolu (slice-003a2a)", () => {
 
   it("take a fact's content id as a row's id", () => {
     // Arrange
-    const id = idOf(sliceAddedFact(), "devalbo");
+    const id = idOf(sliceAddedFact({}), "devalbo");
 
     // Act, Assert
     expect(FACT_ROW_ID.orThrow(id)).toBe(id);

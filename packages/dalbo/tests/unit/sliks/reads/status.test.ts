@@ -8,7 +8,7 @@ const HEADINGS = "CLANKER  LAST POLLED  UNREAD  LAST DID SOMETHING  LAST WROTE A
 
 /** cl-vk7 has sent cl-rv1 a message about a slice that's planned, and another to devalbo. */
 const world = async () => {
-  const fake = await txWorld();
+  const fake = await txWorld("sqlite");
   await cli(fake, "slice", "add", "--name", "a slice", "--owner", "cl-rp1");
   await cli(fake, "slice", "set", "slice-001", "--state", "planned");
   await tx(fake, "for the record", "--to", "devalbo");
@@ -37,7 +37,7 @@ describe("view clankers, and status", () => {
 
   it("say so with nobody to show, 7 days after the last command", async () => {
     // Arrange
-    const fake = await txWorld();
+    const fake = await txWorld("sqlite");
     const later = { ...fake.ctx, now: () => fake.ctx.now() + 8 * 86_400_000 };
 
     // Act

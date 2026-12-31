@@ -34,7 +34,7 @@ export const file = (path: Written, text: Json): Files => ({
 export const KEPT = { extends: "../../shared.json", include: ["src"] };
 
 /** A package at `folder`: its package.json and its tsconfig.json. */
-export const packageAt = (folder: Written, tsconfig: Json = KEPT): Files => ({
+export const packageAt = (folder: Written, tsconfig: Json): Files => ({
   ...file(shownWords(`${folder}/package.json`), { name: `@t/${folder.split("/").at(-1) ?? ""}` }),
   ...file(shownWords(`${folder}/tsconfig.json`), tsconfig),
 });
@@ -52,36 +52,36 @@ const SETTINGS: Json = {
 };
 
 /** The settings file, `changed` in place of what's there. */
-export const settings = (changed: Json = {}): Files =>
+export const settings = (changed: Json): Files =>
   file("config-conventions.json", { ...SETTINGS, ...changed });
 
 /** Three packages set up alike, in folders of two depths. */
 export const ALIKE: Files = {
-  ...settings(),
+  ...settings({}),
   ...file("shared.json", { compilerOptions: { strict: true, target: "ES2025", lib: ["ES2025"] } }),
   "pnpm-workspace.yaml": shownWords("packages:\n  - tools/*\n  - apps/one\n"),
-  ...packageAt("tools/saw"),
-  ...packageAt("tools/file"),
-  ...packageAt("apps/one"),
+  ...packageAt("tools/saw", KEPT),
+  ...packageAt("tools/file", KEPT),
+  ...packageAt("apps/one", KEPT),
 };
 
 export const runs = (
   folder: Written,
   task: "types" | "slow" | "other",
-  line = "check .",
+  line: Written,
 ): PackageTask => packageTaskSchema.parse({ folder, task, runs: line });
 
 export const TASKS = [
-  runs("tools/saw", "types"),
-  runs("tools/file", "types"),
-  runs("apps/one", "types"),
+  runs("tools/saw", "types", "check ."),
+  runs("tools/file", "types", "check ."),
+  runs("apps/one", "types", "check ."),
   runs("tools/saw", "slow", "slow ."),
 ];
 
 /** A runner in memory: in every repo, or in none, and what it's told each package runs; null where it can't be asked. */
 export const runnerOf = (
   tasks: readonly PackageTask[] | null,
-  is: "here" | "elsewhere" = "here",
+  is: "here" | "elsewhere",
 ): TaskRunner => ({
   isIn: () => is === "here",
   tasksIn: () => {
@@ -103,7 +103,10 @@ export const LOOSE = {
     compilerOptions: { strict: false },
   }),
 };
-export const OTHERWISE = runnerOf([...TASKS.slice(1), runs("tools/saw", "types", "check src")]);
+export const OTHERWISE = runnerOf(
+  [...TASKS.slice(1), runs("tools/saw", "types", "check src")],
+  "here",
+);
 
 /** A list as it's written. */
 export const listWritten = (approvedBy: readonly Approval[], ...rows: readonly Json[]): Json => ({
@@ -118,9 +121,9 @@ interface Over extends ReturnType<typeof broughtBy> {
   ) => ReturnType<typeof configConventionsRun>;
 }
 /** The command over `files`, what it wrote kept. */
-export const conventionsOver = (files: Files, runner: TaskRunner = runnerOf(TASKS)): Over => {
+export const conventionsOver = (files: Files, runner: TaskRunner): Over => {
   const ports: ConventionPorts = {
-    portsAt: repoOf(files),
+    portsAt: repoOf(files, "lists"),
     runners: [{ name: shownWords("planted"), runner }],
   };
   return {

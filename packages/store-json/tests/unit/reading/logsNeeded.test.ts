@@ -77,7 +77,7 @@ describe("what opens every log", () => {
     const [writing, holding] = await Promise.all([opened(), opened()]);
 
     // Act
-    await writing.store.write([factOf("agentAdded")]);
+    await writing.store.write([factOf("agentAdded", {})]);
     await holding.store.addedSince("agentAdded", new Set());
 
     // Assert

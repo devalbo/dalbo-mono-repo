@@ -11,7 +11,7 @@ import { fakeContext } from "#tests/helpers/fakeContext.ts";
 
 const ME = agentSchema.parse("cl-vk7");
 const THEM = agentSchema.parse("cl-b");
-const FACT = sliceAddedFact();
+const FACT = sliceAddedFact({});
 const ID = idOf(FACT, THEM);
 const SHORT = ID.slice(0, 8);
 const ROW = { type: "sliceAdded", id: ID, author: THEM };
@@ -122,7 +122,7 @@ const cannotBeRead = () => Promise.reject(new Error("not a database"));
 
 /** What's printed of one that waits for cl-b, by `me` running `command`. */
 const printedBy = async (command: ReturnType<typeof String.raw>, me: Agent) => {
-  const fake = fakeContext();
+  const fake = fakeContext({});
   const recording = {
     command: commandNameSchema.parse(command),
     startedAt: FACT.atTime,
@@ -151,7 +151,7 @@ describe("one that waits for its author", () => {
 
   it("isn't said to somebody else by a command that keeps no run of itself", async () => {
     // Arrange
-    const fake = fakeContext();
+    const fake = fakeContext({});
 
     // Act
     await metSaid(fake.ctx, { everyRowOf: cannotBeRead }, { all: [WAITING], me: ME });

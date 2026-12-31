@@ -39,7 +39,7 @@ const unlocked = (repo: Repo, folder: ToolArg | undefined): ProcessOutput => {
   const tree = repo.checkouts.get(filePathSchema.parse(folder));
   if (tree === undefined || tree.mark === null) return fatal(`'${String(folder)}' is not locked`);
   left(repo, tree, { mark: null });
-  return out("");
+  return out("", 0, "");
 };
 
 const worktree: Verb = (repo, _checkout, [verb, ...words]) => {
@@ -58,7 +58,7 @@ const worktree: Verb = (repo, _checkout, [verb, ...words]) => {
   };
   left(repo, made, {});
   written(repo, made, head);
-  return out("");
+  return out("", 0, "");
 };
 
 const switched: Verb = (repo, checkout, words) => {
@@ -70,7 +70,7 @@ const switched: Verb = (repo, checkout, words) => {
   written(repo, checkout, head);
   repo.branches.set(branch, head);
   left(repo, checkout, { branch, head });
-  return out("");
+  return out("", 0, "");
 };
 
 const added: Verb = (repo, checkout, words) => {
@@ -79,16 +79,16 @@ const added: Verb = (repo, checkout, words) => {
   if (text === undefined) return fatal(`pathspec '${name}' did not match any files`);
   const staged = new Map([...checkout.staged, [name, fileTextSchema.parse(text)]]);
   left(repo, checkout, { staged });
-  return out("");
+  return out("", 0, "");
 };
 
 const committed: Verb = (repo, checkout) => {
-  if (checkout.staged.size === 0) return out("nothing to commit, working tree clean", 1);
+  if (checkout.staged.size === 0) return out("nothing to commit, working tree clean", 1, "");
   const files = new Map([...filesAt(repo, checkout.head), ...checkout.staged]);
   const head = kept(repo, { parent: checkout.head, files });
   if (checkout.branch !== null) repo.branches.set(checkout.branch, head);
   left(repo, checkout, { head, staged: new Map() });
-  return out("");
+  return out("", 0, "");
 };
 
 export const WRITES: ReadonlyMap<Word, Verb> = new Map([

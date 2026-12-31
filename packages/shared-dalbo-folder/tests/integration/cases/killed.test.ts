@@ -27,7 +27,7 @@ interface Held {
 const killedAtRandom = async (home: FolderPath, random: Random): Promise<readonly Held[]> => {
   const least = 1 + random.below(6);
   const asked = { least, most: least + random.below(7) };
-  const its = acting(home, [{ does: "asks", asked }, { does: "stays" }], 20);
+  const its = acting(home, [{ does: "asks", asked }, { does: "stays" }], 20, 14);
   const has = its.had("asks").then(
     (had) => ({ workers: workersSchema.parse(had), from: Date.now() }),
     () => null,
@@ -62,7 +62,7 @@ describe("25: processes killed at random for a minute", () => {
   it("never have more than the limit between them", { timeout: LIMIT_MS }, async () => {
     // Arrange
     const home = aHome();
-    const random = seededRandom(firstSeed());
+    const random = seededRandom(firstSeed(process.env.DALBO_SEED));
     const until = Date.now() + A_MINUTE_MS;
 
     // Act

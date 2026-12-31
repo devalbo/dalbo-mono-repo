@@ -30,14 +30,14 @@ const errorsBut = (...rules: readonly (typeof CYCLE)[]) =>
     DESIGN.filter((rule) => ![PARAMS, AS_CONST, ...rules].includes(rule)),
   );
 
-const listOf = (most: LintList["rows"][number]["most"] | null, daily = DAILY) =>
+const listOf = (most: LintList["rows"][number]["most"] | null, daily: typeof DAILY) =>
   lintListSchema.parse({
     approvedBy: [APPROVAL],
     measured: measuredIn(daily),
     rows: most === null ? [] : [{ rule: PARAMS, package: "packages/p", part: "src", most }],
   });
 
-const listed = (...of: Readonly<Parameters<typeof listOf>>) => JSON.stringify(listOf(...of));
+const listed = (most: Parameters<typeof listOf>[0]) => JSON.stringify(listOf(most, DAILY));
 
 const ONE = [
   warned("eslint(max-params)", FILE, 1),
@@ -134,7 +134,7 @@ describe("lintRatchetRun, where it can't", () => {
   });
 
   it.each([
-    ["printed nothing", printed(""), "JSON"],
+    ["printed nothing", printed("", 3, 22), "JSON"],
     ["ran fewer rules than the list has", printed(ONE, 1, 300), "ran 300 rules"],
     ["read no file", printed([], 0, DAILY_RULES.length), "read no file"],
   ])("exits 2 where oxlint %s", async (_what, output, why) => {
@@ -170,7 +170,7 @@ describe("lintToday", () => {
       counts: COUNTS,
       lines: [],
     });
-    expect(written).toStrictEqual([listOf(1)]);
+    expect(written).toStrictEqual([listOf(1, DAILY)]);
   });
 
   it("says a rule that came to none is to be named, or the check fails", async () => {
@@ -190,7 +190,8 @@ describe("lintToday, where a row would rise", () => {
   it("raises no row unasked, nor writes what's measured otherwise: it names each, and exits 1", async () => {
     // Arrange
     const rising = repoWith({ list: listed(null) });
-    const loosened = repoWith({ list: listed(1, config("deny", DESIGN.slice(1))) });
+    const otherwise = listOf(1, config("deny", DESIGN.slice(1)));
+    const loosened = repoWith({ list: JSON.stringify(otherwise) });
 
     // Act
     const answers = await Promise.all([rising.brought(null), loosened.brought(null)]);
@@ -230,12 +231,12 @@ describe("lintToday, making the list and refusing one", () => {
     // Assert
     expect([without.exit, made.exit]).toStrictEqual([1, 0]);
     expect(without.lines.at(-1)).toContain("makes it");
-    expect(written).toStrictEqual([listOf(1)]);
+    expect(written).toStrictEqual([listOf(1, DAILY)]);
   });
 
   it("won't write over a list that has a row twice, or one that can't be read", async () => {
     // Arrange
-    const { approvedBy, measured, rows } = listOf(1);
+    const { approvedBy, measured, rows } = listOf(1, DAILY);
     const twice = repoWith({
       list: JSON.stringify({ approvedBy, measured, rows: [...rows, ...rows] }),
     });

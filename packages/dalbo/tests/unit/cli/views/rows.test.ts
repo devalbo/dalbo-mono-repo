@@ -4,7 +4,7 @@ import { askedOf, factsOf, shown } from "./asked.ts";
 
 /** ROAD-02 (slice-039, Design 2): which slices, in what order, each part under its parent. */
 
-const FULL = askedOf();
+const FULL = askedOf({});
 const partsIn = (...of: Parameters<typeof roadmapRowsOf>) =>
   roadmapRowsOf(...of).map(({ slice, parts }) => [
     slice,
@@ -232,7 +232,7 @@ describe("short", () => {
     });
     expect(answer({ state: "landed-on-main" })).toMatchObject({ is: "table", moreOpen: 0 });
     expect(answer({ owner: "cl-rv1" })).toMatchObject({ is: "table", moreOpen: 1 });
-    expect(roadmapAnswer(factsOf(), askedOf(), [])).toStrictEqual({
+    expect(roadmapAnswer(factsOf(), askedOf({}), [])).toStrictEqual({
       is: "nothing-open",
       filtered: false,
       moreOpen: 0,
@@ -241,6 +241,6 @@ describe("short", () => {
 
   it("is of full that none is left out", () => {
     // Act, Assert
-    expect(roadmapAnswer(facts, askedOf(), [])).toMatchObject({ is: "table", moreOpen: 0 });
+    expect(roadmapAnswer(facts, askedOf({}), [])).toMatchObject({ is: "table", moreOpen: 0 });
   });
 });

@@ -19,10 +19,10 @@ import { judgedAt } from "#tests/helpers/storeFiles.ts";
 /** SQLite and Evolu on disk, SQLite's write held open: one refusing it, and `facts copy` after (slice-003a1, V10). */
 
 const AGENT_A = agentSchema.parse("agent-a");
-const FACT = sliceAddedFact();
+const FACT = sliceAddedFact({});
 type Store = FactStore<DalboFacts>;
 
-const facts = () => parityOver(factsOver(factsGiven()));
+const facts = () => parityOver(factsOver(factsGiven({})));
 
 /** Opened as a command does, by `author`. */
 const openAs = async (folder: StoreFolder, author: Agent): Promise<Store> => {

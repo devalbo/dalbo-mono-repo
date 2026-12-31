@@ -7,7 +7,7 @@ import { parityOver } from "#src/adapters/opening/parity.ts";
 import { storeConfigSchema } from "#src/facts/layout/config.ts";
 import { judgedStoreOf } from "#src/facts/layout/version.ts";
 import { fakeContext } from "#tests/helpers/fakeContext.ts";
-import { configOf } from "#tests/helpers/storeConfigs.ts";
+import { configOf, THIS_REPO, newest } from "#tests/helpers/storeConfigs.ts";
 import { judgedAt } from "#tests/helpers/storeFiles.ts";
 import { freshFolder, JSON_CHOICE, realFacts, TOGETHER, trioAt } from "./given.ts";
 import { listShortened, trioWithJournal } from "./trioStopped.ts";
@@ -19,7 +19,7 @@ const TRIO: readonly (Beside | typeof JSONL_FS)[] = [...PAIR, JSONL_FS];
 
 /** The trio's config with `beside` and the JSON store alone, parity over the two. */
 const pairOf = (beside: Beside) => {
-  const trio = configOf("trio");
+  const trio = configOf("trio", THIS_REPO, newest);
   const kept = trio.stores.filter(({ type }) => type === beside || type === JSONL_FS);
   const parity = { id: "parity", type: "parity", config: { stores: [beside, JSONL_FS] } };
   return storeConfigSchema.parse({ ...trio, stores: [...kept, parity] });
@@ -34,7 +34,7 @@ describe("factsOver, under parityOver (slice-002a2)", () => {
     const parity = await facts.open(judged, TOGETHER);
 
     // Act, Assert
-    await expect(parity.write([sliceAddedFact()])).resolves.toMatchObject({
+    await expect(parity.write([sliceAddedFact({})])).resolves.toMatchObject({
       written: 1,
       skipped: 0,
     });
@@ -68,12 +68,12 @@ describe("parityOver, over two of the three (slice-003a3, Design 5)", () => {
     "opens %s and the JSON store, as the config names them, SQLite first, and no third",
     async (beside, inOrder) => {
       // Arrange
-      const { ctx, opened } = fakeContext();
+      const { ctx, opened } = fakeContext({});
       const judged = judgedStoreOf(freshFolder(), { is: "current" }, pairOf(beside));
       const pair = await ctx.facts.open(judged, TOGETHER);
 
       // Act, Assert
-      await expect(pair.write([sliceAddedFact()])).resolves.toMatchObject({ written: 1 });
+      await expect(pair.write([sliceAddedFact({})])).resolves.toMatchObject({ written: 1 });
 
       // Assert
       expect(opened.map(({ choice }) => choice.kind)).toStrictEqual(inOrder);
@@ -84,12 +84,12 @@ describe("parityOver, over two of the three (slice-003a3, Design 5)", () => {
 describe("parityOver, a config with Evolu before SQLite", () => {
   it("is said in the config's order, not the lock's", async () => {
     // Arrange
-    const pair = configOf("parity");
+    const pair = configOf("parity", THIS_REPO, newest);
     const turned = { ...pair, stores: pair.stores.toReversed() };
     const judged = judgedStoreOf(freshFolder(), { is: "current" }, turned);
 
     // Act
-    const { writesTo } = await fakeContext().ctx.facts.open(judged, {
+    const { writesTo } = await fakeContext({}).ctx.facts.open(judged, {
       ...TOGETHER,
     });
 
@@ -109,7 +109,7 @@ describe("factsOver, under parityOver: the trio (slice-003a3, Design 5)", () => 
     const trio = await facts.open(judged, TOGETHER);
 
     // Act, Assert
-    await expect(trio.exclusive(() => trio.write([sliceAddedFact()]))).resolves.toMatchObject({
+    await expect(trio.exclusive(() => trio.write([sliceAddedFact({})]))).resolves.toMatchObject({
       written: 1,
     });
     await expect(trio.list("sliceAdded")).resolves.toHaveLength(1);

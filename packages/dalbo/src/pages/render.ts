@@ -37,6 +37,7 @@ export const renderPages = (
   args: WriteArgs,
   check: boolean,
 ): Promise<CommandResult<Rendered>> =>
-  withOpened<PagesStoreAt, Rendered>(ctx, { from, args }, pagesStoreAt(ctx), async (store) =>
-    succeeded({ check, ...(await store.everyPage(check)) }),
-  );
+  withOpened<PagesStoreAt, Rendered>(ctx, { from, args }, pagesStoreAt(ctx), async (store) => {
+    const pages = await store.everyPage(check);
+    return succeeded({ check, ...pages });
+  });

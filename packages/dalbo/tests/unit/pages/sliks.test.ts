@@ -183,7 +183,7 @@ describe("the sliks' pages, rendered (slice-012c, part 6)", () => {
   it("says a time as a header does, to the second, or to the minute", () => {
     // Act, Assert
     expect([
-      timeSaid(timestampSchema.parse("2026-01-05T03:04:05.000Z")),
+      timeSaid(timestampSchema.parse("2026-01-05T03:04:05.000Z"), true),
       timeSaid(timestampSchema.parse("2026-01-05T03:04:05.000Z"), false),
     ]).toStrictEqual(["Jan 5 03:04:05", "Jan 5 03:04"]);
   });

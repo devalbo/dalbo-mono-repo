@@ -7,7 +7,7 @@ import { fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 
 /** The fake, and what it says on stderr. */
 const saying = () => {
-  const fake = fakeContext({ files: workspaceFiles() });
+  const fake = fakeContext({ files: workspaceFiles("dalbo-mono-repo") });
   const said: Parameters<Context["printError"]>[0][] = [];
   const printError: Context["printError"] = (words) => {
     said.push(words);

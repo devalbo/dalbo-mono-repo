@@ -34,7 +34,7 @@ const ran = (
   author: Agent | null,
   startedAt: Timestamp,
   commandTyped: RanRow["commandTyped"],
-  commandOutcome: RanRow["commandOutcome"] = "done",
+  commandOutcome: RanRow["commandOutcome"],
 ): Ran => ({
   author,
   ran: KINDS.commandRan.parse(
@@ -59,11 +59,11 @@ describe("when a clanker was polled, and did something", () => {
     // Arrange
     const runs = [
       ran(RV1, at(9), SLICES, "refused"),
-      ran(RV1, at(3), POLL),
-      ran(RV1, at(5), POLL),
+      ran(RV1, at(3), POLL, "done"),
+      ran(RV1, at(5), POLL, "done"),
       ran(RV1, at(7), POLL, "failed"),
-      ran(VK7, at(20), POLL),
-      ran(null, at(21), SLICES),
+      ran(VK7, at(20), POLL, "done"),
+      ran(null, at(21), SLICES, "done"),
     ];
 
     // Act
@@ -81,7 +81,7 @@ describe("when a clanker was polled, and did something", () => {
 
   it("is neither by a hook's poll --check", () => {
     // Arrange
-    const runs = [ran(RV1, at(9), CHECK), ran(RV1, at(3), POLL)];
+    const runs = [ran(RV1, at(9), CHECK, "done"), ran(RV1, at(3), POLL, "done")];
 
     // Act
     const row = clankerRowOf(factsOf({ runs }), RV1);
@@ -159,11 +159,11 @@ describe("who's shown", () => {
     // Arrange
     const facts = factsOf({
       runs: [
-        ran(RV1, at(10), SLICES),
-        ran(VK7, at(9), SLICES),
-        ran(DEVALBO, at(12), SLICES),
-        ran(agentSchema.parse("cl-hook"), at(12), CHECK),
-        ran(null, at(12), SLICES),
+        ran(RV1, at(10), SLICES, "done"),
+        ran(VK7, at(9), SLICES, "done"),
+        ran(DEVALBO, at(12), SLICES, "done"),
+        ran(agentSchema.parse("cl-hook"), at(12), CHECK, "done"),
+        ran(null, at(12), SLICES, "done"),
       ],
       sliks: rowsOf(
         message("A", "cl-rv1", 1, 10, ["cl-new", "devalbo", "cl-read"]),

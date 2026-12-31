@@ -50,7 +50,10 @@ const notInQuick = (file: OurFile): readonly ShownWords[] =>
   file === DALBOS_OWN ? [shownWords(EVERY_SRC)] : [];
 
 /** Every change that ran other tests than it should, with what it ran. */
-const wrongUnder = async (tasks: TasksText, dalbos = DALBOS): Promise<readonly ShownWords[]> => {
+const wrongUnder = async (
+  tasks: TasksText,
+  dalbos: typeof DALBOS,
+): Promise<readonly ShownWords[]> => {
   const { write, ran } = quickWorkspace(tasks, dalbos);
   const wrong: ShownWords[] = [];
   const held = async (what: InWorkspace, whose: readonly Ran[]): Promise<void> => {
@@ -88,7 +91,7 @@ const timeout = (CHANGES.length + 2) * MOON_START_MS;
 describe.concurrent("the quick tasks, as moon runs them", { timeout }, () => {
   it("test a package's users when its contract changed, and not when its internals did", async () => {
     // Act, Assert
-    await expect(wrongUnder(QUICK)).resolves.toStrictEqual([]);
+    await expect(wrongUnder(QUICK, DALBOS)).resolves.toStrictEqual([]);
   });
 
   it.each([
@@ -101,7 +104,7 @@ describe.concurrent("the quick tasks, as moon runs them", { timeout }, () => {
     ["users waiting by the whole hash", /cacheStrategy: "outputs"/gu, 'cacheStrategy: "hash"'],
   ])("are found wrong with %s", async (_slip, from, to) => {
     // Act
-    const wrong = await wrongUnder(slipped(from, shownWords(to)));
+    const wrong = await wrongUnder(slipped(from, shownWords(to)), DALBOS);
 
     // Assert
     expect(wrong.length).toBeGreaterThan(0);

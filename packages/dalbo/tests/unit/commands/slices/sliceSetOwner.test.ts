@@ -18,7 +18,7 @@ describe("slice set: owner and note", () => {
   it("says why when a store refuses the update", async () => {
     // Arrange
     const fake = workspace({ failing: "sqlite" });
-    const added = sliceAddedFact();
+    const added = sliceAddedFact({});
     seedBoth(fake.rows, added, DEVALBO);
 
     // Act
@@ -107,7 +107,7 @@ describe("slice set: a state and an owner a store refuses (slice-003a2a)", () =>
   it("keeps neither of the two when a store refuses them", async () => {
     // Arrange
     const fake = workspace({ failing: "evolu" });
-    seedBoth(fake.rows, sliceAddedFact(), DEVALBO);
+    seedBoth(fake.rows, sliceAddedFact({}), DEVALBO);
 
     // Act
     const refused = await updateSlice(
@@ -126,7 +126,7 @@ describe("slice set: a state and an owner a store refuses (slice-003a2a)", () =>
 describe("slice set: refused", () => {
   it("refuses nothing to set, a note alone, and a slice that wasn't added", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
 
     // Act, Assert
     const moved = await updateSlice(fake.ctx, IN_REPO, WRITE, set({ slice: SLICE }));

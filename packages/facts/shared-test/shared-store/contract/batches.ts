@@ -41,12 +41,12 @@ const refusedThenLifted = async ({ open, refusing }: SharedStorage, within: Plac
   await using store = await open(AGENT_A, TEN_SECONDS);
   const lift = await refusing("sliceStateSet");
   const refused = await within(store, () =>
-    refusalOf(store.write([sliceAddedFact(), stateSetFact()])),
+    refusalOf(store.write([sliceAddedFact({}), stateSetFact({})])),
   );
   const slices = await store.list("sliceAdded");
   const states = await store.list("sliceStateSet");
   await lift();
-  const again = await store.write([sliceAddedFact()]);
+  const again = await store.write([sliceAddedFact({})]);
   return { refused, slices, states, again };
 };
 
@@ -68,7 +68,7 @@ const refusedPartway = (fresh: Fresh, { where, within }: Place): void => {
 
       // Act
       const { refused, slices, states, again } = await refusedThenLifted(storage, within);
-      const after = await wroteBy(storage.open, AGENT_A, [stateSetFact()]);
+      const after = await wroteBy(storage.open, AGENT_A, [stateSetFact({})]);
       const kept = await listedBy(storage.open, AGENT_A, "sliceAdded");
 
       // Assert

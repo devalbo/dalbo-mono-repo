@@ -27,7 +27,7 @@ describe("20: a ~/.dalbo that can't be written", () => {
     const [home, { made }] = [aHomeNobodyCanWriteIn(), madeUpRepo()];
 
     // Act
-    const its = suiteIn(home, made, ["run", "one"]);
+    const its = suiteIn(home, made, ["run", "one"], {});
     const exit = await its.ended;
 
     // Assert
@@ -44,7 +44,7 @@ describe("20: a ~/.dalbo that can't be written", () => {
     const [home, { root, made }] = [aHomeNobodyCanWriteIn(), madeUpRepo()];
 
     // Act
-    const its = started(home, root, [process.execPath, join(PRESET, bin), root]);
+    const its = started(home, root, [process.execPath, join(PRESET, bin), root], {});
     const exit = await its.ended;
 
     // Assert

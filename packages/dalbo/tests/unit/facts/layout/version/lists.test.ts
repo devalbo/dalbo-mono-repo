@@ -15,7 +15,7 @@ import {
   type StoreVersion,
   versionFound,
 } from "#src/facts/layout/version.ts";
-import { configOf, listOf, UNREADABLE } from "#tests/helpers/storeConfigs.ts";
+import { configOf, listOf, UNREADABLE, THIS_REPO, newest } from "#tests/helpers/storeConfigs.ts";
 import { claiming, idsOf, namesOf, PAIR, REPO, seenWith, SIXTH, versionOnes } from "./seen.ts";
 
 const SQLITE = storeIdSchema.parse("sqlite");
@@ -117,7 +117,7 @@ describe("each store's version is the config's claim (V4; slice-062, Design 1)",
 
 /** The trio set up at version 1, its JSON store's `store/` there, its claim `claim`. */
 const trio = (claim: Migration, json: StoreSeen[typeof JSONL_FS]): StoreSeen => {
-  const text = JSON.stringify(configOf("trio")).replace(
+  const text = JSON.stringify(configOf("trio", THIS_REPO, newest)).replace(
     /(?<before>"type":"jsonl-fs",.*?"version":)\{[^}]*\}/u,
     `$<before>${JSON.stringify(claim)}`,
   );
@@ -126,19 +126,19 @@ const trio = (claim: Migration, json: StoreSeen[typeof JSONL_FS]): StoreSeen => 
 const TRIO = idsOf("sqlite", "evolu", JSONL_FS);
 
 describe("the JSON store by the config, as Evolu is (slice-003a3, part 4; cl-rp1's 3)", () => {
-  const newest = versionOnes("last");
+  const lastOnes = versionOnes("last");
   it("is current with its store/ there and its claim dalbo's newest", () => {
     // Act, Assert
-    expect(judge(trio(newest, "there"), VERSION_1, REPO, TRIO)).toStrictEqual({ is: "current" });
+    expect(judge(trio(lastOnes, "there"), VERSION_1, REPO, TRIO)).toStrictEqual({ is: "current" });
   });
 
   it("is missing when its store/ isn't there, as an entry added by hand is", () => {
     // Act, Assert
-    expect(judge(trio(newest, "absent"), VERSION_1, REPO, TRIO)).toStrictEqual({
+    expect(judge(trio(lastOnes, "absent"), VERSION_1, REPO, TRIO)).toStrictEqual({
       is: "missing",
       stores: [JSONL_FS],
     });
-    expect(judge(trio(newest, "absent"), VERSION_1, REPO, PAIR)).toStrictEqual({ is: "current" });
+    expect(judge(trio(lastOnes, "absent"), VERSION_1, REPO, PAIR)).toStrictEqual({ is: "current" });
   });
 
   it("reads its claim: an earlier migration is older, one dalbo doesn't know diverged", () => {

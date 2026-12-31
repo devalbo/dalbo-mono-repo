@@ -1,4 +1,4 @@
-import { FACTS } from "dalbo-facts";
+import { FACTS, DEFAULT_LISTS } from "dalbo-facts";
 import {
   type FreshStorage,
   memoryLock,
@@ -41,7 +41,14 @@ export const freshStorage: FreshStorage = () => {
       leftWords: given.leftWords,
       stillCurrent: stillThisDalbos,
     };
-    return openJsonStore(FACTS, { root: JSON_ROOT, lockFolder: LOCK_FOLDER }, ports, author, null);
+    return openJsonStore(
+      FACTS,
+      { root: JSON_ROOT, lockFolder: LOCK_FOLDER },
+      ports,
+      author,
+      null,
+      DEFAULT_LISTS,
+    );
   };
   const other = otherHere(open);
   return Promise.resolve({

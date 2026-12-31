@@ -12,6 +12,9 @@ export const noGit = async () => {
   await chmod(git, 0o755);
   return {
     on: { PATH: `${folder}${delimiter}${process.env["PATH"] ?? ""}` },
-    asked: async () => (await readFile(log, "utf8")).split("\n").filter((line) => line !== ""),
+    asked: async () => {
+      const contents = await readFile(log, "utf8");
+      return contents.split("\n").filter((line) => line !== "");
+    },
   };
 };

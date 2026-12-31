@@ -7,7 +7,7 @@ const FOLDER = "/home/me/.local/share/dalbo/0123456789ab";
 const REPO = FAKE_REPO;
 
 const fakeWith = (seen: FolderSeen, more: FakeOptions): ReturnType<typeof fakeContext> =>
-  fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen, ...more });
+  fakeContext({ files: workspaceFiles("dalbo-mono-repo"), author: "cl-vk7", seen, ...more });
 
 const fakeOn = (seen: FolderSeen): ReturnType<typeof fakeContext> => fakeWith(seen, {});
 

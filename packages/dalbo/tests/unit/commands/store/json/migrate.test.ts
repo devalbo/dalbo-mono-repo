@@ -13,6 +13,7 @@ import {
   type FolderSeen,
   readBack,
   SET_UP,
+  newest,
 } from "#tests/helpers/storeConfigs.ts";
 
 /**
@@ -29,7 +30,12 @@ interface Asked extends FakeOptions {
 
 const migrated = async (seen: StoreSeen, more: Asked) => {
   const { logs = storeOf([]), ...options } = more;
-  const fake = fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen, ...options });
+  const fake = fakeContext({
+    files: workspaceFiles("dalbo-mono-repo"),
+    author: "cl-vk7",
+    seen,
+    ...options,
+  });
   for (const [path, text] of logs) fake.json.files.set(path, text);
   const done = await cli(fake, "facts", "migrate");
   return { fake, code: done.code, words: done.printed.join("\n") };
@@ -37,7 +43,7 @@ const migrated = async (seen: StoreSeen, more: Asked) => {
 
 /** The trio's config, or the JSON store's alone (no SQLite or Evolu), its claim at `version`. */
 const trioAt = (version: Migration | undefined, kind: "trio" | typeof JSONL_FS): StoreSeen => {
-  const trio = configOf(kind, FAKE_REPO);
+  const trio = configOf(kind, FAKE_REPO, newest);
   const stores = trio.stores.map((entry) =>
     entry.type === JSONL_FS ? { ...entry, version } : entry,
   );

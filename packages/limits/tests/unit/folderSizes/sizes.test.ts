@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { folderSizesOf, packagesIn } from "#src/folderSizes/sizes.ts";
 import { repoPathSchema } from "#src/report.ts";
 import { pathsOf } from "#tests/helpers/fakePorts.ts";
-import type { Words } from "#tests/helpers/written.ts";
+import type { Count, Words } from "#tests/helpers/written.ts";
 
 /** folder-sizes' measure (src/folderSizes/sizes.ts; slice-017, Design 3). */
 
-const pkg = (folder: Words, limit = 12) => ({ folder: repoPathSchema.parse(folder), limit });
+const pkg = (folder: Words, limit: Count) => ({ folder: repoPathSchema.parse(folder), limit });
 
 describe("the packages folder-sizes holds", () => {
   it("are the folders with a package.json, but the root, fixtures' and the archive's", () => {
@@ -41,7 +41,7 @@ describe("a folder's size", () => {
     );
 
     // Act
-    const sizes = folderSizesOf(paths, [pkg("p")]);
+    const sizes = folderSizesOf(paths, [pkg("p", 12)]);
 
     // Assert
     expect(sizes).toStrictEqual([

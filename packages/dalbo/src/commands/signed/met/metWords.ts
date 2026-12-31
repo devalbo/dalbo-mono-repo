@@ -51,7 +51,7 @@ export const metLine = ({ is, note }: Met, { me, rows }: SaidTo): Message | null
         ? message`dalbo: ${yoursSaid(note, rows)}`
         : message`dalbo: ${theirs(note)} is finished: ${rowsSaid(note, rows)}`;
     case "waits-for-its-author":
-      return message`dalbo: ${theirs(note)} isn't in ${lackingIn(note)} yet: ${note.by}'s next write finishes it, or: ${suggested("facts copy", [["author", note.by]])}`;
+      return message`dalbo: ${theirs(note)} isn't in ${lackingIn(note)} yet: ${note.by}'s next write finishes it, or: ${suggested("facts copy", [["author", note.by]], "")}`;
     case "next-write-finishes":
       return message`dalbo: ${theirs(note)} isn't in every store yet: the next write finishes it`;
   }

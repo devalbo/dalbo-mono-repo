@@ -10,7 +10,7 @@ import { machineInMemory, processOn } from "#tests/helpers/inMemory/machine.ts";
 
 const thatDay = () => {
   const machine = machineInMemory(14, SETTINGS_UNSET);
-  another(machine, 6);
+  another(machine, 6, {});
   smallOnesCome(machine, 1200);
   return machine;
 };

@@ -24,7 +24,8 @@ export const started = async (args: readonly string[]): Promise<Other> => {
       resolve(true);
     });
   });
-  if (!(await Promise.race([ready, ended.then(() => false)])) || child.pid === undefined) {
+  const race = await Promise.race([ready, ended.then(() => false)]);
+  if (!race || child.pid === undefined) {
     throw new Error(`the other process ended before it was ready: ${said}`);
   }
   return {

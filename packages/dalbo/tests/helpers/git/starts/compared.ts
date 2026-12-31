@@ -23,13 +23,13 @@ const HOW_ASKED = new Set([
 /** Every row the store holds, by its type, all but its id and its time; in an order of its own words. */
 export const rowsKept = async (repo: StartRepo) => {
   const zip = join(tempFolder("dalbo-start-rows-"), "rows.zip");
-  passed(
-    await repo.dalbo(
-      repo.main,
-      commandSchema.parse(`pnpm dalbo facts export ${zip} --author devalbo`),
-    ),
+  const ran = await repo.dalbo(
+    repo.main,
+    commandSchema.parse(`pnpm dalbo facts export ${zip} --author devalbo`),
   );
-  const read = filesOf(new Uint8Array(await readFile(zip)));
+  passed(ran);
+  const contents = await readFile(zip);
+  const read = filesOf(new Uint8Array(contents));
   if (read.is === "refused") throw new Error(`the export can't be read: ${read.why}`);
   return read.files
     .filter(({ name }) => name.endsWith(".csv") && !HOW_ASKED.has(name))
@@ -62,20 +62,24 @@ const planOf = (repo: StartRepo, branch: BranchName) =>
   );
 
 /** Everything the plan's table compares, by its name there. */
-export const left = async (repo: StartRepo, branch: BranchName) => ({
-  "git steps": stepsOf(repo),
-  rows: await rowsKept(repo),
-  plan: planOf(repo, branch),
-  branch: branchOf(repo, branch),
-});
+export const left = async (repo: StartRepo, branch: BranchName) => {
+  const rows = await rowsKept(repo);
+  return {
+    "git steps": stepsOf(repo),
+    rows,
+    plan: planOf(repo, branch),
+    branch: branchOf(repo, branch),
+  };
+};
 export type Left = Awaited<ReturnType<typeof left>>;
 
 /**
  * What a refusal may not change: what git knows, every row, and the files on disk in the main checkout and in the folder
  * asked for. What ran is left out, as a refusal may ask questions.
  */
-export const standing = async (repo: StartRepo, asked: StartRepo["folder"] = repo.folder) => {
+export const standing = async (repo: StartRepo, asked?: StartRepo["folder"]) => {
   const { ran: _ran, stop: _stop, ...git } = repo.state();
-  const files = { main: filesAt(repo.main), asked: filesAt(asked) };
-  return { git, rows: await rowsKept(repo), files };
+  const files = { main: filesAt(repo.main), asked: filesAt(asked ?? repo.folder) };
+  const rows = await rowsKept(repo);
+  return { git, rows, files };
 };

@@ -134,7 +134,7 @@ const overlaps = (one: Stretch, other: Stretch) => one.start < other.end && othe
  */
 export const secretsIn = (
   text: z.input<typeof plainTextSchema>,
-  kept: readonly Stretch[] = [],
+  kept: readonly Stretch[],
 ): readonly Found[] => {
   const found: Found[] = [];
   for (const { kind, pattern } of SHAPES) {

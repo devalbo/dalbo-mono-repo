@@ -10,7 +10,6 @@ import {
   type Agent,
   type Repo,
   type LockHold,
-  type HeldStore,
   type RepoId,
   type StoreFolder,
   type StoreWhere,
@@ -27,29 +26,10 @@ import { meetingFor } from "#src/commands/signed/met/meetingFor.ts";
 import { findRoot, repoOf } from "./repoRoot.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { asMeOf, authorOf } from "./storeChoice.ts";
-import {
-  LineUnreadableError,
-  type SaysOfItself,
-  type WritesTo,
-  writesToOf,
-  thrownApart,
-  StoreParityError,
-} from "dalbo-store-interface";
-import {
-  closedAfter,
-  refusedBy,
-  slowOrConfig,
-  logUnreadable,
-} from "#src/commands/store/refusals.ts";
-import {
-  type JudgedWhere,
-  judgedFor,
-  stillCurrentBy,
-  StoreMovedOn,
-} from "#src/commands/store/judged.ts";
+import type { SaysOfItself, WritesTo } from "dalbo-store-interface";
+import { type Opens, ranOn } from "#src/commands/store/ranOn.ts";
+import { type JudgedWhere, judgedFor, stillCurrentBy } from "#src/commands/store/judged.ts";
 import { listRefused } from "#src/commands/store/refusing/listRefused.ts";
-import { toldOf } from "#src/recording/trouble/watch/faults.ts";
-import { parityRefusal } from "#src/commands/signed/storeRefusals.ts";
 
 /**
  * The one store a command opens, and where it is (slice-002a2, Design 1): `DevParityStore`, which
@@ -93,15 +73,17 @@ export const storeFolderOf = async (ctx: Context, root: FilePath): Promise<Store
     return ctx.env.testStoreDir;
   }
   const base = ctx.env.storeDir ?? sharedBaseOf(ctx.env.home);
-  return storeFolderSchema.parse(join(base, await repoIdOf(ctx, root)));
+  const repoId = await repoIdOf(ctx, root);
+  return storeFolderSchema.parse(join(base, repoId));
 };
 
 /** Where a store of `kind` for the repo at `root` is: its folder, the repo id, its kind. */
-export const storeWhereOf = async (ctx: Context, root: FilePath): Promise<StoreWhere> =>
-  storeWhereSchema.parse({
-    folder: await storeFolderOf(ctx, root),
-    repoId: ctx.env.testStoreDir === null ? await repoIdOf(ctx, root) : null,
-  });
+export const storeWhereOf = async (ctx: Context, root: FilePath): Promise<StoreWhere> => {
+  const folder = await storeFolderOf(ctx, root);
+  if (ctx.env.testStoreDir !== null) return storeWhereSchema.parse({ folder, repoId: null });
+  const repoId = await repoIdOf(ctx, root);
+  return storeWhereSchema.parse({ folder, repoId });
+};
 
 /**
  * The repo id a row is written with where git isn't asked, under `TEST_DALBO_STORE_DIR`
@@ -121,7 +103,7 @@ export const rootOf = async (ctx: Context, from: FilePath): Promise<CommandResul
 };
 
 /** Who runs the command, and about which repo: its moniker and its folder. */
-interface Runner {
+export interface Runner {
   readonly me: Agent;
   /** What a suggested command takes to run as `me` (`asMeOf`). */
   readonly asMe: ShownWords;
@@ -163,25 +145,31 @@ export const placeOf = async (
   if (!author.success) {
     return author;
   }
+  const repo = await repoOf(ctx, root.data);
+  const { repoId } = await storeWhereOf(ctx, root.data);
+  const folder = await storeFolderOf(ctx, root.data);
   return succeeded({
     me: author.data,
     asMe: asMeOf(args.author),
-    repo: await repoOf(ctx, root.data),
-    repoId: (await storeWhereOf(ctx, root.data)).repoId ?? NO_REPO_ID,
+    repo,
+    repoId: repoId ?? NO_REPO_ID,
     root: root.data,
-    folder: await storeFolderOf(ctx, root.data),
+    folder,
     relay: args.relay ?? DALBO_RELAY,
   });
 };
 
 /** Where `place` judges: its folder, this repo's id (none under `TEST_DALBO_STORE_DIR`), as whom. */
-export const whereOf = async (ctx: Context, place: Place): Promise<JudgedWhere> => ({
-  folder: place.folder,
-  repo: (await storeWhereOf(ctx, place.root)).repoId,
-  asMe: place.asMe,
-  repoName: place.repo,
-  now: ctx.now,
-});
+export const whereOf = async (ctx: Context, place: Place): Promise<JudgedWhere> => {
+  const { repoId } = await storeWhereOf(ctx, place.root);
+  return {
+    folder: place.folder,
+    repo: repoId,
+    asMe: place.asMe,
+    repoName: place.repo,
+    now: ctx.now,
+  };
+};
 
 /**
  * Opens the command's store, as its author, for the repo at or above `from`, runs `body` on it,
@@ -200,48 +188,6 @@ export const withStore = <T>(
 
 /** How a command opens its judged store: the store, or why not. */
 export type Opening<S> = (judged: JudgedStore, choice: OneChosen) => Promise<CommandResult<S>>;
-
-/** What's opened: closed after, and it says how far its writes go. */
-type Opens = AsyncDisposable & SaysOfItself;
-
-/** Who runs it, and the stores the workspace's config holds. */
-interface Runs {
-  readonly runner: Runner;
-  readonly holds: readonly HeldStore[];
-}
-
-/** A store to be opened, and what's done on it. */
-interface OnStore<S, T> {
-  readonly opening: () => Promise<CommandResult<S>>;
-  readonly body: (store: S, writer: Writer) => Promise<CommandResult<T>>;
-}
-
-/** `body` run on the store `opening` gives, and closed after; what either threw refused, where it's a refusal. */
-const ranOn = async <S extends Opens, T>(
-  ctx: Context,
-  { runner, holds }: Runs,
-  { opening, body }: OnStore<S, T>,
-): Promise<CommandResult<T>> => {
-  let done: CommandResult<T> | null = null;
-  try {
-    const opened = await opening();
-    if (!opened.success) return opened;
-    await using store = opened.data;
-    const { writesTo, writeFailed } = store;
-    done = await body(store, { ...runner, writeFailed, writesTo: writesToOf(writesTo, holds) });
-    return done;
-  } catch (thrown) {
-    // The body's own refusal, its store's close failing after it: the refusal said, then the close's (C8).
-    if (done?.success === false) return closedAfter(done, thrownApart(thrown).every);
-    return refusedBy(thrown, (error) => {
-      if (error instanceof StoreMovedOn) return { success: false, error: error.refusal };
-      if (error instanceof StoreParityError)
-        return toldOf(ctx, parityRefusal(error, runner), runner.me);
-      if (error instanceof LineUnreadableError) return logUnreadable(error, runner.asMe);
-      return slowOrConfig(error, ctx.now);
-    });
-  }
-};
 
 /** `withStore`, the store opened by `open`: the JSON store alone, for `pages render` (slice-012c). */
 export const withOpened = async <S extends Opens, T>(
@@ -287,6 +233,7 @@ export const serveRelay = async (
   if (!root.success) {
     return root;
   }
-  await ctx.facts.serveRelay(await storeFolderOf(ctx, root.data), port, started);
+  const folder = await storeFolderOf(ctx, root.data);
+  await ctx.facts.serveRelay(folder, port, started);
   return succeeded({ port });
 };

@@ -24,7 +24,7 @@ describe("SQLite's file copied", () => {
       const file = madeFile();
       chmodSync(file, 0o600);
       await using store = opened(file);
-      await store.write([sliceAddedFact()]);
+      await store.write([sliceAddedFact({})]);
       const folder = join(tempFolder("dalbo-copy-"), "it's a copy");
       mkdirSync(folder);
 

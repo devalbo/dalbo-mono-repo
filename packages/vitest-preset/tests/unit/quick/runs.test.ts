@@ -9,7 +9,7 @@ const named = (...names: readonly z.input<typeof packageNameSchema>[]) =>
   names.map((name) => packageNameSchema.parse(name));
 const fileOf = (words: z.input<typeof fileTextSchema>) => fileTextSchema.parse(words);
 type Over = Readonly<Partial<z.input<typeof quickRunKeptSchema>>>;
-const kept = (over: Over = {}) =>
+const kept = (over: Over) =>
   quickRunKeptSchema.parse({
     at: "2026-12-24T00:00:00.000Z",
     packages: ["dalbo-facts"],
@@ -24,10 +24,10 @@ const kept = (over: Over = {}) =>
 describe("the runs kept", () => {
   it("are each line that can be read", () => {
     // Arrange
-    const whole = JSON.stringify(kept());
+    const whole = JSON.stringify(kept({}));
 
     // Act, Assert
-    expect(runsIn(fileOf(`${whole}\n{"at":\n{}\n${whole}\n`))).toStrictEqual([kept(), kept()]);
+    expect(runsIn(fileOf(`${whole}\n{"at":\n{}\n${whole}\n`))).toStrictEqual([kept({}), kept({})]);
     expect(runsIn(fileOf(""))).toStrictEqual([]);
   });
 

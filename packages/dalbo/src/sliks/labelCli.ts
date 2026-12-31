@@ -36,5 +36,6 @@ export const LABEL = recorded(nameOf("label"), merge(labelWords, WHY), async (ct
   if (!reference.success) return refuse(ctx, reference.error);
   const given = { reference: reference.data, label: asked.label, reason: asked.reason ?? null };
   const what = shownWords(`${asked.slik} labelled ${asked.label}`);
-  return wrote(ctx, what, await labelSlik(ctx, cwd, writeOf(asked), given));
+  const labelled = await labelSlik(ctx, cwd, writeOf(asked), given);
+  return wrote(ctx, what, labelled);
 });

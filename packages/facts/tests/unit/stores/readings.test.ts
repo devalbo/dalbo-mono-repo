@@ -21,7 +21,7 @@ import {
 const ME = agentSchema.parse("agent-a");
 const KINDS: readonly FactType<DalboFacts>[] = ["sliceAdded", "sliceStateSet"];
 
-const freshlyOpened = () => Promise.resolve(memoryStore({ facts: FACTS, rows: new Map() }, ME));
+const freshlyOpened = () => Promise.resolve(memoryStore({ facts: FACTS, rows: new Map() }, ME, {}));
 describe("a store in memory", () => {
   it.each(READING_CASES)("$says", async ({ tried }) => {
     // Arrange, Act
@@ -43,7 +43,7 @@ interface Beside {
 /** Rows read while others write: what's done before each look, by its place, and what's half written as it's asked. */
 const reading = ({ before, half }: Beside) => {
   const rows = new Map<FactId, Row<DalboFacts>>();
-  const store = memoryStore({ facts: FACTS, rows }, ME);
+  const store = memoryStore({ facts: FACTS, rows }, ME, {});
   const did: ("look" | "half" | "lock")[] = [];
   const done = (what: (typeof did)[number]) => did.filter((one) => one === what).length;
   const lookedAt: LookedAt<DalboFacts> = {
@@ -65,7 +65,7 @@ const reading = ({ before, half }: Beside) => {
 };
 
 /** The slice, then its state, as two of one write's rows land one after the other. */
-const [SLICE, STATE] = [sliceAddedFact(), stateSetFact()];
+const [SLICE, STATE] = [sliceAddedFact({}), stateSetFact({})];
 
 describe("kinds read together", () => {
   it("are settled by a second look that finds nothing new, and take no lock", async () => {

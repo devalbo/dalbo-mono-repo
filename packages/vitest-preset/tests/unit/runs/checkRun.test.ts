@@ -36,7 +36,7 @@ const FOLDER: CheckRunNeeds["folder"] = {
 const TYPED = ["check", "--", "moon", "run", ":lint"];
 
 /** What the command was given to do, and did. */
-const needsWith = (given: Partial<CheckRunNeeds> = {}, abandoned: readonly Abandoned[] = []) => {
+const needsWith = (given: Partial<CheckRunNeeds>, abandoned: readonly Abandoned[]) => {
   const ended = vi.fn<(exit: RunExit) => readonly Abandoned[]>().mockReturnValue(abandoned);
   const started = vi.fn<(run: CheckRunStarting) => typeof ID>().mockReturnValue(ID);
   const shared = vi
@@ -66,7 +66,7 @@ describe("a check's run", () => {
     "typed as %j has a row that says %s, so one from the cache isn't taken for a whole check",
     async (typed, command) => {
       // Arrange
-      const { needs, started } = needsWith();
+      const { needs, started } = needsWith({}, []);
 
       // Act
       await checkRun(typed, needs);
@@ -78,9 +78,12 @@ describe("a check's run", () => {
 
   it("has its row, runs its command with the run's id, and ends with the command's exit", async () => {
     // Arrange
-    const { needs, shared, started, ended, run, say } = needsWith({
-      env: { PATH: "/bin", [CHECK_PURPOSE_VARIABLE]: "the candidate of slice-044" },
-    });
+    const { needs, shared, started, ended, run, say } = needsWith(
+      {
+        env: { PATH: "/bin", [CHECK_PURPOSE_VARIABLE]: "the candidate of slice-044" },
+      },
+      [],
+    );
 
     // Act
     const exit = await checkRun(TYPED, needs);
@@ -135,7 +138,7 @@ describe("what a check's run is of", () => {
     ],
   ])("says so in its row where %s", async (_where, said, row) => {
     // Arrange
-    const { needs, shared } = needsWith({ folder: { ...FOLDER, ...said } });
+    const { needs, shared } = needsWith({ folder: { ...FOLDER, ...said } }, []);
 
     // Act
     await checkRun(TYPED, needs);
@@ -149,7 +152,7 @@ describe("what a check's run asks", () => {
   it("asks of the folder it's run in, and of every file", async () => {
     // Arrange
     const changed = vi.fn<(typeof FOLDER)["changed"]>(() => Promise.resolve([]));
-    const { needs } = needsWith({ folder: { ...FOLDER, changed } });
+    const { needs } = needsWith({ folder: { ...FOLDER, changed } }, []);
 
     // Act
     await checkRun(TYPED, needs);
@@ -165,7 +168,7 @@ describe("what a check's run asks", () => {
   it("says nothing of what can't be told, as the commit in a repo with none", async () => {
     // Arrange
     const none = { at: failed, onBranch: failed, changed: failed };
-    const { needs, shared } = needsWith({ folder: { ...FOLDER, ...none } });
+    const { needs, shared } = needsWith({ folder: { ...FOLDER, ...none } }, []);
 
     // Act
     await checkRun(TYPED, needs);
@@ -180,7 +183,7 @@ describe("what a check's run asks", () => {
 describe("a check's run that isn't one of its own", () => {
   it("is part of the run it was started in, with no row", async () => {
     // Arrange
-    const { needs, shared, run } = needsWith({ env: { [CHECK_RUN_VARIABLE]: ID } });
+    const { needs, shared, run } = needsWith({ env: { [CHECK_RUN_VARIABLE]: ID } }, []);
 
     // Act
     const exit = await checkRun(TYPED, needs);
@@ -210,7 +213,7 @@ describe("a check's run that isn't one of its own", () => {
     ],
   ])("isn't started, with %s", async (_what, typed, given, why) => {
     // Arrange
-    const { needs, shared, run, say } = needsWith(given);
+    const { needs, shared, run, say } = needsWith(given, []);
 
     // Act
     const exit = await checkRun(typed, needs);
@@ -228,7 +231,7 @@ describe("a fault of our own as it asks what's checked", () => {
     // Arrange
     const ours = new TypeError("a fault of ours");
     const at = () => Promise.reject(ours);
-    const { needs, run } = needsWith({ folder: { ...FOLDER, at } });
+    const { needs, run } = needsWith({ folder: { ...FOLDER, at } }, []);
 
     // Act
     const exit = checkRun(TYPED, needs);

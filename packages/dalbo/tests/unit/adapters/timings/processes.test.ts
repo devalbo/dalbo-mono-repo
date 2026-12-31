@@ -18,7 +18,7 @@ const GIT = toolSchema.parse("git");
 const args = (...raw: readonly z.input<typeof toolArgSchema>[]) =>
   raw.map((arg) => toolArgSchema.parse(arg));
 const answering: Processes = {
-  ...noProcesses(),
+  ...noProcesses([]),
   run: () =>
     Promise.resolve({
       code: exitCodeSchema.parse(0),
@@ -39,7 +39,7 @@ describe("dalbo's own timings of processes", () => {
 
     // Arrange
     const failing = timing.processes({
-      ...noProcesses(),
+      ...noProcesses([]),
       run: () => Promise.reject(new Error("no git")),
     });
 
