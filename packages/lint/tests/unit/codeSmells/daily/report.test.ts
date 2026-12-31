@@ -157,7 +157,9 @@ describe("the part, where one commit can't be read", () => {
     // Arrange
     const asks = asksOver([START, START]);
     const textsAt = vi.fn<AsksDaily["textsAt"]>(asks.textsAt);
-    Array.from({ length: asked }).forEach(() => textsAt.mockImplementationOnce(asks.textsAt));
+    Array.from({ length: asked }).forEach(() => {
+      textsAt.mockImplementationOnce(asks.textsAt);
+    });
     textsAt.mockImplementationOnce(unread);
 
     // Act
