@@ -113,6 +113,7 @@ None asked.
 - **The codemods have a refusal more, `cant-ask`,** and `imports:by-name`'s `Settle` gives an answer: both are contracts of cl-albo1's.
 - **The contract's `ValueIn` is written with `infer`,** not `Extract` over `unknown`, which `code-smells` counts. It gives the same types.
 - **`imports:by-name --settle` asks two things at once,** and where both fail it names the other of the two than it did. It ends the same.
+- **devalbo approved these last three changes in what's printed,** 2026-12-31T05:47:04.887Z: "yes", to "May these three stay printed as they are now?" (cl-rv1's ask 13).
 - **A test of the codemods' failed once under load, and its fault was its own:** "two runs begun together" didn't make them overlap, so one could be done before the other began. Each now waits till both have tried.
 - **`whyNot`, in `version-control`,** is the one place that says why there's no answer in words. `answers`, `failsBy`, `valueOf` and `failureOf`, for tests, are in its `shared-test/`.
 - **Tests:** `errors.test.ts` went with the two classes. Titles that said "is a throw" say "fails". The rest that asserted a rejection assert the answer. No scenario changed.
