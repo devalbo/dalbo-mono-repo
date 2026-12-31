@@ -5,8 +5,7 @@ Feature: dalbo slices
   dalbo slices [--state <state>] [--owner <agent>] [--author <agent>]
   ```
 
-  **On `main`:** built by slice-001; the cases here are slice-002a's, which reach `main` when
-  slice-002 lands ([where they stand](README.md#where-they-stand)).
+  Built by slice-001; the cases here are slice-002a's.
 
   Every slice as its facts make it now, a line each, parts indented under their parent: id, state,
   owner, name, `part of <parent>`, `plan <path>`, `note: <note>` (`-` for no state or owner). For
@@ -91,7 +90,7 @@ Feature: dalbo slices
         """
       And it exits 0
 
-    # These were never started; a started one's branch not looked at is item 436's to show, with git.
+    # These were never started.
     @slice:002a @test-id:SLICES-13
     Scenario: a slice landed or dropped
       Given these slices have been added:
@@ -125,20 +124,20 @@ Feature: dalbo slices
 
   Rule: Started, its branch read from git
 
-    A repo in git, on `main`, with a commit: item 436 runs these, on a git that stands in, and defines the steps
-    that make their branches.
+    The git here is a stand-in, first on the `PATH`: no real git is run.
 
     Background:
       Given docs/dalbo/plans/TEMPLATE.md holds:
         """
         {{short-template}}
         """
+      And the repo is in git, on main, with a commit
       And these slices have been added:
         | slice     | name     |
         | slice-001 | validate |
       And slice-001 has been started with the title "Validate slice start"
 
-    @slice:002a @test-id:SLICES-04 @blocked-by:item-436
+    @slice:002a @test-id:SLICES-04
     Scenario: its branch made with the plan as written
       Given slice-001's branch has been made with its plan committed
       When I run "pnpm dalbo slices --author devalbo"
@@ -148,7 +147,7 @@ Feature: dalbo slices
         """
       And it exits 0
 
-    @slice:002a @test-id:SLICES-05 @blocked-by:item-436
+    @slice:002a @test-id:SLICES-05
     Scenario: its branch not made
       When I run "pnpm dalbo slices --author devalbo"
       Then it prints:
@@ -158,7 +157,7 @@ Feature: dalbo slices
         """
       And it exits 0
 
-    @slice:002a @test-id:SLICES-06 @blocked-by:item-436
+    @slice:002a @test-id:SLICES-06
     Scenario: its branch made, with no commit of its own
       Given slice-001's branch has been made with no commit of its own
       When I run "pnpm dalbo slices --author devalbo"
@@ -174,7 +173,7 @@ Feature: dalbo slices
         """
       And it exits 0
 
-    @slice:002a @test-id:SLICES-07 @blocked-by:item-436
+    @slice:002a @test-id:SLICES-07
     Scenario: its plan changed since the start
       Given docs/dalbo/plans/slice-001-validate-slice-start.md holds:
         """
@@ -200,7 +199,7 @@ Feature: dalbo slices
         """
       And it exits 0
 
-    @slice:002a @test-id:SLICES-08 @blocked-by:item-436
+    @slice:002a @test-id:SLICES-08
     Scenario: its branch not made, the plan not in the working copy
       Given slice-001's branch has been made with its plan committed
       And I am on main
@@ -217,7 +216,7 @@ Feature: dalbo slices
 
     # Its words are the code's, as slice-002a's validation showed them (cl-rv1's run, step 14):
     # "not its plan" opens the second line. Before, they put it on the first.
-    @slice:002a @test-id:SLICES-09 @blocked-by:item-436
+    @slice:002a @test-id:SLICES-09
     Scenario: the branch's first commit doesn't add the plan
       Given slice-001's branch has been made with a first commit adding other.md
       When I run "pnpm dalbo slices --author devalbo"
@@ -229,7 +228,7 @@ Feature: dalbo slices
         """
       And it exits 0
 
-    @slice:002a @test-id:SLICES-10 @blocked-by:item-436
+    @slice:002a @test-id:SLICES-10
     Scenario: a part merged into its parent's branch
       Given slice-001's branch has been made with its plan committed
       And these slices have been added:
@@ -248,7 +247,7 @@ Feature: dalbo slices
         """
       And it exits 0
 
-    @slice:002a @test-id:SLICES-11 @blocked-by:item-436
+    @slice:002a @test-id:SLICES-11
     Scenario: a slice at the top merged into main
       Given slice-001's branch has been made with its plan committed
       And branch slice-001-validate-slice-start has been merged into main
@@ -261,7 +260,7 @@ Feature: dalbo slices
         """
       And it exits 0
 
-    @slice:002a @test-id:SLICES-12 @blocked-by:item-436
+    @slice:002a @test-id:SLICES-12
     Scenario: the branch it started on is gone
       Given slice-001's branch has been made with its plan committed
       And these slices have been added:
@@ -281,11 +280,25 @@ Feature: dalbo slices
         """
       And it exits 0
 
-    # The first holds; ties at the same moment broken by fact id. Two stores, two machines: how the
-    # second store's facts reach this one is item 436's to set up.
-    @slice:002a @test-id:SLICES-14 @blocked-by:item-436
+  Rule: Started on two machines
+
+    Evolu's alone: it's the store where another machine's facts arrive by themselves. The other machine has the maintainer's secrets, a
+    database of its own, and the relay; it starts the slice with the relay not reached, then syncs.
+
+    # The first holds; ties at the same moment broken by fact id.
+    @slice:002a @test-id:SLICES-14 @store-setup:evolu-only
     Scenario: two starts of one slice
-      Given slice-001 has been started on another machine with the title "Another"
+      Given docs/dalbo/plans/TEMPLATE.md holds:
+        """
+        {{short-template}}
+        """
+      And the repo is in git, on main, with a commit
+      And these slices have been added:
+        | slice     | name     |
+        | slice-001 | validate |
+      And another machine has the same slices
+      And slice-001 has been started with the title "Validate slice start"
+      And slice-001 has been started on the other machine with the title "Another", before it heard of the first
       When I run "pnpm dalbo slices --author devalbo"
       Then it prints:
         """
@@ -293,3 +306,4 @@ Feature: dalbo slices
         {{git-slice-001}}
         """
       And it exits 0
+      And the stores hold 2 sliceStartedOnBranch facts

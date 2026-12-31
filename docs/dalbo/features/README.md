@@ -131,10 +131,11 @@ times over, by `pnpm stress` and each daily.
 - **`@store-setup:none` marks what opens no store** (slice-024's secrets scan, the commit message's check): run once, in the
   all-together set, skipped in the others by the steps. The scan's runs aren't `pnpm dalbo`: `When scrubCheck runs with <args>` runs the
   bin in the scenario's folder, a stand-in git first on its PATH listing the files the `Given`s say, never real git.
-- **`@blocked-by:item-436` marks a scenario that needs git with branches in it.** Every run skips what's `@blocked-by:` a slice or an item; item 436
-  runs these, on a git that stands in (slice-044 made one), and defines the steps that make its branches (`slice-001's branch has been made with its
-  plan committed`, and the like), which nothing here defines. A
-  command designed and not built is `@blocked-by:` its slice, and one done by hand `@test-phase:by-hand`, skipped too.
+- **A scenario that needs git says so, `Given the repo is in git, on main, with a commit`** (slice-040c), in its Rule's Background: a stand-in
+  is put first on the `PATH` (slice-044's), never real git, and the steps after it make branches there (`slice-001's branch has been made with
+  its plan committed`, and the like). Asked anything it isn't told of, it fails, naming it.
+- **`@blocked-by:` marks a scenario that waits for a slice or an item, and no run runs it.** None does today: the last, 28 that waited for git,
+  are run since slice-040c. One done by hand is `@test-phase:by-hand`, skipped too.
   `npx vitest list --config vitest.scenarios.config.ts --tagsFilter 'blocked-by:*'` lists them.
 - **`@not-built:item-404` marks a scenario, or an `Examples`, of what isn't built yet, and is run** (slice-041): let by only while it fails
   because that isn't built, and failing the check the day it passes. Unlike `@blocked-by:`, which never runs.
@@ -175,8 +176,6 @@ scenarios ([its plan](../plans/slice-002a2-parity-dalbo-author.md)):
   ALL-09d, its advice followed, and ALL-19, dalbo's default; then ran them in three sets: 87 passed
   in the parity set, ALL-09c not yet, 62 passed in each of the SQLite and Evolu sets, the 26
   about the pair skipped there.
-- **28 need git, `@blocked-by:item-436`,** skipped until then and not run yet, and `@blocked-by:slice-002e` until slice-040b: START-01 to START-07, START-11,
-  START-14 to START-17, START-30, START-31a, START-31b, START-32 (slice-003a1's, a start run
-  again); SLICES-04 to SLICES-12, SLICES-14, and since, START-33 and START-38: 28. Until then unit tests hold
-  them, each named in slice-031a's sweep (`slices/slice-031/e2e-sweep.md` on `records`), and slice-002a's validation in a scratch clone (its plan) shows all but SLICES-14 on real
-  git. SLICES-09's words are the code's since that run, `not its plan` on the second line.
+- **28 that need git are run since slice-040c,** on a stand-in for it: START-01 to START-07, START-11, START-14 to START-17, START-30,
+  START-31a, START-31b, START-32, START-33 and START-38; SLICES-04 to SLICES-12, and SLICES-14. No check had run them before, and what each came
+  to is in [its plan](../plans/slice-040c-waited-for-git.md).

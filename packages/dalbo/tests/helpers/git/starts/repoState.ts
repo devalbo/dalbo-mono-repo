@@ -32,6 +32,8 @@ export type Tree = Readonly<Inferred<typeof treeSchema>>;
 
 const madeSchema = z.strictObject({
   parent: commitSchema.nullable(),
+  /** A merge's second parent: what was merged in. */
+  merged: commitSchema.optional(),
   subject: fileTextSchema,
   files: treeSchema,
 });
@@ -120,6 +122,18 @@ export const withCommit = (state: State, made: Made) => {
 export const lineOf = (state: State, from: Commit): readonly Commit[] => {
   const parent = state.commits[from]?.parent ?? null;
   return parent === null ? [from] : [from, ...lineOf(state, parent)];
+};
+
+/** Every commit `from` has, itself first: by both parents of a merge. */
+export const everyOf = (state: State, from: Commit): readonly Commit[] => {
+  // A set is gone through to its end, what's added on the way too, each once.
+  const found = new Set<Commit>([from]);
+  for (const commit of found) {
+    const { parent = null, merged = null } = state.commits[commit] ?? {};
+    if (parent !== null) found.add(parent);
+    if (merged !== null) found.add(merged);
+  }
+  return [...found];
 };
 
 /** Not the repo's: the tests' stores and drafts, git's own, and what an install leaves. */

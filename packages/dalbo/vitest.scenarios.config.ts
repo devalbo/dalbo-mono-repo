@@ -27,8 +27,8 @@ import {
  * store, `kind` (slice-003a1, Design 1): its project named for the store it runs on, so a failure
  * says which (`scenarios-on-…`, `features-…` until slice-003a2a; devalbo: "use the store-based names"). No
  * coverage: only unit tests count toward it (slice-014). What a tag stops from running is in its
- * list of tags (slice-031f): what's `blocked-by:` anything, as the scenarios that need git are by
- * item 436, and `test-phase:by-hand`. Which sets a scenario runs on, by `store-setup:` and the run, is
+ * list of tags (slice-031f): what's `blocked-by:` anything, which none is today,
+ * and `test-phase:by-hand`. Which sets a scenario runs on, by `store-setup:` and the run, is
  * `setsFor`'s to say and the steps' to hold, as the projects share one transform of each feature, so one list; and one
  * that leaves itself out where `setsFor` has it done fails its run (slice-040b).
  */
@@ -80,6 +80,8 @@ const STEP_FILES = setupFilesWith([
   "tests/integration/steps/records/checkpointSteps.ts",
   "tests/integration/steps/records/configSteps.ts",
   "tests/integration/steps/records/starts/startSteps.ts",
+  "tests/integration/steps/records/starts/branchSteps.ts",
+  "tests/integration/steps/records/starts/otherMachine.ts",
   "tests/integration/steps/records/starts/startThens.ts",
   "tests/integration/steps/records/checks/beforeSteps.ts",
   "tests/integration/steps/records/checks/commandSteps.ts",
