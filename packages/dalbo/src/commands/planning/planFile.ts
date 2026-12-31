@@ -13,14 +13,14 @@ import {
   headingsOf,
   invalid,
   linesOf,
+  type PlanTemplate,
   type PlanText,
   planTextSchema,
-  TEMPLATE_AT,
   templateHeadings,
 } from "#src/commands/planning/planText.ts";
 
 /**
- * A plan file read against the plan template, `docs/dalbo/plans/TEMPLATE.md` (slice-002's plan,
+ * A plan file read against the plan template, the repo's `docs/dalbo/plans/TEMPLATE.md` or, with none, dalbo's own (slice-002's plan,
  * Design §1; Interview 3, amended). A file is the template when its `##` headings are the
  * template's, in order, none added, renamed or taken out, each bare or with one note in brackets
  * at its end; its title is filled in when it isn't `<title>`.
@@ -48,19 +48,19 @@ export interface PlanRead {
  * and its title line and branch line naming the same slice (or both still `slice-NNN`). Whether
  * that slice is the one being started is for the command that asks.
  */
-export const readPlan = (template: PlanText, plan: PlanText): CommandResult<PlanRead> => {
-  const differ = headingsDiffer(templateHeadings(template), headingsOf(linesOf(plan)));
+export const readPlan = (template: PlanTemplate, plan: PlanText): CommandResult<PlanRead> => {
+  const differ = headingsDiffer(templateHeadings(template.text), headingsOf(linesOf(plan)));
   if (differ !== null) {
     return invalid(
       message`its headings aren't the template's: ${differ}`,
-      message`every ${value("##")} heading of ${value(TEMPLATE_AT)}, in order, each bare or ending in one note in brackets`,
+      message`every ${value("##")} heading of ${value(template.at)}, in order, each bare or ending in one note in brackets`,
     );
   }
-  const title = readTitle(plan);
+  const title = readTitle(template, plan);
   if (!title.success) {
     return title;
   }
-  const branch = readBranch(plan);
+  const branch = readBranch(template, plan);
   if (!branch.success) {
     return branch;
   }

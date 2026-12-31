@@ -5,7 +5,7 @@ import { fillPlan, readPlan } from "#src/commands/planning/planFile.ts";
 import { planTitleSchema, shortFromTitle } from "#src/commands/planning/planLines.ts";
 import { branchNameSchema, sliceIdSchema } from "dalbo-facts";
 import {
-  TEMPLATE,
+  OURS,
   type Text,
   written,
   TITLED,
@@ -22,7 +22,7 @@ const interviewAs = (found: Text) =>
 describe("the Affects line (slice-002a2, step 5)", () => {
   it("reads a plan whose Affects line is the template's still, or its own", () => {
     // Act, Assert
-    expect(readPlan(TEMPLATE, written(TITLED)).success).toBe(true);
+    expect(readPlan(OURS, written(TITLED)).success).toBe(true);
 
     // Arrange
     const own = written(TITLED, [
@@ -31,7 +31,7 @@ describe("the Affects line (slice-002a2, step 5)", () => {
     ]);
 
     // Act, Assert
-    expect(readPlan(TEMPLATE, own).success).toBe(true);
+    expect(readPlan(OURS, own).success).toBe(true);
   });
 
   it("refuses a plan with no Affects line after its branch line", () => {
@@ -67,7 +67,7 @@ describe("a heading's note", () => {
     );
 
     // Act, Assert
-    expect(readPlan(TEMPLATE, noted).success).toBe(true);
+    expect(readPlan(OURS, noted).success).toBe(true);
   });
 
   it("refuses a note that isn't one, at the heading's end: mid-heading, two, empty, or renamed", () => {
@@ -106,7 +106,7 @@ describe("a plan filled in by slice start", () => {
     expect(filled).toContain("Leave `slice-NNN` and `<short>` as they are");
 
     // Act, Assert
-    expect(readPlan(TEMPLATE, filled)).toStrictEqual({
+    expect(readPlan(OURS, filled)).toStrictEqual({
       success: true,
       data: { title: "a plan read against the template", slice: SLICE, short: "a-plan-read" },
     });

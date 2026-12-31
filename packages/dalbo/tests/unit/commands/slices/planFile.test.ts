@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readPlan } from "#src/commands/planning/planFile.ts";
 import { planTextSchema, templateHeadings } from "#src/commands/planning/planText.ts";
 import {
+  OURS,
   TEMPLATE,
   written,
   TITLED,
@@ -52,14 +53,14 @@ describe("a plan template that's broken", () => {
 
     // Act, Assert
     expect(() => templateHeadings(none)).toThrow("the plan template has no ## headings");
-    expect(() => readPlan(none, TEMPLATE)).toThrow("no ## headings");
+    expect(() => readPlan({ ...OURS, text: none }, TEMPLATE)).toThrow("no ## headings");
   });
 });
 
 describe("a plan read against the template", () => {
   it("reads a plan written before its slice's id is known: no slice, no short name", () => {
     // Act, Assert
-    expect(readPlan(TEMPLATE, written(TITLED))).toStrictEqual({
+    expect(readPlan(OURS, written(TITLED))).toStrictEqual({
       success: true,
       data: { title: "a plan read against the template", slice: null, short: null },
     });
@@ -70,7 +71,7 @@ describe("a plan read against the template", () => {
     const filled = written(TITLED, [/slice-NNN/gu, "slice-003a"], ["<short>", "plan-read-here"]);
 
     // Act, Assert
-    expect(readPlan(TEMPLATE, filled)).toStrictEqual({
+    expect(readPlan(OURS, filled)).toStrictEqual({
       success: true,
       data: {
         title: "a plan read against the template",
@@ -88,13 +89,13 @@ describe("a plan read against the template", () => {
     ]);
 
     // Act, Assert
-    expect(readPlan(TEMPLATE, own).success).toBe(true);
+    expect(readPlan(OURS, own).success).toBe(true);
 
     // Arrange
     const crlf = planTextSchema.parse(written(TITLED).replaceAll("\n", "\r\n"));
 
     // Act, Assert
-    expect(readPlan(TEMPLATE, crlf).success).toBe(true);
+    expect(readPlan(OURS, crlf).success).toBe(true);
   });
 });
 

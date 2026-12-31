@@ -7,8 +7,9 @@ import { type CommandResult, succeeded } from "#src/commands/result.ts";
 import {
   invalid,
   matchedSchema,
+  type PlanTemplate,
   type PlanText,
-  FROM_TEMPLATE,
+  fromTemplate,
 } from "#src/commands/planning/planText.ts";
 
 /** A plan's first two lines: its title, and its branch, each naming the plan's slice (`planFile.ts`). */
@@ -75,13 +76,14 @@ const sliceNamed = (
 
 /** The title line: the slice it names and its title, filled in. */
 export const readTitle = (
+  template: PlanTemplate,
   plan: PlanText,
 ): CommandResult<{ readonly slice: SliceId | null; readonly title: PlanTitle }> => {
   const matched = TITLE_LINE.exec(plan);
   if (matched === null) {
     return invalid(
       message`its first line isn't "${value(`# ${SLICE_UNFILLED}: <title>`)}"`,
-      FROM_TEMPLATE,
+      fromTemplate(template),
     );
   }
   const parts = titleMatchSchema.parse(matched.groups);
@@ -107,13 +109,14 @@ const halfFilled = (slice: SliceId): ReturnType<typeof readBranch> =>
 
 /** The branch line, the first after the title that isn't blank: the slice and short name it names. */
 export const readBranch = (
+  template: PlanTemplate,
   plan: PlanText,
 ): CommandResult<{ readonly slice: SliceId | null; readonly short: ShortName | null }> => {
   const matched = BRANCH_LINE.exec(plan);
   if (matched === null) {
     return invalid(
       message`the line after its title doesn't begin "${value(`Branch \`${SLICE_UNFILLED}-${SHORT_UNFILLED}\``)}"`,
-      FROM_TEMPLATE,
+      fromTemplate(template),
     );
   }
   const parts = branchMatchSchema.parse(matched.groups);
