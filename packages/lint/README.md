@@ -234,14 +234,15 @@ rule takes them. oxlint's tester is never run outside a test (slice-057a).
 | `site-paths`   | a site's URL written as a root path; dalbo has no site, so it finds none                                                                                                                                                                                                                   |
 | `unwritable`   | `no-throw`: a throw that's a refusal; `throw-fails-loudly`: each that says the world outside failed: none today, and held there                                                                                                                                                            |
 
-**A throw says why it's there, in the comment right above it,** and only two kinds pass `no-throw`:
+**A throw says why it's there, in the comment right above it,** and only one kind passes:
 
 ```ts
 // can't happen: the schema refuses it before this
 throw new Error("no such kind");
-// fails loudly: the disk is full
-throw new Error(`couldn't write ${file}`);
 ```
+
+**The world outside failing is given back, or refused by the schema that reads what came of it.** One thrown under
+`// fails loudly: <why>` gets by `no-throw`, and `throw-fails-loudly` refuses it.
 
 What a `catch` caught may be thrown on as it is. A class of its own is counted whatever is above it, since it's named to be
 caught, but for those under `loud` in the rule's options (`ownPlugins.ts`, beside the list), which only devalbo adds to: `StoreLocked`.
