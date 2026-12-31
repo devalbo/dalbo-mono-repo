@@ -1,6 +1,7 @@
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
+import type { JsonFields } from "#src/basics/fieldValue.ts";
 import type { RowGiven } from "#src/basics/rowRefused.ts";
 import { type FactId, factIdSchema } from "./schema.ts";
 import type { Agent } from "./sliceSchema.ts";
@@ -20,10 +21,10 @@ export type CanonicalJson = Inferred<typeof canonicalJsonSchema>;
  * JSON with each object's keys sorted by their UTF-16 code units, as RFC 8785 sorts them; numbers and
  * strings as `JSON.stringify` writes them, which is RFC 8785's for every value a fact holds.
  */
-export const canonicalJson = (value: unknown): CanonicalJson =>
+export const canonicalJson = (value: JsonFields): CanonicalJson =>
   canonicalJsonSchema.parse(
     JSON.stringify(value, (_key, raw: z.core.util.JSONType) =>
-      raw !== null && typeof raw === "object" && !Array.isArray(raw)
+      z.core.util.isPlainObject(raw)
         ? Object.fromEntries(Object.entries(raw).toSorted(([a], [b]) => (a < b ? -1 : 1)))
         : raw,
     ),

@@ -9,6 +9,7 @@ import {
   type AskedById,
   type Look,
   parseStored,
+  storedHeadSchema,
   type RowsOf,
 } from "dalbo-facts";
 import type { SaysOfItself, SaysWhatItNeverTakes } from "dalbo-store-interface";
@@ -50,7 +51,7 @@ const rowsInOver =
       }),
       { cache: false },
     );
-    return rows.map((row) => parseStored(fields, fromEvolu(fields, row)));
+    return rows.map((row) => parseStored(fields, storedHeadSchema.parse(fromEvolu(fields, row))));
   };
 
 /** The ids alone of a kind's rows. */

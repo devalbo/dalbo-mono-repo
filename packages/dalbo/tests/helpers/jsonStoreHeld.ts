@@ -1,7 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { z } from "zod";
-import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
+import { defaultBranded, freeText, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import {
   type FilePath,
   filePathSchema,
@@ -84,17 +84,22 @@ export const besideConfig = async (workspace: FilePath): Promise<readonly FilePa
     .map((name) => filePathSchema.parse(name));
 };
 
-const lineSchema = z.looseObject({
-  type: defaultBranded("LoggedKind", z.string()).schema(),
-  id: defaultBranded("LoggedId", z.string()).schema(),
-  author: defaultBranded("LoggedAuthor", z.string()).schema(),
-});
+const lineSchema = z
+  .object({
+    type: defaultBranded("LoggedKind", z.string()).schema(),
+    id: defaultBranded("LoggedId", z.string()).schema(),
+    author: defaultBranded("LoggedAuthor", z.string()).schema(),
+    atTime: freeText("when a logged fact was so"),
+    commandName: freeText("a logged command's name").optional(),
+    commandOutcome: freeText("how a logged command went").optional(),
+  })
+  .catchall(z.json());
 
 /** A log's line: the log it's in, from `store/`, its text, and its fact. */
 export interface Logged {
   readonly log: FilePath;
   readonly line: LogLine;
-  readonly fact: Inferred<typeof lineSchema>;
+  readonly fact: ReturnType<typeof lineSchema.parse>;
 }
 
 /** Every line of every log, each a whole JSON fact, or this throws naming the log and the line. */

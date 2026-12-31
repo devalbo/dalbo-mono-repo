@@ -83,7 +83,7 @@ describe("a fact's yes or no in evolu (slice-003a2a)", () => {
       count: 3,
     });
     expect(toEvolu({ cacheIgnored: false })).toStrictEqual({ cacheIgnored: 0 });
-    expect(() => toEvolu({ when: new Date(0) })).toThrow(z.ZodError);
+    expect(() => toEvolu({ count: Number.NaN })).toThrow(z.ZodError);
 
     // Arrange
     const row = { id: "x", cacheIgnored: 0, durationMs: 1, runKind: "check" };

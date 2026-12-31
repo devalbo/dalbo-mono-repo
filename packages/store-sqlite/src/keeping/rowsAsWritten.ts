@@ -1,13 +1,11 @@
 import {
-  agentSchema,
-  factIdSchema,
   type FactSchema,
   type FactTypeName,
   fieldKindsOf,
   type OldRow,
+  tableRowSchema,
 } from "dalbo-facts";
 import type { KindsAsWritten, RowAsWritten } from "dalbo-store-interface";
-import { z } from "zod";
 import type { SqliteWaiting } from "#src/given.ts";
 import { lockedWhenBusy, openedSqlite, type SqliteConnection } from "#src/sqliteFile.ts";
 import type { SqliteFile } from "#src/sqliteStore.ts";
@@ -20,17 +18,17 @@ import { columnNameOf, tableNameOf } from "#src/tables/sqliteTables.ts";
  * asks checks each by its own kinds.
  */
 
-const headSchema = z.looseObject({ id: factIdSchema, author: agentSchema.nullable() });
-
 /** One table's row made a fact's, by its kind. */
-type RowRead = (columns: OldRow["fields"]) => RowAsWritten;
+type RowRead = (
+  row: ReturnType<ReturnType<SqliteConnection["prepare"]>["all"]>[number],
+) => RowAsWritten;
 
 const rowReadAs = (type: FactTypeName, schema: FactSchema): RowRead => {
   const byColumn = new Map(
     [...fieldKindsOf(schema)].map(([name, field]) => [String(columnNameOf(name)), { name, field }]),
   );
-  return (columns) => {
-    const { id, author } = headSchema.parse(columns);
+  return (row) => {
+    const { id, author, ...columns } = tableRowSchema.parse(row);
     const fields: OldRow["fields"] = Object.fromEntries(
       Object.entries(columns).flatMap(([column, value]) => {
         const found = byColumn.get(column);

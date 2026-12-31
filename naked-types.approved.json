@@ -42,10 +42,6 @@
       "most": 1
     },
     {
-      "file": "packages/dalbo/src/commands/store/importRows.ts",
-      "most": 9
-    },
-    {
       "file": "packages/dalbo/src/facts/export/csv.ts",
       "most": 8
     },

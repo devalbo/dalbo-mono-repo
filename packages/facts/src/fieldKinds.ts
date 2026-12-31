@@ -27,9 +27,12 @@ const jsonKindSchema = z.union([jsonTextSchema, jsonIntegerSchema, jsonBooleanSc
 const jsonBooleanOrNullSchema = z.object({
   type: z.tuple([z.literal("boolean"), z.literal("null")]),
 });
+/** A field's kind, from either way zod gives it: one of two, the other null; or by itself. */
 const jsonFieldSchema = z.union([
-  z.object({ anyOf: z.tuple([jsonKindSchema, z.object({ type: z.literal("null") })]) }),
-  jsonKindSchema,
+  z
+    .object({ anyOf: z.tuple([jsonKindSchema, z.object({ type: z.literal("null") })]) })
+    .transform(({ anyOf: [kind] }) => ({ ...kind, nullable: true })),
+  jsonKindSchema.transform((kind) => ({ ...kind, nullable: false })),
 ]);
 
 /** A field's kind, and whether it may be null. */
@@ -39,8 +42,7 @@ export type FieldKind = Inferred<typeof jsonKindSchema> & { readonly nullable: b
 export const fieldKindOf = (field: z.core.$ZodType): FieldKind => {
   const schema = z.toJSONSchema(field);
   if (jsonBooleanOrNullSchema.safeParse(schema).success) return { type: "boolean", nullable: true };
-  const json = jsonFieldSchema.parse(schema);
-  return "anyOf" in json ? { ...json.anyOf[0], nullable: true } : { ...json, nullable: false };
+  return jsonFieldSchema.parse(schema);
 };
 
 type FieldKinds = ReadonlyMap<FieldName, FieldKind>;

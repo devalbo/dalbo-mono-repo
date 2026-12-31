@@ -11,18 +11,6 @@
   "forLater": [],
   "rows": [
     {
-      "package": "packages/brands",
-      "part": "src",
-      "smell": "unknown",
-      "most": 1
-    },
-    {
-      "package": "packages/brands",
-      "part": "tests",
-      "smell": "ts-suppression",
-      "most": 3
-    },
-    {
       "package": "packages/dalbo",
       "part": "src",
       "smell": "as-const",
@@ -62,7 +50,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "unknown",
-      "most": 42
+      "most": 39
     },
     {
       "package": "packages/dalbo",
@@ -129,96 +117,6 @@
       "part": "tests",
       "smell": "untyped-argument",
       "most": 8
-    },
-    {
-      "package": "packages/facts",
-      "part": "src",
-      "smell": "hand-narrowing",
-      "most": 2
-    },
-    {
-      "package": "packages/facts",
-      "part": "src",
-      "smell": "unknown",
-      "most": 6
-    },
-    {
-      "package": "packages/facts",
-      "part": "tests",
-      "smell": "loose-shape",
-      "most": 1
-    },
-    {
-      "package": "packages/limits",
-      "part": "src",
-      "smell": "unknown",
-      "most": 1
-    },
-    {
-      "package": "packages/lint",
-      "part": "tests",
-      "smell": "let",
-      "most": 1
-    },
-    {
-      "package": "packages/lint",
-      "part": "tests",
-      "smell": "unknown",
-      "most": 2,
-      "approvedBy": {
-        "approver": "devalbo",
-        "at": "2026-12-24T12:00:00.000Z",
-        "asked": "\"Do you approve the 59 extra smells from slice-023e, and a one-time raise for slices 043 and 040a covering only code written before the list?\"",
-        "words": "only extra smells for 23e, then have clankers merge in main and clean up 43 and 40a"
-      }
-    },
-    {
-      "package": "packages/store-evolu",
-      "part": "src",
-      "smell": "loose-shape",
-      "most": 1
-    },
-    {
-      "package": "packages/store-sqlite",
-      "part": "src",
-      "smell": "unknown",
-      "most": 1
-    },
-    {
-      "package": "packages/vitest-preset",
-      "part": "src",
-      "smell": "hand-narrowing",
-      "most": 3,
-      "approvedBy": {
-        "approver": "devalbo",
-        "at": "2026-12-24T12:00:00.000Z",
-        "asked": "told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\"",
-        "words": "1 - ok"
-      }
-    },
-    {
-      "package": "packages/vitest-preset",
-      "part": "src",
-      "smell": "loose-shape",
-      "most": 5
-    },
-    {
-      "package": "packages/vitest-preset",
-      "part": "src",
-      "smell": "unknown",
-      "most": 8,
-      "approvedBy": {
-        "approver": "devalbo",
-        "at": "2026-12-24T12:00:00.000Z",
-        "asked": "told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\"",
-        "words": "1 - ok"
-      }
-    },
-    {
-      "package": "packages/vitest-preset",
-      "part": "tests",
-      "smell": "ts-suppression",
-      "most": 2
     }
   ]
 }

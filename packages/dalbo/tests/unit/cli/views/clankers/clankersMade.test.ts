@@ -2,6 +2,7 @@ import {
   type Agent,
   agentSchema,
   type DalboFacts,
+  factIdSchema,
   KINDS,
   parseStored,
   type StoredOf,
@@ -113,7 +114,7 @@ const about = (
       aboutKind: "sliceAdded",
       aboutId: slice?.id,
     }),
-    id: `${"h".repeat(21)}A`,
+    id: factIdSchema.parse(`${"h".repeat(21)}A`),
     author: RV1,
   });
 const [first, second] = sliks.sliks;

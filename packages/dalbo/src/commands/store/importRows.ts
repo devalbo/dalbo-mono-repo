@@ -1,3 +1,5 @@
+import { z } from "zod";
+import { counted, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { csvRowsOf, csvTextSchema } from "#src/facts/export/csv.ts";
 import { type ZipName, zipNameSchema } from "#src/facts/export/zip.ts";
 import {
@@ -6,10 +8,13 @@ import {
   type OldRow,
   type DalboFacts,
   FACTS,
+  type FieldValue,
   type FactId,
   factIdSchema,
   type FactSchema,
   type FactType,
+  type FactTypeName,
+  factTypeNameSchema,
   fieldNameSchema,
   FACT_TYPES,
   type KeptOf,
@@ -28,10 +33,13 @@ import { ANY_FACT } from "#src/facts/anyFact.ts";
  * migrate` rewrites a store's (slice-012c, R8; round 7, 24: "Rewrite on import").
  */
 
+const rowCountSchema = counted("a kind's rows in a zip", z.int().nonnegative());
+type RowCount = Inferred<typeof rowCountSchema>;
+
 /** The facts each author wrote, and how many rows of each kind there are. */
 export interface ZipRows {
   readonly byAuthor: ReadonlyMap<Agent, readonly KeptOf<DalboFacts>[]>;
-  readonly counts: readonly { readonly type: FactType<DalboFacts>; readonly count: number }[];
+  readonly counts: readonly { readonly type: FactType<DalboFacts>; readonly count: RowCount }[];
 }
 
 /** The rows read, and each old id's new one: none, but from an older dalbo's zip. */
@@ -41,56 +49,60 @@ export type RowsRead =
       readonly rows: ZipRows;
       readonly ids: ReadonlyMap<FactId, FactId>;
     }
-  | { readonly is: "refused"; readonly why: string };
+  | { readonly is: "refused"; readonly why: ShownWords };
 
-const refused = (why: string): RowsRead => ({ is: "refused", why });
+const refused = (why: ShownWords): RowsRead => ({ is: "refused", why });
 
 const AUTHOR = fieldNameSchema.parse("author");
 const ID = fieldNameSchema.parse("id");
 
 /** A kind's schemas, by its name: this dalbo's, or the zip's older dalbo's. */
-type Kinds = ReadonlyMap<string, FactSchema>;
-const CURRENT: Kinds = new Map(Object.entries<FactSchema>(FACTS));
-const OLDER: Kinds = new Map(
-  Object.entries<FactSchema>(OLD_FACTS).filter(([type]) => type !== "slikRelatesTo"),
-);
+type Kinds = ReadonlyMap<FactTypeName, FactSchema>;
+const kindsIn = (facts: Readonly<Record<keyof typeof FACTS, FactSchema>>): Kinds =>
+  new Map(Object.entries(facts).map(([type, schema]) => [factTypeNameSchema.parse(type), schema]));
+const CURRENT = kindsIn(FACTS);
+const OLDER: Kinds = new Map([...kindsIn(OLD_FACTS)].filter(([type]) => type !== "slikRelatesTo"));
 
 /** A row of a kind's file, its author an agent, and where it is, to name it. */
 interface Placed {
   readonly row: OldRow & { readonly author: Agent };
-  readonly where: string;
+  readonly where: ShownWords;
 }
 
 /** A kind's file read, each row with the id and author it names; or why one isn't. */
 const rowsIn = (
-  type: string,
+  type: FactTypeName,
   schema: FactSchema,
   bytes: Uint8Array,
-): readonly Placed[] | string => {
+): readonly Placed[] | ShownWords => {
   const name = `${type}.csv`;
   let text;
   try {
     text = csvTextSchema.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
   } catch {
-    return `${name} isn't UTF-8`;
+    return shownWords(`${name} isn't UTF-8`);
   }
   const columns = ["id", "author", ...Object.keys(schema.shape)];
   const read = csvRowsOf(
     text,
     columns.map((raw) => fieldNameSchema.parse(raw)),
   );
-  if (read.is === "refused") return `${name}: ${read.why}`;
+  if (read.is === "refused") return shownWords(`${name}: ${read.why}`);
   const kinds = fieldKindsOf(schema);
   const rows: Placed[] = [];
   for (const [at, row] of read.rows.entries()) {
-    const where = `${name}'s row ${String(at + 1)}`;
+    const where = shownWords(`${name}'s row ${String(at + 1)}`);
     const author = agentSchema.safeParse(row.get(AUTHOR));
-    if (!author.success) return `${where} has no author an agent can be, so no store takes it`;
+    if (!author.success)
+      return shownWords(`${where} has no author an agent can be, so no store takes it`);
     const id = factIdSchema.safeParse(row.get(ID));
-    if (!id.success) return `${where} has no id a fact's can be`;
+    if (!id.success) return shownWords(`${where} has no id a fact's can be`);
     const fields = [...row]
       .filter(([column]) => column !== ID && column !== AUTHOR)
-      .map(([column, cell]): [string, unknown] => [column, valueAs(kinds.get(column), cell)]);
+      .map(([column, cell]): readonly [typeof column, FieldValue] => [
+        column,
+        valueAs(kinds.get(column), cell),
+      ]);
     rows.push({
       row: { type, id: id.data, author: author.data, fields: Object.fromEntries(fields) },
       where,
@@ -103,14 +115,14 @@ const rowsIn = (
 const allIn = (
   files: ReadonlyMap<ZipName, Uint8Array>,
   kinds: Kinds,
-): readonly Placed[] | string => {
+): readonly Placed[] | ShownWords => {
   const names = new Set([...kinds.keys()].map((type) => zipNameSchema.parse(`${type}.csv`)));
   const strange = [...files.keys()].find((name) => !names.has(name));
-  if (strange !== undefined) return `${strange} isn't a kind of dalbo's facts`;
+  if (strange !== undefined) return shownWords(`${strange} isn't a kind of dalbo's facts`);
   const rows: Placed[] = [];
   for (const [type, schema] of kinds) {
     const bytes = files.get(zipNameSchema.parse(`${type}.csv`));
-    if (bytes === undefined) return `it has no ${type}.csv`;
+    if (bytes === undefined) return shownWords(`it has no ${type}.csv`);
     const read = rowsIn(type, schema, bytes);
     if (typeof read === "string") return read;
     rows.push(...read);
@@ -142,9 +154,9 @@ export const rowsOf = (files: ReadonlyMap<ZipName, Uint8Array>): RowsRead => {
   const kept = [];
   for (const { row, where } of read) {
     const fact = keptOf(row);
-    if (fact === null) return refused(`${where} isn't a ${row.type} dalbo writes`);
+    if (fact === null) return refused(shownWords(`${where} isn't a ${row.type} dalbo writes`));
     const why = labelledWhy(fact.fact);
-    if (why !== null) return refused(`${where}: ${why}`);
+    if (why !== null) return refused(shownWords(`${where}: ${why}`));
     kept.push(fact);
   }
   return { is: "read", rows: zipRowsOf(kept), ids: new Map() };
@@ -163,7 +175,7 @@ export const olderRowsOf = async (
   if (typeof read === "string") return refused(read);
   for (const { row, where } of read) {
     const why = rowWhy(row) ?? labelledWhy({ type: row.type, ...row.fields });
-    if (why !== null) return refused(`${where}: ${why}`);
+    if (why !== null) return refused(shownWords(`${where}: ${why}`));
   }
   const rows = read.map(({ row }) => row);
   const rewrite = await rewriteOld(rows, by);

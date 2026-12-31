@@ -1,20 +1,11 @@
 import { createQueryBuilder, type SharedOwner } from "@evolu/common";
-import {
-  agentSchema,
-  factIdSchema,
-  type FactSchema,
-  type FactTypeName,
-  fieldNameSchema,
-} from "dalbo-facts";
+import { type FactSchema, type FactTypeName, fieldNameSchema, tableRowSchema } from "dalbo-facts";
 import type { KindsAsWritten, RowAsWritten } from "dalbo-store-interface";
-import { z } from "zod";
 import { type AnyTables, type FactsEvolu, fromEvolu } from "#src/evoluTables.ts";
 import { evoluAuthorsIn, type EvoluFolder } from "#src/node/files.ts";
 import { inDatabase } from "./inDatabase.ts";
 
 /** Every row there is in Evolu's store, before anything is brought up (slice-062b, Design 6): each author's database read, and none of its rows checked. */
-
-const headSchema = z.looseObject({ id: factIdSchema, author: agentSchema.nullable() });
 
 /** An author's database, and what it's asked with. */
 interface Asked {
@@ -39,7 +30,7 @@ const rowsOf = async (
   );
   const rows = await evolu.loadQuery(query, { cache: false });
   return rows.map((row) => {
-    const { id, author, ...fields } = headSchema.parse(fromEvolu(schema, row));
+    const { id, author, ...fields } = tableRowSchema.parse(fromEvolu(schema, row));
     return { type, id, author, fields, at: null };
   });
 };

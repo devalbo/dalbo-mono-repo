@@ -28,9 +28,6 @@ export interface Waited {
   readonly timing: LockTiming;
 }
 
-/** `isBusy`: SQLite's busy, the result code's low byte 5, so 261 too. The one function that tells it, of whatever was caught. */
-export type IsBusy = (thrown: unknown) => boolean;
-
 /** slice-033's, each given a `LockTiming`: in place of the clock where it had one, last where it had none. */
 export type OpenSqliteStoreTimed = <S extends FactSchemas<S>>(
   schema: SqliteSchema<S>,

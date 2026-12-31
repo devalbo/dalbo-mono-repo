@@ -59,9 +59,12 @@ export interface Replay {
 
 const TORN: Replay = { cuts: [], appends: [], wholes: [], whole: false };
 
+/** A line of the journal as a row: read of JSON, so whatever else it has is JSON's. */
+const placedLineSchema = placedSchema.catchall(z.json());
+
 /** A row the journal holds, placed and with its id; null when it isn't one. */
 const journalRow = (row: LineHeld) => {
-  const placed = placedSchema.safeParse(row);
+  const placed = placedLineSchema.safeParse(row);
   const id = z.looseObject({ id: factIdSchema }).safeParse(row);
   return placed.success && id.success
     ? { log: logOf(placed.data), id: id.data.id, row: placed.data }

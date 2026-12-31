@@ -87,14 +87,14 @@ export interface StoredHead {
 export type StoredOf<S extends FactSchemas<S>, T extends FactType<S>> = z.output<S[T]> & StoredHead;
 
 /**
- * A stored row as a fact of `schema`: its id and author by their schemas, its fields by the fact's,
+ * A stored row as a fact of `schema`, its id and author read already by `storedHeadSchema`: its fields by the fact's,
  * so what a store lists is branded, and a row the schema wouldn't allow is refused.
  */
 export const parseStored = <F extends FactSchema>(
   schema: F,
-  row: unknown,
+  row: Inferred<typeof storedHeadSchema>,
 ): z.output<F> & StoredHead => {
-  const { id, author, ...fields } = storedHeadSchema.parse(row);
+  const { id, author, ...fields } = row;
   return { ...schema.parse(fields), id, author };
 };
 

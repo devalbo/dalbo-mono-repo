@@ -1,4 +1,10 @@
-import { counted, defaultBranded, freeText, type Inferred } from "dalbo-brands";
+import {
+  counted,
+  defaultBranded,
+  freeText,
+  type Inferred,
+  type shownWordsSchema,
+} from "dalbo-brands";
 import { z } from "zod";
 
 /**
@@ -13,6 +19,12 @@ const fieldValueSchema = z.union([
   z.null(),
 ]);
 export type FieldValue = z.input<typeof fieldValueSchema>;
+
+/** What JSON holds, readonly: a field's value, a list, or an object by its fields' names, one left out being none. */
+export type JsonGiven = FieldValue | readonly JsonGiven[] | JsonFields;
+export interface JsonFields {
+  readonly [name: z.input<typeof shownWordsSchema>]: JsonGiven | undefined;
+}
 
 /**
  * One of an enum's values, written into a CHECK as an SQL literal: letters, digits and dashes only,

@@ -142,10 +142,10 @@ export const ruleLevelSchema = z.union([
   ruleOffWordSchema,
   z.literal(["warn", 1, "error", "deny", 2]),
 ]);
-/** A rule as a config sets it: its level alone, or first in a list with its options. */
+/** A rule's level as a config sets it: alone, or first in a list with its options, which are read as JSON and left. */
 export const ruleSettingSchema = z.union([
   ruleLevelSchema,
-  z.tuple([ruleLevelSchema], z.unknown()),
+  z.tuple([ruleLevelSchema], z.json()).transform(([level]) => level),
 ]);
 export type RuleSetting = Inferred<typeof ruleSettingSchema>;
 

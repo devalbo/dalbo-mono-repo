@@ -14,7 +14,7 @@ import {
   whyOf,
 } from "#src/quick/contract/contractTold.ts";
 import { valuesWritten } from "#src/quick/contract/valuesWritten.ts";
-import { exportPathSchema } from "#src/quick/quick.contract.ts";
+import { exportPathSchema, exportsSchema } from "#src/quick/quick.contract.ts";
 
 /**
  * `contract` for the package in the working folder: moon runs it in each (slice-031g). Writes `.check/contract.sum`, one
@@ -68,8 +68,6 @@ const typesWritten = (): TypesWritten => {
     : { is: "refused", said: shownWords(`${stdout}${stderr}`) };
 };
 
-/** An entry exports values of any kind. */
-const exportsSchema = z.looseObject({});
 const entryLoaded = async (): Promise<EntryLoaded> => {
   const entry = join(here, "src", "index.ts");
   if (!existsSync(entry)) return { is: "loaded", values: valuesWritten({}, LEFT) };

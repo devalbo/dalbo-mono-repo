@@ -17,8 +17,7 @@ import {
 
 /** What an oxlint config of ours turns off, where its text says so, and the three categories held (slice-040, Design 1). */
 
-const isOff = (setting: RuleSetting) =>
-  ruleOffWordSchema.safeParse(Array.isArray(setting) ? setting[0] : setting).success;
+const isOff = (setting: RuleSetting) => ruleOffWordSchema.safeParse(setting).success;
 
 /** Each rule at `off`, once for each place that sets it so. */
 const offIn = ({ rules, overrides = [] }: LintConfig): readonly LintRule[] =>

@@ -6,7 +6,7 @@ import { StoreWriteError } from "./storeWriteError.ts";
  * says when Evolu stored the facts all the same (slice-003a1, implementation, chosen 3).
  */
 export class CommitFailed extends StoreWriteError {
-  constructor(thrown: unknown) {
+  constructor(thrown: Error) {
     super("sqlite", thrown, []);
     this.name = "CommitFailed";
   }

@@ -41,17 +41,17 @@ const startsSchema = z.enum([
 export const STARTS: readonly Inferred<typeof startsSchema>[] = startsSchema.options;
 
 /** `start`, refused inside a test whose limit is too low. Outside a test, as in a hook or a file's top, it's as it was. */
-export const heldToLimit = <Start extends (...args: readonly never[]) => unknown>(
-  start: Start,
+export const heldToLimit = <Start extends (...given: never) => Started, Started>(
+  start: Start & ((...given: never) => Started),
   running: () => Running | undefined,
 ): Start =>
   new Proxy(start, {
-    apply: (target, self, args): unknown => {
+    apply: (target, self, given: never): Started => {
       const test = running();
       if (test !== undefined && test.timeout > 0 && test.timeout < PROGRAM_LIMIT_MS)
         throw new Error(
           `"${test.fullTestName}" starts a program, so it needs a limit of ${PROGRAM_LIMIT_MS} ms or more, and has ${test.timeout} (slice-031h)`,
         );
-      return Reflect.apply(target, self, args);
+      return Reflect.apply(target, self, given);
     },
   });

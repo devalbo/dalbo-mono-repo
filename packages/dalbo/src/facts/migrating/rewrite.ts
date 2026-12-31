@@ -138,10 +138,11 @@ export const rowWhy = (row: OldRow): ShownWords | null => {
     : shownWords(`not a valid ${row.type}: ${z.prettifyError(parsed.error)}`);
 };
 
+/** Where a row comes among the rest: by its time, then its id. */
+const placeOf = ({ id, fields }: OldRow): ShownWords =>
+  shownWords(`${String(timestampSchema.safeParse(fields["atTime"]).data)} ${id}`);
 const inOrder = (rows: readonly OldRow[]): readonly OldRow[] =>
-  rows.toSorted((a, b) =>
-    `${String(a.fields["atTime"])} ${a.id}` < `${String(b.fields["atTime"])} ${b.id}` ? -1 : 1,
-  );
+  rows.toSorted((a, b) => (placeOf(a) < placeOf(b) ? -1 : 1));
 
 /** The rows being written, and the ids they replace. */
 interface Work extends Rewriter {
@@ -186,7 +187,7 @@ const write = async (
   return id;
 };
 
-const newId = (work: Work, id: unknown): unknown =>
+const newId = (work: Work, id: OldRow["fields"][keyof OldRow["fields"]]): typeof id =>
   typeof id === "string" ? (work.ids.get(factIdSchema.parse(id)) ?? id) : id;
 
 /** Every `slikWritten`, without `replacesSlikId`, under its new id. */
