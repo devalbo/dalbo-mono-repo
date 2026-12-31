@@ -57,7 +57,7 @@ describe("who says which commit is built", { tags: ["slice:078"] }, () => {
     ["an archive's, with no git round it", COMMIT, null, "archive"],
     ["an archive's, in somebody's own repo", COMMIT, "/theirs", "archive"],
     ["filled in, in this repo's checkout", COMMIT, "/repo", "filled-in-here"],
-    ["not filled in, in this repo's checkout", null, "/repo", "git"],
+    ["not filled in, in this repo's checkout", null, "/repo", "checkout"],
     ["not filled in, in somebody's own repo", null, "/theirs", "nobody"],
     ["not filled in, with no git round it", null, null, "nobody"],
   ])("is the archive, or git in its own checkout, never both: %s", ([, archived, top, is]) => {

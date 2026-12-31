@@ -45,7 +45,7 @@ export const begun = async (): Promise<Begun> => {
   switch (says.is) {
     case "archive":
       return { commit: says.commit, from: "archived", builtAt: now() };
-    case "git":
+    case "checkout":
       return fromGit();
     case "filled-in-here":
       return refuse(FILLED_IN);

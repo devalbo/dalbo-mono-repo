@@ -40,7 +40,7 @@ export const archivedAt = (text: FileText): Commit | null =>
 /** Who says which commit is built: git's archive, or git itself. Else why nobody can. */
 export type SaysCommit =
   | { readonly is: "archive"; readonly commit: Commit }
-  | { readonly is: "git" }
+  | { readonly is: "checkout" }
   | { readonly is: "filled-in-here" }
   | { readonly is: "nobody" };
 
@@ -56,7 +56,7 @@ export const saysCommit = (
   const isCheckout = top === root;
   if (archived !== null)
     return isCheckout ? { is: "filled-in-here" } : { is: "archive", commit: archived };
-  return { is: isCheckout ? "git" : "nobody" };
+  return { is: isCheckout ? "checkout" : "nobody" };
 };
 
 /** Where what's built stands: by the check a source has, or a lockfile that isn't committed (Design 9). None in no checkout. */
