@@ -215,7 +215,7 @@ export const CHECK_LIST = listOf([
     runs: EVERY,
   },
   {
-    name: "e2e",
+    name: "end-to-end",
     for: "dalbo installs in another repo by its page, and works there",
     underReview: "running-program",
     heldTo: "fixed-rule",

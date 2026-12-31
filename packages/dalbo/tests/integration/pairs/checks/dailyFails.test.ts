@@ -33,7 +33,7 @@ describe(
       // Assert
       const how = ["exec", "--on-failure", "continue", "--force", "--summary", "normal"];
       expect(moonGiven).toStrictEqual([
-        [...how, ":coverage", ":property", ":integration", ":scenarios-whole", ":e2e"],
+        [...how, ":coverage", ":property", ":integration", ":scenarios-whole", ":end-to-end"],
         [...how, ":stress"],
       ]);
     });
@@ -48,7 +48,7 @@ describe(
         "property",
         "integration",
         "scenarios-whole",
-        "e2e",
+        "end-to-end",
       ]);
       expect([exited, told.at(-1)]).toStrictEqual([1, { is: "ended", passed: false }]);
     });

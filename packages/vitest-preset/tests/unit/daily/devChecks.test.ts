@@ -176,7 +176,7 @@ describe("DEVCHECK-03: a check no script runs", () => {
     const said = [saidOf(scripted("e2e", text)), saidOf(scripted("stress", text))];
 
     // Assert
-    expect(said).toStrictEqual([["never-run e2e e2e"], ["never-run stress stress"]]);
+    expect(said).toStrictEqual([["never-run e2e end-to-end"], ["never-run stress stress"]]);
   });
 
   it("is stress, where its script keeps its run as e2e's", () => {

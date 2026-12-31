@@ -73,9 +73,9 @@ const taking = async (file: FilePath) => {
 };
 
 describe.each([
-  ["e2e", INSTALLED],
-  ["stress", CASE],
-])("a case of %s", (kind, itsCase) => {
+  ["e2e", "end-to-end", INSTALLED],
+  ["stress", "stress", CASE],
+])("a case of %s", (kind, itsCheck, itsCase) => {
   // Every real config loaded, Vite with it: 1.5 s alone, and past 15 s once, as a whole check began (slice-031e).
   it(
     "is taken by no config of pnpm check's, which take the other features",
@@ -91,7 +91,7 @@ describe.each([
   it("is run by no task of pnpm check's", () => {
     // Assert
     expect(CHECKED).toContain("scenarios");
-    expect([...CHECKED].filter((name) => name.startsWith(kind))).toStrictEqual([]);
+    expect([...CHECKED].filter((name) => name.startsWith(itsCheck))).toStrictEqual([]);
     expect([...NAMED].filter((name) => name.includes(kind))).toStrictEqual([]);
   });
 });

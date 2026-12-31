@@ -195,7 +195,7 @@ tasks:
       cache: false
   # Dalbo installed in another repo by its page, and used (slice-078): `pnpm e2e`, and each daily; never `pnpm check`. Never from
   # the cache: it installs this folder's commit, which no file says.
-  e2e:
+  end-to-end:
     command: "node"
     args: ["tests/e2e/e2e.ts"]
     options:

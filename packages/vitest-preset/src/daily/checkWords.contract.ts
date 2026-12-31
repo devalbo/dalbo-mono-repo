@@ -39,9 +39,10 @@ export const heldToSchema = defaultBranded(
 export const quickStepSchema = defaultBranded("QuickStep", z.enum(["contract"])).schema();
 export type QuickStep = Inferred<typeof quickStepSchema>;
 
+/** Letters alone: a dalbo built before a check was named has to read it, so `pnpm e2e`'s is `end-to-end`. */
 const nameSchema = defaultBranded(
   "CheckListName",
-  z.string().regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u),
+  z.string().regex(/^[a-z]+(?:-[a-z]+)*$/u),
 ).schema();
 /** For a person, in a line: what it finds wrong. */
 const checkForSchema = defaultBranded("CheckFor", z.string().min(1).max(120)).schema();

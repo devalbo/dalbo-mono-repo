@@ -31,7 +31,8 @@ const tasksIn = (moon: readonly ShownWords[]) =>
 /** The checks that run a program of ours and count nothing: each a task's name, and why. */
 const COUNT_NOTHING = {
   contract: "it writes what `pnpm quick` reads, and holds nothing",
-  e2e: "it runs dalbo's install in another repo, as a suite does, by a program that starts Vitest",
+  "end-to-end":
+    "it runs dalbo's install in another repo, as a suite does, by a program that starts Vitest",
   stress: "it runs the stress cases, as a suite does, by a program that starts Vitest",
   "tests-load": "it lists the tests, and what can't load is Vitest's to say",
 };

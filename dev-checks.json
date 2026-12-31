@@ -87,7 +87,7 @@
   "switched-off-checks": ["root"],
   "commit-messages": ["root"],
   "secrets-scan": ["root"],
-  "e2e": ["dalbo"],
+  "end-to-end": ["dalbo"],
   "stress": ["dalbo"],
   "one-way-to-home": ["root"],
   "vitest-configs-by-preset": ["root"],
