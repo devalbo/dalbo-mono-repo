@@ -64,8 +64,7 @@ const asked = async (): Promise<Asked> => {
 };
 
 /** Vitest, told where dalbo is from; how it ended is this program's own ending. */
-const runs = async ({ from, given }: Asked) => {
-  if (from === null) return COULD_NOT_LOOK;
+const runs = (from: InstalledFrom, given: Words) => {
   const where = from.is === "here" ? "this folder's commit" : `GitHub's ${from.branch}`;
   process.stdout.write(`e2e: dalbo from ${where}, ${from.commit}\n`);
   process.env[FROM_VARIABLE] = JSON.stringify(from);
@@ -77,6 +76,9 @@ const runs = async ({ from, given }: Asked) => {
   );
 };
 
-const found = await asked();
-const ended = await runs(found);
-process.exitCode = ended;
+const { from, given } = await asked();
+if (from === null) process.exitCode = COULD_NOT_LOOK;
+else {
+  const ended = await runs(from, given);
+  process.exitCode = ended;
+}

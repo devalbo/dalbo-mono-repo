@@ -7,7 +7,7 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join } from "node:path";
+import { delimiter, dirname, join } from "node:path";
 import {
   durationMsSchema,
   type FilePath,
@@ -73,11 +73,20 @@ const refuses = (asked: FilePath) => `#!/bin/sh\necho "$0 $*" >> "${asked}"\nexi
 /** pnpm's own store of packages, where it isn't to be an empty one: the one this computer has, so that nothing is downloaded again. */
 export type PnpmStore = FilePath | null;
 
+/** Where this computer's own `pnpm` is, by its `PATH`: moon starts tests with a Node that has none beside it. */
+const pnpmFolder = (): FilePath => {
+  const { PATH = "" } = process.env;
+  const found = PATH.split(delimiter).find((one) => existsSync(join(one, "pnpm")));
+  if (found === undefined) throw new Error("there's no pnpm on this computer's PATH");
+  return filePathSchema.parse(found);
+};
+
 const variablesOf = (folder: FilePath, store: PnpmStore): Variables => {
   const bin = join(folder, "bin");
+  const path = [bin, dirname(process.execPath), pnpmFolder(), "/usr/bin", "/bin", "/usr/sbin"];
   return {
     HOME: join(folder, "home"),
-    PATH: [bin, dirname(process.execPath), "/usr/bin", "/bin", "/usr/sbin", "/sbin"].join(":"),
+    PATH: path.join(delimiter),
     LANG: "en_US.UTF-8",
     TERM: "dumb",
     GIT_CONFIG_NOSYSTEM: "1",
