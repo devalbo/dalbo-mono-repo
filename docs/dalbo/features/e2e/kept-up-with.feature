@@ -32,6 +32,7 @@ Feature: Keeping up with dalbo, once it's in my project
        M pnpm-lock.yaml
       slice-001  building  -  say hello  plan docs/dalbo/plans/slice-001-say-hello.md
       """
+    And I was asked for no key and no password
 
   @test-id:INSTALL-03
   Scenario: Somebody else has the same dalbo, the same slices and my message, on another computer
@@ -67,3 +68,4 @@ Feature: Keeping up with dalbo, once it's in my project
       pong: 1 new
       … ada → bob @ … [msg 1]: can you look at slice-001?
       """
+    And Bob was asked for no key and no password

@@ -12,9 +12,14 @@ const story = storySchema.parse(JSON.parse(readFileSync("checks.json", "utf8")))
 const words = wordsHeardSchema.parse(process.argv.slice(2));
 
 const LONGEST = { seconds: 30 };
-const until = async (path: FilePath): Promise<void> => {
+/** A file that's made and has no whole line yet hasn't kept anything: dalbo makes its log, and then writes in it. */
+const hasALine = (path: FilePath) => existsSync(path) && readFileSync(path, "utf8").includes("\n");
+const until = async (
+  path: FilePath,
+  isThere: (path: FilePath) => ReturnType<typeof hasALine>,
+): Promise<void> => {
   const end = Date.now() + LONGEST.seconds * 1000;
-  while (!existsSync(path)) {
+  while (!isThere(path)) {
     if (Date.now() > end) throw new Error(`the scenario never made ${path}`);
     await sleep(10);
   }
@@ -23,12 +28,12 @@ const until = async (path: FilePath): Promise<void> => {
 type Waits = Extract<Does, { readonly does: "waits-to-go-on" | "waits-to-be-kept" | "kills" }>;
 const waited = async (step: Waits): Promise<void> => {
   if (step.does === "waits-to-be-kept") {
-    await until(story.log);
+    await until(story.log, hasALine);
     return;
   }
   if (step.does === "waits-to-go-on") {
     writeFileSync(`${story.heard}.waiting`, "");
-    await until(filePathSchema.parse(`${story.heard}.go-on`));
+    await until(filePathSchema.parse(`${story.heard}.go-on`), existsSync);
     return;
   }
   process.kill(step.whom === "dalbo" ? process.ppid : process.pid, "SIGKILL");

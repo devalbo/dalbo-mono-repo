@@ -30,7 +30,6 @@ Feature: Installing dalbo in a project of my own
       git commit -m "add dalbo"
       """
     Then dalbo has said it's built from the newest commit of main
-    And I was asked for no key and no password
     And node_modules/dalbo has these alone, and none of the messages or plans of the repo it's made in:
       """
       README.md
@@ -93,3 +92,4 @@ Feature: Installing dalbo in a project of my own
       slice-001-say-hello.md
       slice-001  building  -  say hello  plan docs/dalbo/plans/slice-001-say-hello.md
       """
+    And I was asked for no key and no password

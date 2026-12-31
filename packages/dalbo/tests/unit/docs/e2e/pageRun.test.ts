@@ -46,6 +46,14 @@ describe("the install page's blocks", () => {
     expect(missed).toStrictEqual([]);
   });
 
+  it("are every one the page has, one in a list or before the first heading too", () => {
+    // Act
+    const fences = pageText().match(/^[ \t]*(?:```|~~~)/gmu);
+
+    // Assert
+    expect(fences).toHaveLength(PAGE.length * 2);
+  });
+
   it("have each that's left out, so none stays here once the page has lost it", () => {
     // Act
     const left = PAGE.filter((block) => isLeftOut(block));

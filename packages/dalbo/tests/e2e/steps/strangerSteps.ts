@@ -119,8 +119,8 @@ Then(
     expect(story.said()).toMatch(new RegExp(`^dalbo, built \\S+ from .*${commit}`, "mu"));
   },
 );
-Then("I was asked for no key and no password", ({ story }: Told) => {
-  expect(story.deskOf("I").computer.wasAsked()).toBe(false);
+Then(/^(?<who>I|Bob) was asked for no key and no password$/u, ({ story }: Told, who: Copied) => {
+  expect(story.deskOf(typedBy(who)).computer.wasAsked()).toBe(false);
 });
 Then(
   /^(?<folder>node_modules\/dalbo\S*) has these alone.*:$/u,
