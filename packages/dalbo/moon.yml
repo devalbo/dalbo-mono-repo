@@ -81,6 +81,8 @@ tasks:
         # A build has these in it, and one of these tests makes one (slice-045b).
         "skills/**/*",
         "bin/**/*",
+        # The programs that read tests' tags, and list what's kept, which some of these run (slice-057o).
+        "tests/tags/**/*",
         # `pnpm tests:list`, which one of these runs (slice-031e).
         "/packages/vitest-preset/bin/testsList.ts",
         # And `pnpm tests:kept`, which lists as it does (slice-047f).

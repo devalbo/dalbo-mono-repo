@@ -1,8 +1,8 @@
 import { type Commit, type FilePath, filePathSchema } from "dalbo-facts";
 import { type CommitUnknown, type Failed, type History, inByteOrder } from "dalbo-version-control";
-import { readAs } from "#src/answering.ts";
+import { allOf, answered, onward } from "#src/answering.ts";
 import type { Printed, Runner } from "#src/runner.ts";
-import { textsIn } from "./batch.ts";
+import { noTextFor, textsIn } from "./batch.ts";
 import { commitHere } from "./commitAt.ts";
 
 /** Files as they stand at a commit, nothing checked out (slice-012f, answer 8). Paths are the repo's, from its top. */
@@ -18,13 +18,6 @@ const refusedAt = async (
   return known.answer === null ? { is: "commit-unknown", commit } : null;
 };
 
-export const textsAt =
-  (runner: Runner): History["textsAt"] =>
-  async (cwd, commit, paths) => {
-    const refused = await refusedAt(runner, cwd, commit);
-    return refused ?? textsIn(runner)(cwd, commit, paths);
-  };
-
 /** A file's line of `ls-tree`: its mode, that it's a file's text, its hash, and its name. A folder's says `tree`, and a repo's inside this one `commit`. */
 const FILE = /^\d+ blob [0-9a-f]+\t(?<name>[\s\S]+)$/u;
 /** The files of what `ls-tree -z` printed, by their names from the top. */
@@ -35,6 +28,22 @@ export const filesListed = (said: Printed): readonly FilePath[] =>
     .map((name) => filePathSchema.parse(name));
 
 const LIST = ["ls-tree", "-r", "-z", "--full-tree"];
+/** git says the same of a file that wasn't there and of one whose text the repo has lost, so where it has none for a path, its list is asked. */
+export const textsAt =
+  (runner: Runner): History["textsAt"] =>
+  async (cwd, commit, paths) => {
+    const refused = await refusedAt(runner, cwd, commit);
+    if (refused !== null) return refused;
+    const texts = await textsIn(runner)(cwd, commit, paths);
+    if (texts.is === "failed" || !texts.answer.includes(null)) return texts;
+    const listed = await runner.printed(cwd, null, [...LIST, commit]);
+    return onward(listed, (said) => {
+      const there = new Set(filesListed(said));
+      const lost = paths.find((path, at) => texts.answer[at] === null && there.has(path));
+      return lost === undefined ? texts : noTextFor(lost);
+    });
+  };
+
 export const filesAt =
   (runner: Runner): History["filesAt"] =>
   async (cwd, commit, folder) => {
@@ -44,12 +53,12 @@ export const filesAt =
     if (listed.is === "failed") return listed;
     const paths = inByteOrder(filesListed(listed.answer));
     const texts = await textsIn(runner)(cwd, commit, paths);
-    return readAs(texts, (found) =>
-      paths.map((path, at) => {
-        const text = found[at] ?? null;
-        // can't happen: git had just listed it at that commit
-        if (text === null) throw new Error(`git cat-file: no blob for ${path}`);
-        return { path, text };
-      }),
+    return onward(texts, (found) =>
+      allOf(
+        paths.map((path, at) => {
+          const text = found[at] ?? null;
+          return text === null ? noTextFor(path) : answered({ path, text });
+        }),
+      ),
     );
   };

@@ -12,6 +12,7 @@ const AT = commitSchema.parse("0123456789abcdef0123456789abcdef01234567");
 const BOXES = filePathSchema.parse("sliks/messages");
 const KNOWN = `--no-replace-objects rev-parse --verify --quiet ${AT}^{commit}`;
 const LISTED = `--no-replace-objects ls-tree -r -z --full-tree ${AT} -- ${BOXES}`;
+const ALL = `--no-replace-objects ls-tree -r -z --full-tree ${AT}`;
 const BATCH = "--no-replace-objects cat-file --batch -z";
 /** A file, as `ls-tree -z` has it. */
 const listed = (path: z.input<typeof filePathSchema>) => `100644 blob ${"a".repeat(40)}\t${path}\0`;
@@ -74,6 +75,10 @@ describe("the files at a commit that can't be read", () => {
       "git --no-replace-objects cat-file --batch -z failed (exit 128): bad blob",
     ],
     [{ ...ONE, [BATCH]: printed("") }, "no blob for sliks/messages/a.md"],
+    [
+      { ...ONE, [BATCH]: printed(`${AT}:${BOXES}/a.md missing\n`) },
+      "no blob for sliks/messages/a.md",
+    ],
   ])("fail, in git's words, %#", async (script, words) => {
     // Act
     const asking = askedOf(script);
@@ -81,23 +86,19 @@ describe("the files at a commit that can't be read", () => {
     // Assert
     await expect(failureOf(asking)).resolves.toContain(words);
   });
-
-  it("are a throw for one that git has just listed and hasn't, which can't happen", async () => {
-    // Act
-    const asking = askedOf({ ...ONE, [BATCH]: printed(`${AT}:${BOXES}/a.md missing\n`) });
-
-    // Assert
-    await expect(asking).rejects.toThrow("no blob for sliks/messages/a.md");
-  });
 });
 
-describe("some files' texts at a commit", () => {
-  const paths = ["b.md", "none\nhere.md", "a.md"].map((path) => filePathSchema.parse(path));
-  const asking = (batch: ReturnType<typeof printed>) => {
-    const { runner, seen } = scripted({ [KNOWN]: printed(`${AT}\n`), [BATCH]: batch });
-    return { seen, asked: gitHistory(runner).textsAt(HERE, AT, paths) };
-  };
+const paths = ["b.md", "none\nhere.md", "a.md"].map((path) => filePathSchema.parse(path));
+const asking = (batch: ReturnType<typeof printed>) => {
+  const { runner, seen } = scripted({
+    [KNOWN]: printed(`${AT}\n`),
+    [BATCH]: batch,
+    [ALL]: printed(listed("b.md") + listed("a.md")),
+  });
+  return { seen, asked: gitHistory(runner).textsAt(HERE, AT, paths) };
+};
 
+describe("some files' texts at a commit", () => {
   it("are in the order asked, null for one that wasn't there, a line end in its name as it is", async () => {
     // Arrange
     const { asked, seen } = asking(
@@ -109,18 +110,11 @@ describe("some files' texts at a commit", () => {
 
     // Assert
     expect(found).toStrictEqual(["bé\n", null, ""]);
-    expect(seen.at(-1)?.input).toBe(`${AT}:b.md\0${AT}:none\nhere.md\0${AT}:a.md\0`);
-  });
-
-  it.each([
-    ["a folder", printed(`${"c".repeat(40)} tree 33\n…\n`)],
-    ["a file whose bytes are no text", printed(`${"c".repeat(40)} blob 1\n\uFFFD\n`)],
-  ])("fail for %s, never a text cut wrong", async (_what, batch) => {
-    // Act
-    const { asked } = asking(batch);
-
-    // Assert
-    await expect(failureOf(asked)).resolves.toContain("no blob for b.md");
+    expect(seen.map(({ input }) => input)).toStrictEqual([
+      null,
+      `${AT}:b.md\0${AT}:none\nhere.md\0${AT}:a.md\0`,
+      null,
+    ]);
   });
 
   it("are none where none is asked for, and nothing is read", async () => {
@@ -133,5 +127,31 @@ describe("some files' texts at a commit", () => {
     // Assert
     expect(found).toStrictEqual([]);
     expect(seen).toHaveLength(1);
+  });
+});
+
+describe("some files' texts at a commit, where one can't be read", () => {
+  it("fail where one's listed there and the repo has lost its text, and are never null for it", async () => {
+    // Arrange
+    const { asked } = asking(
+      printed(`${blob("bé\n")}${AT}:none\nhere.md missing\n${AT}:a.md missing\n`),
+    );
+
+    // Act
+    const failed = await failureOf(asked);
+
+    // Assert
+    expect(failed).toBe("git cat-file: no blob for a.md");
+  });
+
+  it.each([
+    ["a folder", printed(`${"c".repeat(40)} tree 33\n…\n`)],
+    ["a file whose bytes are no text", printed(`${"c".repeat(40)} blob 1\n\uFFFD\n`)],
+  ])("fail for %s, never a text cut wrong", async (_what, batch) => {
+    // Act
+    const { asked } = asking(batch);
+
+    // Assert
+    await expect(failureOf(asked)).resolves.toContain("no blob for b.md");
   });
 });

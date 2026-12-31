@@ -11,22 +11,35 @@ vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 const PACKAGES = join(import.meta.dirname, "..", "..", "..", "..", "..");
 
-describe("a program that goes by what's changed, over a git that fails", () => {
+/** A git that says a commit to each question, but the one whose words have `FAILS_AT`; with none said, it fails at all. */
+const GIT = `#!/bin/sh
+case "$*" in *"$FAILS_AT"*) echo "fatal: it broke" >&2; exit 128 ;; esac
+echo ${"b".repeat(40)}
+`;
+const QUICK = "vitest-preset/bin/quick.ts";
+const TESTS_KEPT = "dalbo/tests/tags/testsKept.ts";
+
+describe("a program that goes by what git says, over a git that fails", () => {
   it.each([
-    ["vitest-preset/bin/quick.ts", /^quick: git .+ failed \(exit 128\): fatal: it broke\n$/u],
+    [QUICK, "", /^quick: git .+ failed \(exit 128\): fatal: it broke\n$/u],
+    [QUICK, "merge-base", /^quick: git .*merge-base .+ failed \(exit 128\): fatal: it broke\n$/u],
+    [QUICK, "diff", /^quick: git .*diff.* failed \(exit 128\): fatal: it broke\n$/u],
+    [TESTS_KEPT, "", /^tests-kept: git .+ failed \(exit 128\): fatal: it broke\n$/u],
+    [TESTS_KEPT, "diff", /^tests-kept: git .*diff.* failed \(exit 128\): fatal: it broke\n$/u],
     [
-      "dalbo/tests/tags/testsKept.ts",
-      /^tests-kept: git .+ failed \(exit 128\): fatal: it broke\n$/u,
+      "dalbo/tests/tags/testTags.ts",
+      "",
+      /^✗ test-tags couldn't look: git .+ failed \(exit 128\): fatal: it broke\n$/u,
     ],
-  ])("%s ends 2, in git's words alone", async (program, words) => {
+  ])("%s ends 2 where it fails at '%s', in git's words alone", async (program, failsAt, words) => {
     // Arrange
     const folder = await freshFolder();
     const git = join(folder, "git");
     mkdirSync(git);
-    writeFileSync(join(git, "git"), '#!/bin/sh\necho "fatal: it broke" >&2\nexit 128\n');
+    writeFileSync(join(git, "git"), GIT);
     chmodSync(join(git, "git"), 0o755);
     const { PATH = "" } = process.env;
-    const vars = { HOME: folder, PATH: [git, PATH].join(delimiter) };
+    const vars = { HOME: folder, PATH: [git, PATH].join(delimiter), FAILS_AT: failsAt };
 
     // Act
     const run = await dalboAt(filePathSchema.parse(join(PACKAGES, program)), folder, [], vars);

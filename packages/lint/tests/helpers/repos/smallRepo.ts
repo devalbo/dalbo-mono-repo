@@ -48,6 +48,7 @@ const textThen = (asked) => {
 const how = process.env.STAND_IN_GIT;
 if (args[0] === "ls-files" && how === "can't list") process.exit(128);
 else if (args[0] === "ls-files") process.stdout.write(files().map((path) => path + "\\0").join(""));
+else if (args[0] === "ls-tree") process.stdout.write(files().map((path) => "100644 blob ${HEAD}\\t" + path + "\\0").join(""));
 else if (args[0] === "merge-base") process.stdout.write("${"b".repeat(40)}\\n");
 else if (args.at(-1).startsWith("MERGE_HEAD")) process.exit(1);
 else if (args[0] === "cat-file") process.stdout.write(readFileSync(0, "utf8").split("\\0").filter(Boolean).map((asked) => textThen(asked)).join(""));

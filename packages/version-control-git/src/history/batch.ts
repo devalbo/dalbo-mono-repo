@@ -16,7 +16,7 @@ const LINE_END = 10;
 const SIZED = /^[0-9a-f]+ blob (?<size>\d+)$/u;
 
 /** git gave no text for a path. */
-const noTextFor = (path: FilePath): Failed => ({
+export const noTextFor = (path: FilePath): Failed => ({
   is: "failed",
   said: shownWords(`git cat-file: no blob for ${path}`),
 });

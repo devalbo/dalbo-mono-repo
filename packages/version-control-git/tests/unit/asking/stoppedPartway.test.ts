@@ -95,6 +95,15 @@ const history: readonly Row[] = [
     },
     (runner) => gitHistory(runner).filesAt(HERE, COMMIT, FILE),
   ],
+  [
+    "some files' texts, one of them not there",
+    {
+      [`${AS_IS} rev-parse --verify --quiet ${FIRST}^{commit}`]: printed(FIRST),
+      [`${AS_IS} cat-file --batch -z`]: printed(`${FIRST}:a.md missing\n`),
+      [`${AS_IS} ls-tree -r -z --full-tree ${FIRST}`]: printed(""),
+    },
+    (runner) => gitHistory(runner).textsAt(HERE, COMMIT, [FILE]),
+  ],
 ];
 const branches: readonly Row[] = [
   [

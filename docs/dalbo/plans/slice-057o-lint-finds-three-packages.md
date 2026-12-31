@@ -115,6 +115,8 @@ None asked.
 - **`imports:by-name --settle` asks two things at once,** and where both fail it names the other of the two than it did. It ends the same.
 - **devalbo approved these last three changes in what's printed,** 2026-12-31T05:47:04.887Z: "yes", to "May these three stay printed as they are now?" (cl-rv1's ask 13).
 - **A test of the codemods' failed once under load, and its fault was its own:** "two runs begun together" didn't make them overlap, so one could be done before the other began. Each now waits till both have tried.
+- **One of the two "can't happen"s in `version-control-git` could,** in a repo that has lost a file's text (cl-vk7's 1060, #1). `filesAt` fails there now. `textsAt`, which said such a file was never there, asks git for the commit's list where a path has no text, and fails for one that's listed: a question more, and only then (#2). It was so on `main` too.
+- **Seven answers of "git can't say" were held by no test** (#3 and #4), a codemod's `--write` among them, and `dalbo:integration` didn't watch `tests/tags/` (#5). cl-vk7 wrote the tests, and the patch for all five.
 - **`whyNot`, in `version-control`,** is the one place that says why there's no answer in words. `answers`, `failsBy`, `valueOf` and `failureOf`, for tests, are in its `shared-test/`.
 - **Tests:** `errors.test.ts` went with the two classes. Titles that said "is a throw" say "fails". The rest that asserted a rejection assert the answer. No scenario changed.
 - **`TaskRunner.tasksIn` gives an answer now,** each package's tasks or why it couldn't say, and its caller has no `catch`. An answer that isn't moon's as it's known is one that couldn't say, too. What's printed is as it was.

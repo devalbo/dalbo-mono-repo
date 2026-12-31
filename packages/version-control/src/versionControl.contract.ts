@@ -100,7 +100,7 @@ export interface History {
   readonly steps: (cwd: FilePath, since: Commit | null) => Promise<Answer<readonly Step[]>>;
   /** Whether `branch` has a file at `path`, from the top; false where the branch isn't there. */
   readonly has: (cwd: FilePath, branch: BranchName, path: FilePath) => Promise<Answer<boolean>>;
-  /** Files as they were at a commit, in the order asked, all by one question; null for each that wasn't there. */
+  /** Files as they were at a commit, in the order asked, all by one question; null for each that wasn't there, and a failure for one that was and whose text is lost. */
   readonly textsAt: (
     cwd: FilePath,
     commit: Commit,
