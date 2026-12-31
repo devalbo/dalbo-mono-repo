@@ -9,4 +9,11 @@ export const rule = (name: Words, ...uses: readonly Words[]): PackageRule => ({
   folder: repoPathSchema.parse(`packages/${name}`),
   uses: uses.map((used) => packageNameSchema.parse(used)),
   node: false,
+  built: false,
+});
+
+/** The same, of a package that's built with ours inside it. */
+export const builtRule = (...row: Parameters<typeof rule>): PackageRule => ({
+  ...rule(...row),
+  built: true,
 });

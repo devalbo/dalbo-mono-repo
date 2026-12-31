@@ -120,6 +120,44 @@ What this skill keeps is how dalbo is meant, to weigh the fit by, each set out i
 Each step is the maintainer's to approve; the clanker gathers what it needs, then gives the
 commands in one block to copy.
 
+### First, install it
+
+The same steps as [Installing dalbo](https://github.com/devalbo/dalbo-mono-repo/blob/main/packages/dalbo/INSTALLING.md),
+the page for a person, which has updating, going back, another computer, and what to do when one fails.
+
+1. **Look before changing anything:** Node is 26.15.1 or later, pnpm is 12, the repo has a commit, and nothing
+   is uncommitted in `package.json`, `pnpm-lock.yaml` or `pnpm-workspace.yaml`. If one isn't so, say which, and stop.
+2. **Ask the maintainer whether dalbo's repo may run its build on their computer.** The line allows any later version they
+   install from it, not only this one. On a yes, add it to `pnpm-workspace.yaml`, under the `allowBuilds:` that's there if
+   there is one:
+
+   ```yaml
+   allowBuilds:
+     "dalbo@git+https://github.com/devalbo/dalbo-mono-repo.git": true
+   ```
+
+3. **Install it, see that it runs, and commit it,** since a slice's folder is made from what's committed:
+
+   ```sh
+   pnpm add --save-dev "github:devalbo/dalbo-mono-repo#main&path:/packages/dalbo"
+   pnpm dalbo --version
+   git add package.json pnpm-lock.yaml pnpm-workspace.yaml
+   git commit -m "add dalbo"
+   ```
+
+4. **Set it up,** with the maintainer's own short name in place of `ada`, and see that it answers:
+
+   ```sh
+   export DALBO_AUTHOR=ada
+   pnpm dalbo init --store jsonl-fs --root docs/dalbo
+   pnpm dalbo slices
+   ```
+
+   With a `records` branch in a worktree of its own (step 2 below), `--root` is `docs/dalbo` in that worktree. Decide it
+   before `init`.
+
+### Then, the way of working
+
 1. **The `/dalbo` command:** `.claude/commands/dalbo.md`, from dalbo-mono-repo's, pointed at this
    repo's guide and backlog.
 2. **The user guide,** `docs/guide/` (this repo's commands and concepts, marked as they stand),

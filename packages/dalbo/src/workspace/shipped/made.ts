@@ -1,4 +1,4 @@
-import type { FilePath } from "dalbo-facts";
+import { type Commit, commitSchema, type FilePath, type FileText } from "dalbo-facts";
 import { inByteOrderBy } from "dalbo-version-control";
 import type { Landed } from "#src/adapters/ports.ts";
 import { blobOf } from "#src/recording/conditions.ts";
@@ -31,6 +31,32 @@ export const contentOf = async (
   const all = JSON.stringify({ files: hashed, lockfile: lockfileBlob });
   const content = await blobOf("SHA-256", new TextEncoder().encode(all));
   return builtContentSchema.parse(content);
+};
+
+/** The commit git writes in `archived.txt` as it makes an archive, which has no git to ask (slice-078); null in a checkout, where the file is as it's kept. */
+export const archivedAt = (text: FileText): Commit | null =>
+  commitSchema.safeParse(text.trim()).data ?? null;
+
+/** Who says which commit is built: git's archive, or git itself. Else why nobody can. */
+export type SaysCommit =
+  | { readonly is: "archive"; readonly commit: Commit }
+  | { readonly is: "checkout" }
+  | { readonly is: "filled-in-here" }
+  | { readonly is: "nobody" };
+
+/**
+ * Git alone fills that file in, as it makes an archive, so one that's filled in where git's top folder is this repo's root was written by
+ * something else, and isn't believed. Anywhere else git isn't asked: it could answer for the repo dalbo is installed in (slice-002e1, Design 8).
+ */
+export const saysCommit = (
+  archived: Commit | null,
+  top: FilePath | null,
+  root: FilePath,
+): SaysCommit => {
+  const isCheckout = top === root;
+  if (archived !== null)
+    return isCheckout ? { is: "filled-in-here" } : { is: "archive", commit: archived };
+  return { is: isCheckout ? "checkout" : "nobody" };
 };
 
 /** Where what's built stands: by the check a source has, or a lockfile that isn't committed (Design 9). None in no checkout. */

@@ -122,8 +122,8 @@ const featureSet = (kind: keyof typeof SCENARIO_PROJECTS): TestProjectInlineConf
     name: SCENARIO_PROJECTS[kind],
     tags: TAGS,
     include: ["../../docs/dalbo/features/**/*.feature"],
-    // Tried many times over, by `pnpm stress` and each daily alone (slice-031e).
-    exclude: ["../../docs/dalbo/features/stress/**"],
+    // Each by a command of its own, and each daily, alone: `pnpm stress` (slice-031e) and `pnpm e2e` (slice-078).
+    exclude: ["../../docs/dalbo/features/{e2e,stress}/**"],
     setupFiles: STEP_FILES,
     env: { DALBO_FEATURE_STORE: kind },
     testTimeout: 120_000,

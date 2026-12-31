@@ -43,7 +43,7 @@ describe("this repo's config-conventions.json", () => {
 
   it("has each folder of tests its packages have, but the helpers' and those with a runner of their own", () => {
     // Arrange
-    const others = new Set<Words>(["fixtures", "helpers", "stress", "tags"]);
+    const others = new Set<Words>(["e2e", "fixtures", "helpers", "stress", "tags"]);
 
     // Act
     const folders = new Set(

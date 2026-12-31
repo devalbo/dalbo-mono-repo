@@ -144,7 +144,7 @@ describe("a run's setup files (slice-031a, item 132)", () => {
 });
 
 describe("the kinds", () => {
-  it("are unit, integration, property, scenarios, those whole and those quick apart, and stress, each with a report of its own", () => {
+  it("are unit, integration, property, scenarios, those whole and those quick apart, stress and e2e, each with a report of its own", () => {
     // Assert
     expect(testReportSchema.options).toStrictEqual([
       "unit",
@@ -154,7 +154,8 @@ describe("the kinds", () => {
       "scenarios-whole",
       "scenarios-quick",
       "stress",
+      "e2e",
     ]);
-    expect(new Set(testReportSchema.options.map(testReportOf)).size).toBe(7);
+    expect(new Set(testReportSchema.options.map(testReportOf)).size).toBe(8);
   });
 });

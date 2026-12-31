@@ -19,7 +19,7 @@ export const builtContentSchema = defaultBranded(
 export type BuiltContent = Inferred<typeof builtContentSchema>;
 
 /** Whether what was built is what's on `main`: only `landed` may touch a store others share. `uncommitted` counts the lockfile too. */
-export const builtFromSchema = z.enum(["landed", "not-on-main", "uncommitted"]);
+export const builtFromSchema = z.enum(["landed", "not-on-main", "uncommitted", "archived"]);
 export type BuiltFrom = Inferred<typeof builtFromSchema>;
 
 /** `dist/build.json`, written last, by the one command that builds. */

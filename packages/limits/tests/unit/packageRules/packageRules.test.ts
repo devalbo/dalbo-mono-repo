@@ -6,7 +6,7 @@ import { packageRulesRun, USAGE } from "#src/packageRules/command.ts";
 import type { Ports } from "#src/reading/ports.ts";
 import type { Argv } from "#src/report.ts";
 import { fakePorts, fakePortsAt } from "#tests/helpers/fakePorts.ts";
-import { rule } from "#tests/helpers/packageRule.ts";
+import { builtRule, rule } from "#tests/helpers/packageRule.ts";
 import type { Words } from "#tests/helpers/written.ts";
 import { keptNowhere } from "#tests/helpers/written.ts";
 
@@ -156,6 +156,41 @@ describe("package-rules, refusing", () => {
     ]);
     await expect(linesOf(["a", "b"], fakePorts({}, "git lists them"))).resolves.toStrictEqual([
       USAGE,
+    ]);
+  });
+});
+
+describe("package-rules, a package that's built", { tags: ["slice:078"] }, () => {
+  const rules = [rule("facts"), rule("json", "facts"), builtRule("dalbo", "facts", "json")];
+  const { "dalbo-vitest-preset": preset } = PRESET.devDependencies;
+  const tests = { "dalbo-vitest-preset": preset };
+
+  it("passes with ours in devDependencies, where its build has them", async () => {
+    // Arrange
+    const dalbo = {
+      dependencies: { zod: "4.6.7" },
+      devDependencies: { facts: HERE, json: HERE, ...tests },
+    };
+
+    // Act
+    const { exit } = await checked({ ...RIGHT, dalbo }, rules, {});
+
+    // Assert
+    expect(exit).toBe(0);
+  });
+
+  it("refuses one of ours installed with it, and one its row has that it hasn't", async () => {
+    // Arrange
+    const dalbo = { dependencies: { facts: HERE }, devDependencies: { json: HERE, ...tests } };
+
+    // Act
+    const { lines } = await checked({ ...RIGHT, dalbo }, rules, {});
+
+    // Assert
+    expect(lines).toStrictEqual([
+      "✗ packages/dalbo doesn't depend on facts, which its row in PACKAGE_RULES has",
+      "✗ packages/dalbo is built with facts inside it: it goes in devDependencies, or no other repo can install it",
+      "package-rules ✗: 2 refused",
     ]);
   });
 });

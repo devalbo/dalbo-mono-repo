@@ -78,7 +78,7 @@ piece it does with Vitest's own `annotate`: `it("…", async ({ annotate }) => {
   what it shows.
 - Either one wrong fails the run, naming the file.
 
-**The root's commands say which run they are** (`bin/checkRun.ts`): `check`, `check:all`, `quick`, `daily` and `stress` each make a run
+**The root's commands say which run they are** (`bin/checkRun.ts`): `check`, `check:all`, `quick`, `daily`, `e2e` and `stress` each make a run
 in the record, with who, the branch and the commit, and every suite they start is in it. `DALBO_CHECK_FOR="slice-031h2's hand-off" pnpm check`
 says what it's for. As it ends it names any of its suites that somebody ended as abandoned: that isn't a failed test.
 
@@ -98,8 +98,8 @@ by `exec` through `promisify`, isn't seen, so those are for review.
 that fails, so `DALBO_SEED=<seed>` runs it first; `generatedAsync` for a check that waits; `seededRandom` alone. A package
 runs its property tests by the tag `property` in its `moon.yml` (`.moon/tasks/property.yml`; slice-022c, Design 3).
 
-**There are five kinds of test,** `testTypeSchema` in `src/tags/kinds.contract.ts` (slice-047g): `unit`, `property`, `integration`, `e2e`, which none is yet,
-and `stress`. **A run of Vitest isn't a kind:** `vitestRunSchema` has the five runs, by each config's name, and `KIND_OF_RUN` the kind of each, the
+**There are five kinds of test,** `testTypeSchema` in `src/tags/kinds.contract.ts` (slice-047g): `unit`, `property`, `integration`, `e2e`, dalbo
+installed in another repo (slice-078), and `stress`. **A run of Vitest isn't a kind:** `vitestRunSchema` has the six runs, by each config's name, and `KIND_OF_RUN` the kind of each, the
 scenarios' `integration`. Whatever else goes by a kind is made from one of the two, or held to it by a test, as moon's files are.
 
 **A test of two things that must agree** is an integration test, in `tests/integration/pairs/`, and names the two by a tag, in the alphabet's
@@ -119,8 +119,8 @@ order: `{ tags: ["joins:checkpoints+its-fake"] }`. `test-tags` refuses one there
   `test-type:stress` run in a daily alone. Which run it is, is `DALBO_TEST_RUN`: `check` where it isn't set, `quick`,
   `whole`, or `daily`; each moon task that runs Vitest names it as an input. A test run by its file and line runs whatever its tags.
 - **The checks are one list,** `CHECK_LIST` (`src/daily/checkList.contract.ts`, slice-047a): a row each, with what it's for,
-  what's under review, what its result is held to, and which of `check`, `check:all`, `quick`, `daily` and `stress` run it. The
-  commands read it, so none has names of its own but `stress`.
+  what's under review, what its result is held to, and which of `check`, `check:all`, `quick`, `daily`, `e2e` and `stress` run it. The
+  commands read it, so none has names of its own but `e2e` and `stress`.
   - **How thorough each command is, by the risk it accepts** (devalbo, 2026-12-26: "what level of risk is acceptable when
     transitioning between process stages?"):
 
@@ -130,6 +130,7 @@ order: `{ tags: ["joins:checkpoints+its-fake"] }`. `test-tags` refuses one there
     | `check`     | review           | stores that differ, and a pass kept in the cache |
     | `check:all` | `main`           | what shows once in many tries                    |
     | `daily`     | the next day     | what no test covers                              |
+    | `e2e`       | a landing        | all but the few ways it goes well for a stranger |
     | `stress`    | nothing: by hand | all that isn't many dalbos at once               |
 
   - **To add a check:** its row there, its task in moon's files, then `pnpm dev-checks:write`. A row that doesn't say when it runs
@@ -167,7 +168,7 @@ order: `{ tags: ["joins:checkpoints+its-fake"] }`. `test-tags` refuses one there
     refuses a command with none, or with two.
   - Its runs are kept in `.check/numbers/quick-runs.jsonl`, for how long it usually takes, and moon's whole output in `quick.log` beside it.
 - **The daily's runs of Vitest are the list's too:** the row that has one says `{ daily: "<run>" }`, and each run is in one row. `pnpm daily`
-  (`bin/daily.ts`) and `pnpm tests:list` (`bin/testsList.ts`) read them, and a package's config whose run isn't there fails a test. **The runs no check has, the stress cases today, are loaded by `pnpm check`'s `tests-load`** and
+  (`bin/daily.ts`) and `pnpm tests:list` (`bin/testsList.ts`) read them, and a package's config whose run isn't there fails a test. **The runs no check has, `e2e` and the stress cases today, are loaded by `pnpm check`'s `tests-load`** and
   none is run (`bin/testsList.ts --no-check-runs`, slice-047c), so one that can't load fails there and not at the next daily.
 - **No test goes without a word** (slice-047f). Two commands compare the tests there were with those there are, by one rule,
   `src/daily/testsKept/`: what's gone, moved, added, and weaker, which is at another level, run by fewer runs, or of another `store-setup`.

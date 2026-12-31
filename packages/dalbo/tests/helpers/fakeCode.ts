@@ -90,7 +90,7 @@ const historyOver = (state: FakeCode): ContextVersions["history"] => {
       const files = state.committed?.[commit];
       if (files === undefined) return Promise.reject(new Error(`no commit ${commit} here`));
       const under = Object.entries(files)
-        .filter(([path]) => path.startsWith(`${folder}/`))
+        .filter(([path]) => path === folder || path.startsWith(`${folder}/`))
         .map(([path, text]) => ({
           path: filePathSchema.parse(path),
           text: fileTextSchema.parse(text),

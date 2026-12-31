@@ -14,7 +14,16 @@ type Version = `${bigint}.${bigint}.${bigint}`;
 const ours = (dalbos: Readonly<Record<PropertyKey, Version>>) =>
   namedIn(
     [
-      { name: "dalbo", dependencies: { "dalbo-store": "workspace:*", ...dalbos } },
+      {
+        name: "dalbo",
+        dependencies: dalbos,
+        // Ours are here, since they're built into it (slice-078); the tests' settings are here too, and aren't.
+        devDependencies: {
+          "dalbo-store": "workspace:*",
+          "dalbo-vitest-preset": "workspace:*",
+          "@evolu/common": "0.0.1",
+        },
+      },
       {
         name: "dalbo-store",
         dependencies: { "dalbo-deeper": "workspace:*", "dalbo-gone": "workspace:*" },

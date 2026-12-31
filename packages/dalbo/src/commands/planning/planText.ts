@@ -1,5 +1,6 @@
 import { lineBreak, type Message, message, value } from "@optique/core/message";
 import { defaultBranded, type Inferred } from "dalbo-brands";
+import type { FilePath, PlanSource } from "dalbo-facts";
 import { z } from "zod";
 import { optionNamed } from "#src/catalog/said.ts";
 import { type CommandResult, failed } from "#src/commands/result.ts";
@@ -56,11 +57,18 @@ export const templateHeadings = (template: PlanText): readonly PlanHeading[] => 
   return headings;
 };
 
-/** Where the template is, for a refusal to point at. */
-export const TEMPLATE_AT = "docs/dalbo/plans/TEMPLATE.md";
+/** A template a plan's read against: the repo's own, or the one dalbo ships (slice-078). */
+export interface PlanTemplate {
+  readonly text: PlanText;
+  /** Where it is, for a refusal to point at. */
+  readonly at: FilePath;
+  /** What a plan drafted from it is recorded as from. */
+  readonly source: PlanSource;
+}
 
 /** What to do about most refusals: write the plan from the template, or have dalbo draft it. */
-export const FROM_TEMPLATE = message`write it from ${value(TEMPLATE_AT)}, or give ${optionNamed("title")} for dalbo to draft it`;
+export const fromTemplate = ({ at }: PlanTemplate): Message =>
+  message`write it from ${value(at)}, or give ${optionNamed("title")} for dalbo to draft it`;
 
 /** A plan refused as not the template's: why, then what to do (Design 13). */
 export const invalid = <T>(why: Message, todo: Message): CommandResult<T> =>

@@ -13,6 +13,7 @@ import {
   type DevCheckNames,
   type DevCheckPlaces,
   devCheckPlacesSchema,
+  ownTaskCommandSchema,
   scriptNameFoundSchema,
   scriptTextSchema,
 } from "./devCheck.contract.ts";
@@ -30,6 +31,7 @@ import {
  * the forms known, and any other is refused, so a check is never missed for how it's written.
  */
 
+type OwnTaskCommand = z.input<typeof ownTaskCommandSchema>;
 const filesSchema = z.array(z.tuple([moonPathSchema, moonTextSchema]));
 type Files = ReadonlyMap<Inferred<typeof moonPathSchema>, MoonText>;
 /** Each file's text by its path from the root: package.json, dev-checks.json, moon.yml, `.moon/tasks/`'s and each package's. */
@@ -168,14 +170,19 @@ const placesOfAll = (files: Files): DevCheckPlaces => {
 /** Where each check runs, by moon's files, one that runs nowhere left out. dev-checks.json is this. */
 export const placesIn = (files: DevCheckFiles): DevCheckPlaces => placesOfAll(filesIn(files));
 
-/** `stress`'s script in the one form it's read in, whole: with `|| true` after it, or `echo` before, it would still name its task. */
-const STRESS =
-  /^node packages\/vitest-preset\/bin\/checkRun\.ts stress -- moon run (?<tasks>[\w-]+:[\w-]+(?: [\w-]+:[\w-]+)*) --$/u;
-/** What `stress`'s script has moon run, each without its package: none, where it's in any other form. */
-const namedIn = (script: Inferred<typeof scriptTextSchema>) =>
-  (STRESS.exec(script)?.groups?.tasks?.split(" ") ?? []).map((word) =>
-    checkNameFoundSchema.parse(word.slice(word.lastIndexOf(":") + 1)),
-  );
+/** A script that names its own task, in the one form it's read in, whole: with `|| true` after it, or `echo` before, it would still name it. */
+const OWN_TASK =
+  /^node packages\/vitest-preset\/bin\/checkRun\.ts (?<command>e2e|stress) -- moon run (?<tasks>[\w-]+:[\w-]+(?: [\w-]+:[\w-]+)*) --$/u;
+const namesTasksSchema = z.object({
+  command: ownTaskCommandSchema,
+  tasks: freeText("the tasks a script names, a space between"),
+});
+/** What such a script has moon run, each without its package: none, where it's in any other form, or its run goes by another's name. */
+const namedIn = (command: OwnTaskCommand, script: Inferred<typeof scriptTextSchema>) => {
+  const { data } = namesTasksSchema.safeParse(OWN_TASK.exec(script)?.groups);
+  const tasks = data?.command === command ? data.tasks.split(" ") : [];
+  return tasks.map((word) => checkNameFoundSchema.parse(word.slice(word.lastIndexOf(":") + 1)));
+};
 
 const keptSchema = z.record(freeText("a check's name, as it was kept"), z.json());
 /**
@@ -218,7 +225,7 @@ export const devCheckNamesIn = (given: DevCheckFiles): DevCheckNames => {
       quick: written("quick"),
       daily: written("daily"),
     },
-    stress: namedIn(written("stress")),
+    ownTasks: { e2e: namedIn("e2e", written("e2e")), stress: namedIn("stress", written("stress")) },
     tasks,
     placesNow: placesOfAll(files),
     placesKept: keptIn(files, new Set(tasks)),

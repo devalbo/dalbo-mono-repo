@@ -6,6 +6,8 @@ import { packageNameSchema } from "#src/limitsApproved/check.ts";
 /**
  * Every package, and what each may depend on (slice-031b): `folder` where it is, `uses` every package of this repo in
  * its `dependencies`, `node` whether its `src/` may use `node:*`. A package is added here in the commit that makes it.
+ * `built`, where it's installed in other repos as one build with ours inside it: no other repo can find ours, so they're in its
+ * `devDependencies` (slice-078).
  */
 
 /** One package's row. */
@@ -14,6 +16,7 @@ const ruleSchema = z.strictObject({
   folder: repoPathSchema,
   uses: z.array(packageNameSchema),
   node: z.boolean(),
+  built: z.boolean().default(false),
 });
 export type PackageRule = Inferred<typeof ruleSchema>;
 
@@ -120,6 +123,7 @@ export const PACKAGE_RULES: readonly PackageRule[] = z.array(ruleSchema).parse([
       GIT,
     ],
     node: true,
+    built: true,
   },
   // The stores' tests together, with no `src/`: no row uses it.
   {

@@ -89,3 +89,28 @@ describe("what a package comes to depend on, by its name", () => {
     expect(left).toHaveProperty("dependencies", { c: "workspace:*" });
   });
 });
+
+const HERE = "workspace:*";
+
+describe("what a package that's built comes to depend on (slice-078)", () => {
+  it.each([
+    { name: "dalbo", left: { dependencies: { tidy: "1.2.3" }, devDependencies: { b: HERE } } },
+    { name: "dalbo-facts", left: { dependencies: { b: HERE, tidy: "1.2.3" } } },
+  ])("is ours in devDependencies for dalbo alone, not another package: $name", async (each) => {
+    // Arrange
+    const files: Files = {
+      "packages/b/src/index.ts": ONE,
+      "packages/b/package.json": packageIs("b", {}),
+      [FROM]:
+        'import { one as ours } from "b";\nimport { tidy } from "tidy";\nexport const one = [ours, tidy];\n',
+      [A]: packageIs("a", { dependencies: { b: HERE, tidy: "1.2.3" } }),
+      [C]: packageIs(each.name, {}),
+    };
+
+    // Act
+    const { left } = await movedWith(files, MOVES, C);
+
+    // Assert
+    expect(left).toMatchObject(each.left);
+  });
+});

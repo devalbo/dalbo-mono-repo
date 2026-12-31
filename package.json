@@ -16,6 +16,7 @@
     "check:direct": "node packages/vitest-preset/bin/checks.ts",
     "quick": "node packages/vitest-preset/bin/checkRun.ts quick -- node packages/vitest-preset/bin/quick.ts",
     "daily": "node packages/dalbo/bin/here.ts dalbo check --before next-day",
+    "e2e": "node packages/vitest-preset/bin/checkRun.ts e2e -- moon run dalbo:end-to-end --",
     "stress": "node packages/vitest-preset/bin/checkRun.ts stress -- moon run dalbo:stress --",
     "stress:list": "node packages/dalbo/tests/stress/list.ts",
     "dev-checks:write": "node packages/vitest-preset/bin/devChecks.ts",

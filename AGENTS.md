@@ -340,8 +340,9 @@ wanted next is in [the backlog](docs/requirements.md).
 - **A store that's gone wrong is restarted, never patched** with hand-made writes.
 - **A plan isn't rewritten to match what happened.** Amendments agreed with the maintainer go into
   it; other differences go into its "What went differently from the plan, and why".
-- **Tests never run real git, but for one suite,** `packages/version-control-git/tests/`: in repos it makes in a throwaway folder,
-  with settings of its own, no network and no credentials (slice-066). Unit tests use the fake context
+- **Tests never run real git, but for two suites:** `packages/version-control-git/tests/`, in repos it makes in a throwaway folder,
+  with settings of its own, no network and no credentials (slice-066); and `pnpm e2e`, the same but for the network, which it uses to
+  install dalbo as a stranger does (slice-078; devalbo, 2026-12-24 and 2026-12-27: "yes"). Never `pnpm check`'s. Unit tests use the fake context
   (`tests/helpers/fakeContext.ts`); integration tests (`tests/integration/`) run the real binary
   with `TEST_DALBO_STORE_DIR` set, so dalbo never asks git for anything.
 - **Each command's scenarios are its integration tests** (`docs/dalbo/features/*.feature`), run by
@@ -381,6 +382,7 @@ pnpm check:direct --before review # the same checks with no dalbo: for when dalb
 pnpm check:all --cached           # every check, each scenario on every store it could differ on, what has passed over the same files taken from the cache: before a land on main; without --cached, all of it afresh (slice-031d)
 pnpm quick                        # between steps: what a change is likeliest to break, and what it left out; --base <a local branch's name>, or a package's name to run its tests afresh (slice-031g)
 pnpm daily                        # every kind of test from no cache, more tries than a check's, then the stress cases; one kind failing stops no other (slice-031e)
+pnpm e2e                          # dalbo installed in another repo by its page, from this folder's commit, and used; --github main, from GitHub itself, once it's pushed (slice-078)
 pnpm stress                       # many real dalbos at once on throwaway stores, by themselves; pnpm stress:list names the cases
 pnpm tests:list                   # every test of every kind, none run
 pnpm tests:kept <folder>          # every test beside the last landing's, what's gone and since which landing, and both records written there: cl-ops1's, at each landing and in the daily, never a failure (slice-047f)

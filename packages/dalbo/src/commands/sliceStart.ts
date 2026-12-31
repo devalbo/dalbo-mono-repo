@@ -26,7 +26,8 @@ import {
   startOf,
   startRows,
 } from "#src/commands/starting/sliceStarting.ts";
-import { finishStart, PLANS, partStarted, planFor, type StartPlace } from "./slicePlan.ts";
+import { PLANS, type StartPlace } from "#src/commands/planning/planTemplate.ts";
+import { finishStart, partStarted, planFor } from "./slicePlan.ts";
 import {
   type Again,
   againOf,

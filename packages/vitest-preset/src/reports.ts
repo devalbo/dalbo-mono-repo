@@ -15,6 +15,8 @@ export const testReportSchema = z.enum([
   // `pnpm quick`'s, one a command (slice-031g).
   "scenarios-quick",
   "stress",
+  // Dalbo installed in another repo, and used (slice-078).
+  "e2e",
 ]);
 export type TestReport = Inferred<typeof testReportSchema>;
 

@@ -21,7 +21,7 @@ export const checkStepSchema = defaultBranded(
 ).schema();
 type StepWord = z.input<typeof checkStepSchema>;
 
-const stepCommandSchema = checkCommandSchema.exclude(["stress"]);
+const stepCommandSchema = checkCommandSchema.exclude(["e2e", "stress"]);
 /** The command that runs a step's checks: the root's, as it was before there was a step. */
 export type StepCommand = z.input<typeof stepCommandSchema>;
 const COMMAND_OF: Readonly<Record<StepWord, StepCommand>> = {
