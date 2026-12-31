@@ -20,6 +20,8 @@ vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
  * an upgrade's new rule is seen here, and named with its mark or left out with why.
  */
 
+/** The calls that run the tests every store shares, let by for good: these two and no more (slice-057o). */
+const SHARED_TESTS = ["factStoreContract", "kindsContract"];
 /** What the rules with finds for later let by there (slice-023k). */
 const TOP_CALLS = ["Given", "When", "Then", "Before", "After", "setWorldConstructor"];
 
@@ -128,7 +130,10 @@ describe("the settings", () => {
       excludeFiles: tests,
       rules: { "eslint/max-params": ["warn", { max: 3 }] },
     });
-    expect(inTests).toStrictEqual({ files: tests, rules: { "vitest/require-hook": ["warn"] } });
+    expect(inTests).toStrictEqual({
+      files: tests,
+      rules: { "vitest/require-hook": ["warn", { allowedFunctionCalls: SHARED_TESTS }] },
+    });
     expect(Object.keys(DAILY_LINT_RULES).filter((rule) => rule in SMELLS)).toStrictEqual([]);
   });
 });
@@ -192,7 +197,15 @@ describe("rules at none, as the check has them", () => {
     expect(blocks.map(({ files, rules }) => [files.length, rules])).toStrictEqual([
       [1, { "import/no-cycle": ["error"] }],
       [1, { "eslint/max-params": ["error", { max: 3 }] }],
-      [4, { "vitest/require-hook": ["error", { allowedFunctionCalls: TOP_CALLS }] }],
+      [
+        4,
+        {
+          "vitest/require-hook": [
+            "error",
+            { allowedFunctionCalls: [...SHARED_TESTS, ...TOP_CALLS] },
+          ],
+        },
+      ],
     ]);
     for (const { plugins: on, excludeFiles } of blocks) {
       expect(on).toStrictEqual([...BFG_PLUGINS]);

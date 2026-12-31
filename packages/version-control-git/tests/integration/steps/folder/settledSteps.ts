@@ -9,6 +9,7 @@ import {
 import { commits, newRepo, type Repo, writes } from "#tests/helpers/real/repo.ts";
 import { asksOf, isOf, kept, remembers, type Told } from "#tests/helpers/real/scene.ts";
 import { cellOf, meant, quoted, type StepWord, type Table } from "#tests/helpers/real/words.ts";
+import { valueOf } from "dalbo-version-control/shared-test";
 
 /** Whether something has stopped in a folder, and isn't settled yet (slice-066). */
 
@@ -39,7 +40,7 @@ Given(
 const unsettledOf = async (told: Told): Promise<readonly StepWord[]> => {
   const repos = told.scene.repos.all();
   const are = await Promise.all(
-    repos.map(([, { folder }]) => asksOf(told).folder.unsettled(folder)),
+    repos.map(([, { folder }]) => valueOf(asksOf(told).folder.unsettled(folder))),
   );
   return repos.map(([name]) => name).filter((_name, at) => are[at] === true);
 };

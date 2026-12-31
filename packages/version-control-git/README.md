@@ -7,7 +7,7 @@ git, behind [`dalbo-version-control`](../version-control/README.md) (slice-066).
 - **`dalbo-version-control-git/node`** is what needs Node: a checkout's commit, read from git's own files with no process run;
   a stopped merge's texts, merged by line; and `startsPrograms`, a `StartsProgram` for whoever has none of their own.
 
-`src/runner.ts` is the one place that names the program. A failure is thrown in git's own words; an end that says neither yes
+`src/runner.ts` is the one place that names the program. A failure is given back in git's own words, never thrown (slice-057o); an end that says neither yes
 nor no is never taken for an answer. Its unit tests start no git: `tests/helpers/scriptedGit.ts` answers each command from a script,
 and a command that isn't in it fails the test.
 

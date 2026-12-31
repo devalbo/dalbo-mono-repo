@@ -21,11 +21,18 @@ const FAILED: JudgedReport = {
 const WORDS = "✗ a.ts: a let\nlets ✗: 1\n";
 
 /** What the files were read at: `COMMIT`, all of them as committed. */
-const clean: SaysReadAt = () => Promise.resolve({ commit: COMMIT, isChanged: false });
-const changed: SaysReadAt = () => Promise.resolve({ commit: COMMIT, isChanged: true });
+const readAs =
+  (
+    answer: Extract<Awaited<ReturnType<SaysReadAt>>, { readonly is: "answered" }>["answer"],
+  ): SaysReadAt =>
+  () =>
+    Promise.resolve({ is: "answered", answer });
+const clean = readAs({ commit: COMMIT, isChanged: false });
+const changed = readAs({ commit: COMMIT, isChanged: true });
 /** The folder can't say, or says half a commit. */
-const cantSay: SaysReadAt = () => Promise.reject(new Error("no such folder"));
-const short: SaysReadAt = () => Promise.resolve({ commit: "abc123", isChanged: false });
+const cantSay: SaysReadAt = () =>
+  Promise.resolve({ is: "failed", said: shownWords("git: no such folder") });
+const short = readAs({ commit: "abc123", isChanged: false });
 const from = (readAt: SaysReadAt) => ({
   checker: "lets",
   countedAt: "2026-12-26T23:30:00Z",
@@ -110,7 +117,7 @@ describe("a checker's --json, with no result to give", () => {
     expect(printed).toStrictEqual({
       exit: 2,
       stdout: "",
-      stderr: `${WORDS}✗ it can't be told which commit lets read, so there's no result: Error: no such folder\n`,
+      stderr: `${WORDS}✗ it can't be told which commit lets read, so there's no result: git: no such folder\n`,
     });
   });
 

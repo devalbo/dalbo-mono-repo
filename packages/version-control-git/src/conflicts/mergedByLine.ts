@@ -2,8 +2,9 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileTextSchema } from "dalbo-facts";
-import type { Conflicts, MergedByLine } from "dalbo-version-control";
-import { type Ended, printedBy, type Runner, type Word } from "#src/runner.ts";
+import type { Answer, Conflicts, MergedByLine } from "dalbo-version-control";
+import { answered, onward, readAs } from "#src/answering.ts";
+import { type Asked, failedAs, type Runner } from "#src/runner.ts";
 import { inConflict } from "./inConflict.ts";
 
 /** A stopped merge, by git (slice-066). It's Node's entry's, since git merges by line only what's in files, so the three texts are put in some. */
@@ -40,10 +41,11 @@ const NAMES = ["-L", "HEAD", "-L", "before", "-L", "MERGE_HEAD"];
 /** git ends with how many conflicts are left, this at the most, and past it where it couldn't merge. */
 const MOST_CONFLICTS = 127;
 
-const mergedOf = (args: readonly Word[], result: Ended): MergedByLine => {
+const mergedOf = ({ args, result }: Asked): Answer<MergedByLine> => {
   const { code, stdout } = result;
-  const text = fileTextSchema.parse(code > MOST_CONFLICTS ? printedBy(args, result) : stdout);
-  return code === 0 ? { is: "settled", text } : { is: "still-in-conflict", text };
+  if (code > MOST_CONFLICTS) return failedAs(args, result);
+  const text = fileTextSchema.parse(stdout);
+  return answered({ is: code === 0 ? "settled" : "still-in-conflict", text });
 };
 
 /** **Asked in the folder it's for:** git lays the marks out by that repo's settings. */
@@ -51,14 +53,15 @@ const mergedByLine =
   ({ run }: Runner): Conflicts["mergedByLine"] =>
   (cwd, texts) =>
     inFiles(texts, async (files) => {
-      const { args, result } = await run(cwd, null, ["merge-file", "-p", ...NAMES, ...files]);
-      return mergedOf(args, result);
+      const asked = await run(cwd, null, ["merge-file", "-p", ...NAMES, ...files]);
+      return onward(asked, mergedOf);
     });
 
 export const gitConflicts = (runner: Runner): Conflicts => ({
   inConflict: inConflict(runner),
   mergedByLine: mergedByLine(runner),
   settled: async (cwd, file) => {
-    await runner.git(cwd, "add", "--", `:(top,literal)${file}`);
+    const added = await runner.git(cwd, "add", "--", `:(top,literal)${file}`);
+    return readAs(added, () => null);
   },
 });

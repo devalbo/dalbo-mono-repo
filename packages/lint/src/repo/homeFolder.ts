@@ -17,7 +17,7 @@ import { type Argv, type Fault, type SyntaxCheck, syntaxCheckRun } from "./synta
  */
 
 const CODE = /^(?:[^/]+|packages\/.+)(?<!\.d)\.[cm]?[jt]sx?$/u;
-const ITS_OWN = /^packages\/shared-dalbo-folder\//u;
+const ITS_OWN = "packages/shared-dalbo-folder/";
 /** A part of a path by itself: not `package.dalbo`, nor `.dalbo-relay`. */
 const IN_IT = /(?:^|[/\\~])\.dalbo(?:[/\\]|$)/u;
 const ASKS = "homedir";
@@ -74,7 +74,7 @@ const foundIn = (program: Program): readonly Found[] => {
 const CHECK: SyntaxCheck = {
   name: shownWords("one-way-to-home"),
   usage: shownWords("usage: node packages/lint/bin/homeFolder.ts [<root>] [--json]"),
-  reads: (path) => CODE.test(path) && !ITS_OWN.test(path),
+  reads: (path) => CODE.test(path) && !path.startsWith(ITS_OWN),
   faultsIn: (program) => inOrder(foundIn(program)),
   toDo: shownWords("go through dalbo-shared-dalbo-folder, the one way there"),
 };

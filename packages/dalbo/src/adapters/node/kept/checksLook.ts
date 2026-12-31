@@ -1,7 +1,7 @@
 import { shownWords } from "dalbo-brands";
 import { filePathSchema, timestampSchema } from "dalbo-facts";
 import type { ChecksNow } from "dalbo-shared-dalbo-folder";
-import type { WorkingFolder } from "dalbo-version-control";
+import type { ValuesOf, WorkingFolder } from "dalbo-version-control";
 import type { Context } from "#src/adapters/ports.ts";
 import type {
   CheckOpen,
@@ -56,7 +56,7 @@ const look: ContextChecksNow["checksNow"]["look"] = async () => {
 
 /** Under `TEST_DALBO_STORE_DIR` version control is never asked. */
 export const checksLook = (
-  { onBranch }: Pick<WorkingFolder, "onBranch">,
+  { onBranch }: Pick<ValuesOf<WorkingFolder>, "onBranch">,
   { testStoreDir }: Pick<Context["env"], "testStoreDir">,
 ): ContextChecksNow["checksNow"] => ({
   look,

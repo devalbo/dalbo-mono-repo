@@ -4,10 +4,10 @@ import { type FolderPath, type RepoPath, repoPathSchema } from "dalbo-limits";
 import type { Among } from "#src/move/among.ts";
 import type { Changes } from "#src/move/changes.ts";
 import type { Moved } from "#src/move/plan/moved.ts";
-import type { CodemodRefused } from "#src/codemod.contract.ts";
-import type { MovingAround } from "#src/moving.contract.ts";
+import type { MovingAround, MovingRefused } from "#src/moving.contract.ts";
 import type { Text } from "#src/sweeps/code.ts";
 import { isThere, isUnder } from "#src/workspace/project.ts";
+import { cantAsk } from "./cantAsk.ts";
 
 /** What a move saves: each file at its new place, and each that's rewritten (slice-064b, Design 11). */
 
@@ -47,10 +47,11 @@ export const savedMove = async (
   among: Among,
   { texts }: Changes,
   { root, notCommitted, format }: MovingAround,
-): Promise<CodemodRefused | null> => {
+): Promise<MovingRefused | null> => {
   const { moved } = among;
   const uncommitted = await notCommitted(touchedBy(among, texts));
-  if (uncommitted.length > 0) return { refused: "not-committed", files: uncommitted };
+  if (uncommitted.is === "failed") return cantAsk(uncommitted);
+  if (uncommitted.answer.length > 0) return { refused: "not-committed", files: uncommitted.answer };
   await movedAll(root, moved);
   const written = [...texts].map(([file, text]) => ({ file: moved.get(file) ?? file, text }));
   await Promise.all(written.map(({ file, text }) => writeOne(root, file, text)));

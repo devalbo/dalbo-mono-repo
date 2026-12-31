@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { LintMeasured } from "#src/codeSmells/lintRatchet/lintRatchet.contract.ts";
-import { type LintBucketed, lintBucketedSchema } from "./bucket.contract.ts";
+import { calledNameSchema, type LintBucketed, lintBucketedSchema } from "./bucket.contract.ts";
 
 /**
  * The rules some of whose finds are for later (slice-023k), each with what lets those by. `lint-counts.approved.json` has the same at `measured.forLater`, so one put
@@ -63,14 +63,24 @@ export const BUCKETED: readonly LintBucketed[] = z.array(lintBucketedSchema).par
 /** A rule's options, as oxlint takes them. */
 export type RuleOptions = readonly LintMeasured["designRules"][LintBucketed["rule"]][];
 
+const namedSchema = z.record(calledNameSchema, z.json());
+type RuleOption = RuleOptions[number];
+/** Names let by are added to the rule's own: in their place, they'd have what it lets by for good found again. */
+const besides = (own: RuleOption | undefined, more: RuleOption): RuleOption =>
+  Array.isArray(own) && Array.isArray(more) ? [...own, ...more] : more;
+
 /** A rule's options with what lets some of its finds by put in the first, where oxlint has a rule's named ones. */
 export const withLetBy = (
   [named, ...rest]: RuleOptions,
   letBy: LintBucketed["letBy"],
-): RuleOptions =>
-  [{ ...z.looseObject({}).parse(named ?? {}), ...letBy }, ...rest].map((each) =>
-    z.json().parse(each),
-  );
+): RuleOptions => {
+  const own = new Map(Object.entries(namedSchema.parse(named ?? {})));
+  const more = Object.entries(namedSchema.parse(letBy)).map(([name, option]) => [
+    name,
+    besides(own.get(name), option),
+  ]);
+  return [namedSchema.parse(Object.fromEntries([...own, ...more])), ...rest];
+};
 
 /** `options` as they are, or with what lets by those of `rule` that are for later. */
 export const optionsLetBy = (rule: LintBucketed["rule"], options: RuleOptions): RuleOptions =>

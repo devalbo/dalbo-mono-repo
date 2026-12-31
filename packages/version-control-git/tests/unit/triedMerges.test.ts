@@ -2,6 +2,7 @@ import { branchNameSchema, commitSchema, filePathSchema } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
 import { gitTriedMerges } from "dalbo-version-control-git";
 import { ended, endedWith, printed, scripted } from "#tests/helpers/scriptedGit.ts";
+import { failureOf, valueOf } from "dalbo-version-control/shared-test";
 
 /** slice-048: each way git ends when it's asked for a branch's head, or whether two commits merge. */
 
@@ -22,7 +23,7 @@ const mergedBy = (end: End) =>
 describe("a branch's head", () => {
   it("is asked for as a branch, and as a commit", async () => {
     // Act
-    const head = await headBy(printed(`${HEAD}\n`));
+    const head = await valueOf(headBy(printed(`${HEAD}\n`)));
 
     // Assert
     expect(head).toBe(HEAD);
@@ -30,7 +31,7 @@ describe("a branch's head", () => {
 
   it("is null where there's no such branch", async () => {
     // Act
-    const head = await headBy(ended(1, ""));
+    const head = await valueOf(headBy(ended(1, "")));
 
     // Assert
     expect(head).toBeNull();
@@ -40,19 +41,19 @@ describe("a branch's head", () => {
     [ended(128, "fatal: not a git repository\n"), "(exit 128): fatal: not a git repository"],
     [ended(1, "error: a lock\n"), "(exit 1): error: a lock"],
     [ended(128, ""), "(exit 128): it said nothing"],
-  ])("is a throw in git's words for any other end, %#", async (end, words) => {
+  ])("fails in git's words for any other end, %#", async (end, words) => {
     // Act
     const asking = headBy(end);
 
     // Assert
-    await expect(asking).rejects.toThrow(`git ${HEAD_ASKED} failed ${words}`);
+    await expect(failureOf(asking)).resolves.toContain(`git ${HEAD_ASKED} failed ${words}`);
   });
 });
 
 describe("two commits merged", () => {
   it("have no conflict where git printed the tree alone", async () => {
     // Act
-    const files = await mergedBy(printed(`${TREE}\0`));
+    const files = await valueOf(mergedBy(printed(`${TREE}\0`)));
 
     // Assert
     expect(files).toStrictEqual([]);
@@ -60,7 +61,7 @@ describe("two commits merged", () => {
 
   it("give each file that conflicts, an accent, a space or a new line in its name as it is", async () => {
     // Act
-    const files = await mergedBy(endedWith(1, `${TREE}\0docs/é t.md\0a\nb\0`, ""));
+    const files = await valueOf(mergedBy(endedWith(1, `${TREE}\0docs/é t.md\0a\nb\0`, "")));
 
     // Assert
     expect(files).toStrictEqual(["docs/é t.md", "a\nb"]);
@@ -74,11 +75,11 @@ describe("two commits merged", () => {
     ["0 with no tree", printed(""), "(exit 0)"],
     ["1 with files and no tree", endedWith(1, "a.md\0b.md\0", ""), "(exit 1)"],
     ["any other way", endedWith(128, `${TREE}\0a.md\0`, "fatal: bad"), "(exit 128): fatal: bad"],
-  ])("are a throw, never an answer, ending %s", async (_how, end, words) => {
+  ])("fail, never an answer, ending %s", async (_how, end, words) => {
     // Act
     const asking = mergedBy(end);
 
     // Assert
-    await expect(asking).rejects.toThrow(`git merge-tree failed ${words}`);
+    await expect(failureOf(asking)).resolves.toContain(`git merge-tree failed ${words}`);
   });
 });

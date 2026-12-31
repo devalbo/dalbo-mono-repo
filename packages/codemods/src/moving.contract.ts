@@ -1,5 +1,6 @@
 import { counted, type Inferred, nonEmptyFreeText } from "dalbo-brands";
 import { type RepoPath, repoPathSchema } from "dalbo-limits";
+import type { Answer } from "dalbo-version-control";
 import { z } from "zod";
 import {
   type CodemodAround,
@@ -181,9 +182,9 @@ export type MovingRefused =
 /** What these two are given besides what slice-064a's four are, each asked in a dry run too. `packages/version-control` has both, by these names (cl-rv1/1107, 1109). */
 export interface MovingAround extends CodemodAround {
   /** Each file git keeps, and each new one, none that's ignored: where the old name or path is looked for as `text`. One that's gone from the disk is passed over. */
-  readonly files: () => Promise<readonly RepoPath[]>;
+  readonly files: () => Promise<Answer<readonly RepoPath[]>>;
   /** Whether git keeps this one: asked of each file that's in the way, since one it doesn't may be what a stopped run left. */
-  readonly keeps: (file: RepoPath) => Promise<boolean>;
+  readonly keeps: (file: RepoPath) => Promise<Answer<boolean>>;
   /**
    * Runs `run` with nobody else's going on, or says who's in the way. **With `--write` alone, and before any file is read,** since what one read before the other saved would be written over it.
    * The note is made in one step, only where there's none, in a place git ignores, and is taken away however `run` ends. A run that's killed leaves it.

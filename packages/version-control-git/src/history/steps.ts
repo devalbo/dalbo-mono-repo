@@ -1,6 +1,7 @@
 import { commitSchema, type FilePath, filePathSchema } from "dalbo-facts";
 import { type History, messageFreeTextSchema, type Said, type Step } from "dalbo-version-control";
-import { printedBy, type Runner } from "#src/runner.ts";
+import { readAs } from "#src/answering.ts";
+import type { Runner } from "#src/runner.ts";
 
 /**
  * Commits with all they say, by `git log`, each as it is whatever a person's git is set to: `log.showSignature` prints among them, and
@@ -19,14 +20,16 @@ const commitSaid = (each: ReturnType<typeof String.raw>): Said => {
 
 /** What `to` has and `from` hasn't, newest first. */
 export const saidBetween =
-  ({ run }: Runner): History["said"] =>
+  ({ printed }: Runner): History["said"] =>
   async (cwd, from, to) => {
     const asked = [...LOG, "--format=%H%n%B", `${from}..${to}`, "--"];
-    const { args, result } = await run(cwd, null, asked);
-    return printedBy(args, result)
-      .split("\0")
-      .filter((each) => each !== "")
-      .map((each) => commitSaid(each));
+    const logged = await printed(cwd, null, asked);
+    return readAs(logged, (said) =>
+      said
+        .split("\0")
+        .filter((each) => each !== "")
+        .map((each) => commitSaid(each)),
+    );
   };
 
 /** Each merge as what it brought to the line it's on, and the first commit as all its files; every file from the top, a submodule that moved too, whatever a person's git, or the repo's `.gitmodules`, is set to. */
@@ -59,10 +62,12 @@ const stepOf = (record: ReturnType<typeof String.raw>): Step => {
 
 /** This folder's own line, newest first. */
 export const stepsSince =
-  ({ run }: Runner): History["steps"] =>
+  ({ printed }: Runner): History["steps"] =>
   async (cwd, since) => {
     const range = since === null ? "HEAD" : `${since}..HEAD`;
-    const { args, result } = await run(cwd, null, [...STEPS, FORMAT, range, "--"]);
-    const [, ...records] = printedBy(args, result).split("\0/");
-    return records.map((record) => stepOf(record));
+    const logged = await printed(cwd, null, [...STEPS, FORMAT, range, "--"]);
+    return readAs(logged, (said) => {
+      const [, ...records] = said.split("\0/");
+      return records.map((record) => stepOf(record));
+    });
   };

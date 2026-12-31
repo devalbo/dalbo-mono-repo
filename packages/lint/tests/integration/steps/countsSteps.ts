@@ -105,9 +105,9 @@ const project = ({ scene }: Told) => {
 };
 const WHERE = "a small project with one checker, where";
 Given(`${WHERE} everything is committed`, project);
-Given(`${WHERE} its counts are kept at this commit`, (told: Told) => {
+Given(`${WHERE} its counts are kept at this commit`, async (told: Told) => {
   project(told);
-  told.scene.run(`pnpm counts:keep ${RUNS}`);
+  await told.scene.run(`pnpm counts:keep ${RUNS}`);
   expect(told.scene.exit(), told.scene.lines().join("\n")).toBe("0");
 });
 Given(`${WHERE} a file is changed and not committed`, (told: Told) => {
@@ -121,13 +121,13 @@ Given(`${WHERE} the checker can't list the files`, (told: Told) => {
 
 When(
   /^I (?:ask what moved|ask for the trend|keep its counts), by running:$/u,
-  ({ scene }: Told, command: StepWord) => {
+  async ({ scene }: Told, command: StepWord) => {
     // A step's text comes as an object with its words.
-    scene.run(String(command));
+    await scene.run(String(command));
   },
 );
-When("I ask what moved between them, as above", ({ scene }: Told) => {
-  scene.run(`pnpm counts:trend ${RUNS} --between <first commit> <second commit>`);
+When("I ask what moved between them, as above", async ({ scene }: Told) => {
+  await scene.run(`pnpm counts:trend ${RUNS} --between <first commit> <second commit>`);
 });
 
 Then(/^it says "(?<words>.*)"$/u, ({ scene }: Told, words: StepWord) => {

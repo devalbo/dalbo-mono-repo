@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import {
@@ -19,6 +18,7 @@ import { tempFolder } from "dalbo-vitest-preset";
 import { QuickPickleWorld } from "quickpickle";
 import { expect } from "vitest";
 import { z } from "zod";
+import { programRun } from "#bin/programRun.ts";
 import { gitIn, REPO, write } from "#tests/helpers/repos/smallRepo.ts";
 
 /** A scenario of counts-trend.feature: its folder, the results written in it, and the last command run there (slice-023h). */
@@ -48,11 +48,11 @@ interface Result {
   readonly counts: readonly Counted[];
   readonly oxlint?: "1.98.0" | "1.99.0";
 }
-export const resultOf = (
-  landing: Landing,
-  { checker, counts, oxlint = "1.98.0" }: Result,
-): CheckResult =>
-  checkResultSchema.parse({
+/** The oxlint a result is measured by, where a step doesn't say. */
+const USUAL = { oxlint: "1.98.0" };
+export const resultOf = (landing: Landing, result: Result): CheckResult => {
+  const { checker, counts, oxlint } = { ...USUAL, ...result };
+  return checkResultSchema.parse({
     format: 1,
     checker,
     countedAt: `${AT[landing]}T00:00:00Z`,
@@ -67,6 +67,7 @@ export const resultOf = (
       }),
     ),
   });
+};
 
 const scriptText = freeText("a script, as package.json has it");
 const { scripts } = z
@@ -88,7 +89,7 @@ export interface Scene {
   readonly isThere: (path: At) => ReturnType<typeof existsSync>;
   readonly gitSays: (how: GitSays) => void;
   /** `pnpm counts:trend …`, by the script this repo's package.json has. */
-  readonly run: (command: Written) => void;
+  readonly run: (command: Written) => Promise<void>;
   readonly exit: () => StepWord | undefined;
   readonly lines: () => readonly Written[];
 }
@@ -106,7 +107,7 @@ export const sceneIn = (top: At): Scene => {
     gitSays: (how) => {
       last.set("git", stepWordSchema.parse(how));
     },
-    run: (command) => {
+    run: async (command) => {
       const [, script, ...words] = command
         .replace("<first commit>", COMMITS.first)
         .replace("<second commit>", COMMITS.second)
@@ -115,12 +116,12 @@ export const sceneIn = (top: At): Scene => {
       expect(node).toBe("node");
       const PATH = [git, process.env.PATH ?? ""].join(delimiter);
       const env = { ...process.env, PATH, STAND_IN_GIT: last.get("git") ?? "all is well" };
-      const { status, stdout, stderr } = spawnSync(
+      const { exit, stdout, stderr } = await programRun(
         process.execPath,
         [join(REPO, program), ...words],
-        { cwd: root, encoding: "utf8", env },
+        { cwd: root, env },
       );
-      last.set("exit", stepWordSchema.parse(String(status)));
+      last.set("exit", stepWordSchema.parse(String(exit)));
       last.set("said", stepWordSchema.parse(`${stdout}${stderr}`.trimEnd()));
     },
     exit: () => last.get("exit"),

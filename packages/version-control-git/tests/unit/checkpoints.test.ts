@@ -10,6 +10,7 @@ import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import { gitCheckpoints } from "dalbo-version-control-git";
 import { commandsOf, ended, endedWith, printed, scripted } from "#tests/helpers/scriptedGit.ts";
+import { failureOf, valueOf } from "dalbo-version-control/shared-test";
 
 /** slice-033b, case 25: each git command a checkpoint runs, over scripted answers, each exit it can give. */
 
@@ -48,7 +49,7 @@ describe("the records' state", () => {
     const { checkpoints, seen } = git({ [STATUS]: changed("a.md"), [MERGE]: end });
 
     // Act
-    const state = await checkpoints.state(TOP);
+    const state = await valueOf(checkpoints.state(TOP));
 
     // Assert
     expect(state).toStrictEqual({ branch: "records", merging, staged: [] });
@@ -58,12 +59,14 @@ describe("the records' state", () => {
   it.each([
     [{ [STATUS]: changed(), [MERGE]: ended(128, "fatal: no repo\n") }, "rev-parse"],
     [{ [STATUS]: ended(128, "fatal: no repo") }, "status"],
-  ])("is a throw in git's own words for any other end, %#", async (script, command) => {
+  ])("fails in git's own words for any other end, %#", async (script, command) => {
     // Act
     const asking = git(script).checkpoints.state(TOP);
 
     // Assert
-    await expect(asking).rejects.toThrow(`git ${command} failed (exit 128): fatal: no repo`);
+    await expect(failureOf(asking)).resolves.toContain(
+      `git ${command} failed (exit 128): fatal: no repo`,
+    );
   });
 
   it("gives the paths that have changed", async () => {
@@ -71,7 +74,7 @@ describe("the records' state", () => {
     const { checkpoints } = git({ [STATUS]: changed("docs/a.md", "b.md") });
 
     // Act
-    const found = await checkpoints.changed(TOP, paths("docs", "c.md"));
+    const found = await valueOf(checkpoints.changed(TOP, paths("docs", "c.md")));
 
     // Assert
     expect(found).toStrictEqual(["docs"]);
@@ -89,7 +92,7 @@ describe("a staging", () => {
     });
 
     // Act
-    const staged = await checkpoints.stage(TOP, paths("docs"), butOne);
+    const staged = await valueOf(checkpoints.stage(TOP, paths("docs"), butOne));
 
     // Assert
     expect(staged).toStrictEqual({ is: "staged", tree: TREE, files: 3 });
@@ -102,7 +105,7 @@ describe("a staging", () => {
     const { checkpoints, seen } = git({ [STATUS]: changed("e.md") });
 
     // Act
-    const staged = await checkpoints.stage(TOP, paths("docs"), all);
+    const staged = await valueOf(checkpoints.stage(TOP, paths("docs"), all));
 
     // Assert
     expect(staged).toStrictEqual({ is: "nothing" });
@@ -118,7 +121,7 @@ describe("a staging git can't do", () => {
     const { checkpoints, seen } = git({ ...ONE, [ADD]: BUSY });
 
     // Act
-    const staged = await checkpoints.stage(TOP, paths("e.md"), all);
+    const staged = await valueOf(checkpoints.stage(TOP, paths("e.md"), all));
 
     // Assert
     expect(staged).toStrictEqual({ is: "busy", stillStaged: false });
@@ -133,14 +136,14 @@ describe("a staging git can't do", () => {
     const { checkpoints, seen } = git({ ...ONE, "write-tree": BUSY, [RESET]: reset });
 
     // Act
-    const staged = await checkpoints.stage(TOP, paths("e.md"), all);
+    const staged = await valueOf(checkpoints.stage(TOP, paths("e.md"), all));
 
     // Assert
     expect(staged).toStrictEqual({ is: "busy", stillStaged });
     expect(commandsOf({ seen }).filter((command) => command === RESET)).toHaveLength(1);
   });
 
-  it("is a throw in git's words for an add that fails otherwise", async () => {
+  it("fails in git's words for an add that fails otherwise", async () => {
     // Arrange
     const words = "fatal: pathspec 'e.md' did not match any files";
     const { checkpoints } = git({ ...ONE, [ADD]: ended(128, words) });
@@ -149,7 +152,7 @@ describe("a staging git can't do", () => {
     const staging = checkpoints.stage(TOP, paths("e.md"), all);
 
     // Assert
-    await expect(staging).rejects.toThrow(`git add failed (exit 128): ${words}`);
+    await expect(failureOf(staging)).resolves.toContain(`git add failed (exit 128): ${words}`);
   });
 });
 
@@ -161,7 +164,7 @@ describe("a commit of what was staged", () => {
     const { checkpoints, seen } = git({ ...DONE, [COMMITS]: printed("") });
 
     // Act
-    const made = await checkpoints.commit(TOP, SUBJECT, STAGED);
+    const made = await valueOf(checkpoints.commit(TOP, SUBJECT, STAGED));
 
     // Assert
     expect(made).toStrictEqual({ is: "committed", commit: COMMIT });
@@ -173,7 +176,7 @@ describe("a commit of what was staged", () => {
     const { checkpoints, seen } = git({ "write-tree": printed(`${"c".repeat(40)}\n`) });
 
     // Act
-    const made = await checkpoints.commit(TOP, SUBJECT, STAGED);
+    const made = await valueOf(checkpoints.commit(TOP, SUBJECT, STAGED));
 
     // Assert
     expect(made).toStrictEqual({ is: "changed" });
@@ -187,7 +190,7 @@ describe("a commit git can't make", () => {
     ["the commit", { ...DONE, [COMMITS]: BUSY }],
   ])("is busy at %s", async (_at, script) => {
     // Act
-    const made = await git(script).checkpoints.commit(TOP, SUBJECT, STAGED);
+    const made = await valueOf(git(script).checkpoints.commit(TOP, SUBJECT, STAGED));
 
     // Assert
     expect(made).toStrictEqual({ is: "busy" });
@@ -201,7 +204,7 @@ describe("a commit git can't make", () => {
     const { checkpoints } = git({ ...DONE, [COMMITS]: refused });
 
     // Act
-    const made = await checkpoints.commit(TOP, SUBJECT, STAGED);
+    const made = await valueOf(checkpoints.commit(TOP, SUBJECT, STAGED));
 
     // Assert
     expect(made).toStrictEqual({ is: "refused", words });
@@ -214,17 +217,17 @@ describe("what's staged, taken out", () => {
     [BUSY, "busy"],
   ])("is told by git's end, %#", async (end, is) => {
     // Act
-    const unstaged = await git({ [RESET]: end }).checkpoints.unstage(TOP);
+    const unstaged = await valueOf(git({ [RESET]: end }).checkpoints.unstage(TOP));
 
     // Assert
     expect(unstaged).toBe(is);
   });
 
-  it("is a throw for any other end", async () => {
+  it("fails for any other end", async () => {
     // Act
     const unstaging = git({ [RESET]: ended(1, "no") }).checkpoints.unstage(TOP);
 
     // Assert
-    await expect(unstaging).rejects.toThrow("git reset failed (exit 1): no");
+    await expect(failureOf(unstaging)).resolves.toContain("git reset failed (exit 1): no");
   });
 });

@@ -1,10 +1,10 @@
-import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { counted, freeText } from "dalbo-brands";
 import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+import { programRun } from "#bin/programRun.ts";
 
 // Its tests start programs (slice-031h).
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
@@ -56,15 +56,15 @@ const made = () => {
   return root;
 };
 const lintDailies = (root: ReturnType<typeof made>) =>
-  spawnSync(process.execPath, [LINT_DAILIES, root], { encoding: "utf8" });
+  programRun(process.execPath, [LINT_DAILIES, root], {});
 
 describe("pnpm lint-dailies", () => {
-  it("counts each sort of rule in every folder, the smells not in tests", () => {
+  it("counts each sort of rule in every folder, the smells not in tests", async () => {
     // Act
-    const { status, stdout, stderr } = lintDailies(made());
+    const { exit, stdout, stderr } = await lintDailies(made());
 
     // Assert
-    expect({ status, stderr }).toStrictEqual({ status: 0, stderr: "" });
+    expect({ exit, stderr }).toStrictEqual({ exit: 0, stderr: "" });
     const counts = countsSchema.parse(JSON.parse(stdout));
     const oxlint = join(REPO, "node_modules/oxlint/package.json");
     const { version } = packageSchema.parse(JSON.parse(readFileSync(oxlint, "utf8")));
@@ -90,16 +90,16 @@ describe("pnpm lint-dailies", () => {
 export default { ...config, rules: { ...config.rules, "eslint/curly": "off" } };`,
       "the list has",
     ],
-  ])("exits 2, and prints nothing to keep, where %s", (_what, settings, why) => {
+  ])("exits 2, and prints nothing to keep, where %s", async (_what, settings, why) => {
     // Arrange
     const root = made();
     writeFileSync(join(root, SETTINGS), settings);
 
     // Act
-    const { status, stdout, stderr } = lintDailies(root);
+    const { exit, stdout, stderr } = await lintDailies(root);
 
     // Assert
-    expect({ status, stdout }).toStrictEqual({ status: 2, stdout: "" });
+    expect({ exit, stdout }).toStrictEqual({ exit: 2, stdout: "" });
     expect(stderr).toContain(why);
   });
 });

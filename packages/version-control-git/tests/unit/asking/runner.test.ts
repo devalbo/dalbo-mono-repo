@@ -1,13 +1,12 @@
 import { filePathSchema } from "dalbo-facts";
-import { VersionControlFailedError } from "dalbo-version-control";
 import { gitWorkingFolder, runnerOver } from "dalbo-version-control-git";
 import { describe, expect, it } from "vitest";
+import { failureOf } from "dalbo-version-control/shared-test";
 
 /** git where it can't be started at all. */
 
 const HERE = filePathSchema.parse("/gone");
-const cause = Object.assign(new Error("spawn git ENOENT"), { code: "ENOENT" });
-const notThere = gitWorkingFolder(runnerOver(() => Promise.reject(cause)));
+const notThere = gitWorkingFolder(runnerOver(() => Promise.reject(new Error("spawn git ENOENT"))));
 
 describe("git that can't be started", () => {
   it.each([
@@ -20,11 +19,9 @@ describe("git that can't be started", () => {
       const failed = asked();
 
       // Assert
-      await expect(failed).rejects.toBeInstanceOf(VersionControlFailedError);
-      await expect(failed).rejects.toMatchObject({
-        message: `git ${words} couldn't be started in /gone: spawn git ENOENT`,
-        cause,
-      });
+      await expect(failureOf(failed)).resolves.toBe(
+        `git ${words} couldn't be started in /gone: spawn git ENOENT`,
+      );
     },
   );
 });

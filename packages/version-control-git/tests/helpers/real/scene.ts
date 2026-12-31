@@ -1,4 +1,6 @@
 import type { Commit } from "dalbo-facts";
+import type { AnswerAt } from "dalbo-version-control";
+import { valueOf } from "dalbo-version-control/shared-test";
 import { QuickPickleWorld } from "quickpickle";
 import type { Asks } from "./asks.ts";
 import { newPlace, type Place } from "./place.ts";
@@ -13,6 +15,8 @@ export interface Kept<T> {
   readonly set: (told: Told, it: T) => void;
   /** What comes of something asked, once it has come. */
   readonly from: (told: Told, asked: Promise<T>) => Promise<void>;
+  /** The same, of a question to version control: one it can't answer fails the step, in its words. */
+  readonly answeredBy: (told: Told, asked: Promise<AnswerAt<T>>) => Promise<void>;
   readonly get: (told: Told) => T;
 }
 export const kept = <T>(what: StepWord): Kept<T> => {
@@ -24,6 +28,10 @@ export const kept = <T>(what: StepWord): Kept<T> => {
     set,
     from: async (told, asked) => {
       const it = await asked;
+      set(told, it);
+    },
+    answeredBy: async (told, asked) => {
+      const it = await valueOf(asked);
       set(told, it);
     },
     get: ({ scene }) => {

@@ -1,41 +1,25 @@
-import { CommitUnknownError, VersionControlFailedError } from "dalbo-version-control";
+import type { AnswerAt } from "dalbo-version-control";
 import type { StepWord } from "#tests/helpers/real/words.ts";
 
-/** A question asked that may be refused, and what came of it (slice-066). */
+/** A question asked that may be refused, and what came of it (slice-066), read by its `is` (slice-057o). */
 
-export type Came =
-  | { readonly is: "answered"; readonly answer: StepWord }
-  | { readonly is: "failed"; readonly error: Error };
+export type Came = AnswerAt<StepWord>;
 
 /** An answer in words, whatever it is, so that any two can be held to each other: none is said to be none. */
 export const inWords = (answer: Parameters<typeof JSON.stringify>[0]): StepWord =>
   answer === undefined ? "undefined" : JSON.stringify(answer);
 
-export const cameOf = async <T>(asked: Promise<T>): Promise<Came> => {
-  try {
-    const answer = await asked;
-    return { is: "answered", answer: inWords(answer) };
-  } catch (error) {
-    return error instanceof Error
-      ? { is: "failed", error }
-      : { is: "answered", answer: `it threw what's no error: ${String(error)}` };
-  }
+export const cameOf = async <Value>(asked: Promise<AnswerAt<Value>>): Promise<Came> => {
+  const came = await asked;
+  return came.is === "answered" ? { is: "answered", answer: inWords(came.answer) } : came;
 };
 /** What was asked, how it ended, and git's own words, which begin with how bad it is, or with the command's own name. */
 const IN_FULL = /^git .+ failed \(exit \d+\): (?:fatal|error|merge-tree): \S/u;
 /** What's wrong with how each failed; none where each says all three. */
 export const notInFull = (came: readonly Came[]): readonly StepWord[] =>
-  came.flatMap((one) => {
-    if (one.is === "answered") return [`answered ${one.answer}`];
-    const { error } = one;
-    return error instanceof VersionControlFailedError && IN_FULL.test(error.message)
-      ? []
-      : [`${error.name}: ${error.message}`];
-  });
+  came
+    .filter((one) => one.is !== "failed" || !IN_FULL.test(one.said))
+    .map((one) => JSON.stringify(one));
 /** The commit each was refused by, or what came in its place. */
 export const unknownIn = (came: readonly Came[]): readonly StepWord[] =>
-  came.map((one) => {
-    if (one.is === "answered") return `answered ${one.answer}`;
-    const { error } = one;
-    return error instanceof CommitUnknownError ? error.commit : `${error.name}: ${error.message}`;
-  });
+  came.map((one) => (one.is === "commit-unknown" ? one.commit : JSON.stringify(one)));

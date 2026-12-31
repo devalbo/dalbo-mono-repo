@@ -25,13 +25,12 @@ import {
 } from "dalbo-facts";
 import { versionsOver } from "#tests/helpers/fakeCode.ts";
 import { noProcesses } from "#tests/helpers/git/scriptedGit.ts";
-import { CommitUnknownError } from "dalbo-version-control";
 
 /**
  * slice-012f's S1 (its contract, answers 8 and 14): `History.filesAt`, one set of cases held by each way it's served:
  * git, through the injected process runner, so no git runs; and the `.code` folder `nodeContext` serves under
  * `TEST_DALBO_STORE_DIR`. Every file under the folder at the commit, by its repo path in byte order, nothing checked
- * out; a folder with none, empty; a commit not known, `COMMIT_UNKNOWN`. And the fake, `fakeCode`'s `committed`
+ * out; a folder with none, empty; a commit not known, ends the command. And the fake, `fakeCode`'s `committed`
  * (cl-vk7 msg 255), held to the same cases.
  */
 
@@ -188,9 +187,9 @@ describe.each(WAYS)("Code.filesAt, by %s", { tags: ["joins:code+its-fake"] }, (_
     await expect(made(KNOWN, filePathSchema.parse("docs/none-here"))).resolves.toStrictEqual([]);
   });
 
-  it("refuses a commit it doesn't know: COMMIT_UNKNOWN", async () => {
+  it("refuses a commit it doesn't know: it ends the command", async () => {
     // Act, Assert
     const made = await make();
-    await expect(made(UNKNOWN, BOXES)).rejects.toBeInstanceOf(CommitUnknownError);
+    await expect(made(UNKNOWN, BOXES)).rejects.toThrow(`no commit ${UNKNOWN} here`);
   });
 });

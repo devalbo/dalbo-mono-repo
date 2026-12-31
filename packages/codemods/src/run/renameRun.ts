@@ -1,12 +1,12 @@
 import { join } from "node:path";
 import type { Project } from "ts-morph";
-import type { Saving } from "#src/codemod.contract.ts";
 import { wordOf } from "#src/mentions/inCode.ts";
 import { withOthers } from "#src/mentions/withOthers.ts";
 import type { MovingAround, MovingRefused, MovingReport } from "#src/moving.contract.ts";
 import type { RenameAsked } from "#src/rename/places.ts";
 import { renamedIn } from "#src/rename/renaming.ts";
 import { pathOf } from "#src/workspace/project.ts";
+import { cantAsk } from "./cantAsk.ts";
 import { saved } from "./saved.ts";
 
 /** A run of `rename` (slice-064b). */
@@ -14,7 +14,7 @@ import { saved } from "./saved.ts";
 /** What a run's asked, whether it saves, and what it's given. */
 export interface Renaming {
   readonly asked: RenameAsked;
-  readonly saving: Saving;
+  readonly saving: MovingReport["saving"];
   readonly around: MovingAround;
 }
 
@@ -33,7 +33,14 @@ export const renameRun = async (
     texts: new Map(),
     says: (line) => wordOf(asked.name).test(line),
   });
-  const report: MovingReport = { asked, saving, changed, schemaKeys, mentions };
+  if (mentions.is === "failed") return cantAsk(mentions);
+  const report: MovingReport = {
+    asked,
+    saving,
+    changed,
+    schemaKeys,
+    mentions: mentions.answer,
+  };
   if (saving === "only-says") return report;
   const paths = changed.map((each) => each.file);
   const unsaved = await saved(project, paths, around);

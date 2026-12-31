@@ -107,6 +107,10 @@ describe("a refusal's words", () => {
       ],
     ],
     [
+      { refused: "cant-ask", said: "git status failed (exit 128): it broke" },
+      ["codemod: git status failed (exit 128): it broke"],
+    ],
+    [
       { refused: "unreadable", files: [A] },
       ["codemod: nothing's changed, since these can't be read as TypeScript:", `  ${A}`],
     ],

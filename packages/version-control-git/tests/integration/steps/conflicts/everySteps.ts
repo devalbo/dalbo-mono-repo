@@ -34,7 +34,7 @@ When(
 );
 Then(/^"both\.txt" is in conflict still$/u, async (told: Told) => {
   const found = await asksOf(told).conflicts.inConflict(repoOf(told).folder);
-  expect(found?.map(({ file }) => file)).toStrictEqual([BOTH]);
+  expect(found).toMatchObject({ is: "answered", answer: [{ file: BOTH }] });
   await expect(repoOf(told).git("diff", "--name-only", "--diff-filter=U")).resolves.toBe(BOTH);
 });
 

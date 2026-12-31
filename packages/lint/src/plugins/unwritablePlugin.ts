@@ -8,19 +8,21 @@ import type { Name, SourceText } from "./syntax.ts";
 
 /**
  * A refusal is returned, never thrown (devalbo, 2026-12-22: "Refusals never throw"; principle 4). bfg refuses every throw
- * in its games. Here two pass, each with its why in the comment above it:
+ * in its games. Here one passes, with its why in the comment above it: `// can't happen: <why>`, over `throw new Error(…)`,
+ * a broken invariant.
  *
- * - `// can't happen: <why>`, over `throw new Error(…)`: a broken invariant;
- * - `// fails loudly: <why>`, over the same, or over a class on `loud`, a list only devalbo adds to: the world outside
- *   failing. `throw-fails-loudly` reports each, so there's a count of them.
+ * The world outside failing is given back too, or refused by the schema that reads what came of it. One thrown under
+ * `// fails loudly: <why>`, over the same or over a class on `loud`, is left by `no-throw` to `throw-fails-loudly`, which
+ * refuses each: it's held at none (slice-057o).
  *
  * What a `catch` caught passes too, thrown on as it is. Any other is a refusal: a throw with no why, one of a class of its
  * own, which is named to be caught, and a value held and thrown later. Whether a why is a good one is the review's to say.
  */
 
 const REFUSED =
-  "A refusal is returned, as a typed result, never thrown. What can't happen says why above it, `// can't happen: <why>`, and the world outside failing, `// fails loudly: <why>`.";
-const LOUD = "Fails loudly: the world outside may fail here, and nothing catches it.";
+  "A refusal is returned, as a typed result, never thrown. What can't happen says why above it, `// can't happen: <why>`. The world outside failing is given back too, or refused by the schema that reads what came of it.";
+const LOUD =
+  "Fails loudly: the world outside may fail here, and nothing catches it. Give the failure back, or have the schema that reads what came of it refuse it.";
 
 /** What a throw is: one that says why it's there, one a `catch` passes on, or a refusal. */
 type Throw = "can't happen" | "fails loudly" | "passed on" | "refusal";

@@ -2,7 +2,7 @@ import { fileTextSchema } from "dalbo-limits";
 import { describe, expect, it } from "vitest";
 import type { PackageTask, TaskRunner } from "#src/convention/conventions.contract.ts";
 import { moonRunner } from "#src/convention/moonRunner.ts";
-import { at, runnerOf, runs } from "./conventionWorkspaces.ts";
+import { at, runnerOf, runs, UNASKED } from "./conventionWorkspaces.ts";
 
 /** One set of cases for whatever starts a repo's checks (conventions.contract.ts, TaskRunner), on moon's and on one in memory; any later one passes them too. */
 
@@ -48,10 +48,7 @@ const RUNNERS: readonly {
     runner: (made, is) =>
       moonRunner({
         isIn: () => is !== "elsewhere",
-        projects: () => {
-          if (made === null) throw new Error("planted: no moon");
-          return printed(made);
-        },
+        projects: () => (made === null ? UNASKED : { kind: "printed", text: printed(made) }),
       }),
   },
   {
@@ -85,23 +82,31 @@ describe.each(RUNNERS)("a task runner: $name", ({ runner }) => {
     const tasks = runner(MADE).tasksIn(at("."));
 
     // Assert
-    expect(tasks).toStrictEqual([
-      { folder: ".", task: "other", runs: "tidy ." },
-      { folder: "tools/saw", task: "types", runs: "check ." },
-      { folder: "tools/file", task: "types", runs: "check . (its failure is let by)" },
-    ]);
+    expect(tasks).toStrictEqual({
+      kind: "answered",
+      tasks: [
+        { folder: ".", task: "other", runs: "tidy ." },
+        { folder: "tools/saw", task: "types", runs: "check ." },
+        { folder: "tools/file", task: "types", runs: "check . (its failure is let by)" },
+      ],
+    });
   });
 
-  it("throws where it can't be asked, and never has nothing", () => {
-    // Act, Assert
-    expect(() => runner(null).tasksIn(at("."))).toThrow("planted");
+  it("says why where it can't be asked, and never has nothing", () => {
+    // Act
+    const asked = runner(null).tasksIn(at("."));
+
+    // Assert
+    expect(asked).toStrictEqual(UNASKED);
   });
 });
 
-/** What a task of moon's, as JSON, is said to run. */
-const lineOf = (task: Parameters<typeof JSON.parse>[0]) => {
+/** What comes of asking, where moon has one task, given as JSON. */
+const askedOf = (task: Parameters<typeof JSON.parse>[0]) => {
   const text = fileTextSchema.parse(`{"projects":[{"source":"a","tasks":{"t":${task}}}]}`);
-  return moonRunner({ isIn: () => true, projects: () => text }).tasksIn(at("."))[0]?.runs;
+  return moonRunner({ isIn: () => true, projects: () => ({ kind: "printed", text }) }).tasksIn(
+    at("."),
+  );
 };
 
 describe("moon's own ways for a line to be the same and its check not", () => {
@@ -116,14 +121,25 @@ describe("moon's own ways for a line to be the same and its check not", () => {
     { task: { options: SETTLED, script: "check && more" }, line: "check && more" },
   ])("has $line", ({ task, line }) => {
     // Act
-    const said = lineOf(JSON.stringify({ command: "check", ...task }));
+    const asked = askedOf(JSON.stringify({ command: "check", ...task }));
 
     // Assert
-    expect(said).toBe(line);
+    expect(asked).toMatchObject({ kind: "answered", tasks: [{ runs: line }] });
   });
 
-  it("refuses an answer that isn't moon's as it's known", () => {
-    // Act, Assert
-    expect(() => lineOf('{"command":"check","options":{}}')).toThrow("allowFailure");
+  it.each([
+    {
+      what: "isn't as moon's is known to be",
+      task: '{"command":"check","options":{}}',
+      why: "allowFailure",
+    },
+    { what: "isn't JSON", task: "check", why: "SyntaxError" },
+  ])("says why of an answer that $what", ({ task, why }) => {
+    // Act
+    const asked = askedOf(task);
+
+    // Assert
+    expect(asked.kind).toBe("unanswered");
+    expect(JSON.stringify(asked)).toContain(why);
   });
 });

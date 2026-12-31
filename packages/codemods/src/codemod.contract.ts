@@ -1,5 +1,6 @@
 import { defaultBranded, type Inferred, nonEmptyFreeText } from "dalbo-brands";
 import { type FolderPath, type RepoPath, repoPathSchema } from "dalbo-limits";
+import type { Answer } from "dalbo-version-control";
 import { z } from "zod";
 
 /**
@@ -144,6 +145,11 @@ export const codemodRefusedSchema = z.discriminatedUnion("refused", [
   z.strictObject({ refused: z.literal("no-source"), under: repoPathSchema }),
   /** With `--write`: files it would change that have changes not committed, or that git doesn't know. All of them. */
   z.strictObject({ refused: z.literal("not-committed"), files: z.array(repoPathSchema).min(1) }),
+  /** What version control couldn't say, in its own words: nothing's gone on with as if it had (slice-057o). */
+  z.strictObject({
+    refused: z.literal("cant-ask"),
+    said: nonEmptyFreeText("version control's own words"),
+  }),
   /** Syntax `ts-morph` can't read. */
   z.strictObject({ refused: z.literal("unreadable"), files: z.array(repoPathSchema).min(1) }),
 ]);
@@ -153,7 +159,7 @@ export type CodemodRefused = Inferred<typeof codemodRefusedSchema>;
 export interface CodemodAround {
   readonly root: FolderPath;
   /** Those of `files` with changes not committed, and those git doesn't know. Asked only for `writes`, once, of every file it would change, before the first is saved. */
-  readonly notCommitted: (files: readonly RepoPath[]) => Promise<readonly RepoPath[]>;
+  readonly notCommitted: (files: readonly RepoPath[]) => Promise<Answer<readonly RepoPath[]>>;
   /** The repo's formatter, over what was saved. Asked only for `writes`, once, after the last, and not where nothing changed. */
   readonly format: (files: readonly RepoPath[]) => Promise<void>;
 }

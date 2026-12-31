@@ -1,7 +1,7 @@
 import { withOthers } from "#src/mentions/withOthers.ts";
 import type { Among } from "#src/move/among.ts";
 import type { Changes } from "#src/move/changes.ts";
-import type { MovingAround, MovingReport } from "#src/moving.contract.ts";
+import type { MovingAround } from "#src/moving.contract.ts";
 import { inMovedCode } from "./inMovedCode.ts";
 import { oldPathsFor } from "./oldPaths.ts";
 
@@ -10,7 +10,7 @@ export const mentionsLeft = (
   among: Among,
   { texts }: Changes,
   around: MovingAround,
-): Promise<MovingReport["mentions"]> => {
+): ReturnType<typeof withOthers> => {
   const { sources, moves, homeOf } = among;
   const inCode = [...sources].flatMap((each) => inMovedCode(each, among));
   return withOthers(inCode, {

@@ -28,15 +28,19 @@ export const askedOf = (
 ): Pick<ByNamePorts, "conflicts" | "mergeFile" | "add"> => ({
   conflicts: async () => {
     const each = await inConflict(root);
-    return each?.filter(({ file }) => HAS_IMPORTS.test(file)).map((one) => conflictOf(one)) ?? null;
+    if (each.is === "failed") return each;
+    const ours = each.answer?.filter(({ file }) => HAS_IMPORTS.test(file));
+    return { is: "answered", answer: ours?.map((one) => conflictOf(one)) ?? null };
   },
   mergeFile: async (ours, base, theirs) => {
-    const { is, text } = await mergedByLine(root, {
+    const merged = await mergedByLine(root, {
       ours: textSchema.parse(ours),
       base: textSchema.parse(base),
       theirs: textSchema.parse(theirs),
     });
-    return { is, text: fileTextSchema.parse(text) };
+    if (merged.is === "failed") return merged;
+    const { is, text } = merged.answer;
+    return { is: "answered", answer: { is, text: fileTextSchema.parse(text) } };
   },
   add: (file) => settled(root, filePathSchema.parse(file)),
 });

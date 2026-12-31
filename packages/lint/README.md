@@ -170,7 +170,8 @@ when git or moon couldn't be asked.
 - **With no `config-conventions.json`** packages are held to the `tsconfig.base.json` at the root, and the run says that tasks and
   tests weren't judged.
 - **What each package runs is moon's to say,** by `moon query projects`: it runs none of them. Another runner is one more
-  `TaskRunner`, held to the cases in `tests/unit/convention/taskRunners.test.ts`. A repo whose tasks are listed and that has
+  `TaskRunner`, held to the cases in `tests/unit/convention/taskRunners.test.ts`. One that can't be asked says why, and
+  nothing is judged. A repo whose tasks are listed and that has
   no runner it reads is a stop.
 - **Whatever changes whether a failure counts is in the line compared:** moon's `allowFailure`, `expectFailure`, `retryCount` and
   `runInCI`, and what the task sets in its environment. **Its `envFile` and `runFromWorkspaceRoot` aren't,** though either changes how
@@ -231,16 +232,17 @@ rule takes them. oxlint's tester is never run outside a test (slice-057a).
 | `parameters`   | a parameter with a default                                                                                                                                                                                                                                                                 |
 | `processes`    | `node:child_process` anywhere but a `bin/`, dalbo's adapter for Node and the hold on a test's programs                                                                                                                                                                                     |
 | `site-paths`   | a site's URL written as a root path; dalbo has no site, so it finds none                                                                                                                                                                                                                   |
-| `unwritable`   | `no-throw`: a throw that's a refusal; `throw-fails-loudly`: each that says the world outside failed, a count and never an offence                                                                                                                                                          |
+| `unwritable`   | `no-throw`: a throw that's a refusal; `throw-fails-loudly`: each that says the world outside failed: none today, and held there                                                                                                                                                            |
 
-**A throw says why it's there, in the comment right above it,** and only two kinds pass `no-throw`:
+**A throw says why it's there, in the comment right above it,** and only one kind passes:
 
 ```ts
 // can't happen: the schema refuses it before this
 throw new Error("no such kind");
-// fails loudly: the disk is full
-throw new Error(`couldn't write ${file}`);
 ```
+
+**The world outside failing is given back, or refused by the schema that reads what came of it.** One thrown under
+`// fails loudly: <why>` gets by `no-throw`, and `throw-fails-loudly` refuses it.
 
 What a `catch` caught may be thrown on as it is. A class of its own is counted whatever is above it, since it's named to be
 caught, but for those under `loud` in the rule's options (`ownPlugins.ts`, beside the list), which only devalbo adds to: `StoreLocked`.

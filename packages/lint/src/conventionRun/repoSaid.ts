@@ -42,13 +42,10 @@ const tasksAt = (
         `✗ config-conventions.json lists tasks, and what runs them here isn't one that's read, which are: ${runners.map(({ name }) => name).join(", ")}`,
       ),
     );
-  try {
-    return { kind: "read", tasks: found.runner.tasksIn(at) };
-  } catch (error) {
-    return stopped(
-      shownWords(`✗ ${found.name} couldn't say what each package runs: ${String(error)}`),
-    );
-  }
+  const asked = found.runner.tasksIn(at);
+  return asked.kind === "answered"
+    ? { kind: "read", tasks: asked.tasks }
+    : stopped(shownWords(`✗ ${found.name} couldn't say what each package runs: ${asked.why}`));
 };
 
 /** A repo, and the files git lists there. */

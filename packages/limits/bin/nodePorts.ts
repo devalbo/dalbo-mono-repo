@@ -1,7 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { filePathSchema } from "dalbo-facts";
-import { VersionControlFailedError } from "dalbo-version-control";
 import { fileTextSchema } from "#src/reading/ports.ts";
 import type { PortsAt } from "#src/reading/ports.ts";
 import { type FolderPath, folderPathSchema, type RepoPath, repoPathSchema } from "#src/report.ts";
@@ -13,15 +12,11 @@ import { versions } from "./versions.ts";
  */
 
 const pathsIn = async (root: FolderPath): Promise<readonly RepoPath[] | null> => {
-  try {
-    const kept = await versions.folder.files(filePathSchema.parse(root));
-    return kept
-      .filter((path) => existsSync(join(root, path)))
-      .map((path) => repoPathSchema.parse(path));
-  } catch (error) {
-    if (error instanceof VersionControlFailedError) return null;
-    throw error;
-  }
+  const kept = await versions.folder.files(filePathSchema.parse(root));
+  if (kept.is === "failed") return null;
+  return kept.answer
+    .filter((path) => existsSync(join(root, path)))
+    .map((path) => repoPathSchema.parse(path));
 };
 
 export const nodePortsAt: PortsAt = (given) => {

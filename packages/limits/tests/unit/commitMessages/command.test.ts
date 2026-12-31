@@ -1,6 +1,6 @@
-import { shownWords } from "dalbo-brands";
 import { commitSchema } from "dalbo-facts";
-import { messageFreeTextSchema, VersionControlFailedError } from "dalbo-version-control";
+import { messageFreeTextSchema } from "dalbo-version-control";
+import { answers, failsBy } from "dalbo-version-control/shared-test";
 import { describe, expect, it, vi } from "vitest";
 import { commitMessagesRun, USAGE } from "#src/commitMessages/command.ts";
 import type { AsksCommits } from "#src/commitMessages/commitMessages.contract.ts";
@@ -11,7 +11,7 @@ import type { Words } from "#tests/helpers/written.ts";
 const at = (letter: Words) => commitSchema.parse(letter.repeat(40));
 const [MAIN, HEAD, ORIGIN] = [at("a"), at("b"), at("c")];
 const BROKE = "the history couldn't be read";
-const fails = () => Promise.reject(new VersionControlFailedError(shownWords(BROKE)));
+const fails = () => failsBy(BROKE);
 const said = (commit: typeof HEAD, message: Words) => ({
   commit,
   message: messageFreeTextSchema.parse(message),
@@ -19,11 +19,11 @@ const said = (commit: typeof HEAD, message: Words) => ({
 
 /** A branch two commits ahead of `main`; `changed` lays other answers over. */
 const asking = (changed: Partial<AsksCommits>): AsksCommits => ({
-  isWhole: () => Promise.resolve(true),
-  at: () => Promise.resolve(HEAD),
-  headOf: () => Promise.resolve(MAIN),
-  sharedHeadOf: () => Promise.resolve(ORIGIN),
-  said: () => Promise.resolve([said(HEAD, "fix: a\n"), said(ORIGIN, "plan: b\n")]),
+  isWhole: () => answers(true),
+  at: () => answers(HEAD),
+  headOf: () => answers(MAIN),
+  sharedHeadOf: () => answers(ORIGIN),
+  said: () => answers([said(HEAD, "fix: a\n"), said(ORIGIN, "plan: b\n")]),
   ...changed,
 });
 const run = (changed?: Partial<AsksCommits>) => commitMessagesRun([], asking(changed ?? {}));
@@ -37,7 +37,7 @@ const judged = (passed: boolean, ...lines: readonly Words[]) => ({
 });
 const READ_NONE =
   "commit-messages ✓: none to read: HEAD has no commit that main hasn't, or on main, origin/main";
-const ON_MAIN: Partial<AsksCommits> = { at: () => Promise.resolve(MAIN) };
+const ON_MAIN: Partial<AsksCommits> = { at: () => answers(MAIN) };
 
 describe("commit-messages, what it reads", () => {
   it("reads the commits HEAD has and main hasn't, asked of the root it's given", async () => {
@@ -56,7 +56,7 @@ describe("commit-messages, what it reads", () => {
 
   it("keeps a message whole, blank lines and all", async () => {
     // Act
-    const found = await run({ said: () => Promise.resolve([said(HEAD, "fix: a\n\nwhy\n")]) });
+    const found = await run({ said: () => answers([said(HEAD, "fix: a\n\nwhy\n")]) });
 
     // Assert
     expect(found).toStrictEqual(
@@ -73,7 +73,7 @@ describe("commit-messages, what it reads", () => {
 describe("commit-messages, on main itself", () => {
   it("reads what the shared main hasn't", async () => {
     // Arrange
-    const asks = asking({ ...ON_MAIN, said: () => Promise.resolve([said(MAIN, "fix: here")]) });
+    const asks = asking({ ...ON_MAIN, said: () => answers([said(MAIN, "fix: here")]) });
     const [between, shared] = [vi.spyOn(asks, "said"), vi.spyOn(asks, "sharedHeadOf")];
 
     // Act
@@ -86,8 +86,8 @@ describe("commit-messages, on main itself", () => {
   });
 
   it.each<readonly [what: Words, changed: Partial<AsksCommits>]>([
-    ["no shared main", { sharedHeadOf: () => Promise.resolve(null), said: fails }],
-    ["all of it shared", { said: () => Promise.resolve([]) }],
+    ["no shared main", { sharedHeadOf: () => answers(null), said: fails }],
+    ["all of it shared", { said: () => answers([]) }],
   ])("reads none with %s", async (_what, changed) => {
     // Act
     const found = await run({ ...ON_MAIN, ...changed });
@@ -100,14 +100,10 @@ describe("commit-messages, on main itself", () => {
 const unable: readonly (readonly [what: Words, changed: Partial<AsksCommits>, why: Words])[] = [
   [
     "a clone without its history",
-    { isWhole: () => Promise.resolve(false) },
+    { isWhole: () => answers(false) },
     "this clone hasn't its whole history: git fetch --unshallow",
   ],
-  [
-    "no main",
-    { headOf: () => Promise.resolve(null) },
-    "there's no branch main here to compare with",
-  ],
+  ["no main", { headOf: () => answers(null) }, "there's no branch main here to compare with"],
   ["whether it's whole not told", { isWhole: fails }, BROKE],
   ["no commit yet, or no repo", { at: fails }, BROKE],
   ["main not told of", { headOf: fails }, BROKE],

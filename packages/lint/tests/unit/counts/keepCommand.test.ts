@@ -1,6 +1,5 @@
-import { shownWords } from "dalbo-brands";
 import { commitSchema, fileTextSchema } from "dalbo-facts";
-import { VersionControlFailedError } from "dalbo-version-control";
+import { answers, failsBy } from "dalbo-version-control/shared-test";
 import { describe, expect, it, vi } from "vitest";
 import { type Checker, CHECKERS } from "#src/checkers/checkers.ts";
 import { KEEP_USAGE, type KeepPorts, keepRun, type Ran } from "#src/counts/keepCommand.ts";
@@ -25,7 +24,7 @@ const printed = (result: typeof RESULT): Ran => ({
 const portsWith = (over: Partial<KeepPorts>) => {
   const keep = vi.fn<KeepPorts["keep"]>();
   const ports: KeepPorts = {
-    head: () => Promise.resolve(commitSchema.parse(FIRST)),
+    head: () => answers(commitSchema.parse(FIRST)),
     isHere: () => true,
     run: () => Promise.resolve(printed(RESULT)),
     kept: () => null,
@@ -197,7 +196,7 @@ describe("counts:keep, where it can't begin", () => {
   it.each([
     {
       what: "the commit can't be told",
-      over: { head: () => Promise.reject(new VersionControlFailedError(shownWords("it broke"))) },
+      over: { head: () => failsBy("it broke") },
       says: "it can't be told which commit this is",
     },
     {

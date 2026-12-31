@@ -1,14 +1,14 @@
+import { valueOf } from "dalbo-version-control/shared-test";
 import { describe, expect, it } from "vitest";
 import { folderFilesAt } from "#src/adapters/node/committedFiles.ts";
 import { filesOver } from "#tests/helpers/fakeFiles.ts";
 import { versionsOver } from "#tests/helpers/fakeCode.ts";
 import { path } from "#tests/helpers/fakeContext.ts";
 import { commitSchema } from "dalbo-facts";
-import { CommitUnknownError } from "dalbo-version-control";
 
 /**
  * `History.filesAt` (slice-012f, answer 8): every file under a folder at a commit, by path in byte
- * order, the paths the repo's; a commit not there `COMMIT_UNKNOWN`. In the scenarios' `.code` folder, and the fake; in git,
+ * order, the paths the repo's; a commit not there `commit-unknown`. In the scenarios' `.code` folder, and the fake; in git,
  * it's `dalbo-version-control-git`'s (slice-066). One set of cases for all three is cl-rv1's seam checks.
  */
 
@@ -34,21 +34,24 @@ describe("filesAt from the scenarios' folder", () => {
 
   it("reads every file under the folder, its path the repo's, in byte order", async () => {
     // Act, Assert
-    await expect(filesAt(HERE, AT, BOXES)).resolves.toStrictEqual([
+    await expect(valueOf(filesAt(HERE, AT, BOXES))).resolves.toStrictEqual([
       { path: `${BOXES}/a/msg-2.md`, text: "two\n" },
       { path: `${BOXES}/b/msg-1.md`, text: "one\n" },
     ]);
   });
 
-  it("gives none for a folder not there, and COMMIT_UNKNOWN for a commit with no folder", async () => {
+  it("gives none for a folder not there, and `commit-unknown` for a commit with no folder", async () => {
     // Act, Assert
-    await expect(filesAt(HERE, AT, path("nowhere"))).resolves.toStrictEqual([]);
+    await expect(valueOf(filesAt(HERE, AT, path("nowhere")))).resolves.toStrictEqual([]);
 
     // Arrange
     const other = commitSchema.parse("1111111111111111111111111111111111111111");
 
     // Act, Assert
-    await expect(filesAt(HERE, other, BOXES)).rejects.toBeInstanceOf(CommitUnknownError);
+    await expect(filesAt(HERE, other, BOXES)).resolves.toStrictEqual({
+      is: "commit-unknown",
+      commit: other,
+    });
   });
 });
 
@@ -58,7 +61,7 @@ describe("filesAt in the fake", () => {
     [],
   );
 
-  it("serves the commit's files under the folder, in byte order; another commit COMMIT_UNKNOWN", async () => {
+  it("serves the commit's files under the folder, in byte order; another commit ends the command", async () => {
     // Act, Assert
     await expect(history.filesAt(HERE, AT, BOXES)).resolves.toStrictEqual([
       { path: `${BOXES}/a.md`, text: "a" },
@@ -69,6 +72,6 @@ describe("filesAt in the fake", () => {
     const other = commitSchema.parse("1111111111111111111111111111111111111111");
 
     // Act, Assert
-    await expect(history.filesAt(HERE, other, BOXES)).rejects.toBeInstanceOf(CommitUnknownError);
+    await expect(history.filesAt(HERE, other, BOXES)).rejects.toThrow(`no commit ${other} here`);
   });
 });

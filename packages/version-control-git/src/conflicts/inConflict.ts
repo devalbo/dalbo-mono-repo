@@ -7,10 +7,11 @@ import {
   type FileText,
   fileTextSchema,
 } from "dalbo-facts";
-import type { Conflicts, InConflict } from "dalbo-version-control";
+import type { Answer, Conflicts, InConflict } from "dalbo-version-control";
 import { z } from "zod";
+import { allOf, answered, onward, readAs } from "#src/answering.ts";
 import { commitAt } from "#src/history/commitAt.ts";
-import { answerOf, type Printed, printedBy, type Runner } from "#src/runner.ts";
+import { answerOf, type Printed, type Runner } from "#src/runner.ts";
 import { movedFrom, type MovedFrom, type Places, placesOf } from "./moves.ts";
 
 /** The files a stopped merge has in conflict, each as git's own list keeps it: as it was, as ours has it, and as theirs (slice-066). */
@@ -27,32 +28,34 @@ const lineSchema = z.object({
 type Line = Inferred<typeof lineSchema>;
 
 const LIST = ["ls-files", "-z", "--unmerged", "--full-name", "--", ":(top)"];
-const listed = async ({ run }: Runner, cwd: FilePath): Promise<readonly Line[]> => {
-  const { args, result } = await run(cwd, null, LIST);
-  return printedBy(args, result)
-    .split("\0")
-    .filter((line) => line !== "")
-    .map((line) => lineSchema.parse(LINE.exec(line)?.groups));
+const listed = async ({ printed }: Runner, cwd: FilePath): Promise<Answer<readonly Line[]>> => {
+  const list = await printed(cwd, null, LIST);
+  return readAs(list, (said) =>
+    said
+      .split("\0")
+      .filter((line) => line !== "")
+      .map((line) => lineSchema.parse(LINE.exec(line)?.groups)),
+  );
 };
 
 const MOVES = ["diff-tree", "-r", "-z", "-M", "--diff-filter=R", "--name-status", "--no-relative"];
 /** A side's own moves since the two parted; none where they never met. */
 const movesSince =
-  ({ run }: Runner, cwd: FilePath, parted: Printed | null) =>
-  async (side: Commit): Promise<MovedFrom> => {
-    if (parted === null) return new Map();
-    const { args, result } = await run(cwd, null, [...MOVES, parted, side]);
-    return movedFrom(printedBy(args, result));
+  ({ printed }: Runner, cwd: FilePath, parted: Printed | null) =>
+  async (side: Commit): Promise<Answer<MovedFrom>> => {
+    if (parted === null) return answered(new Map());
+    const moves = await printed(cwd, null, [...MOVES, parted, side]);
+    return readAs(moves, movedFrom);
   };
 
 const textOf = async (
-  { run }: Runner,
+  { printed }: Runner,
   cwd: FilePath,
   line: Line | undefined,
-): Promise<FileText | null> => {
-  if (line?.kind !== "100") return null;
-  const { args, result } = await run(cwd, null, ["cat-file", "blob", line.hash]);
-  return fileTextSchema.parse(printedBy(args, result));
+): Promise<Answer<FileText | null>> => {
+  if (line?.kind !== "100") return answered(null);
+  const text = await printed(cwd, null, ["cat-file", "blob", line.hash]);
+  return readAs(text, (said) => fileTextSchema.parse(said));
 };
 
 type Versions = InConflict["versions"];
@@ -68,47 +71,72 @@ const versionsAt = (at: Places, texts: readonly (FileText | null)[]): Versions =
   };
 };
 
-const textsOf = (
+const textsOf = async (
   runner: Runner,
   cwd: FilePath,
   lines: readonly Line[],
-): Promise<readonly (FileText | null)[]> =>
-  Promise.all(
+): Promise<Answer<readonly (FileText | null)[]>> => {
+  const texts = await Promise.all(
     lineSchema.shape.stage.options.map((stage) => {
       const line = lines.find((each) => each.stage === stage);
       return textOf(runner, cwd, line);
     }),
   );
+  return allOf(texts);
+};
+
+interface Sides {
+  readonly ours: Commit;
+  readonly theirs: Commit;
+}
+/** Each side's own moves. */
+type Moves = Readonly<Record<keyof Sides, MovedFrom>>;
+const movesOf = async (
+  runner: Runner,
+  cwd: FilePath,
+  { ours, theirs }: Sides,
+): Promise<Answer<Moves>> => {
+  const asked = await runner.run(cwd, null, ["merge-base", ours, theirs]);
+  const parted = onward(asked, answerOf);
+  if (parted.is === "failed") return parted;
+  const movesTo = movesSince(runner, cwd, parted.answer);
+  const [inOurs, inTheirs] = await Promise.all([movesTo(ours), movesTo(theirs)]);
+  return onward(inOurs, (its) =>
+    readAs(inTheirs, (others): Moves => ({ ours: its, theirs: others })),
+  );
+};
 
 const merging = async (
   runner: Runner,
   cwd: FilePath,
-  sides: Readonly<Record<"ours" | "theirs", Commit>>,
-): Promise<readonly InConflict[]> => {
-  const { args, result } = await runner.run(cwd, null, ["merge-base", sides.ours, sides.theirs]);
-  const movesTo = movesSince(runner, cwd, answerOf(args, result));
-  const [lines, ours, theirs] = await Promise.all([
-    listed(runner, cwd),
-    movesTo(sides.ours),
-    movesTo(sides.theirs),
-  ]);
-  return Promise.all(
-    [...Map.groupBy(lines, ({ file }) => file)].map(async ([file, its]) => {
+  sides: Sides,
+): Promise<Answer<readonly InConflict[]>> => {
+  const [lines, moves] = await Promise.all([listed(runner, cwd), movesOf(runner, cwd, sides)]);
+  if (lines.is === "failed") return lines;
+  if (moves.is === "failed") return moves;
+  const { ours, theirs } = moves.answer;
+  const files = await Promise.all(
+    [...Map.groupBy(lines.answer, ({ file }) => file)].map(async ([file, its]) => {
       const texts = await textsOf(runner, cwd, its);
-      return { file, versions: versionsAt(placesOf(file, ours, theirs), texts) };
+      return readAs(texts, (each) => ({
+        file,
+        versions: versionsAt(placesOf(file, ours, theirs), each),
+      }));
     }),
   );
-};
-
-const stopped = async (runner: Runner, cwd: FilePath): ReturnType<Conflicts["inConflict"]> => {
-  const [ours, theirs] = await Promise.all([
-    commitAt(runner, cwd, "HEAD"),
-    commitAt(runner, cwd, "MERGE_HEAD"),
-  ]);
-  return ours === null || theirs === null ? null : merging(runner, cwd, { ours, theirs });
+  return allOf(files);
 };
 
 export const inConflict =
   (runner: Runner): Conflicts["inConflict"] =>
-  (cwd) =>
-    stopped(runner, cwd);
+  async (cwd) => {
+    const [ours, theirs] = await Promise.all([
+      commitAt(runner, cwd, "HEAD"),
+      commitAt(runner, cwd, "MERGE_HEAD"),
+    ]);
+    if (ours.is === "failed") return ours;
+    if (theirs.is === "failed") return theirs;
+    return ours.answer === null || theirs.answer === null
+      ? answered(null)
+      : merging(runner, cwd, { ours: ours.answer, theirs: theirs.answer });
+  };

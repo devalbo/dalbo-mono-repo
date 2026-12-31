@@ -2,6 +2,7 @@ import { mkdir, readdir, readFile, realpath, symlink, writeFile } from "node:fs/
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { folderPathSchema, type RepoPath, repoPathSchema } from "dalbo-limits";
+import { answers } from "dalbo-version-control/shared-test";
 import { tempFolder } from "dalbo-vitest-preset";
 import type { CodemodAround, Saving } from "#src/codemod.contract.ts";
 import type {
@@ -76,6 +77,8 @@ export interface MovingHow {
   readonly unkept?: readonly RepoPath[];
   /** Files git still has that aren't on the disk, as half a move leaves them. */
   readonly gone?: readonly RepoPath[];
+  /** What git says in place of what it would. */
+  readonly git?: Partial<Pick<MovingAround, "files" | "keeps" | "notCommitted">>;
   /** What a run with `--write` is told of whoever else is running. Nobody is, where it isn't given. */
   readonly alone?: MovingAround["alone"];
 }
@@ -119,17 +122,19 @@ export const movingWorkspace = async (files: Files): Promise<MovingWorkspace> =>
         root,
         notCommitted: (changing) => {
           askedOfGit.push(changing);
-          return Promise.resolve(
-            changing.filter((file) => how?.notCommitted?.includes(file) ?? false),
-          );
+          return answers(changing.filter((file) => how?.notCommitted?.includes(file) ?? false));
         },
         format: (saved) => {
           formatted.push(saved);
           return Promise.resolve();
         },
-        files: () => listed(root).then((there) => [...there, ...(how?.gone ?? [])]),
-        keeps: (file) => Promise.resolve(!(how?.unkept?.includes(file) ?? false)),
+        files: async () => {
+          const there = await listed(root);
+          return answers([...there, ...(how?.gone ?? [])]);
+        },
+        keeps: (file) => answers(!(how?.unkept?.includes(file) ?? false)),
         alone: how?.alone ?? ((alone) => alone()),
+        ...how?.git,
       });
       const after = await readAll(root);
       return { answer, after, askedOfGit, formatted };

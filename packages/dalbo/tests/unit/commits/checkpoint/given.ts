@@ -8,7 +8,9 @@ import { type Fake, fakeContext, workspaceFiles } from "#tests/helpers/fakeConte
 import { NOTHING } from "#tests/helpers/fakeLayout.ts";
 import type { CommitMade, GitByHand } from "#tests/helpers/git/gitByHand.ts";
 import { memoryCheckpoints } from "#tests/helpers/git/memoryCheckpoints.ts";
-import { type ChangedFile, changedFileSchema, type Checkpoints } from "dalbo-version-control";
+import { type ChangedFile, changedFileSchema } from "dalbo-version-control";
+
+type Checkpoints = ReturnType<typeof memoryCheckpoints>["checkpoints"];
 
 /** What the tests of `records checkpoint` start from (slice-033b, Design 2): a store in memory and git in memory. */
 

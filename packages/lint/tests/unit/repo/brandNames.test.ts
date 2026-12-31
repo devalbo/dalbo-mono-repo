@@ -170,9 +170,9 @@ describe("a brand's name that isn't written out", () => {
     { what: "a property", call: "defaultBranded(names.one, z.string())" },
     {
       what: "a template with a part to fill in",
-      call: "defaultBranded(`${name}Text`, z.string())",
+      call: `defaultBranded(\`\${name}Text\`, z.string())`,
     },
-    { what: "one that begins with text", call: "defaultBranded(`File${name}`, z.string())" },
+    { what: "one that begins with text", call: `defaultBranded(\`File\${name}\`, z.string())` },
     { what: "two joined", call: 'defaultBranded("File" + kind, z.string())' },
     { what: "one of two", call: 'defaultBranded(short ? "Id" : "LongId", z.string())' },
     { what: "a call's answer", call: 'defaultBranded(nameOf("x"), z.string())' },

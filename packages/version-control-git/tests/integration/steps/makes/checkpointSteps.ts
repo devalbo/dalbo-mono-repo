@@ -6,6 +6,7 @@ import { filesOf, type Was } from "#tests/helpers/real/made/was.ts";
 import { commits, headOf, writes } from "#tests/helpers/real/repo.ts";
 import { asksOf, beginsOn, commitOf, kept, repoOf, type Told } from "#tests/helpers/real/scene.ts";
 import { quoted, type StepWord } from "#tests/helpers/real/words.ts";
+import { valueOf } from "dalbo-version-control/shared-test";
 
 /** Some of what's changed committed, and nothing else (slice-066). */
 
@@ -27,7 +28,7 @@ When(
     const [{ checkpoints }, repo] = [asksOf(told), repoOf(told)];
     files.set(told, filesOf(repo));
     const paths = pathsOf(file, folder);
-    await expect(checkpoints.changed(repo.folder, paths)).resolves.toStrictEqual(paths);
+    await expect(valueOf(checkpoints.changed(repo.folder, paths))).resolves.toStrictEqual(paths);
     const made = await checkpointed(checkpoints, repo.folder, {
       paths,
       leavesOut: ending,
@@ -66,8 +67,8 @@ Then(
   /^once I've taken back what was put forward, nothing is, and (?<names>".+") are as they were, and not committed$/u,
   async (told: Told, names: StepWord) => {
     const [{ checkpoints }, repo] = [asksOf(told), repoOf(told)];
-    await expect(checkpoints.unstage(repo.folder)).resolves.toBe("unstaged");
-    const state = await checkpoints.state(repo.folder);
+    await expect(valueOf(checkpoints.unstage(repo.folder))).resolves.toBe("unstaged");
+    const state = await valueOf(checkpoints.state(repo.folder));
     expect(state).toStrictEqual({ branch: "records", merging: false, staged: [] });
     expect(filesOf(repo)).toStrictEqual(files.get(told));
     const status = await repo.git("status", "--porcelain", "--untracked-files=all");

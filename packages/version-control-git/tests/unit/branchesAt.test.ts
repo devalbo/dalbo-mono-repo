@@ -3,6 +3,7 @@ import { filePathSchema } from "dalbo-facts";
 import type { BranchAsked, BranchAt, DoSteps } from "dalbo-version-control";
 import { gitBranches } from "dalbo-version-control-git";
 import { askedOf, gitThatHas, type LineHas, type RepoHas } from "#tests/helpers/branchesModel.ts";
+import { failureOf, valueOf } from "dalbo-version-control/shared-test";
 
 /** What git has of each started slice's branch (slice-059, Designs 5 and 6): three commands, asked by the line and never by the slice. */
 
@@ -34,9 +35,11 @@ describe("a branch begun on another", () => {
 
   it.each(rows)("is %s, main having %j and the one it began on %j", async (at, main, line) => {
     // Act
-    const found = await answersOf(
-      { branches: ["main", "slice-a", "slice-b"], lines: { main, "slice-a": line } },
-      askedOf("slice-b", "slice-a"),
+    const found = await valueOf(
+      answersOf(
+        { branches: ["main", "slice-a", "slice-b"], lines: { main, "slice-a": line } },
+        askedOf("slice-b", "slice-a"),
+      ),
     );
 
     // Assert
@@ -48,9 +51,11 @@ describe("a branch begun on another", () => {
     const more = { merged: [], plansOf: ["slice-b"] };
 
     // Act
-    const found = await answersOf(
-      { branches: ["main", "slice-a", "slice-b"], lines: { main: more, "slice-a": more } },
-      askedOf("slice-b", "slice-a"),
+    const found = await valueOf(
+      answersOf(
+        { branches: ["main", "slice-a", "slice-b"], lines: { main: more, "slice-a": more } },
+        askedOf("slice-b", "slice-a"),
+      ),
     );
 
     // Assert
@@ -70,7 +75,7 @@ describe("a branch begun on main", () => {
     const { runner, seen } = gitThatHas({ branches: ["main", "slice-b"], lines: { main } });
 
     // Act
-    const found = await branchesAt(runner)(TOP, [askedOf("slice-b", "main")]);
+    const found = await valueOf(branchesAt(runner)(TOP, [askedOf("slice-b", "main")]));
 
     // Assert
     expect(found).toStrictEqual([at]);
@@ -85,11 +90,13 @@ describe("a branch begun on main", () => {
 describe("branches that aren't there", () => {
   it("are gone, each asked beside one still answered, in the order asked", async () => {
     // Act
-    const found = await answersOf(
-      { branches: ["main", "slice-b"], lines: { main: ALL_ON } },
-      askedOf("slice-c", "main"),
-      askedOf("slice-b", "main"),
-      askedOf("slice-d", "slice-c"),
+    const found = await valueOf(
+      answersOf(
+        { branches: ["main", "slice-b"], lines: { main: ALL_ON } },
+        askedOf("slice-c", "main"),
+        askedOf("slice-b", "main"),
+        askedOf("slice-d", "slice-c"),
+      ),
     );
 
     // Assert
@@ -104,11 +111,13 @@ describe("branches that aren't there", () => {
     };
 
     // Act
-    const found = await answersOf(
-      has,
-      askedOf("slice-b", "slice-gone"),
-      askedOf("slice-c", "slice-gone"),
-      askedOf("slice-d", "slice-a"),
+    const found = await valueOf(
+      answersOf(
+        has,
+        askedOf("slice-b", "slice-gone"),
+        askedOf("slice-c", "slice-gone"),
+        askedOf("slice-d", "slice-a"),
+      ),
     );
 
     // Assert
@@ -125,9 +134,9 @@ describe("the commands run", () => {
     const onOther = names.map((name) => askedOf(name, "slice-a"));
 
     // Act
-    await branchesAt(runner)(TOP, onMain);
+    await valueOf(branchesAt(runner)(TOP, onMain));
     const forOneLine = seen.length;
-    await branchesAt(runner)(TOP, [...onMain, ...onOther]);
+    await valueOf(branchesAt(runner)(TOP, [...onMain, ...onOther]));
 
     // Assert
     expect(forOneLine).toBe(3);
@@ -140,7 +149,7 @@ describe("the commands run", () => {
     const { runner, seen } = gitThatHas({ branches: ["main", "slice-b"], lines: { main: ALL_ON } });
 
     // Act
-    const found = await branchesAt(runner)(below, [askedOf("slice-b", "main")]);
+    const found = await valueOf(branchesAt(runner)(below, [askedOf("slice-b", "main")]));
 
     // Assert
     expect(found).toStrictEqual(["on-main"]);
@@ -150,7 +159,7 @@ describe("the commands run", () => {
 
 describe("git failing, or not needed", () => {
   it.each(["for-each-ref --format", "for-each-ref --merged", "ls-tree"])(
-    "is thrown in git's own words where %s fails, never taken for an answer",
+    "fails in git's own words where %s fails, never taken for an answer",
     async (failing) => {
       // Act
       const asking = answersOf(
@@ -159,13 +168,13 @@ describe("git failing, or not needed", () => {
       );
 
       // Assert
-      await expect(asking).rejects.toThrow("bad config line 1");
+      await expect(failureOf(asking)).resolves.toContain("bad config line 1");
     },
   );
 
   it("answers nothing where nothing's asked", async () => {
     // Act
-    const found = await answersOf({ branches: ["main"], lines: {} });
+    const found = await valueOf(answersOf({ branches: ["main"], lines: {} }));
 
     // Assert
     expect(found).toStrictEqual([]);

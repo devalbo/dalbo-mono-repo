@@ -1,4 +1,4 @@
-import { counted, defaultBranded, type Inferred } from "dalbo-brands";
+import { counted, defaultBranded, type Inferred, shownWords } from "dalbo-brands";
 import { type FilePath, filePathSchema } from "dalbo-facts";
 import type { FileText } from "dalbo-limits";
 import { z } from "zod";
@@ -6,6 +6,7 @@ import {
   conventionTaskSchema,
   type PackageTask,
   type TaskRunner,
+  type TasksAnswer,
   taskRunsSchema,
 } from "./conventions.contract.ts";
 
@@ -59,7 +60,7 @@ const runsOf = (task: MoonTask) =>
   );
 
 /** Every task moon's answer has, but those that only wait for others. */
-export const moonTasksIn = (printed: FileText): readonly PackageTask[] =>
+const moonTasksIn = (printed: FileText): readonly PackageTask[] =>
   answerSchema.parse(JSON.parse(printed)).projects.flatMap(({ source, tasks }) =>
     Object.entries(tasks)
       .filter(([, { command }]) => command !== NOTHING)
@@ -72,11 +73,25 @@ export const moonTasksIn = (printed: FileText): readonly PackageTask[] =>
 
 export interface MoonPorts {
   readonly isIn: (root: FilePath) => boolean;
-  /** What `moon query projects` prints at a root. moon failing is a throw, in its own words. */
-  readonly projects: (root: FilePath) => FileText;
+  /** What `moon query projects` prints at a root, or why moon couldn't say, in its own words. */
+  readonly projects: (root: FilePath) => MoonAnswer;
 }
+type Unanswered = Extract<TasksAnswer, { readonly kind: "unanswered" }>;
+export type MoonAnswer = { readonly kind: "printed"; readonly text: FileText } | Unanswered;
+
+/** The tasks in what moon printed; one that isn't as moon's is known to be is no answer. */
+const answerIn = (text: FileText): TasksAnswer => {
+  try {
+    return { kind: "answered", tasks: moonTasksIn(text) };
+  } catch (error) {
+    return { kind: "unanswered", why: shownWords(String(error)) };
+  }
+};
 
 export const moonRunner = ({ isIn, projects }: MoonPorts): TaskRunner => ({
   isIn,
-  tasksIn: (root) => moonTasksIn(projects(root)),
+  tasksIn: (root) => {
+    const said = projects(root);
+    return said.kind === "printed" ? answerIn(said.text) : said;
+  },
 });

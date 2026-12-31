@@ -1,5 +1,4 @@
-import { shownWords } from "dalbo-brands";
-import { VersionControlFailedError } from "dalbo-version-control";
+import { answers, failsBy } from "dalbo-version-control/shared-test";
 import { describe, expect, it, vi } from "vitest";
 import { codeSmellsListSchema } from "#src/codeSmells/codeSmells.contract.ts";
 import { type AsksDaily, codeSmellsDaily, DAILY_USAGE } from "#src/codeSmells/daily/command.ts";
@@ -100,7 +99,7 @@ describe("the one line", () => {
   });
 });
 
-const unread = () => Promise.reject(new VersionControlFailedError(shownWords("it broke")));
+const unread = () => failsBy("it broke");
 /** All it asks, none of which can be answered. */
 const BROKEN: AsksDaily = { at: unread, steps: unread, textsAt: unread };
 
@@ -136,8 +135,8 @@ describe("the part's exits", () => {
 describe("the part, where version control can't answer", () => {
   it.each<readonly [what: Words, answered: Partial<AsksDaily>]>([
     ["which commit it's at", {}],
-    ["the history", { at: () => Promise.resolve(commitAt(1)) }],
-    ["the list", { at: () => Promise.resolve(commitAt(1)), steps: () => Promise.resolve([]) }],
+    ["the history", { at: () => answers(commitAt(1)) }],
+    ["the list", { at: () => answers(commitAt(1)), steps: () => answers([]) }],
   ])("is 2 where %s can't be told", async (_what, answered) => {
     // Act
     const answer = await codeSmellsDaily([], { ...BROKEN, ...answered });
@@ -146,6 +145,47 @@ describe("the part, where version control can't answer", () => {
     expect(answer).toStrictEqual({
       exit: 2,
       lines: ["✗ main's history couldn't be read: it broke"],
+    });
+  });
+});
+
+describe("the part, where one commit can't be read", () => {
+  it.each([
+    ["on the side before it", 1],
+    ["on its own side", 2],
+  ])("is 2 where a landing's files can't be read %s", async (_which, asked) => {
+    // Arrange
+    const asks = asksOver([START, START]);
+    const textsAt = vi.fn<AsksDaily["textsAt"]>(asks.textsAt);
+    Array.from({ length: asked }).forEach(() => {
+      textsAt.mockImplementationOnce(asks.textsAt);
+    });
+    textsAt.mockImplementationOnce(unread);
+
+    // Act
+    const answer = await codeSmellsDaily([], { ...asks, textsAt });
+
+    // Assert
+    expect(answer).toStrictEqual({
+      exit: 2,
+      lines: ["✗ main's history couldn't be read: it broke"],
+    });
+  });
+});
+
+describe("the part, asked of a commit that isn't here", () => {
+  it("is 2, naming the commit, where one of main's isn't here", async () => {
+    // Arrange
+    const commit = commitAt(1);
+    const textsAt: AsksDaily["textsAt"] = () => Promise.resolve({ is: "commit-unknown", commit });
+
+    // Act
+    const answer = await codeSmellsDaily([], { ...asksOver([START, START]), textsAt });
+
+    // Assert
+    expect(answer).toStrictEqual({
+      exit: 2,
+      lines: [`✗ main's history couldn't be read: no commit ${commit} here`],
     });
   });
 

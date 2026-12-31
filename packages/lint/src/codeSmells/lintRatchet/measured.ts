@@ -26,9 +26,10 @@ const globsSchema = z
   .transform((globs) => globs ?? []);
 const levelSchema = z.enum(["allow", "warn", "deny"]);
 const optionSchema = z.json();
-const setSchema = z
-  .union([levelSchema.transform((level) => [level]), z.tuple([levelSchema], optionSchema)])
-  .transform(([level = "allow", ...options]) => ({ level, options }));
+const setSchema = z.union([
+  levelSchema.transform((level) => ({ level, options: [] })),
+  z.tuple([levelSchema], optionSchema).transform(([level, ...options]) => ({ level, options })),
+]);
 const rulesSchema = z
   .record(defaultBranded("PrintedLintRule", z.string()).schema(), setSchema)
   .nullish()
