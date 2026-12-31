@@ -47,14 +47,14 @@ const holdsSaid = ({ holds, allowed }: Told): ShownWords | null => {
   return shownWords(`it held ${each.join(", ")}${most}`);
 };
 
-/** Whether it was at work or waiting, and its memory. */
+/** Whether it was at work or waiting, and the memory of the whole process, which the lines of a block share. */
 const workSaid = (report: Told): ShownWords | null => {
   const [said, worked] = [workedSaid(report), report.worked];
   if (said === null || worked === undefined) return null;
   const { mostMemoryMb, waitsForMemory } = worked;
   const back = waitsForMemory === 1 ? "once" : `${waitsForMemory} times`;
   return shownWords(
-    `it was ${said}; it held ${mostMemoryMb} MB at the most, and waited ${back} for memory to be read from disk`,
+    `it was ${said}; dalbo had held ${mostMemoryMb} MB at the most since it started, and waited ${back} for memory to be read from disk`,
   );
 };
 

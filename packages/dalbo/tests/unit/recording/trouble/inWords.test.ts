@@ -188,7 +188,7 @@ describe("what a command had of the computer, in words (slice-033d3)", () => {
 
     // Assert
     expect(said).toContain(
-      `. it was mostly kept waiting by the computer or the network, at work for 1.2 s of 10.1 s; it held 412 MB at the most, and waited ${often} for memory to be read from disk`,
+      `. it was mostly kept waiting by the computer or the network, at work for 1.2 s of 10.1 s; dalbo had held 412 MB at the most since it started, and waited ${often} for memory to be read from disk`,
     );
   });
 
