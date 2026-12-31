@@ -6,13 +6,13 @@ import { workspacePackageNameSchema } from "dalbo-vitest-preset";
 import { z } from "zod";
 import { OWN_FOLDERS } from "#src/workspace/shipped/ownFolders.ts";
 
-/** dalbo's own folders are its package's, and each workspace package its package.json names (slice-031b, case 11). */
+/** dalbo's own folders are its package's, and each workspace package its package.json names, but the tests' settings (slice-031b, case 11). */
 
 const PACKAGES = join(import.meta.dirname, "..", "..", "..", "..", "..", "packages");
 const rangeSchema = defaultBranded("OwnRange", z.string().min(1)).schema();
 const manifestSchema = z.looseObject({
   name: workspacePackageNameSchema,
-  dependencies: z.record(workspacePackageNameSchema, rangeSchema).default({}),
+  devDependencies: z.record(workspacePackageNameSchema, rangeSchema).default({}),
 });
 /** Each folder with a package.json: one left with none, its branch switched away from, is no package. */
 const FOLDERS = globSync("*/package.json", { cwd: PACKAGES }).map((file) => {
@@ -20,10 +20,10 @@ const FOLDERS = globSync("*/package.json", { cwd: PACKAGES }).map((file) => {
   return { ...manifestSchema.parse(JSON.parse(text)), folder: `packages/${dirname(file)}` };
 });
 
-/** The packages of the workspace that dalbo's package.json depends on, by name. */
+/** The packages of the workspace that dalbo is built with, by name (slice-078). */
 const USED = FOLDERS.filter(({ name }) => name === "dalbo")
-  .flatMap(({ dependencies }) => Object.entries(dependencies))
-  .filter(([, range]) => range.startsWith("workspace:"))
+  .flatMap(({ devDependencies }) => Object.entries(devDependencies))
+  .filter(([name, range]) => range.startsWith("workspace:") && name !== "dalbo-vitest-preset")
   .map(([name]) => name);
 
 describe("dalbo's own folders", () => {

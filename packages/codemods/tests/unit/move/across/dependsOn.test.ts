@@ -89,3 +89,26 @@ describe("what a package comes to depend on, by its name", () => {
     expect(left).toHaveProperty("dependencies", { c: "workspace:*" });
   });
 });
+
+describe("what a package that's built comes to depend on (slice-078)", () => {
+  it("is ours in its devDependencies, where no other repo looks, and anyone else's in its dependencies", async () => {
+    // Arrange
+    const files: Files = {
+      "packages/b/src/index.ts": ONE,
+      "packages/b/package.json": packageIs("b", {}),
+      [FROM]:
+        'import { one as ours } from "b";\nimport { tidy } from "tidy";\nexport const one = [ours, tidy];\n',
+      [A]: packageIs("a", { dependencies: { b: "workspace:*", tidy: "1.2.3" } }),
+      [C]: packageIs("dalbo", {}),
+    };
+
+    // Act
+    const { left } = await movedWith(files, MOVES, C);
+
+    // Assert
+    expect(left).toMatchObject({
+      dependencies: { tidy: "1.2.3" },
+      devDependencies: { b: "workspace:*" },
+    });
+  });
+});

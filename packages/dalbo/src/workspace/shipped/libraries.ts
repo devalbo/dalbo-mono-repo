@@ -6,28 +6,35 @@ import type { LibrariesWrong, Named } from "#src/workspace/shipped/builtHere.con
 /** The outside libraries a build asks for as it's run, and whether dalbo's own `package.json` names each (slice-045d, Design 5). */
 
 const packageNameSchema = freeText("a package's name, ours or anyone's");
-/** What a `package.json` says of its name and what it needs when it's run; its `devDependencies` go with nobody's install. */
+const versionsSchema = z
+  .record(
+    packageNameSchema,
+    freeText("a version, a range or a link, as npm takes it").transform((version) =>
+      shownWords(version),
+    ),
+  )
+  .default({});
+/** What a `package.json` says of its name, what it needs when it's run, and what it's built and tested with. */
 const manifestSchema = z.object({
   name: packageNameSchema.transform((name) => shownWords(name)),
-  dependencies: z
-    .record(
-      packageNameSchema,
-      freeText("a version, a range or a link, as npm takes it").transform((version) =>
-        shownWords(version),
-      ),
-    )
-    .default({}),
+  dependencies: versionsSchema,
+  devDependencies: versionsSchema,
 });
 
 /** How a package of ours names another of ours: built in, so it's never asked for. */
 const OURS = "workspace:";
+/** The one of ours in any package's `devDependencies` that no build has in it: the tests' settings. */
+const TESTS_ONLY = "dalbo-vitest-preset";
 
-/** What each of our packages names, by the text of its `package.json`. */
+/** What each of our packages names, by the text of its `package.json`: what's installed with it, and ours that it's built with (slice-078). */
 export const namedIn = (manifests: readonly FileText[]): Named =>
   new Map(
     manifests.map((text) => {
-      const { name, dependencies } = manifestSchema.parse(JSON.parse(text));
-      const each = Object.entries(dependencies);
+      const { name, dependencies, devDependencies } = manifestSchema.parse(JSON.parse(text));
+      const builtWith = Object.entries(devDependencies).filter(
+        ([other, version]) => version.startsWith(OURS) && other !== TESTS_ONLY,
+      );
+      const each = [...Object.entries(dependencies), ...builtWith];
       return [name, new Map(each.map(([library, version]) => [shownWords(library), version]))];
     }),
   );
