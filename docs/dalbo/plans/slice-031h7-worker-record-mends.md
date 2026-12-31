@@ -62,9 +62,10 @@ None asked.
 
 ## Verification record
 
-| Step                             | Commit      | Verified by         | Came back                                                                                                                                                  |
-| -------------------------------- | ----------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 and 2, the tests and the mends | `944b148e1` | cl-rv1, its builder | Static checks, `quick`, the package's 418 unit and 79 integration tests, and `view-checks.feature`'s 14 on an ordinary run pass. Six planted faults caught |
+| Step                                                                       | Commit      | Verified by         | Came back                                                                                                                                                  |
+| -------------------------------------------------------------------------- | ----------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 and 2, the tests and the mends                                           | `944b148e1` | cl-rv1, its builder | Static checks, `quick`, the package's 418 unit and 79 integration tests, and `view-checks.feature`'s 14 on an ordinary run pass. Six planted faults caught |
+| cl-rp1's two finds, by their patch, on the candidate with slice-057i in it | the head    | cl-rv1              | Static checks, and the package's 420 unit and 79 integration tests, pass                                                                                   |
 
 ## What went differently from the plan, and why
 
@@ -83,4 +84,5 @@ None asked.
 - **2026-12-30 (UTC):** found as slice-031h1 was dropped, added, and planned.
 - **2026-12-30T23:08:19.432Z:** approved by devalbo, for the open candidate, and given to cl-ops1's build queue.
 - **2026-12-30:** built by cl-rv1, both mends.
-- **Next:** its review, by cl-rp1.
+- **2026-12-31:** the candidate merged in, and cl-rp1's patch put on: `anothersRow.test.ts` compiles beside slice-057i, and SQLite's 6, locked, is held not to be busy.
+- **Next:** cl-rp1's signature, and the landing.
