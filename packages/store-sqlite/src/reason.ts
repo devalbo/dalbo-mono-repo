@@ -1,7 +1,7 @@
 import { counted, type Inferred } from "dalbo-brands";
 import { DrizzleQueryError } from "drizzle-orm";
 import { z } from "zod";
-import type { IsBusy, SqliteReason } from "./given.ts";
+import type { SqliteReason } from "./given.ts";
 
 /** SQLite's own error: drizzle's says the query it ran, and has SQLite's under it. */
 export const sqliteReason: SqliteReason = (thrown) =>
@@ -27,8 +27,9 @@ const codeWithinSchema = z.union([
 /** A result code without what extends it, its low byte: 261, busy while the `-wal` is recovered, is 5. */
 const primary = (code: SqliteCode): SqliteCode => sqliteCodeSchema.parse(code % 256);
 
-/** Whether SQLite was busy, by the code of what was caught: what has none wasn't. */
-export const isBusy: IsBusy = (thrown) => {
+const busySchema = z.preprocess((thrown) => {
   const { data } = codeWithinSchema.safeParse(thrown);
   return data !== undefined && primary(data) === BUSY;
-};
+}, z.boolean());
+/** Whether SQLite was busy, by the code of what was caught, its low byte 5, so 261 too: what has none wasn't. The one place that tells it. */
+export const isBusy = busySchema.parse.bind(busySchema);

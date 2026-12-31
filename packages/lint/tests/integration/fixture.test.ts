@@ -4,6 +4,7 @@ import { codeSmellsRun } from "#src/codeSmells/command.ts";
 import { docLinksRun } from "#src/repo/docLinks.ts";
 import { spelledOnceRun } from "#src/repo/spelledOnce.ts";
 import { fixtureAt, listing } from "#tests/helpers/fixtures.ts";
+import { smellsRepo } from "./smellsRepo.ts";
 import { linksAt } from "#bin/linkinatorAt.ts";
 import { lintAt } from "#bin/oxlintAt.ts";
 
@@ -17,15 +18,11 @@ vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 describe("code-smells over its fixture", () => {
   it("counts what's there, and refuses each count that isn't its row's", async () => {
+    // Arrange
+    const { root, files } = smellsRepo();
+
     // Act
-    const answer = await codeSmellsRun([fixtureAt("code-smells")], {
-      portsAt: listing(
-        "code-smells.approved.json",
-        "packages/p/package.json",
-        "packages/p/src/twice.ts",
-      ),
-      lintAt,
-    });
+    const answer = await codeSmellsRun([root], { portsAt: listing(...files), lintAt });
 
     // Assert
     expect(answer).toStrictEqual({

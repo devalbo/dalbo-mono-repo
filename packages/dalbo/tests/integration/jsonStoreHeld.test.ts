@@ -93,7 +93,7 @@ describe("the logs on disk (J2)", () => {
         expect(each.log, each.line).toBe(
           "sliceId" in fact
             ? "slices/slice-001/slice.log.jsonl"
-            : `days/${String(fact["atTime"]).slice(0, 10)}.log.jsonl`,
+            : `days/${fact.atTime.slice(0, 10)}.log.jsonl`,
         );
       }
       expect(logged.map(({ fact }) => fact.type)).toStrictEqual(
@@ -128,7 +128,7 @@ describe("every command's row in the logs (J6)", () => {
         ({ log, fact }) => fact.type === "commandRan" && log === `days/${DAY}.log.jsonl`,
       );
       expect(
-        ran.map(({ fact }) => `${String(fact["commandName"])}, ${String(fact["commandOutcome"])}`),
+        ran.map(({ fact }) => `${String(fact.commandName)}, ${String(fact.commandOutcome)}`),
       ).toStrictEqual(expect.arrayContaining(["slice set, refused", "slices, done"]));
       expect(ran).toHaveLength(2);
     },

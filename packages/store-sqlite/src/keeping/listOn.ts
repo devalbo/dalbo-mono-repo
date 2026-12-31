@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { type LockWaitMs, whyOf } from "dalbo-facts";
+import { type LockWaitMs, thrownSchema } from "dalbo-facts";
 import {
   type ListFound,
   migrationSchema,
@@ -44,10 +44,10 @@ const orUnread = <R>(run: () => R, unread: (found: Unread) => R): R => {
       // fails loudly: the lock's wait, or the file's permissions, is what the command is refused with
       throw error;
     }
-    const met = error instanceof Error ? error : new Error(String(error));
+    const met = thrownSchema.parse(error);
     return unread({
       is: "unreadable",
-      why: storeSaidSchema.parse(whyOf(met) || "no words given"),
+      why: storeSaidSchema.parse(met.message || "no words given"),
       problem: problemIn(met),
     });
   }

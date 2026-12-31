@@ -712,7 +712,7 @@
       "rule": "closed-sets/no-bare-closed-name",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 10
+      "most": 7
     },
     {
       "rule": "closed-sets/no-plain-schema-leaf",
@@ -1210,13 +1210,13 @@
       "rule": "typescript/dot-notation",
       "package": "packages/dalbo",
       "part": "src",
-      "most": 12
+      "most": 11
     },
     {
       "rule": "typescript/dot-notation",
       "package": "packages/dalbo",
       "part": "tests",
-      "most": 130
+      "most": 127
     },
     {
       "rule": "typescript/explicit-module-boundary-types",

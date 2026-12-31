@@ -1,4 +1,5 @@
 import {
+  agentSchema,
   type branchNameSchema,
   factIdSchema,
   filePathSchema,
@@ -45,7 +46,7 @@ export const unbegun = (slice: SliceWritten, state: SliceState | null): SliceKep
   start: null,
 });
 
-const HEAD = { author: "devalbo", id: factIdSchema.parse("A".repeat(22)) };
+const HEAD = { author: agentSchema.parse("devalbo"), id: factIdSchema.parse("A".repeat(22)) };
 
 const addedOf = ({ slice }: SliceKept) => {
   const parentSliceId = parentOf(sliceIdSchema.parse(slice));

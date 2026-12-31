@@ -1,6 +1,7 @@
 import { type Inferred, shownWordsSchema } from "dalbo-brands";
 import { z } from "zod";
 import { dalboVersionSchema, timestampSchema } from "#src/kinds/brands.ts";
+import type { JsonFields } from "./fieldValue.ts";
 import type { Agent } from "#src/sliceSchema.ts";
 
 /** What any row says of where it's from, and none of its words: its kind, when, and by which dalbo where it keeps that. */
@@ -12,8 +13,9 @@ const madeSchema = z.object({
 type Made = Inferred<typeof madeSchema>;
 
 /** A row as it's given, right or wrong: its kind, and whatever else. */
-export const rowGivenSchema = z.looseObject({ type: shownWordsSchema });
-export type RowGiven = z.input<typeof rowGivenSchema>;
+export interface RowGiven extends JsonFields {
+  readonly type: z.input<typeof shownWordsSchema>;
+}
 
 /** A row at fault, so that one left by another run isn't put down to this one (slice-033d, Design 3). With no author it's being written now, and so is the writer's. */
 export interface RowAt {

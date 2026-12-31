@@ -13,23 +13,23 @@ interface Immutable {
  * A value readonly all the way down (the user, 2026-11-17, on zod's own `.readonly()`: "i'd be
  * worried that schemas might get linked and not be the deepest at some point"): each field and
  * list readonly, at every depth, whatever schemas made it. Primitives, branded text and numbers,
- * functions, bytes, dates and immutable classes stay as they are, as does `unknown`, which holds
- * nothing to make readonly until it's read; maps and sets become their readonly kinds. Types only:
+ * functions, bytes, dates and immutable classes stay as they are, as does what has no fields to make
+ * readonly, `unknown` until it's read among them; maps and sets become their readonly kinds. Types only:
  * nothing is frozen when it runs.
  */
-type DeepReadonly<T> = unknown extends T
+type DeepReadonly<T> = T extends
+  | z.core.util.Primitive
+  | ((...args: readonly never[]) => void)
+  | ArrayBufferView
+  | Date
+  | Immutable
   ? T
-  : T extends
-        | z.core.util.Primitive
-        | ((...args: readonly never[]) => void)
-        | ArrayBufferView
-        | Date
-        | Immutable
-    ? T
-    : T extends ReadonlyMap<infer K, infer V>
-      ? ReadonlyMap<DeepReadonly<K>, DeepReadonly<V>>
-      : T extends ReadonlySet<infer V>
-        ? ReadonlySet<DeepReadonly<V>>
+  : T extends ReadonlyMap<infer K, infer V>
+    ? ReadonlyMap<DeepReadonly<K>, DeepReadonly<V>>
+    : T extends ReadonlySet<infer V>
+      ? ReadonlySet<DeepReadonly<V>>
+      : [keyof T] extends [never]
+        ? T
         : { readonly [K in keyof T]: DeepReadonly<T[K]> };
 
 /** What `S`, a schema, reads a value as: its output, readonly all the way down. */

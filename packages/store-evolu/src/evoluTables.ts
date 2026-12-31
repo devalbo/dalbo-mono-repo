@@ -112,7 +112,9 @@ export const evoluTableOf = (schema: FactSchema): EvoluTable => {
 };
 
 /** A fact's fields as Evolu keeps them: yes or no as 1 or 0. */
-export const toEvolu = (fields: object): { readonly [K in keyof Fields]: EvoluValue } =>
+export const toEvolu = (
+  fields: Readonly<Record<keyof Fields, FieldValue>>,
+): { readonly [K in keyof Fields]: EvoluValue } =>
   Object.fromEntries(
     Object.entries(fields).map(([field, value]) => [
       field,

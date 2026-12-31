@@ -6,7 +6,7 @@ import type { Words } from "#tests/helpers/written.ts";
 
 /** The fixtures on disk, for the integration tests: each read as it is, and its files listed by the test in place of git. */
 
-type Fixture = "code-smells" | "doc-links" | "closed-sets-twice" | "config-conventions";
+type Fixture = "doc-links" | "closed-sets-twice" | "config-conventions";
 
 export const fixtureAt = (name: Fixture): Words =>
   join(import.meta.dirname, "..", "..", "fixtures", name);

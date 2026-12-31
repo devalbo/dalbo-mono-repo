@@ -12,12 +12,15 @@ import type { TAG_GROUPS, TaggedInFile, Tagged, TestFile } from "#src/tags/tags.
 export const exportPathSchema = defaultBranded("ExportPath", z.string().min(1)).schema();
 export type ExportPath = Inferred<typeof exportPathSchema>;
 export const valuesTextSchema = defaultBranded("ValuesText", z.string()).schema();
+/** What an entry exports, by its name: values of any kind. */
+export const exportsSchema = z.looseObject({});
+export type Exports = Inferred<typeof exportsSchema>;
 /**
  * What an entry exports by value, written out whole: the same for the same values, other for any other. `left`: those
  * that can't be written and are named; `refused`, any other that can't be.
  */
 export type ValuesWritten = (
-  entry: object,
+  entry: Exports,
   left: ReadonlySet<ExportPath>,
 ) => { readonly text: Inferred<typeof valuesTextSchema>; readonly refused: readonly ExportPath[] };
 

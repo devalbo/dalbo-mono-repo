@@ -1,4 +1,4 @@
-import { KINDS, parseStored } from "dalbo-facts";
+import { agentSchema, factIdSchema, KINDS, parseStored } from "dalbo-facts";
 import type { Kinds } from "dalbo-facts";
 import type { SliceRows } from "#src/sliks/queries/changed.ts";
 import { rawRowOf } from "dalbo-facts/shared-test";
@@ -32,8 +32,8 @@ const stored = <Kind extends keyof Kinds>(
 ) =>
   parseStored(KINDS[kind], {
     ...rawRowOf(kind, { ...fields, sliceId: slice, atTime: at(minute) }),
-    id: `row${String(numbers.next().value).padStart(18, "0")}B`,
-    author: by,
+    id: factIdSchema.parse(`row${String(numbers.next().value).padStart(18, "0")}B`),
+    author: agentSchema.parse(by),
   });
 
 type Rows<Kind extends keyof SliceRows> = Pick<SliceRows, Kind>;

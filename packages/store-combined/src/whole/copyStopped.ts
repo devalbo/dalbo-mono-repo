@@ -1,4 +1,4 @@
-import { type HeldStore, StoreWriteError } from "dalbo-facts";
+import { type HeldStore, StoreWriteError, thrownSchema } from "dalbo-facts";
 import { CopyStoppedError, isForEveryCommand, type SoFar } from "dalbo-store-interface";
 import type { IsNotTheStores } from "#src/writing/blamed.ts";
 
@@ -52,7 +52,11 @@ const stoppedAt = (
   soFar: SoFar,
 ): Promise<never> =>
   Promise.reject(
-    new CopyStoppedError(store, thrown instanceof StoreWriteError ? thrown.cause : thrown, soFar),
+    new CopyStoppedError(
+      store,
+      thrown instanceof StoreWriteError ? thrown.cause : thrownSchema.parse(thrown),
+      soFar,
+    ),
   );
 
 /** `run`, what the store threw said with how far it had got by then. Thrown on as it is where every command says it: a store held, or not writable. */
@@ -64,6 +68,6 @@ export const stoppingAt = async <T>(
     return await run();
   } catch (error) {
     if (isForEveryCommand(error) || (error instanceof Error && isNotTheStores(error))) throw error;
-    return stoppedAt(store, error, reached.soFar());
+    return stoppedAt(store, thrownSchema.parse(error), reached.soFar());
   }
 };

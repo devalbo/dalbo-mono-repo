@@ -15,11 +15,13 @@ import type { LogPath, LogRead } from "#src/logs.ts";
  * whoever asks does that. A line that's no row at all is refused, named.
  */
 
-const headSchema = z.looseObject({
-  type: freeText("a line's kind, for whoever asked to know or not"),
-  id: factIdSchema,
-  author: agentSchema.nullable(),
-});
+const headSchema = z
+  .object({
+    type: freeText("a line's kind, for whoever asked to know or not"),
+    id: factIdSchema,
+    author: agentSchema.nullable(),
+  })
+  .catchall(z.json());
 
 type LineRead = LogRead["rows"][number];
 

@@ -11,7 +11,12 @@ export {
   type LockTiming,
   type StoreLockedOf,
 } from "#src/basics/lockTiming.ts";
-export { type OldRow, type Rewrite, type RewrittenRow } from "#src/basics/oldRows.ts";
+export {
+  type OldRow,
+  type Rewrite,
+  type RewrittenRow,
+  tableRowSchema,
+} from "#src/basics/oldRows.ts";
 export { type FilePath, filePathSchema, type FileText, fileTextSchema } from "#src/basics/paths.ts";
 export {
   type ExitCode,
@@ -251,5 +256,5 @@ export {
   storeWhereSchema,
 } from "#src/stores/storeWhere.ts";
 export { type RowAt, rowAt, RowRefusedError, rowRefusedIn } from "#src/basics/rowRefused.ts";
-export { StoreWriteError, whyOf } from "#src/stores/storeWriteError.ts";
+export { StoreWriteError, thrownSchema, whyOf } from "#src/stores/storeWriteError.ts";
 export { mostOf } from "#src/basics/textMost.ts";

@@ -1,7 +1,6 @@
 import { globSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { counted } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
+import { counted, freeText, type Inferred } from "dalbo-brands";
 import { configDefaults, type ViteUserConfig } from "vitest/config";
 import { z } from "zod";
 import { type TestReport, testReportOf } from "#src/reports.ts";
@@ -33,7 +32,14 @@ const usualSchema = z.strictObject({ usualMs: msSchema });
 const usualFileOf = (root: Folder, kind: TestReport) =>
   join(root, `.check/numbers/${kind}-usual.json`);
 
-const filesOfOne = (root: Folder, test: ViteUserConfig["test"]): Files =>
+const globsSchema = z.array(freeText("a glob of test files")).readonly().optional();
+/** As much of a project written out in a config as says its files; one named by its folder, or made by a function, says none here. */
+const projectSchema = z.looseObject({
+  test: z.looseObject({ include: globsSchema, exclude: globsSchema }),
+});
+type TestFiles = Inferred<typeof projectSchema>["test"];
+
+const filesOfOne = (root: Folder, test: TestFiles | ViteUserConfig["test"]): Files =>
   globSync(test?.include ?? configDefaults.include, {
     cwd: root,
     exclude: test?.exclude ?? configDefaults.exclude,
@@ -42,9 +48,10 @@ const filesOfOne = (root: Folder, test: ViteUserConfig["test"]): Files =>
 /** How many test files `config` runs from `root`: each of its projects' too, a file in two of them counted twice, as a report has it. */
 export const filesOf = (root: Folder, { test }: ViteUserConfig): Files => {
   if (test?.projects === undefined) return filesOfOne(root, test);
-  const written = test.projects.flatMap((project) =>
-    typeof project === "object" && "test" in project ? [project.test] : [],
-  );
+  const written = test.projects.flatMap((project) => {
+    const { data } = projectSchema.safeParse(project);
+    return data === undefined ? [] : [data.test];
+  });
   return written.reduce<Files>((sum, one) => sum + filesOfOne(root, one), 0);
 };
 

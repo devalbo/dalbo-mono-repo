@@ -9,6 +9,7 @@ import {
   factTypeNameSchema,
   namedOnce,
   parseStored,
+  storedHeadSchema,
   type Readings,
   type RowsRead,
   rowsReadBy,
@@ -58,7 +59,7 @@ export const readsOf = <S extends FactSchemas<S>>(
       .select()
       .from(schema.tables[type])
       .all()
-      .map((row) => parseStored(schema.facts[type], row));
+      .map((row) => parseStored(schema.facts[type], storedHeadSchema.parse(row)));
   const rowsOf: SqliteReads<S>["rowsOf"] = (kind, ids) =>
     db
       .select()
@@ -66,7 +67,7 @@ export const readsOf = <S extends FactSchemas<S>>(
       // As one word of JSON, since a statement takes only so many of them.
       .where(sql`id IN (SELECT value FROM json_each(${JSON.stringify([...ids])}))`)
       .all()
-      .map((row) => parseStored(schema.facts[kind], row));
+      .map((row) => parseStored(schema.facts[kind], storedHeadSchema.parse(row)));
   return {
     list,
     rowsOf,

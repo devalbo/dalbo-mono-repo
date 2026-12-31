@@ -4,7 +4,7 @@ import { defaultBranded, familyBranded } from "dalbo-brands";
 import type { Branded, Inferred } from "dalbo-brands";
 
 /**
- * Brands told apart by the compiler: each `@ts-expect-error` fails the typecheck if a brand ever
+ * Brands told apart by the compiler: each `not.toExtend` fails the typecheck if a brand ever
  * stops discriminating, so the compiler is the assertion. Made with zod's own `.brand<B>()` type
  * and no cast (brand.ts, `BrandedSchema`), a brand must still be one only by being parsed.
  */
@@ -23,19 +23,16 @@ describe("brands, to the compiler", () => {
     // Assert
     expectTypeOf(lower).toEqualTypeOf<Branded<z.output<z.ZodString>, "TypeTestLower">>();
     expect(takesLower(lower)).toBe("abc");
-    // @ts-expect-error a plain string isn't a brand until it's parsed
-    takesLower("abc");
+    // A plain string isn't a brand until it's parsed.
+    expectTypeOf("abc").not.toExtend<Lower>();
   });
 
   it("keeps one brand from standing for another", () => {
     // Arrange
     const upper: Upper = upperSchema.parse("ABC");
 
-    // Act
-    // @ts-expect-error an Upper isn't a Lower, though both are strings
-    takesLower(upper);
-
-    // Assert
+    // Act, Assert
+    expectTypeOf(upper).not.toExtend<Lower>();
     expect(upper).toBe("ABC");
   });
 
@@ -57,8 +54,8 @@ describe("brands, to the compiler", () => {
 
     // Assert
     expectTypeOf(refusal).toExtend<z.core.$brand<"TypeTestRefusal">>();
-    // @ts-expect-error a plain object isn't one of the family until it's parsed
-    const plain: Inferred<typeof refusalSchema> = { code: "full" };
-    expect(plain.code).toBe(refusal.code);
+    // A plain object isn't one of the family until it's parsed.
+    expectTypeOf<{ readonly code: "full" }>().not.toExtend<Inferred<typeof refusalSchema>>();
+    expect(refusal.code).toBe("full");
   });
 });

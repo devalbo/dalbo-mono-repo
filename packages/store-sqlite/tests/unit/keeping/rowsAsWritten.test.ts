@@ -90,6 +90,23 @@ describe("SQLite's rows as they were written", () => {
   );
 });
 
+describe("SQLite's rows as they were written, where a table has a column its kind hasn't", () => {
+  it("are read without it, all else as it is", { tags: ["test-id:U-SQLITE-ROWS-05"] }, async () => {
+    // Arrange
+    const { file, listed } = await withEveryKind();
+    using db = openedSqlite(file, { waitMs: TEN_SECONDS.ms(), readOnly: false });
+    db.exec(
+      "ALTER TABLE slice_added ADD COLUMN since_gone TEXT; UPDATE slice_added SET since_gone = 'a'",
+    );
+
+    // Act
+    const rows = sqliteRowsAsWritten(file, EVERY_KIND, WAITING);
+
+    // Assert
+    expect(new Map(rows.map((row) => [row.id, row]))).toStrictEqual(listed);
+  });
+});
+
 describe("SQLite's rows as they were written, where there are none to give", () => {
   it(
     "are none where a file has no table of dalbo's",

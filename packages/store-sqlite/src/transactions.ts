@@ -1,5 +1,6 @@
 import {
   CommitFailed,
+  thrownSchema,
   type FactSchemas,
   LOOKS_EVERY_MS,
   type LockWaitMs,
@@ -65,7 +66,7 @@ const committed = async <R>(client: SqliteConnection, body: () => Promise<R>): P
     client.exec("COMMIT");
   } catch (error) {
     undone(client, "transaction");
-    throw new CommitFailed(error);
+    throw new CommitFailed(thrownSchema.parse(error));
   }
   return result;
 };

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import type { DevCheckType } from "#src/daily/checkList.contract.ts";
 import { devCheck } from "#src/daily/devChecks.ts";
 import { changed, OURS, rowsWith, saidByRows, saidOf, scripted, type Written } from "./asked.ts";
@@ -15,14 +15,14 @@ describe("DEVCHECK-01: a check named in our code", () => {
   });
 
   it("doesn't compile as any other, or as a plain string: the typecheck holds these", () => {
-    // Act
-    // @ts-expect-error a plain string where a check is wanted
-    const plain: DevCheckType = "coverage";
-
-    // Assert
-    // @ts-expect-error a word that isn't in the list
-    expect(() => devCheck("coverrage")).toThrow("invalid_value");
-    expect(plain).toBe("coverage");
+    // Act, Assert
+    expectTypeOf<"coverage">().not.toExtend<DevCheckType>();
+    expectTypeOf<"coverage">().toExtend<Parameters<typeof devCheck>[0]>();
+    expectTypeOf<"coverrage">().not.toExtend<Parameters<typeof devCheck>[0]>();
+    // Called as JavaScript would call it, where no typecheck is.
+    expect(() => {
+      Reflect.apply(devCheck, undefined, ["coverrage"]);
+    }).toThrow("invalid_value");
   });
 });
 
