@@ -1,12 +1,14 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import {
+  longestSchema,
   type Mostly,
   momentSchema,
   type StepDone,
   type Stretch,
 } from "#src/recording/trouble/trouble.contract.ts";
 import { watching } from "#src/recording/trouble/watch/watching.ts";
+import { wentThrough } from "#src/recording/trouble/watch/cameTo.ts";
 import { countersSince, workedOf } from "#src/recording/trouble/watch/worked.ts";
 import { WORKED } from "#tests/unit/recording/trouble/reports.ts";
 import { bench, type Ms, ms, only, RUN } from "./bench.ts";
@@ -25,6 +27,7 @@ const step = (kind: StepDone["kind"], stretch: Stretch): StepDone => ({
   ended: true,
   through: null,
 });
+const WORKED_LITTLE = { ...WORKED, processorMs: ms(20) };
 /** A command of 1,000 ms, what it waited for, and its processor time. */
 interface Ran {
   readonly had: Ms;
@@ -99,6 +102,27 @@ describe("the processor time of one command of several in a process (slice-033d3
 });
 
 describe("a watched command's report (slice-033d3)", () => {
+  it("says it was waiting for a lock that it hasn't got yet", () => {
+    // Arrange
+    const longest = longestSchema.parse({ is: "ms", ownMs: 100, holdMs: 50, why: "a test's" });
+
+    // Act
+    const went = wentThrough(
+      from(0, 1000),
+      { waits: [], holds: [], steps: [] },
+      {
+        limits: { longest, waitMs: ms(200) },
+        waitingFrom: momentSchema.parse(400),
+        counters: WORKED_LITTLE,
+      },
+    );
+
+    // Assert
+    expect(went.worked.mostly).toBe("lock");
+  });
+});
+
+describe("the report of a command, by what it did itself (slice-033d3)", () => {
   it("says it was kept waiting, whatever the process did before it", async () => {
     // Arrange
     const at = bench({});

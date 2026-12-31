@@ -113,19 +113,27 @@ describe("a lock refused (slice-033d, cl-rp1/799#7)", () => {
 });
 
 describe("what the process has had of the computer (slice-033d3)", () => {
-  it("is there to be read, in numbers, what it has worked in its processor time", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("is Node's count of it, in milliseconds and megabytes", () => {
     // Arrange
     const { trouble } = watched(REAL).trouble;
-    const till = performance.now() + 20;
-    while (performance.now() < till);
+    const usage = {
+      ...process.resourceUsage(),
+      userCPUTime: 2_000_000,
+      systemCPUTime: 500_000,
+      maxRSS: 204_800,
+      majorPageFault: 3,
+    };
+    vi.spyOn(process, "resourceUsage").mockReturnValue(usage);
 
     // Act
     const now = trouble?.counters();
 
     // Assert
-    expect(now?.processorMs).toBeGreaterThanOrEqual(20);
-    expect(now?.mostMemoryMb).toBeGreaterThan(10);
-    expect(now?.waitsForMemory).toBeGreaterThanOrEqual(0);
+    expect(now).toStrictEqual({ processorMs: 2500, mostMemoryMb: 200, waitsForMemory: 3 });
   });
 });
 
