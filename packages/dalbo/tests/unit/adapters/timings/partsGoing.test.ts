@@ -1,3 +1,4 @@
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { agentSchema, JSONL_FS, storeFolderSchema } from "dalbo-facts";
 import { sliceAddedFact, UNNAMED } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
@@ -18,39 +19,73 @@ const AS = {
   stillCurrent: () => Promise.resolve(),
 };
 
-describe("a hold of the pages' lock (slice-033d3)", () => {
-  it("says which part it's in, not ended, and what that's done in", async () => {
-    // Arrange
-    const timing = timingOn(stepping());
-    const { naming, trouble } = watchedBy(timing, UNNAMED, { inTest: false, limitMs: null });
-    const inner = fakeContext({}).ctx.facts;
-    const steps = () => trouble.trouble?.going().steps;
-    const told: ReturnType<typeof steps>[] = [];
-    const facts = timing.facts({
-      ...inner,
-      openJson: async (judged, as) => {
-        const store = await inner.openJson(judged, as);
-        return {
-          ...store,
-          write: (rows) =>
-            timing.part("pages made", () => {
-              told.push(steps());
-              return store.write(rows);
-            }),
-        };
-      },
+/** A JSON store whose every hold says what's going, from in a part of it. */
+const holding = async () => {
+  const timing = timingOn(stepping());
+  const { naming, trouble } = watchedBy(timing, UNNAMED, { inTest: false, limitMs: null });
+  const inner = fakeContext({}).ctx.facts;
+  const steps = () => trouble.trouble?.going().steps;
+  const told: ReturnType<typeof steps>[] = [];
+  const inAPart = <R>(body: () => Promise<R>) =>
+    timing.part("pages made", () => {
+      told.push(steps());
+      return body();
     });
-    await naming.notesIn(FOLDER).had("pages", naming.me());
-    const store = await facts.openJson(JUDGED, AS);
+  const facts = timing.facts({
+    ...inner,
+    openJson: async (judged, as) => {
+      const store = await inner.openJson(judged, as);
+      return {
+        ...store,
+        write: (rows) => inAPart(() => store.write(rows)),
+        keep: (rows) => inAPart(() => store.keep(rows)),
+        everyPage: (check) => inAPart(() => store.everyPage(check)),
+      };
+    },
+  });
+  await naming.notesIn(FOLDER).had("pages", naming.me());
+  const store = await facts.openJson(JUDGED, AS);
+  return { store, told };
+};
+
+/** What has the pages' lock, and the step it's told as. */
+type Holds = readonly [
+  ShownWords,
+  (store: Awaited<ReturnType<typeof holding>>["store"]) => Promise<void>,
+];
+
+describe("a hold of the pages' lock (slice-033d3)", () => {
+  it.each<Holds>([
+    [
+      shownWords("jsonl-fs write"),
+      async (store) => {
+        await store.write([sliceAddedFact({})]);
+      },
+    ],
+    [
+      shownWords("jsonl-fs keep"),
+      async (store) => {
+        await store.keep([]);
+      },
+    ],
+    [
+      shownWords("jsonl-fs everyPage"),
+      async (store) => {
+        await store.everyPage(true);
+      },
+    ],
+  ])("says which part it's in, not ended, and that it's in %s", async (step, does) => {
+    // Arrange
+    const { store, told } = await holding();
 
     // Act
-    await store.write([sliceAddedFact({})]);
+    await does(store);
 
     // Assert
     expect(told).toMatchObject([
       [
-        { step: "jsonl-fs write", inside: null, ended: false },
-        { step: "pages made", inside: "jsonl-fs write", kind: "store", ended: false },
+        { step, inside: null, ended: false },
+        { step: "pages made", inside: step, kind: "store", ended: false },
       ],
     ]);
   });

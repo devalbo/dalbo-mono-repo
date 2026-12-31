@@ -87,6 +87,10 @@ None asked. What the report shows is shown, and is no limit.
 
 ## What went differently from the plan, and why
 
+- **The processor time is read as each command begins too,** where Design 3 has it read only when a report is made. The lines of a `dalbo cmd` block share one process, so a busy line would make a waiting one after it look busy. It's still no more than reading a counter. Told to cl-albo1 (cl-vk7/1044). The most memory and the waits for memory are the whole process's.
+- **Waits for memory are "read from disk", not "read back":** a process's own code is read in the same way as it starts, and is counted with them.
+- **The JSON store's `write`, `keep` and `everyPage` say what they're in,** so that a part of the pages' lock is told inside its step, and its time isn't counted twice.
+
 ## Closeout
 
 ## Retro
@@ -96,4 +100,5 @@ None asked. What the report shows is shown, and is no limit.
 ## The story so far
 
 - **2026-12-30 (UTC):** added; what done means agreed to start from; planned in two parts, and this one approved by devalbo.
-- **Next:** its build, once slice-057i is in the candidate.
+- **2026-12-31, cl-vk7:** started; the contracts, the recorder, the counters and the words built; the line's words sent to cl-ops1 for devalbo (cl-vk7/1043).
+- **Next:** devalbo's word on the line, then the hand-off to cl-rp1.
