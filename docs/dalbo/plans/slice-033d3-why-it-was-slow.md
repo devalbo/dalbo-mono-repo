@@ -23,12 +23,12 @@ Somebody who reads a slow command's report knows whether to mend dalbo or to loo
 
 ## Done when
 
-- [ ] **A report says whether the command was at work or waiting:** the processor time it had, beside the time it took.
-- [ ] **It says what memory the command used at the most,** and how often it waited for memory to be read back from disk.
-- [ ] **A long hold of the pages' lock says where it went:** read, looked up, made, written.
+- [x] **A report says whether the command was at work or waiting:** the processor time it had, beside the time it took. _Shown by:_ `watch/worked.test.ts`, one that's busy, one kept waiting, one that waits for git and one for a lock; TROUBLE-23.
+- [x] **It says what memory the command used at the most,** and how often it waited for memory to be read back from disk. _Shown by:_ `timings/watchedBy.test.ts` and `trouble/inWords.test.ts`.
+- [x] **A long hold of the pages' lock says where it went:** read, looked up, made, written. _Shown by:_ `store-json`'s `pages/partsTimed.test.ts`, every file operation in one part; `timings/partsGoing.test.ts`, one that hasn't ended; TROUBLE-23.
 - [ ] **The line in the terminal says which it was,** at work or waiting, in a few plain words, which devalbo has seen before the hand-off.
-- [ ] **A command that isn't in trouble does no more for it than read a clock or a counter.**
-- [ ] A report an older dalbo wrote is still read.
+- [x] **A command that isn't in trouble does no more for it than read a clock or a counter.** _Shown by:_ `watch/worked.test.ts`, one that's well, which reads its counters twice and asks nothing else.
+- [x] A report an older dalbo wrote is still read. _Shown by:_ `trouble/reportLine.test.ts` and `trouble/inWords.test.ts`, by a report with none of it.
 
 **Not in it:** what else was running and whether the computer was swapping, which is slice-033d4; the same numbers for ordinary commands (item 444, 5); and making anything faster (item 441).
 
@@ -82,8 +82,14 @@ None asked. What the report shows is shown, and is no limit.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                                                  | Commit                      | Verified by                                                       | Came back                                                                                                            |
+| ----------------------------------------------------- | --------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Every static check                                    | `abddb299`                  | cl-vk7, `static-checks.sh`                                        | 57 passed                                                                                                            |
+| What the change is likeliest to break                 | `abddb299`                  | cl-vk7, `pnpm quick --base candidate/main/2026-12-30-1-attempt-1` | passed: 9168 unit tests and 36 scenarios                                                                             |
+| The tests of each package it changed                  | `abddb299`                  | cl-vk7, `moon run` of each                                        | unit, with coverage at 100%: `facts` 275, `store-json` 503, `dalbo` 3363; `dalbo`'s property 102 and integration 351 |
+| The stores' joint tests                               | `abddb299`                  | cl-vk7, `store-tests:integration`                                 | 515 passed, 60 skipped                                                                                               |
+| `trouble.feature` on every set of stores              | `abddb299`                  | cl-vk7, `DALBO_SCENARIOS=whole`                                   | 61 passed, 67 not meant for the set                                                                                  |
+| 28 planted faults, one at a time, in a throwaway copy | `b63a35e4`, then `abddb299` | cl-vk7                                                            | 21 caught at first; tests written for the other 7, and all 7 caught                                                  |
 
 ## What went differently from the plan, and why
 
