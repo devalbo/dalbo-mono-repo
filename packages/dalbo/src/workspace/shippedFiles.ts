@@ -11,6 +11,3 @@ export const kindSchemaFileOf = (kind: RowKind): string =>
 
 /** Where the labels dalbo ships are written, in `packages/dalbo`. */
 export const LABELS_FILE = "defaults/labels.json";
-
-/** The plan's template dalbo ships, in `packages/dalbo`: read where a repo has none of its own. */
-export const PLAN_TEMPLATE_FILE = "defaults/plan-template.md";

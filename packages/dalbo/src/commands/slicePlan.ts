@@ -5,13 +5,11 @@ import { type Context } from "#src/adapters/ports.ts";
 import {
   type FilePath,
   filePathSchema,
-  type FileText,
   fileTextSchema,
   type BranchName,
   type Commit,
   type PlanPath,
   type PlanSource,
-  planSourceSchema,
   type SliceId,
   type Blob,
 } from "dalbo-facts";
@@ -27,17 +25,13 @@ import { type CommandError, type CommandResult, failed, succeeded } from "./resu
 import type { StartAsked } from "./sliceStart.ts";
 import { optionNamed } from "#src/catalog/said.ts";
 import { startedFrom } from "#src/commands/starting/startedFrom.ts";
-import { PLAN_TEMPLATE_FILE } from "#src/workspace/shippedFiles.ts";
+import { PLANS, type StartPlace, templateIn } from "#src/commands/planning/planTemplate.ts";
 
 /**
  * The plan `slice start` starts a slice with: the file `--plan-from` names, or one drafted from the
  * template with `--title` (slice-002a1's plan, Design 7; devalbo, 2026-12-06: "OK for --title to
  * draft the plan"), read against the template, with its short name.
  */
-
-/** Where plans are kept in the repo, and the template they're written from. */
-export const PLANS = "docs/dalbo/plans";
-const TEMPLATE = join(PLANS, "TEMPLATE.md");
 
 /** The template's title line, as it is before a title is given. */
 const UNTITLED = "# slice-NNN: <title>";
@@ -48,52 +42,6 @@ export interface SlicePlan {
   readonly short: ShortName;
   readonly source: PlanSource;
 }
-
-/** Where a start is made. */
-export interface StartPlace {
-  /** The checkout it's run in. */
-  readonly root: FilePath;
-  /** The folder a plan's file given is named from. */
-  readonly from: FilePath;
-  /** The folder its branch is made in, which its plan's source is told from: `root`, or `--in`'s. */
-  readonly folder: FilePath;
-  /** The commit `folder` is to be made at, whose template the plan's read against; null, it's there, and has its own. */
-  readonly at: Commit | null;
-}
-
-/** The template dalbo ships, for a repo with none of its own (slice-078): no file of theirs, so a plan's recorded as from dalbo's. */
-const shippedTemplate = async ({ files, env }: Context): Promise<PlanTemplate> => {
-  const at = filePathSchema.parse(join(env.dalboFolder, PLAN_TEMPLATE_FILE));
-  const text = await files.readText(at);
-  return {
-    text: planTextSchema.parse(text),
-    at,
-    source: planSourceSchema.parse(`dalbo's ${PLAN_TEMPLATE_FILE}`),
-  };
-};
-
-/** The repo's own, by its text. */
-const ownTemplate = (text: FileText): PlanTemplate => ({
-  text: planTextSchema.parse(text),
-  at: filePathSchema.parse(TEMPLATE),
-  source: planSourceSchema.parse(TEMPLATE),
-});
-
-/** The repo's own template, in the folder the start is made in or the commit it will be at; the shipped one where there's none. */
-const templateIn = async (
-  ctx: Context,
-  { root, folder, at }: StartPlace,
-): Promise<PlanTemplate> => {
-  if (at === null) {
-    const own = filePathSchema.parse(join(folder, TEMPLATE));
-    const isThere = await ctx.files.exists(own);
-    if (!isThere) return shippedTemplate(ctx);
-    const text = await ctx.files.readText(own);
-    return ownTemplate(text);
-  }
-  const [file] = await ctx.history.filesAt(root, at, filePathSchema.parse(TEMPLATE));
-  return file === undefined ? shippedTemplate(ctx) : ownTemplate(file.text);
-};
 
 /** The plan's text and where it came from: the file given, or the template with the title. */
 /**
