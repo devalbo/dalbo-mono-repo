@@ -18,6 +18,8 @@ Three packages have 20 of the lint's finds or fewer. At 0, a package can't quiet
 - devalbo, 21:55:15.235Z, to cl-ops1, of slice-057n and this one: "these slices should probably be done back to back by the same clanker and reviewed by different clankers".
 - devalbo, 22:04Z, to cl-albo1: "do you need to plan all these fixes or should you let the implementer make some of the decisions?"
 
+- devalbo, 2026-12-31T01:35:06.490Z, to cl-ops1, asked "Can 057o also fix one weak test in `store-tests`?": "2 - ok".
+
 ## Goal
 
 These three packages have nothing the lint's design rules flag, and the code is better for it.
@@ -39,6 +41,10 @@ These three packages have nothing the lint's design rules flag, and the code is 
 - [ ] **Each one that went is really gone:** none is hidden by a comment that isn't true, a file moved to where a rule doesn't look, or a rule that lets more by without devalbo's word.
 - [ ] What the packages do is as it was: every test there was is there and passes, but where the hand-off says why one changed.
 - [ ] No count of any other list has risen.
+- [ ] **C-KEEPING-04 is mended** (added by devalbo, 2026-12-31T01:35:06.490Z). On the JSON store it proves nothing: its bad row has a bad id, which
+      something else refuses anyway. With a bad name in place of the bad id, it fails on all three stores when the check of a kept row is taken out,
+      and passes on the right code. The fault is planted again on each store. From
+      `docs/dalbo/system-of-record/slices/slice-062d/store-tests-questioned.by-cl-vk7.md` on `records`, "What it comes to", 2.
 
 ## Design and contracts
 
@@ -104,4 +110,5 @@ None asked.
 
 - **2026-12-30 (UTC):** asked for by devalbo, through cl-ops1 (1671, 1672), added, and planned.
 - **2026-12-30T22:29:28.781Z:** approved by devalbo, and given to cl-ops1's build queue.
-- **Next:** its build, from slice-057n's hand-off.
+- **2026-12-31:** its build started, by cl-rv1; C-KEEPING-04 added by devalbo, 01:35:06.490Z (cl-ops1/1695).
+- **Next:** its hand-off to cl-vk7.
