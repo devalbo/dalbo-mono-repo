@@ -14,7 +14,7 @@ const NODE = textAt("..", "..", ".nvmrc").trim();
 const manifestSchema = z.object({ engines: z.object({ node: fileTextSchema }) });
 
 describe("the Node dalbo needs", { tags: ["slice:078"] }, () => {
-  it("is .nvmrc's in package.json, which pnpm holds an install to", () => {
+  it("is .nvmrc's in package.json, which pnpm warns by where Node is older", () => {
     // Act
     const { engines } = manifestSchema.parse(JSON.parse(textAt("package.json")));
 
