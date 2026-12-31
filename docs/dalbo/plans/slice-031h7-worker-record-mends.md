@@ -22,7 +22,7 @@ A test suite doesn't stop for a fault in the shared worker record that isn't one
 ## Done when
 
 - [x] **Every kind of SQLite's "busy" is waited for.** Today only code 5 is, and others, as 261, when another program is recovering the log, stop the suite with an error.
-- [x] **A run's end reads its own suites alone.** Today it reads every run's and then picks, so one bad row of another's stops it.
+- [x] **A run's end reads, of the suites that have ended, its own alone.** Today it reads every run's and then picks, so one bad row of another's stops it. A bad row of a suite that's still open does stop it, and should.
 
 ## Design and contracts
 
@@ -36,7 +36,7 @@ Nothing outside our own code.
 
 ### The design
 
-1. **The two mends are in `34d43658a` on `slice-031h1-room-for-the-rest`,** with their tests. They're brought over by hand or taken from there, as the builder finds best: `main` has changed since, and `rows.ts` now has the second fault in two places.
+1. **The two mends are in `34d43658a` on `slice-031h1-room-for-the-rest`,** with their tests. They're brought over by hand or taken from there, as the builder finds best: `main` has changed since.
 2. **Nothing else of that branch comes:** its usual times and its 4 workers kept free went with slice-031h1.
 3. **It's run with `HOME` a new folder,** as all work on this package is.
 
@@ -53,7 +53,7 @@ Nothing outside our own code.
 ## Validation
 
 - A busy of code 261 is waited for, and an error that isn't busy is still thrown.
-- A run ends well with another run's row broken.
+- A run ends well with another run's ended row broken, and a change is still refused beside a bad open one.
 - The hand-off's checks, by the guide's merging 1.
 
 ## Timings
@@ -68,7 +68,7 @@ None asked.
 
 ## What went differently from the plan, and why
 
-- **The second fault was mended in one place, not two.** `endedOf` read every run's suites that have ended, and picked. The other place that picks by a run, `runningIn`, reads what's open, and puts each suite under its run. A change needs all of that: who has which worker is worked out from it. So another run's **open** row that can't be read still stops a run's end, as it stops every suite, naming `pnpm workers:reset` (slice-031h6).
+- **The second box was narrowed** to suites that have ended, by cl-rp1's question while it was being built (cl-rp1/1092). devalbo, 2026-12-30T23:39:38.799Z: "yes". A change needs every open row, so `runningIn` stays as it is.
 - **The tests are written again and not brought over.** The busy one asked by a stand-in for the whole file `sqlite.ts`; it asks `isBusy` itself now.
 - **No test was taken out or made weaker.**
 

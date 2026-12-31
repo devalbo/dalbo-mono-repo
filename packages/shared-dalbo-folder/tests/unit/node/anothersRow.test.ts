@@ -4,16 +4,17 @@ import { suiteSchema } from "#src/sharedRecord.contract.ts";
 import { runOf } from "#shared-test/rows.ts";
 import { byHand, change, homeWithOne, ONE, opened, RUN } from "#tests/helpers/recordOnDisk.ts";
 
-/** A row that can't be read, of a suite that has ended (slice-031h7, after cl-rp1's case 28 of slice-031h1). */
+/** A row that can't be read, of a suite that has ended or is open (slice-031h7, after cl-rp1's case 28 of slice-031h1). */
 
 const GONE = suiteSchema.shape.ended.unwrap().parse("gone");
+const SPOILT = shownWords("update suites set most = -1");
 /** A home whose record has one suite of `RUN`'s, ended, and its row spoilt by something else. */
 const withOneSpoilt = () => {
   const places = homeWithOne();
   change(places, {
     ended: ONE.suites.map(({ suite }) => ({ id: suite.id, how: GONE, exitCode: null })),
   });
-  byHand(places, shownWords("update suites set most = -1"));
+  byHand(places, SPOILT);
   return places;
 };
 
@@ -41,5 +42,21 @@ describe("a row of an ended suite that can't be read", () => {
 
     // Assert
     expect(reading).toThrow(`${places.record} has a row in suites that can't be read`);
+  });
+});
+
+describe("a row of another's open suite that can't be read", () => {
+  it("has every change refused, since nobody can tell which workers are free", () => {
+    // Arrange
+    const places = homeWithOne();
+    const other = runOf();
+    change(places, { run: other, ended: [] });
+    byHand(places, SPOILT);
+
+    // Act
+    const ending = () => change(places, { ended: [{ id: other.id, how: GONE, exitCode: 0 }] });
+
+    // Assert
+    expect(ending).toThrow(`${places.record} has a row in suites that can't be read`);
   });
 });
