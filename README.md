@@ -41,8 +41,9 @@ means), the shared definitions (the system: states, concepts, formats), the cont
 case), the code (tied to the catalog), and the other requirements (how well). A functional bug
 names a catalog entry. The guide's [README](docs/guide/README.md) sets them out.
 
-**Bringing dalbo into another repo?** The way of working, on one page:
-the skill dalbo ships, [dalbo-init](packages/dalbo/skills/dalbo-init/SKILL.md).
+**Want dalbo in your own project?** [Installing dalbo](packages/dalbo/INSTALLING.md) has the steps, for
+somebody who doesn't know this one. The way of working it was made for is the skill it ships,
+[dalbo-init](packages/dalbo/skills/dalbo-init/SKILL.md).
 
 ## Where it came from
 

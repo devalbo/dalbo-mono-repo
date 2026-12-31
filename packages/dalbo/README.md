@@ -15,6 +15,8 @@ It gets there by moving manual processes into the tool, recorded by it (devalbo,
 the theme of dalbo is going to be "migrating manual processes to automated/tool recorded""): each
 command takes over a step people and agents did by hand, or records it as it's done.
 
+**To install it in another project:** [Installing dalbo](https://github.com/devalbo/dalbo-mono-repo/blob/main/packages/dalbo/INSTALLING.md).
+
 ## What it does now
 
 Slices: add them, start them, assign them, move them through their states, list them. Every write
