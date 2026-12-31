@@ -138,7 +138,18 @@ const wrongAt = (held: Killed["afterRead"], whole: Killed["whole"]): readonly Tr
   ];
 };
 
-export const judgeKilled: JudgeKilled = ({ after, whole, afterRead, afterWrite }) => {
+/** The write after has to be whole in every store: with none of its rows in one, or with one too many, it's wrong too. */
+const wrongNext = ({ after, whole, nextWrite }: Killed): readonly TryFault[] =>
+  after.is === "broken"
+    ? []
+    : nextWrite
+        .filter(({ rows }) => Number(rows) !== Number(whole))
+        .map(({ store, rows }) =>
+          fault("half-there", `the next write: ${rows} of its ${whole} rows`, store),
+        );
+
+export const judgeKilled: JudgeKilled = (tried) => {
+  const { after, whole, afterRead, afterWrite } = tried;
   const toFinish = after.is === "finished-by-the-next-write";
   const read = wrongAt(afterRead, whole).filter(({ is }) => !(toFinish && is === "stores-differ"));
   const gone = toFinish && afterWrite.some(({ rows }) => Number(rows) === 0);
@@ -147,6 +158,7 @@ export const judgeKilled: JudgeKilled = ({ after, whole, afterRead, afterWrite }
     // The first look that's wrong is the one told: the second would say the same again.
     ...(read.length > 0 ? read : wrongAt(afterWrite, whole)),
     ...(gone ? [fault("lost", "a write the next one was to finish", null)] : []),
+    ...wrongNext(tried),
   ];
 };
 

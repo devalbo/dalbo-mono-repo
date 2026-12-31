@@ -100,16 +100,21 @@ const WORKED: KilledAfter = { is: "worked" };
 type KilledHeld = z.input<typeof killedTriedSchema>["afterRead"][number];
 type RowsIn = Readonly<Partial<Record<KilledHeld["store"], KilledHeld["rows"]>>>;
 const rowsIn = (held: RowsIn) => Object.entries(held).map(([store, rows]) => ({ store, rows }));
-/** `held` after the read, and `then` after the write. */
-const killedTwice = (how: KilledAfter, held: RowsIn, then: RowsIn) =>
+/** `held` after the read, `then` after the write, and `next` that write's own. */
+const killedWith = (how: KilledAfter, held: RowsIn, then: RowsIn, next: RowsIn) =>
   judgeKilled(
     killedTriedSchema.parse({
       after: how,
       whole: 3,
       afterRead: rowsIn(held),
       afterWrite: rowsIn(then),
+      nextWrite: rowsIn(next),
     }),
   ).map(({ is, store }) => (store === null ? is : `${is} in ${store}`));
+/** The next write whole in each. */
+const WHOLE: RowsIn = { sqlite: 3, evolu: 3 };
+const killedTwice = (how: KilledAfter, held: RowsIn, then: RowsIn) =>
+  killedWith(how, held, then, WHOLE);
 /** The same at both looks. */
 const killedThen = (how: KilledAfter, held: RowsIn) => killedTwice(how, held, held);
 const killed = (held: RowsIn) => killedThen(WORKED, held);
@@ -185,5 +190,26 @@ describe("a killed writer's try, finished by the next write", () => {
     expect(killedTwice(FINISHED, { sqlite: 0, evolu: 3 }, { sqlite: 0, evolu: 0 })).toStrictEqual([
       "lost",
     ]);
+  });
+});
+
+describe("a killed writer's try, and the write after it", () => {
+  it.each([
+    ["none of its rows", 0],
+    ["some of its rows", 1],
+    ["a row more, of the killed one, turned up late", 4],
+  ])("fails where one store has %s", (_name, sqlite) => {
+    // Act, Assert
+    expect(
+      killedWith(FINISHED, { sqlite: 0, evolu: 3 }, WHOLE, { sqlite, evolu: 3 }),
+    ).toStrictEqual(["half-there in sqlite"]);
+  });
+
+  it("isn't looked at where that write failed, which is told already", () => {
+    // Arrange
+    const broken: KilledAfter = { is: "broken", printed: "STORE_LOCKED" };
+
+    // Act, Assert
+    expect(killedWith(broken, WHOLE, WHOLE, { sqlite: 0, evolu: 0 })).toStrictEqual(["broken"]);
   });
 });
