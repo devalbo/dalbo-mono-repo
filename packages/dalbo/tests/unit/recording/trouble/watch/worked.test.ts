@@ -193,6 +193,32 @@ describe("the report of a block, a line of it a command too (slice-033d3)", () =
   });
 });
 
+describe("the report of a block a line of which ran git (slice-033d3)", () => {
+  it("says it was waiting for git, and for how long", async () => {
+    // Arrange
+    const at = bench({});
+    const ran: StepDone[] = [];
+    const since = () => ({ ...at.ctx.trouble.since(), steps: ran.splice(0) });
+    const ports = { ...at.ctx, trouble: { ...at.ctx.trouble, since } };
+
+    // Act
+    await watching(ports, named("cmd"), async (ctx) => {
+      await watching(ctx, RUN, () => {
+        at.pass(1000);
+        ran.push(step("program", from(1000, 2000)));
+        return Promise.resolve();
+      });
+      at.pass(60);
+      at.held("pages", 60);
+    });
+
+    // Assert
+    const block = [...at.files.values()].find(({ command }) => command === "cmd");
+    expect(block?.worked).toMatchObject({ mostly: "program", inProgramsMs: 1000 });
+    expect(block?.outside).toStrictEqual([]);
+  });
+});
+
 describe("a command that waited for half its time, and was busy since (slice-033d3)", () => {
   it.each<readonly [ShownWords, Ran]>([
     [shownWords("a lock"), { had: 400, waits: [from(0, 500)] }],
