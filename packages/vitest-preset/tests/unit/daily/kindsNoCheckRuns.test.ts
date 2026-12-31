@@ -5,12 +5,12 @@ import { rowsWith } from "./asked.ts";
 /** Which kinds of test `pnpm check` has to load by itself, since no suite in it does (slice-047c, Design 3). */
 
 describe("the kinds no check runs", () => {
-  it("are the stress cases, in this repo", () => {
+  it("are e2e and the stress cases, in this repo", () => {
     // Act
     const kinds = kindsNoCheckRuns(CHECK_ROWS);
 
     // Assert
-    expect(kinds).toStrictEqual(["stress"]);
+    expect(kinds).toStrictEqual(["e2e", "stress"]);
   });
 
   it("have each kind a check leaves out, the scenarios told by what the daily runs", () => {
@@ -21,6 +21,6 @@ describe("the kinds no check runs", () => {
     const kinds = kindsNoCheckRuns(rows);
 
     // Assert
-    expect(kinds).toStrictEqual(["integration", "stress"]);
+    expect(kinds).toStrictEqual(["integration", "e2e", "stress"]);
   });
 });

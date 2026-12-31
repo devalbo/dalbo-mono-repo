@@ -43,7 +43,7 @@ export const USUAL_RUN: UsualRun = {
   unit: "check+",
   property: "check+",
   integration: "check+",
-  e2e: "check+",
+  e2e: "daily+",
   stress: "daily+",
 };
 

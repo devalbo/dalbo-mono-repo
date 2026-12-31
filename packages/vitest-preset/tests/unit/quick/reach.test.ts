@@ -25,6 +25,7 @@ describe("a changed file", () => {
     ["not-looked-at", "packages/dalbo/tests/integration/steps/steps.ts"],
     ["not-looked-at", "packages/dalbo/tests/stress/stress.ts"],
     ["not-looked-at", "docs/dalbo/features/stress/stress.feature"],
+    ["not-looked-at", "docs/dalbo/features/e2e/kept-up-with.feature"],
     ["not-looked-at", "docs/dalbo/features/texts/help.txt"],
     ["not-looked-at", "packages/dalbo/moon.yml"],
     ["not-looked-at", "pnpm-lock.yaml"],

@@ -7,10 +7,10 @@ import { vitestRunSchema } from "#src/tags/kinds.contract.ts";
  * `packages/vitest-preset/src/daily/`, beside `checkList.contract.ts`, whose rows are of this shape.
  */
 
-/** The root's commands that run checks. In place of slice-038a's `checkScriptSchema`, the same words. Branded, as each set here is: `stress` is a check, a command and a kind of test. */
+/** The root's commands that run checks. In place of slice-038a's `checkScriptSchema`, the same words. Branded, as each set here is: `stress` is a check, a command and a kind of test, and so is `e2e`. */
 export const checkCommandSchema = defaultBranded(
   "DevCheckCommand",
-  z.enum(["check", "check:all", "quick", "daily", "stress"]),
+  z.enum(["check", "check:all", "quick", "daily", "e2e", "stress"]),
 ).schema();
 export type CheckCommand = Inferred<typeof checkCommandSchema>;
 /** One as it's written in our own code. */
@@ -41,7 +41,7 @@ export type QuickStep = Inferred<typeof quickStepSchema>;
 
 const nameSchema = defaultBranded(
   "CheckListName",
-  z.string().regex(/^[a-z]+(?:-[a-z]+)*$/u),
+  z.string().regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u),
 ).schema();
 /** For a person, in a line: what it finds wrong. */
 const checkForSchema = defaultBranded("CheckFor", z.string().min(1).max(120)).schema();

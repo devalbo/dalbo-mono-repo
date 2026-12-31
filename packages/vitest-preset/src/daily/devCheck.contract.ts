@@ -20,8 +20,10 @@ export const scriptNameFoundSchema = defaultBranded("ScriptNameFound", z.string(
 
 export const scriptTextSchema = defaultBranded("ScriptText", z.string().min(1)).schema();
 
-/** The commands that have moon run what the list says. `stress` names its own task, so what's typed after it goes to its script. */
-export const listedCommandSchema = checkCommandSchema.exclude(["stress"]);
+/** The commands that name their own task in package.json, so what's typed after one goes to its program. */
+export const ownTaskCommandSchema = checkCommandSchema.extract(["e2e", "stress"]);
+/** Those that have moon run what the list says. */
+export const listedCommandSchema = checkCommandSchema.exclude(["e2e", "stress"]);
 /** The two of them that run every check. */
 const fullCommandSchema = checkCommandSchema.extract(["check", "check:all"]);
 /** A check's name as a row has it. */
@@ -57,10 +59,18 @@ export const devCheckProblemSchema = z.discriminatedUnion("is", [
   }),
   /** `check`, `check:all`, `quick` or `daily` in package.json isn't the command that reads the list. */
   z.strictObject({ is: z.literal("not-its-command"), command: listedCommandSchema }),
-  /** `stress`'s script names what no row says it runs: moon would skip a name that's no task with no word. */
-  z.strictObject({ is: z.literal("stress-names-another"), found: checkNameFoundSchema }),
-  /** A row says `stress` runs it, and that script doesn't name it, or isn't in the one form it's read in. */
-  z.strictObject({ is: z.literal("never-run"), check: rowNameSchema }),
+  /** The script of one that names its own task names what no row says it runs: moon would skip a name that's no task with no word. */
+  z.strictObject({
+    is: z.literal("names-another"),
+    command: ownTaskCommandSchema,
+    found: checkNameFoundSchema,
+  }),
+  /** A row says one of those runs it, and that script doesn't name it, or isn't in the one form it's read in. */
+  z.strictObject({
+    is: z.literal("never-run"),
+    command: ownTaskCommandSchema,
+    check: rowNameSchema,
+  }),
   /** A task in moon's files that isn't in the list. */
   z.strictObject({ is: z.literal("task-not-listed"), found: checkNameFoundSchema }),
   /** In the list, and it runs in no package, whether or not a moon file still has its name. */
@@ -96,8 +106,10 @@ export interface DevCheckNames {
   readonly scripts: Readonly<
     Record<z.input<typeof listedCommandSchema>, Inferred<typeof scriptTextSchema>>
   >;
-  /** What `stress`'s script has moon run: none, where it isn't in the one form it's read in. */
-  readonly stress: readonly Inferred<typeof checkNameFoundSchema>[];
+  /** What each script that names its own task has moon run: none, where it isn't in the one form it's read in. */
+  readonly ownTasks: Readonly<
+    Record<z.input<typeof ownTaskCommandSchema>, readonly Inferred<typeof checkNameFoundSchema>[]>
+  >;
   readonly tasks: readonly Inferred<typeof checkNameFoundSchema>[];
   /** Where each runs by moon's files, and by `dev-checks.json`. */
   readonly placesNow: DevCheckPlaces;

@@ -42,7 +42,7 @@ describe("DEVCHECK-02: this repo's own scripts, moon files and list", () => {
     const said = saidOf(scripted("stress", (was) => was.replace("dalbo:stress", "dalbo:strain")));
 
     // Assert
-    expect(said).toStrictEqual(["never-run stress", "stress-names-another strain"]);
+    expect(said).toStrictEqual(["names-another stress strain", "never-run stress stress"]);
   });
 
   it.each([
@@ -159,7 +159,7 @@ describe("DEVCHECK-03: a check no script runs", () => {
     );
 
     // Assert
-    expect(said).toStrictEqual(["never-run property"]);
+    expect(said).toStrictEqual(["never-run stress property"]);
   });
 
   it.each([
@@ -167,12 +167,26 @@ describe("DEVCHECK-03: a check no script runs", () => {
     ["passes whatever happens", (was: Written) => `${was} || true`],
     ["only prints it", (was: Written) => was.replace("moon run", "echo moon run")],
     ["keeps no row of its run", (was: Written) => was.replace(/^.* -- moon/u, "moon")],
-  ])("is stress, where its script %s", (_how, text) => {
+    [
+      "keeps its run by another's name",
+      (was: Written) => was.replace(/checkRun.ts \w+/u, "$&-too"),
+    ],
+  ])("is e2e, or stress, where its script %s", (_how, text) => {
     // Act
-    const said = saidOf(scripted("stress", text));
+    const said = [saidOf(scripted("e2e", text)), saidOf(scripted("stress", text))];
 
     // Assert
-    expect(said).toStrictEqual(["never-run stress"]);
+    expect(said).toStrictEqual([["never-run e2e e2e"], ["never-run stress stress"]]);
+  });
+
+  it("is stress, where its script keeps its run as e2e's", () => {
+    // Act
+    const said = saidOf(
+      scripted("stress", (was) => was.replace("checkRun.ts stress", "checkRun.ts e2e")),
+    );
+
+    // Assert
+    expect(said).toStrictEqual(["never-run stress stress"]);
   });
 
   it("is said of stress's script where the row doesn't say it runs it", () => {
@@ -180,6 +194,6 @@ describe("DEVCHECK-03: a check no script runs", () => {
     const said = saidByRows(rowsWith("stress", { runs: [{ daily: "stress" }] }));
 
     // Assert
-    expect(said).toStrictEqual(["stress-names-another stress"]);
+    expect(said).toStrictEqual(["names-another stress stress"]);
   });
 });

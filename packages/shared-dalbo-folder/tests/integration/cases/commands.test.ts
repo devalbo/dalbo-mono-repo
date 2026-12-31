@@ -58,17 +58,19 @@ const scriptsSchema = z.object({
   scripts: z.object({
     "check:direct": scriptSchema,
     quick: scriptSchema,
+    e2e: scriptSchema,
     stress: scriptSchema,
   }),
 });
 const MANIFEST = readFileSync(join(REPO, "package.json"), "utf8");
 const { scripts } = scriptsSchema.parse(JSON.parse(MANIFEST));
-/** Three of the five are `dalbo check`'s for a step, which starts what `check:direct` starts (slice-003a4, Design 7). */
+/** Three of the six are `dalbo check`'s for a step, which starts what `check:direct` starts (slice-003a4, Design 7). */
 const COMMANDS = {
   check: `${scripts["check:direct"]} --before review`,
   "check:all": `${scripts["check:direct"]} --before main`,
   quick: scripts.quick,
   daily: `${scripts["check:direct"]} --before next-day`,
+  e2e: scripts.e2e,
   stress: scripts.stress,
 };
 const RUNS = `select command, who, purpose, branch, "commit", uncommitted, endedAt is not null as over from check_runs`;
@@ -85,12 +87,13 @@ const SAID = {
 const A_SUITE_BEGAN = "workers for small made:unit";
 
 /** How each ends here is what its made-up moon makes of it: that leaves no report, so a check can't pass, and runs none of what `quick` asks for, which ends 2 for that too. */
-describe("65: the five commands, as package.json has them, with a git and a moon that stand in", () => {
+describe("65: the six commands, as package.json has them, with a git and a moon that stand in", () => {
   it.each<[keyof typeof COMMANDS, 1 | 2, 0 | 1 | 2]>([
     ["check", 1, 1],
     ["check:all", 1, 1],
     ["quick", 1, 2],
     ["daily", 2, 0],
+    ["e2e", 1, 0],
     ["stress", 1, 0],
   ])("%s makes one run's row, and every suite it starts is in it", async (name, many, ends) => {
     // Arrange

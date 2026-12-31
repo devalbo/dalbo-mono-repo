@@ -11,7 +11,7 @@ import { parseGherkin } from "quickpickle";
 const ROOT = join(import.meta.dirname, "..", "..", "..", "..");
 const spans = globSync("docs/dalbo/features/**/*.feature", {
   cwd: ROOT,
-  exclude: ["docs/dalbo/features/stress/**"],
+  exclude: ["docs/dalbo/features/{e2e,stress}/**"],
 }).map((path) => {
   const text = testFileTextSchema.parse(readFileSync(join(ROOT, path), "utf8"));
   const read = taggedInFeature(testFileSchema.parse(path), text, (words) =>
