@@ -38,10 +38,10 @@ These three packages have nothing the lint's design rules flag, and the code is 
   | `lint`                | `no-template-curly-in-string`, tests                       | 2     |
   | `lint`                | `max-dependencies`, 1; `prefer-string-starts-ends-with`, 1 | 2     |
 
-- [ ] **Each one that went is really gone:** none is hidden by a comment that isn't true, a file moved to where a rule doesn't look, or a rule that lets more by without devalbo's word.
-- [ ] What the packages do is as it was: every test there was is there and passes, but where the hand-off says why one changed.
-- [ ] No count of any other list has risen.
-- [ ] **C-KEEPING-04 is mended** (added by devalbo, 2026-12-31T01:35:06.490Z). On the JSON store it proves nothing: its bad row has a bad id, which
+- [x] **Each one that went is really gone:** none is hidden by a comment that isn't true, a file moved to where a rule doesn't look, or a rule that lets more by without devalbo's word.
+- [x] What the packages do is as it was: every test there was is there and passes, but where the hand-off says why one changed.
+- [x] No count of any other list has risen.
+- [x] **C-KEEPING-04 is mended** (added by devalbo, 2026-12-31T01:35:06.490Z). On the JSON store it proves nothing: its bad row has a bad id, which
       something else refuses anyway. With a bad name in place of the bad id, it fails on all three stores when the check of a kept row is taken out,
       and passes on the right code. The fault is planted again on each store. From
       `docs/dalbo/system-of-record/slices/slice-062d/store-tests-questioned.by-cl-vk7.md` on `records`, "What it comes to", 2.
@@ -95,8 +95,9 @@ None asked.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                         | Commit      | Verified by         | Came back                                                                                                                       |
+| ---------------------------- | ----------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| 1: `lint`'s 17, C-KEEPING-04 | `ba9487d71` | cl-rv1, its builder | static checks 57; `quick` 9141 units, 36 scenarios; `lint` 117 and `store-tests` 515 integration tests; 9 planted faults caught |
 
 ## What went differently from the plan, and why
 
