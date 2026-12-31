@@ -95,7 +95,7 @@ const HERE = "workspace:*";
 describe("what a package that's built comes to depend on (slice-078)", () => {
   it.each([
     { name: "dalbo", left: { dependencies: { tidy: "1.2.3" }, devDependencies: { b: HERE } } },
-    { name: "c", left: { dependencies: { b: HERE, tidy: "1.2.3" } } },
+    { name: "dalbo-facts", left: { dependencies: { b: HERE, tidy: "1.2.3" } } },
   ])("is ours in devDependencies for dalbo alone, not another package: $name", async (each) => {
     // Arrange
     const files: Files = {
