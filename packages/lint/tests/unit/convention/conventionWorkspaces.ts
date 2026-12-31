@@ -11,6 +11,7 @@ import {
   type PackageTask,
   packageTaskSchema,
   type TaskRunner,
+  type TasksAnswer,
 } from "#src/convention/conventions.contract.ts";
 import { APPROVAL } from "#tests/helpers/lists/approval.ts";
 import { broughtBy } from "#tests/helpers/lists/broughtBy.ts";
@@ -78,16 +79,18 @@ export const TASKS = [
   runs("tools/saw", "slow", "slow ."),
 ];
 
+/** What a runner says that can't be asked. */
+export const UNASKED: Extract<TasksAnswer, { readonly kind: "unanswered" }> = {
+  kind: "unanswered",
+  why: shownWords("Error: planted: it can't be asked"),
+};
 /** A runner in memory: in every repo, or in none, and what it's told each package runs; null where it can't be asked. */
 export const runnerOf = (
   tasks: readonly PackageTask[] | null,
   is: "here" | "elsewhere",
 ): TaskRunner => ({
   isIn: () => is === "here",
-  tasksIn: () => {
-    if (tasks === null) throw new Error("planted: it can't be asked");
-    return tasks;
-  },
+  tasksIn: () => (tasks === null ? UNASKED : { kind: "answered", tasks }),
 });
 
 /** The approved list's file, and what each row of it has besides. */

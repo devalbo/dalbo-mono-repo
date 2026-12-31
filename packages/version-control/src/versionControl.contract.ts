@@ -8,6 +8,7 @@ import {
 } from "dalbo-facts";
 import { defaultBranded, type Inferred, type ShownWords, shownWordsSchema } from "dalbo-brands";
 import { z } from "zod";
+import type { Answer, AnswerAt } from "./answers.contract.ts";
 
 /**
  * slice-066: version control asked through an interface, in dalbo's own words, with git behind it (devalbo, 2026-12-28: "the version control interface needs to become the "thing other code talks
@@ -16,19 +17,9 @@ import { z } from "zod";
  * **Eight small interfaces, and each user takes only those it needs.** Four are there today and move as they are, their types with them: `Checkpoints` and `TriedMerges` (`commits/`), `StartLooks`,
  * and `Branches`, which is `sliceStart`, `branchesAt` and `startSlice` of `Code`; `StartLooks` without its `onLine` and `changed`, which are `beenAt` and `changed` here. The four below are new: `WorkingFolder` and `History` gather what `Code` has left and what each check asks git by itself, in words true of git, Fossil and Jujutsu; `Depths` is what git alone answers; and `Conflicts` is `pnpm imports:by-name`'s.
  *
- * **It reads what's committed and what's in the folder, and says which.** A question that can't be answered throws `VersionControlFailedError`, in the system's own words, and is never an empty answer.
- * What's no failure is said at each question. A check that goes on without an answer, as a report's commit, catches it where it asks. All of it is async.
+ * **It reads what's committed and what's in the folder, and says which.** A question that can't be answered gives back `Failed`, in the system's own words, and never an empty answer (slice-057o).
+ * What's no failure is said at each question. Whoever asks says what it does without an answer: the types let nobody forget. All of it is async.
  */
-
-/** Thrown where the system failed, or isn't there. `message` has what was asked, its exit and its words, as today. */
-export interface VersionControlFailed extends Error {
-  readonly name: "VersionControlFailedError";
-}
-/** Thrown by `filesAt` and `textsAt` alone, for a commit that isn't here, as in a clone that hasn't all of it. */
-export interface CommitUnknown extends Error {
-  readonly name: "CommitUnknownError";
-  readonly commit: Commit;
-}
 
 /** A branch by its name; or in words alone, where the system allows a name that `BranchName` doesn't, as `feat/x#1`: it can be shown, and nothing asked of it. */
 export type OnBranch =
@@ -47,19 +38,19 @@ export interface ChangedAsked {
 /** The folder worked in, as it is now. `cwd` is any folder in it. */
 export interface WorkingFolder {
   /** Its top; null where `cwd` is in no checkout. */
-  readonly top: (cwd: FilePath) => Promise<FilePath | null>;
+  readonly top: (cwd: FilePath) => Promise<Answer<FilePath | null>>;
   /** The last commit recorded that it's on, without what's in the folder now. */
-  readonly at: (cwd: FilePath) => Promise<Commit>;
+  readonly at: (cwd: FilePath) => Promise<Answer<Commit>>;
   /** Null: on no branch, which is an ordinary answer, and in some systems the usual one. */
-  readonly onBranch: (cwd: FilePath) => Promise<OnBranch | null>;
+  readonly onBranch: (cwd: FilePath) => Promise<Answer<OnBranch | null>>;
   /** Each file kept or new, by its path from `cwd`, once each, one in conflict too; none that's ignored. One that's kept and gone from the disk is among them: who asks looks. */
-  readonly files: (cwd: FilePath) => Promise<readonly FilePath[]>;
+  readonly files: (cwd: FilePath) => Promise<Answer<readonly FilePath[]>>;
   /** Whether `path`, from the top, is kept there. */
-  readonly keeps: (cwd: FilePath, path: FilePath) => Promise<boolean>;
+  readonly keeps: (cwd: FilePath, path: FilePath) => Promise<Answer<boolean>>;
   /** Each file that isn't as committed, a new one too, whatever a person's own settings; one that was moved is both its names. `within`, `but` and the answer are all from the top, each path as it's written and never a pattern. `within` none: everywhere. `ignoredToo`: those it's told to ignore as well, which are never as committed. */
-  readonly changed: (cwd: FilePath, asked: ChangedAsked) => Promise<readonly FilePath[]>;
+  readonly changed: (cwd: FilePath, asked: ChangedAsked) => Promise<Answer<readonly FilePath[]>>;
   /** Whether a merge, a pick or a revert has stopped half way here. A rebase that has stopped isn't asked about by itself: only where it leaves one of those. */
-  readonly unsettled: (cwd: FilePath) => Promise<boolean>;
+  readonly unsettled: (cwd: FilePath) => Promise<Answer<boolean>>;
 }
 
 export const messageFreeTextSchema = defaultBranded("MessageFreeText", z.string()).schema();
@@ -90,37 +81,37 @@ export interface History {
    * worktree whose branch began where `main` did.** By git's package today it's another in a clone cut short, by `isWhole`; in a worktree whose branch has a beginning of its own; and once an older history is merged in (item 400). It never
    * changes while a command runs, so whoever has asked may keep the answer.
    */
-  readonly whichRepo: (cwd: FilePath) => Promise<RepoIdentity>;
+  readonly whichRepo: (cwd: FilePath) => Promise<Answer<RepoIdentity>>;
   /** False in a clone that hasn't all of it: `said` would be short there, and not say so. */
-  readonly isWhole: (cwd: FilePath) => Promise<boolean>;
-  /** A branch's last commit, a tag of its name never taken for it; null where it isn't there. Where a system lets a branch have two, it throws, and never picks. */
-  readonly headOf: (cwd: FilePath, branch: BranchName) => Promise<Commit | null>;
+  readonly isWhole: (cwd: FilePath) => Promise<Answer<boolean>>;
+  /** A branch's last commit, a tag of its name never taken for it; null where it isn't there. Where a system lets a branch have two, it's `Failed`, and never picks. */
+  readonly headOf: (cwd: FilePath, branch: BranchName) => Promise<Answer<Commit | null>>;
   /** The same, as it was when last sent to or fetched from where it's shared. Nothing is fetched. */
-  readonly sharedHeadOf: (cwd: FilePath, branch: BranchName) => Promise<Commit | null>;
+  readonly sharedHeadOf: (cwd: FilePath, branch: BranchName) => Promise<Answer<Commit | null>>;
   /** Whether `branch` has itself been at `commit`: by first parents, and never by what a merge brought. False where the branch isn't there. */
-  readonly beenAt: (cwd: FilePath, branch: BranchName, commit: Commit) => Promise<boolean>;
+  readonly beenAt: (cwd: FilePath, branch: BranchName, commit: Commit) => Promise<Answer<boolean>>;
   /** The last commit that `branch` and this folder's have both. */
-  readonly partedFrom: (cwd: FilePath, branch: BranchName) => Promise<Commit>;
+  readonly partedFrom: (cwd: FilePath, branch: BranchName) => Promise<Answer<Commit>>;
   /** The last commit that `from` and this folder's have both, with what's being merged here taken as merged; null where they have none. */
-  readonly leftAt: (cwd: FilePath, from: Commit) => Promise<Commit | null>;
+  readonly leftAt: (cwd: FilePath, from: Commit) => Promise<Answer<Commit | null>>;
   /** What `to` has and `from` hasn't, newest first, whatever a person's own settings are. */
-  readonly said: (cwd: FilePath, from: Commit, to: Commit) => Promise<readonly Said[]>;
+  readonly said: (cwd: FilePath, from: Commit, to: Commit) => Promise<Answer<readonly Said[]>>;
   /** This folder's own line, newest first, from after `since`; null, from the first. */
-  readonly steps: (cwd: FilePath, since: Commit | null) => Promise<readonly Step[]>;
+  readonly steps: (cwd: FilePath, since: Commit | null) => Promise<Answer<readonly Step[]>>;
   /** Whether `branch` has a file at `path`, from the top; false where the branch isn't there. */
-  readonly has: (cwd: FilePath, branch: BranchName, path: FilePath) => Promise<boolean>;
-  /** Files as they were at a commit, in the order asked, all by one question; null for each that wasn't there. */
+  readonly has: (cwd: FilePath, branch: BranchName, path: FilePath) => Promise<Answer<boolean>>;
+  /** Files as they were at a commit, in the order asked, all by one question; null for each that wasn't there, and a failure for one that was and whose text is lost. */
   readonly textsAt: (
     cwd: FilePath,
     commit: Commit,
     paths: readonly FilePath[],
-  ) => Promise<readonly (FileText | null)[]>;
+  ) => Promise<AnswerAt<readonly (FileText | null)[]>>;
   /** Every file in a folder at a commit, by path in byte order. */
   readonly filesAt: (
     cwd: FilePath,
     commit: Commit,
     folder: FilePath,
-  ) => Promise<readonly { readonly path: FilePath; readonly text: FileText }[]>;
+  ) => Promise<AnswerAt<readonly { readonly path: FilePath; readonly text: FileText }[]>>;
 }
 
 /** Words that may have been in a file, at any commit up to one. */
@@ -135,9 +126,9 @@ export interface Depths {
   /** `WorkingFolder`'s `at`, by reading the system's own files, with nothing started: for what's kept of each run. Null in no checkout, or where they can't be read; it never throws. */
   readonly atByFiles: (cwd: FilePath) => Promise<Commit | null>;
   /** Whether any commit up to `upTo`, on any side of a merge and in what a merge itself brought, put `words` into the file or took them out. */
-  readonly everHeld: (cwd: FilePath, asked: EverHeldAsked) => Promise<boolean>;
+  readonly everHeld: (cwd: FilePath, asked: EverHeldAsked) => Promise<Answer<boolean>>;
   /** The hash `text` would have if it were kept. Nothing is written. */
-  readonly hashOf: (cwd: FilePath, text: FileText) => Promise<Blob>;
+  readonly hashOf: (cwd: FilePath, text: FileText) => Promise<Answer<Blob>>;
 }
 
 /** A line of a file, from 1. */
@@ -151,7 +142,10 @@ export interface FileChanged {
   readonly lines: "all" | "gone" | readonly Inferred<typeof lineNumberSchema>[];
 }
 /** Since a commit, committed or not, new files with them: what `pnpm quick` goes by. */
-export type ChangedSince = (cwd: FilePath, commit: Commit) => Promise<readonly FileChanged[]>;
+export type ChangedSince = (
+  cwd: FilePath,
+  commit: Commit,
+) => Promise<Answer<readonly FileChanged[]>>;
 
 /** A file as one side has it: a side may have moved it. */
 export interface OnOneSide {
@@ -172,14 +166,14 @@ export type MergedByLine =
 /** A merge that has stopped, for the one program that settles some of it. No check takes this. Every path is from the top, as it's written and never a pattern. */
 export interface Conflicts {
   /** Each file in conflict; null where no merge is stopped. */
-  readonly inConflict: (cwd: FilePath) => Promise<readonly InConflict[] | null>;
+  readonly inConflict: (cwd: FilePath) => Promise<Answer<readonly InConflict[] | null>>;
   /** The marks are laid out as a merge stopped in `cwd` has them, by that repo's settings. What names the sides there is the system's, so whoever compares the two leaves the names out. */
   readonly mergedByLine: (
     cwd: FilePath,
     texts: Readonly<Record<Version, FileText>>,
-  ) => Promise<MergedByLine>;
+  ) => Promise<Answer<MergedByLine>>;
   /** The file, as it is in the folder now, said to be settled. **The one thing here that writes.** */
-  readonly settled: (cwd: FilePath, file: FilePath) => Promise<void>;
+  readonly settled: (cwd: FilePath, file: FilePath) => Promise<Answer<null>>;
 }
 
 /** What a check takes: these three, and none that writes. */

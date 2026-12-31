@@ -1,28 +1,30 @@
 import { shownWords } from "dalbo-brands";
 import { branchNameSchema, commitSchema, type FilePath, filePathSchema } from "dalbo-facts";
-import type { OnBranch, WorkingFolder } from "dalbo-version-control";
+import type { Answer, OnBranch, WorkingFolder } from "dalbo-version-control";
+import { allOf, answered, onward, readAs } from "#src/answering.ts";
 import { commitAt } from "#src/history/commitAt.ts";
-import { type Ended, outputOf, type Printed, printedBy, type Runner } from "#src/runner.ts";
+import { type Asked, outputOf, type Printed, type Runner } from "#src/runner.ts";
 import { changedIn } from "./changed.ts";
 
 /** The folder worked in, by git (slice-066). Reads alone. */
 
 /**
  * git's words for a folder that's in no checkout: in no repo, or in a repo's own files. It ends 128 for every failure, so its words are all
- * there is to tell by. Whoever starts git asks it for English; any other words are a throw, which says them.
+ * there is to tell by. Whoever starts git asks it for English; any other words are a failure, which says them.
  */
 const IN_NO_CHECKOUT =
   /^fatal: (?:not a git repository|this operation must be run in a work tree)/u;
 
-const isInNoCheckout = ({ code, stderr }: Ended): boolean =>
-  code !== 0 && IN_NO_CHECKOUT.test(stderr);
-const topSaid = (args: Parameters<typeof outputOf>[0], ended: Ended): FilePath | null =>
-  isInNoCheckout(ended) ? null : filePathSchema.parse(outputOf(args, ended));
+/** What was printed, read; null in no checkout. */
+const inCheckout = <Read>(asked: Asked, read: (said: Printed) => Read): Answer<Read | null> => {
+  const { code, stderr } = asked.result;
+  return code !== 0 && IN_NO_CHECKOUT.test(stderr) ? answered(null) : readAs(outputOf(asked), read);
+};
 const topOf =
   ({ run }: Runner): WorkingFolder["top"] =>
   async (cwd) => {
-    const { args, result } = await run(cwd, null, ["rev-parse", "--show-toplevel"]);
-    return topSaid(args, result);
+    const asked = await run(cwd, null, ["rev-parse", "--show-toplevel"]);
+    return onward(asked, (ended) => inCheckout(ended, (top) => filePathSchema.parse(top)));
   };
 
 const branchOf = (name: Printed): OnBranch | null => {
@@ -35,15 +37,16 @@ const branchOf = (name: Printed): OnBranch | null => {
 
 /** Names as git ends each with `-z`, once each: one in conflict is listed for each side. */
 const namesIn = async (
-  { run }: Runner,
+  { printed }: Runner,
   cwd: FilePath,
   words: Parameters<Runner["run"]>[2],
-): Promise<readonly FilePath[]> => {
-  const { args, result } = await run(cwd, null, ["ls-files", "-z", ...words]);
-  const names = printedBy(args, result).split("\0");
-  return [...new Set(names)]
-    .filter((name) => name !== "")
-    .map((name) => filePathSchema.parse(name));
+): Promise<Answer<readonly FilePath[]>> => {
+  const listed = await printed(cwd, null, ["ls-files", "-z", ...words]);
+  return readAs(listed, (names) =>
+    [...new Set(names.split("\0"))]
+      .filter((name) => name !== "")
+      .map((name) => filePathSchema.parse(name)),
+  );
 };
 
 /** What git keeps while something is stopped half way. */
@@ -53,21 +56,21 @@ export const gitWorkingFolder = (runner: Runner): WorkingFolder => ({
   top: topOf(runner),
   at: async (cwd) => {
     const head = await runner.git(cwd, "rev-parse", "HEAD");
-    return commitSchema.parse(head);
+    return readAs(head, (commit) => commitSchema.parse(commit));
   },
   onBranch: async (cwd) => {
-    const { args, result } = await runner.run(cwd, null, ["branch", "--show-current"]);
-    return isInNoCheckout(result) ? null : branchOf(outputOf(args, result));
+    const asked = await runner.run(cwd, null, ["branch", "--show-current"]);
+    return onward(asked, (ended) => inCheckout(ended, branchOf));
   },
   files: (cwd) => namesIn(runner, cwd, ["--cached", "--others", "--exclude-standard"]),
   keeps: async (cwd, path) => {
     const asked = ["--cached", "--full-name", "--", `:(top,literal)${path}`];
     const kept = await namesIn(runner, cwd, asked);
-    return kept.includes(path);
+    return readAs(kept, (paths) => paths.includes(path));
   },
   changed: changedIn(runner),
   unsettled: async (cwd) => {
     const stopped = await Promise.all(STOPPED.map((ref) => commitAt(runner, cwd, ref)));
-    return stopped.some((commit) => commit !== null);
+    return readAs(allOf(stopped), (commits) => commits.some((commit) => commit !== null));
   },
 });

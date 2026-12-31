@@ -1,6 +1,7 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { branchNameSchema, commitSchema, type FilePath, measureValueSchema } from "dalbo-facts";
 import { z } from "zod";
+import type { Answer } from "./answers.contract.ts";
 
 /** Some of what's in a folder committed, whoever else is writing there (slice-033b): `records checkpoint`'s own. */
 
@@ -77,24 +78,24 @@ export const unstagingSchema = z.enum(["unstaged", "busy"]);
 export type Unstaging = Inferred<typeof unstagingSchema>;
 
 export interface Checkpoints {
-  readonly state: (top: FilePath) => Promise<CheckpointState>;
+  readonly state: (top: FilePath) => Promise<Answer<CheckpointState>>;
   /** Those of `paths` with a change, a new or a removed file one; a folder, when anything in it has. */
   readonly changed: (
     top: FilePath,
     paths: readonly CheckpointPath[],
-  ) => Promise<readonly CheckpointPath[]>;
+  ) => Promise<Answer<readonly CheckpointPath[]>>;
   /** What's changed under `paths` staged, removals too, but only what `may` says; nothing left staged unless it's `staged`. None changed: `nothing`, and nothing asked to be added. */
   readonly stage: (
     top: FilePath,
     paths: readonly CheckpointPath[],
     may: MayStage,
-  ) => Promise<Staging>;
+  ) => Promise<Answer<Staging>>;
   /** What's staged committed, no path named, if it still makes `tree`. */
   readonly commit: (
     top: FilePath,
     subject: CheckpointSubject,
     tree: StagedTree,
-  ) => Promise<Committing>;
+  ) => Promise<Answer<Committing>>;
   /** Everything staged taken back out, the files as they are. */
-  readonly unstage: (top: FilePath) => Promise<Unstaging>;
+  readonly unstage: (top: FilePath) => Promise<Answer<Unstaging>>;
 }

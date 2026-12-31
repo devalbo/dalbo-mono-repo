@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { sliceToTrySchema } from "#src/commits/conflicts.contract.ts";
 import { conflictsOf } from "#src/commits/conflicts.ts";
-import type { TriedMerges } from "dalbo-version-control";
+import type { ContextMerges } from "#src/commits/conflicts.contract.ts";
+
+type TriedMerges = ContextMerges["merges"];
 
 /** slice-048: each slice tried on `main`, as it was when it was asked. */
 

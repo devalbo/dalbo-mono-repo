@@ -7,6 +7,7 @@ import {
   type Committing,
 } from "dalbo-version-control";
 import type { StepWord } from "#tests/helpers/real/words.ts";
+import { valueOf } from "dalbo-version-control/shared-test";
 
 /** A checkpoint made: some files put forward, and committed (slice-066). */
 
@@ -25,12 +26,11 @@ export const checkpointed = async (
   folder: FilePath,
   { paths, leavesOut, between }: Asked,
 ): Promise<Committing> => {
-  const staged = await stage(
-    folder,
-    paths,
-    (file) => leavesOut === null || !file.endsWith(leavesOut),
+  const staged = await valueOf(
+    stage(folder, paths, (file) => leavesOut === null || !file.endsWith(leavesOut)),
   );
   if (staged.is !== "staged") throw new Error(`nothing was put forward: ${staged.is}`);
   await between?.();
-  return commit(folder, checkpointSubjectSchema.parse("records: some"), staged.tree);
+  const made = commit(folder, checkpointSubjectSchema.parse("records: some"), staged.tree);
+  return valueOf(made);
 };

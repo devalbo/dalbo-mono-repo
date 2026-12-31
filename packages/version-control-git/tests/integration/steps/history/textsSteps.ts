@@ -1,5 +1,5 @@
 import { type FileText, fileTextSchema } from "dalbo-facts";
-import type { History } from "dalbo-version-control";
+import type { History, ValuesOf } from "dalbo-version-control";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { first, holdsTable } from "#tests/helpers/real/asked/keeps.ts";
@@ -23,6 +23,7 @@ import {
   type Table,
   yesOrNo,
 } from "#tests/helpers/real/words.ts";
+import { valueOf } from "dalbo-version-control/shared-test";
 
 /** Files as they were at a commit, and what one has ever had in it (slice-066). */
 
@@ -82,15 +83,15 @@ Given(
     await expect(repo.git("cat-file", "blob", its)).resolves.toBe("other words");
   },
 );
-const files = kept<Awaited<ReturnType<History["filesAt"]>>>("a folder's files");
+const files = kept<Awaited<ReturnType<ValuesOf<History>["filesAt"]>>>("a folder's files");
 const hash = kept<StepWord>("a text's hash");
 When(
   /^I ask for every file in "docs" at the first commit, and for the hash that "docs\/b\.md"'s text would have if it were kept$/u,
   async (told: Told) => {
     const [{ history, depths }, { folder }] = [asksOf(told), repoOf(told)];
-    await files.from(told, history.filesAt(folder, first.get(told), pathOf("docs")));
+    await files.answeredBy(told, history.filesAt(folder, first.get(told), pathOf("docs")));
     const text = fileTextSchema.parse(texts.get(told).get("docs/b.md"));
-    await hash.from(told, depths.hashOf(folder, text));
+    await hash.answeredBy(told, depths.hashOf(folder, text));
   },
 );
 Then(
@@ -124,7 +125,7 @@ When(
   async (told: Told, names: StepWord) => {
     const paths = quoted(names).map((path) => pathOf(path));
     const [{ history }, { folder }] = [asksOf(told), repoOf(told)];
-    await inOrder.from(told, history.textsAt(folder, first.get(told), paths));
+    await inOrder.answeredBy(told, history.textsAt(folder, first.get(told), paths));
   },
 );
 Then(
@@ -182,7 +183,7 @@ When(
     const upTo = commitOf(told, "the last but one");
     const held = async (words: StepWord): Promise<StepWord> => {
       const asked = { upTo, path: pathOf(LIST), words: fileTextSchema.parse(words) };
-      const is = await depths.everHeld(folder, asked);
+      const is = await valueOf(depths.everHeld(folder, asked));
       return yesOrNo(is);
     };
     holdsTable.set(told, async (table) => {

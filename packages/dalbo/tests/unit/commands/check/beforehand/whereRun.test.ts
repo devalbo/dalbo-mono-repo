@@ -1,5 +1,5 @@
 import { commitSchema } from "dalbo-facts";
-import { EVERYWHERE, type WorkingFolder } from "dalbo-version-control";
+import { EVERYWHERE } from "dalbo-version-control";
 import { describe, expect, it, vi } from "vitest";
 import { toolArgSchema } from "#src/adapters/ports.ts";
 import {
@@ -10,6 +10,9 @@ import {
   worktreeNameOf,
 } from "#src/commands/check/beforehand/whereRun.ts";
 import { path } from "#tests/helpers/fakeContext.ts";
+import type { ContextVersions } from "#src/adapters/ports.ts";
+
+type WorkingFolder = ContextVersions["workingFolder"];
 
 /** Where a run of checks was, as its log has it (slice-003a4, Design 3). */
 

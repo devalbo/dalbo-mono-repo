@@ -11,6 +11,7 @@ import {
   type StepWord,
   type Table,
 } from "#tests/helpers/real/words.ts";
+import { valueOf } from "dalbo-version-control/shared-test";
 
 /** Texts merged by line (slice-066). */
 
@@ -63,7 +64,9 @@ When(
       const [ours, theirs] = [cellOf(row, "ours has changed"), cellOf(row, "theirs has changed")];
       return { base: BASE, ours: changedBy(ours), theirs: changedBy(theirs) };
     });
-    const merged = await Promise.all(texts.map((three) => conflicts.mergedByLine(folder, three)));
+    const merged = await Promise.all(
+      texts.map((three) => valueOf(conflicts.mergedByLine(folder, three))),
+    );
     holdsTable.set(told, (expected) => {
       const are = merged.map(({ is }) => is.replaceAll("-", " "));
       expect(are).toStrictEqual(columnOf(expected, "it is"));

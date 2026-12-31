@@ -2,6 +2,7 @@ import { commitSchema, filePathSchema } from "dalbo-facts";
 import { gitChangedSince } from "dalbo-version-control-git";
 import { describe, expect, it } from "vitest";
 import { ended, gitThat, printed } from "#tests/helpers/scriptedGit.ts";
+import { failureOf, valueOf } from "dalbo-version-control/shared-test";
 
 /** What has changed since a commit, from what git 2.50.1 prints of it (src/folder/changedSince.ts). */
 
@@ -41,7 +42,9 @@ describe("what has changed since a commit", () => {
     const { found } = since(`${named("M ten.txt")}\0${patched("ten.txt", ...hunks)}`, "");
 
     // Assert
-    await expect(found).resolves.toStrictEqual([{ path: "ten.txt", lines: [3, 6, 7, 9, 10] }]);
+    await expect(valueOf(found)).resolves.toStrictEqual([
+      { path: "ten.txt", lines: [3, 6, 7, 9, 10] },
+    ]);
   });
 
   it("is line 1 alone where all of a file's lines were taken out", async () => {
@@ -49,7 +52,7 @@ describe("what has changed since a commit", () => {
     const { found } = since(`${named("M a.txt")}\0${patched("a.txt", "@@ -1 +0,0 @@", "-x")}`, "");
 
     // Assert
-    await expect(found).resolves.toStrictEqual([{ path: "a.txt", lines: [1] }]);
+    await expect(valueOf(found)).resolves.toStrictEqual([{ path: "a.txt", lines: [1] }]);
   });
 });
 
@@ -72,7 +75,7 @@ describe("a file's own lines", () => {
     );
 
     // Assert
-    await expect(found).resolves.toStrictEqual([
+    await expect(valueOf(found)).resolves.toStrictEqual([
       { path: "a", lines: [1, 2] },
       { path: "b", lines: [4] },
     ]);
@@ -93,7 +96,7 @@ describe("a file whose lines aren't told", () => {
     const { found } = since(`${named(file)}\0${patched(path, ...hunks)}`, "");
 
     // Assert
-    await expect(found).resolves.toStrictEqual([{ path, lines }]);
+    await expect(valueOf(found)).resolves.toStrictEqual([{ path, lines }]);
   });
 
   it("is a new one, and one no longer kept that's still in the folder", async () => {
@@ -104,7 +107,7 @@ describe("a file whose lines aren't told", () => {
     );
 
     // Assert
-    await expect(found).resolves.toStrictEqual([
+    await expect(valueOf(found)).resolves.toStrictEqual([
       { path: "kept-out.txt", lines: "all" },
       { path: "in/new.txt", lines: "all" },
     ]);
@@ -117,7 +120,7 @@ describe("a file git names and shows no patch for", () => {
     const { found } = since(`${named("M same.txt")}\0`, "");
 
     // Assert
-    await expect(found).resolves.toStrictEqual([]);
+    await expect(valueOf(found)).resolves.toStrictEqual([]);
   });
 });
 
@@ -132,7 +135,7 @@ describe("a name that git writes in quotes", () => {
     const { found } = since(`${named(`M ${name}`)}\0${patch}`, "");
 
     // Assert
-    await expect(found).resolves.toStrictEqual([{ path: name, lines: [2] }]);
+    await expect(valueOf(found)).resolves.toStrictEqual([{ path: name, lines: [2] }]);
   });
 });
 
@@ -164,7 +167,7 @@ describe("asking what has changed", () => {
       const { runner } = failingAt(failing);
 
       // Act, Assert
-      await expect(gitChangedSince(runner)(HERE, SINCE)).rejects.toThrow(
+      await expect(failureOf(gitChangedSince(runner)(HERE, SINCE))).resolves.toContain(
         "fatal: index file corrupt",
       );
     },

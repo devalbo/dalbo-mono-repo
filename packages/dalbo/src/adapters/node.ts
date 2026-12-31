@@ -9,12 +9,13 @@ import { nodeProcesses } from "#src/adapters/node/processes.ts";
 import { factsOver } from "./facts.ts";
 import { parityOver } from "#src/adapters/opening/parity.ts";
 import { gitAsked, gitBranchesBy } from "#src/adapters/git/git.ts";
+import { filesAtValue } from "#src/adapters/git/values.ts";
 import { folderFilesAt } from "#src/adapters/node/committedFiles.ts";
 import { colorWanted, paintFor, sayFor, widthWanted } from "./paint.ts";
 import { timedOn } from "#src/adapters/timings/timedOn.ts";
 import type { Watching } from "#src/adapters/timings/watchedBy.ts";
 import { nodeVersionSchema } from "#src/commands/nodeVersion.ts";
-import { filePathSchema, realClock, storeFolderSchema } from "dalbo-facts";
+import { filePathSchema, realClock, type StoreFolder, storeFolderSchema } from "dalbo-facts";
 import { killedBy } from "#src/adapters/opening/killedBy.ts";
 import {
   type Context,
@@ -122,6 +123,10 @@ const runningIn = ({ testStoreDir }: Context["env"]): Context["itself"]["running
     testStoreDir === null ? commitByFiles(folder) : Promise.resolve(null),
   );
 
+/** A commit's files, from the folder beside a test's store. */
+const filesInFolders = (storeDir: StoreFolder): ContextVersions["history"]["filesAt"] =>
+  filesAtValue(folderFilesAt(nodeFiles, filePathSchema.parse(`${storeDir}.code`)));
+
 /** Version control, and which dalbo this is by it. Under TEST_DALBO_STORE_DIR git is never asked: a commit's files are a folder beside the store (answer 8). */
 const versionsBy = ({
   processes,
@@ -138,7 +143,7 @@ const versionsBy = ({
         ? history
         : {
             ...history,
-            filesAt: folderFilesAt(nodeFiles, filePathSchema.parse(`${env.testStoreDir}.code`)),
+            filesAt: filesInFolders(env.testStoreDir),
           },
     branches: gitBranchesBy(processes, printSteps(print, paint)),
     itself: { running: runningIn(env), landed: landedBy(asked, nodeFiles) },

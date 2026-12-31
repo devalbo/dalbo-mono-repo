@@ -1,10 +1,11 @@
 import { spawnSync } from "node:child_process";
 import { link } from "node:fs/promises";
 import { join } from "node:path";
-import { filePathSchema } from "dalbo-facts";
+import { type FilePath, filePathSchema } from "dalbo-facts";
 import { folderPathSchema, type RepoPath, repoPathSchema } from "dalbo-limits";
 import { codemodCommand } from "#src/cli/command.ts";
 import { aloneIn } from "#src/run/alone.ts";
+import type { Answer } from "dalbo-version-control";
 import { folder } from "./versions.ts";
 
 /** `pnpm codemod <name> --under <folder> [--write]` (slice-064a, src/cli/), and `move` and `rename` (slice-064b). */
@@ -12,16 +13,21 @@ import { folder } from "./versions.ts";
 const ROOT = folderPathSchema.parse(join(import.meta.dirname, "..", "..", ".."));
 const ROOT_PATH = filePathSchema.parse(ROOT);
 
+const inRepo = (files: Answer<readonly FilePath[]>): Answer<readonly RepoPath[]> =>
+  files.is === "failed"
+    ? files
+    : { is: "answered", answer: files.answer.map((file) => repoPathSchema.parse(file)) };
+
 /** One that's ignored or not known there is told of too: it couldn't be had back. */
-const notCommitted = async (files: readonly RepoPath[]): Promise<readonly RepoPath[]> => {
+const notCommitted = async (files: readonly RepoPath[]): Promise<Answer<readonly RepoPath[]>> => {
   const within = files.map((file) => filePathSchema.parse(file));
   const changed = await folder.changed(ROOT_PATH, { within, but: [], ignoredToo: true });
-  return changed.map((file) => repoPathSchema.parse(file));
+  return inRepo(changed);
 };
 
-const allFiles = async (): Promise<readonly RepoPath[]> => {
+const allFiles = async (): Promise<Answer<readonly RepoPath[]>> => {
   const all = await folder.files(ROOT_PATH);
-  return all.map((file) => repoPathSchema.parse(file));
+  return inRepo(all);
 };
 const keeps = (file: RepoPath) => folder.keeps(ROOT_PATH, filePathSchema.parse(file));
 

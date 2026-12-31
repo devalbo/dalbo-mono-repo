@@ -19,14 +19,10 @@ import { ROOT_COMMIT } from "dalbo-facts/shared-test";
 import { landedOver, LANDED } from "./fakeLanded.ts";
 import {
   type BranchAt,
-  type Branches,
   type BranchStart,
-  CommitUnknownError,
-  type History,
   inByteOrderBy,
   type SliceStartAsked,
   systemNameSchema,
-  type WorkingFolder,
 } from "dalbo-version-control";
 
 /** A branch as a test writes it. */
@@ -51,7 +47,7 @@ export interface FakeCode {
   readonly running?: RunningDalbo;
   /** The commit checked out, for a block's run; the root commit unless given. */
   readonly head?: Commit;
-  /** Each commit's files, by repo path, as `filesAt` serves them; a commit not here is `COMMIT_UNKNOWN`. */
+  /** Each commit's files, by repo path, as `filesAt` serves them; a commit not here ends the command. */
   readonly committed?: Readonly<
     Record<
       z.input<typeof commitSchema>,
@@ -75,7 +71,7 @@ const notHere = () => Promise.reject(new Error("the fixed version control isn't 
 const SYSTEM = systemNameSchema.parse({ shown: "a made-up system" });
 const REPO_ID = repoIdSchema.parse(ROOT_COMMIT.slice(0, 12));
 
-const historyOver = (state: FakeCode): History => {
+const historyOver = (state: FakeCode): ContextVersions["history"] => {
   const branches = new Map(Object.entries(state.branches ?? {}));
   return {
     whichRepo: () => Promise.resolve({ system: SYSTEM, own: REPO_ID }),
@@ -92,7 +88,7 @@ const historyOver = (state: FakeCode): History => {
     textsAt: notHere,
     filesAt: (_cwd, commit, folder) => {
       const files = state.committed?.[commit];
-      if (files === undefined) return Promise.reject(new CommitUnknownError(commit));
+      if (files === undefined) return Promise.reject(new Error(`no commit ${commit} here`));
       const under = Object.entries(files)
         .filter(([path]) => path.startsWith(`${folder}/`))
         .map(([path, text]) => ({
@@ -104,7 +100,7 @@ const historyOver = (state: FakeCode): History => {
   };
 };
 
-const folderOver = (state: FakeCode): WorkingFolder => ({
+const folderOver = (state: FakeCode): ContextVersions["workingFolder"] => ({
   top: () => Promise.resolve(filePathSchema.parse("/repo")),
   at: () => Promise.resolve(state.head ?? ROOT_COMMIT),
   onBranch: notHere,
@@ -115,7 +111,10 @@ const folderOver = (state: FakeCode): WorkingFolder => ({
   unsettled: notHere,
 });
 
-const branchesOver = (state: FakeCode, started: (asked: SliceStartAsked) => void): Branches => {
+const branchesOver = (
+  state: FakeCode,
+  started: (asked: SliceStartAsked) => void,
+): ContextVersions["branches"] => {
   const branches = new Set(Object.keys(state.branches ?? {}));
   const starts = new Map(Object.entries(state.starts ?? {}));
   return {

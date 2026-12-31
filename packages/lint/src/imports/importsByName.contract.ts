@@ -1,5 +1,6 @@
 import { counted, defaultBranded, type Inferred, type ShownWords } from "dalbo-brands";
 import { type FileText, type RepoPath, repoPathSchema } from "dalbo-limits";
+import type { Answer } from "dalbo-version-control";
 import { z } from "zod";
 
 /**
@@ -55,8 +56,8 @@ export interface InConflict {
  */
 export type Settle = (
   file: InConflict,
-  mergeFile: (ours: FileText, base: FileText, theirs: FileText) => Promise<MergedFile>,
-) => Promise<MergedFile>;
+  mergeFile: (ours: FileText, base: FileText, theirs: FileText) => Promise<Answer<MergedFile>>,
+) => Promise<Answer<MergedFile>>;
 export type MergedFile =
   | { readonly is: "settled"; readonly text: FileText }
   | { readonly is: "still-in-conflict"; readonly text: FileText };

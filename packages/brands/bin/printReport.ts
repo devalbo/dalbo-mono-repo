@@ -3,10 +3,10 @@ import { resolve } from "node:path";
 import { z } from "zod";
 import {
   type JudgedReport,
-  type ReadAt,
   printedAsJson,
   printedInWords,
   type ResultFrom,
+  type SaysReadAt,
   withoutJson,
 } from "#src/checks/checkPrinted.ts";
 import { freeText } from "#src/declaredLeaves.ts";
@@ -35,7 +35,7 @@ export const toolIn = (
 
 interface Checker extends Pick<ResultFrom, "checker" | "measuredBy"> {
   /** What the files at a root were read at, by the checker's own package (slice-066a). */
-  readonly readAt: (root: Checked["root"]) => Promise<ReadAt>;
+  readonly readAt: (root: Checked["root"]) => ReturnType<SaysReadAt>;
 }
 /** One, and the folder it checked. */
 interface Checked extends Checker {

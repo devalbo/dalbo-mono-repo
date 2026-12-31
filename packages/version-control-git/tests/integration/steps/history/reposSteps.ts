@@ -35,6 +35,7 @@ import {
   type Table,
   yesOrNo,
 } from "#tests/helpers/real/words.ts";
+import { valueOf } from "dalbo-version-control/shared-test";
 
 /** Which repo it is, whether it's whole, and what a clone knows of its branches (slice-066). */
 
@@ -82,7 +83,7 @@ When("I ask each of the four which repo it is", async (told: Told) => {
   const repos = told.scene.repos.all();
   const which = await Promise.all(
     repos.map(async ([name, { folder }]): Promise<readonly [StepWord, RepoIdentity]> => {
-      const its = await history.whichRepo(folder);
+      const its = await valueOf(history.whichRepo(folder));
       return [name, its];
     }),
   );
@@ -122,7 +123,7 @@ When("I ask each of the three whether it's whole", async (told: Told) => {
     told.scene.repos
       .all()
       .map(async ([name, { folder }]): Promise<readonly [StepWord, StepWord]> => {
-        const is = await history.isWhole(folder);
+        const is = await valueOf(history.isWhole(folder));
         return [name, yesOrNo(is)];
       }),
   );
@@ -169,13 +170,14 @@ const saidOf = async (told: Told, name: StepWord): Promise<readonly StepWord[]> 
   const [{ history }, { folder }] = [asksOf(told), repoCalled(told, "clone")];
   const branch = branchOf(name);
   const heads = await Promise.all([
-    history.headOf(folder, branch),
-    history.sharedHeadOf(folder, branch),
+    valueOf(history.headOf(folder, branch)),
+    valueOf(history.sharedHeadOf(folder, branch)),
   ]);
+  const one = commitOf(told, "one");
   const is = await Promise.all([
-    history.has(folder, branch, pathOf("a.txt")),
-    history.has(folder, branch, pathOf("b.txt")),
-    history.beenAt(folder, branch, commitOf(told, "one")),
+    valueOf(history.has(folder, branch, pathOf("a.txt"))),
+    valueOf(history.has(folder, branch, pathOf("b.txt"))),
+    valueOf(history.beenAt(folder, branch, one)),
   ]);
   return [
     ...heads.map((head) => (head === null ? "not there" : nameOf(told, head))),

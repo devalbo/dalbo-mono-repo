@@ -6,7 +6,7 @@ import {
   filePathSchema,
   sliceIdSchema,
 } from "dalbo-facts";
-import type { TriedMerges } from "dalbo-version-control";
+import type { TriedMerges, ValuesOf } from "dalbo-version-control";
 import { z } from "zod";
 
 /**
@@ -49,12 +49,12 @@ export type SliceToTry = Inferred<typeof sliceToTrySchema>;
 
 /** What dalbo's context has of it. */
 export interface ContextMerges {
-  readonly merges: TriedMerges;
+  readonly merges: ValuesOf<TriedMerges>;
 }
 
 /** Each slice tried on `main`, its commit read once, at the start, so every row is of the same one. No `main` here is a throw. */
 export type ConflictsOf = (
-  merges: TriedMerges,
+  merges: ValuesOf<TriedMerges>,
   cwd: FilePath,
   slices: readonly SliceToTry[],
 ) => Promise<ConflictsAnswer>;

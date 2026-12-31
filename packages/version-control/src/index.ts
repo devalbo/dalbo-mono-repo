@@ -2,6 +2,14 @@
  * dalbo-version-control: what's asked of version control, by whoever isn't it (slice-066). It names no system and starts nothing: a system's
  * own package answers it, and each of our packages has one file that puts the two together.
  */
+export type {
+  Answer,
+  AnswerAt,
+  Answered,
+  CommitUnknown,
+  Failed,
+  ValuesOf,
+} from "./answers.contract.ts";
 export {
   type AddedFile,
   type BranchAsked,
@@ -32,9 +40,7 @@ export {
   systemWordsSchema,
   type Unstaging,
 } from "./checkpoints.contract.ts";
-export { VersionControlFailedError } from "./failedError.ts";
 export { type AsksTree, readAtOf, type TreeAt } from "./readAt.ts";
-export { CommitUnknownError } from "./unknownError.ts";
 export type { BranchHas, StartLooks, Worktree } from "./startLooks.contract.ts";
 export {
   type DoSteps,
@@ -51,10 +57,10 @@ export {
   stepWordSchema,
 } from "./startSteps.contract.ts";
 export type { TriedMerges } from "./triedMerges.contract.ts";
+export { whyNot } from "./whyNot.ts";
 export {
   type ChangedAsked,
   type ChangedSince,
-  type CommitUnknown,
   type Conflicts,
   type Depths,
   type EverHeldAsked,
@@ -75,6 +81,5 @@ export {
   type StartsProgram,
   type Step,
   systemNameSchema,
-  type VersionControlFailed,
   type WorkingFolder,
 } from "./versionControl.contract.ts";

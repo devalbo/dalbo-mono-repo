@@ -6,6 +6,7 @@ import { folderCalled, headOf, type Repo, repoIn } from "#tests/helpers/real/rep
 import { runsSteps } from "#tests/helpers/real/runsSteps.ts";
 import { asksOf, repoCalled, type Told } from "#tests/helpers/real/scene.ts";
 import { branchOf, type StepWord } from "#tests/helpers/real/words.ts";
+import { valueOf } from "dalbo-version-control/shared-test";
 
 /** A slice started from "main" in a repo of the scenario's, in a new folder beside it (slice-066). */
 
@@ -21,7 +22,7 @@ export interface Started {
 export const starts = async (told: Told, name: StepWord, path: StepWord): Promise<Started> => {
   const [{ branches, depths }, repo] = [asksOf(told), repoCalled(told, name)];
   const onto = await headOf(repo);
-  const blob = await depths.hashOf(repo.folder, PLAN_TEXT);
+  const blob = await valueOf(depths.hashOf(repo.folder, PLAN_TEXT));
   const was = await asItIs(repo);
   const folder = folderCalled(told.scene.place, `${name}-slice-001`);
   const plan = { path: planPathSchema.parse(path), blob };

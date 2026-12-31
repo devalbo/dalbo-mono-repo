@@ -1,5 +1,6 @@
 import type { Inferred } from "dalbo-brands";
 import type { RepoPath } from "dalbo-limits";
+import type { Answer } from "dalbo-version-control";
 import { placeCountSchema, type Saving } from "#src/codemod.contract.ts";
 import type { Among } from "#src/move/among.ts";
 import type { Changes } from "#src/move/changes.ts";
@@ -47,19 +48,21 @@ export const reportFor = async (
   asked: Asked,
   { among, worked, changes }: Out,
   around: MovingAround,
-): Promise<MovingReport> => {
+): Promise<Answer<MovingReport>> => {
   const placeOf = placedBy(asked, among);
   const mentions = await mentionsLeft(among, changes, around);
-  return {
+  if (mentions.is === "failed") return mentions;
+  const report: MovingReport = {
     ...asked,
     moved: [...among.moved].map(([from, to]) => ({ from, to })),
     changed: changedIn(worked, placeOf),
     packages: changes.packages.map(({ told }) => told),
     rows: changes.lists.flatMap(({ rows }) => rows),
     rules: rulesLeft(among),
-    mentions: [...ofOwnIndex(worked), ...mentions].map((each) => ({
+    mentions: [...ofOwnIndex(worked), ...mentions.answer].map((each) => ({
       ...each,
       file: placeOf(each.file),
     })),
   };
+  return { is: "answered", answer: report };
 };

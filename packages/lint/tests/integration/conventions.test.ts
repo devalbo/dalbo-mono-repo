@@ -37,7 +37,10 @@ describe("config-by-convention over its fixture", () => {
       runners: [
         {
           name: shownWords("moon"),
-          runner: moonRunner({ isIn: () => true, projects: () => KEPT }),
+          runner: moonRunner({
+            isIn: () => true,
+            projects: () => ({ kind: "printed", text: KEPT }),
+          }),
         },
       ],
     });

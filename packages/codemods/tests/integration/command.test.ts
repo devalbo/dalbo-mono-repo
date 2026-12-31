@@ -1,3 +1,5 @@
+import { writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
 import { TOP } from "#tests/helpers/cases.ts";
@@ -72,6 +74,28 @@ describe("pnpm codemod, typed with --write", () => {
       expect(err).toContain(`\n  ${ONE}\n`);
       const asked = await stoodIn.asked();
       expect(asked).toStrictEqual(expect.arrayContaining(["--ignored", `:(top,literal)${ONE}`]));
+      await expect(workspace.asItIs()).resolves.toStrictEqual(new Map(Object.entries(FILES)));
+    },
+    PROGRAM_LIMIT_MS,
+  );
+
+  it(
+    "saves nothing where git can't say what's committed, and says so in its words",
+    async () => {
+      // Arrange
+      const workspace = await workspaceOf(FILES);
+      const stoodIn = await ignoring(workspace, ONE);
+      await writeFile(
+        join(stoodIn.folder, "git"),
+        '#!/bin/sh\necho "fatal: it broke" >&2\nexit 128\n',
+      );
+
+      // Act
+      const { exit, err } = await typed(workspace, [...TYPED, "--write"], stoodIn);
+
+      // Assert
+      expect(exit).toBe("2");
+      expect(err).toContain("fatal: it broke");
       await expect(workspace.asItIs()).resolves.toStrictEqual(new Map(Object.entries(FILES)));
     },
     PROGRAM_LIMIT_MS,

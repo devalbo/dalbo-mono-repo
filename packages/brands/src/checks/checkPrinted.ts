@@ -23,8 +23,11 @@ export interface ReadAt {
   readonly commit: ResultAsWritten["commit"];
   readonly isChanged: boolean;
 }
-/** Asked of version control by the checker's own package, which can lean on it as this one can't (slice-066a). It's asked only for a result, and rejects where that can't be told. */
-export type SaysReadAt = () => Promise<ReadAt>;
+/** Asked of version control by the checker's own package, which can lean on it as this one can't (slice-066a). It's asked only for a result, and gives its words where that can't be told (slice-057o). */
+export type SaysReadAt = () => Promise<
+  | { readonly is: "answered"; readonly answer: ReadAt }
+  | { readonly is: "failed"; readonly said: ShownWords }
+>;
 
 /** What a result says beside what was found. */
 export interface ResultFrom extends Readonly<Pick<ResultAsWritten, "checker" | "countedAt">> {
@@ -80,12 +83,19 @@ type Told =
   | { readonly is: "cant-say"; readonly why: ShownWords };
 /** What was read, a whole commit; or why that can't be said. A result that's wrong in another way isn't this one's to say. */
 const toldAt = async ({ checker, readAt }: ResultFrom): Promise<Told> => {
+  const cantSay = (why: ShownWords): Told => ({
+    is: "cant-say",
+    why: shownWords(
+      `✗ it can't be told which commit ${checker} read, so there's no result: ${why}`,
+    ),
+  });
+  const read = await readAt();
+  if (read.is === "failed") return cantSay(read.said);
+  const { commit, isChanged } = read.answer;
   try {
-    const { commit, isChanged } = await readAt();
     return { is: "told", at: { commit: countedCommitSchema.parse(commit), isChanged } };
   } catch (error) {
-    const why = `✗ it can't be told which commit ${checker} read, so there's no result: ${String(error)}`;
-    return { is: "cant-say", why: shownWords(why) };
+    return cantSay(shownWords(String(error)));
   }
 };
 

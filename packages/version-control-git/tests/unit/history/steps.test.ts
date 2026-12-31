@@ -2,6 +2,7 @@ import { commitSchema, filePathSchema } from "dalbo-facts";
 import { gitHistory } from "dalbo-version-control-git";
 import { describe, expect, it } from "vitest";
 import { ended, printed, scripted } from "#tests/helpers/scriptedGit.ts";
+import { failureOf, valueOf } from "dalbo-version-control/shared-test";
 
 /** Commits with all they say, and a line's own steps, from git's log as git 2.50.1 prints it. */
 
@@ -18,13 +19,10 @@ describe("what one commit has and another hasn't", () => {
   it("is each commit with all it says, newest first", async () => {
     // Arrange
     const said = `${THREE}\nthree\n\nand more\n\0${TWO}\n\0`;
+    const { runner } = scripted({ [ASKED]: printed(said) });
 
     // Act
-    const found = await gitHistory(scripted({ [ASKED]: printed(said) }).runner).said(
-      HERE,
-      ONE,
-      THREE,
-    );
+    const found = await valueOf(gitHistory(runner).said(HERE, ONE, THREE));
 
     // Assert
     expect(found).toStrictEqual([
@@ -33,7 +31,7 @@ describe("what one commit has and another hasn't", () => {
     ]);
   });
 
-  it("is a throw where git failed, never none", async () => {
+  it("fails where git did, never none", async () => {
     // Act
     const asked = gitHistory(scripted({ [ASKED]: ended(128, "fatal: bad") }).runner).said(
       HERE,
@@ -42,7 +40,7 @@ describe("what one commit has and another hasn't", () => {
     );
 
     // Assert
-    await expect(asked).rejects.toThrow("fatal: bad");
+    await expect(failureOf(asked)).resolves.toContain("fatal: bad");
   });
 });
 
@@ -58,7 +56,7 @@ describe("a folder's own line", () => {
     const { runner } = scripted({ [`${LOG} HEAD --`]: printed(nothing + merge + first) });
 
     // Act
-    const steps = await gitHistory(runner).steps(HERE, null);
+    const steps = await valueOf(gitHistory(runner).steps(HERE, null));
 
     // Assert
     expect(steps).toStrictEqual([
@@ -78,7 +76,7 @@ describe("a folder's own line", () => {
     const { runner } = scripted({ [`${LOG} ${TWO}..HEAD --`]: printed("") });
 
     // Act
-    const steps = await gitHistory(runner).steps(HERE, TWO);
+    const steps = await valueOf(gitHistory(runner).steps(HERE, TWO));
 
     // Assert
     expect(steps).toStrictEqual([]);

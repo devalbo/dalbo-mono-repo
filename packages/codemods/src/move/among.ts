@@ -1,4 +1,5 @@
 import type { FolderPath, RepoPath } from "dalbo-limits";
+import type { Answer } from "dalbo-version-control";
 import type { Project, SourceFile } from "ts-morph";
 import { type PackageAt, packageOf, packagesAt } from "#src/move/packages/packageAt.ts";
 import type { Moved } from "#src/move/plan/moved.ts";
@@ -30,14 +31,16 @@ export interface Among extends Workspace {
 export const workspaceAt = async (
   project: Project,
   { root, files }: MovingAround,
-): Promise<Workspace> => {
+): Promise<Answer<Workspace>> => {
   const sources = new Map<RepoPath, SourceFile>(
     project.getSourceFiles().map((source) => [pathOf(root, source), source]),
   );
-  const kept = await files();
+  const listed = await files();
+  if (listed.is === "failed") return listed;
+  const kept = listed.answer;
   const there = kept.filter((file) => isThere(root, file));
   const packages = packagesAt(root);
-  return {
+  const workspace: Workspace = {
     root,
     files: [...new Set([...there, ...sources.keys()])],
     gone: kept.filter((file) => !isThere(root, file)),
@@ -45,4 +48,5 @@ export const workspaceAt = async (
     packages,
     homeOf: (path) => packageOf(packages, path),
   };
+  return { is: "answered", answer: workspace };
 };

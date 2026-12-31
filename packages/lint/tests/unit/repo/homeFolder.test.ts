@@ -82,6 +82,23 @@ describe("what one-way-to-home lets by", () => {
   });
 });
 
+describe("a folder of the one package's name", () => {
+  it("isn't let by anywhere but at its own place", async () => {
+    // Arrange
+    const inAnother = "packages/room/shared-dalbo-folder/src/a.ts";
+
+    // Act
+    const { exit, counts } = await homeFolderRun(
+      [],
+      repoOf({ [inAnother]: `"${FOLDER}/x"` }, "lists"),
+    );
+
+    // Assert
+    expect(exit).toBe(1);
+    expect(counts).toHaveLength(1);
+  });
+});
+
 describe("what one-way-to-home says", () => {
   it("names every one in a file, in order", async () => {
     // Arrange

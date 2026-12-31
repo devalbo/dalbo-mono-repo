@@ -5,6 +5,7 @@ import {
   type RepoPath,
   repoPathSchema,
 } from "dalbo-limits";
+import { answers } from "dalbo-version-control/shared-test";
 import { vi } from "vitest";
 import type { ByNamePorts, Conflict } from "#src/imports/command.ts";
 import type { MergedFile } from "#src/imports/importsByName.contract.ts";
@@ -59,8 +60,8 @@ export const portsOver = (
   writeText: vi.fn<ByNamePorts["writeText"]>(),
   format: vi.fn<ByNamePorts["format"]>(() => null),
   formatText: (_file, text) => textOf(`${text.trim()}\n`),
-  conflicts: () => Promise.resolve(null),
-  mergeFile: (ours, base, theirs) => Promise.resolve(merged(ours, base, theirs)),
-  add: vi.fn<ByNamePorts["add"]>(() => Promise.resolve()),
+  conflicts: () => answers(null),
+  mergeFile: (ours, base, theirs) => answers(merged(ours, base, theirs)),
+  add: vi.fn<ByNamePorts["add"]>(() => answers(null)),
   ...given,
 });

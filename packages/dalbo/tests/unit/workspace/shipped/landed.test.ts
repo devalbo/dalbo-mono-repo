@@ -1,10 +1,13 @@
 import { branchNameSchema, commitSchema, type FilePath } from "dalbo-facts";
-import type { History, WorkingFolder } from "dalbo-version-control";
 import { describe, expect, it, vi } from "vitest";
 import { landedBy } from "#src/workspace/shipped/landed.ts";
 import { OWN_FOLDERS } from "#src/workspace/shipped/ownFolders.ts";
 import { versionsOver } from "#tests/helpers/fakeCode.ts";
 import { path } from "#tests/helpers/fakeContext.ts";
+import type { ContextVersions } from "#src/adapters/ports.ts";
+
+type WorkingFolder = ContextVersions["workingFolder"];
+type History = ContextVersions["history"];
 
 /** Whether dalbo's own checkout is released (slice-003a2c, Design 4; V35), by what version control answers. */
 

@@ -13,6 +13,7 @@ import {
   type Table,
   yesOrNo,
 } from "#tests/helpers/real/words.ts";
+import { valueOf } from "dalbo-version-control/shared-test";
 
 /** A path taken as it's written (slice-066). */
 
@@ -42,7 +43,7 @@ const changed =
       within: within.map((path) => pathOf(path)),
       but: but.map((path) => pathOf(path)),
     };
-    const found = await folder.changed(repoOf(told).folder, asked);
+    const found = await valueOf(folder.changed(repoOf(told).folder, asked));
     return found.toSorted();
   };
 const QUESTIONS: ReadonlyMap<StepWord, Asked> = new Map<StepWord, Asked>([
@@ -53,14 +54,14 @@ const QUESTIONS: ReadonlyMap<StepWord, Asked> = new Map<StepWord, Asked>([
   [
     `whether "?.ts" is kept`,
     async ({ folder }, told) => {
-      const isKept = await folder.keeps(repoOf(told).folder, pathOf("?.ts"));
+      const isKept = await valueOf(folder.keeps(repoOf(told).folder, pathOf("?.ts")));
       return [yesOrNo(isKept)];
     },
   ],
   [
     `whether the branch has "?.ts"`,
     async ({ history }, told) => {
-      const has = await history.has(repoOf(told).folder, branchOf("main"), pathOf("?.ts"));
+      const has = await valueOf(history.has(repoOf(told).folder, branchOf("main"), pathOf("?.ts")));
       return [yesOrNo(has)];
     },
   ],
@@ -69,7 +70,7 @@ const QUESTIONS: ReadonlyMap<StepWord, Asked> = new Map<StepWord, Asked>([
     async ({ history }, told) => {
       const repo = repoOf(told);
       const head = await headOf(repo);
-      const texts = await history.textsAt(repo.folder, head, [pathOf("[id].ts")]);
+      const texts = await valueOf(history.textsAt(repo.folder, head, [pathOf("[id].ts")]));
       return texts.map((text) => text ?? "not there");
     },
   ],

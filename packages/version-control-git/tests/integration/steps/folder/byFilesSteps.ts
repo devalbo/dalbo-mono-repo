@@ -6,6 +6,7 @@ import { IN_NO_REPO, inNoRepo, type Makes, onBranch } from "#tests/helpers/real/
 import { anotherFolder, commits, headOf, ownFile } from "#tests/helpers/real/repo.ts";
 import { asksOf, isOf, kept, remembers, repoCalled, type Told } from "#tests/helpers/real/scene.ts";
 import { cellOf, meant, quoted, type StepWord, type Table } from "#tests/helpers/real/words.ts";
+import { valueOf } from "dalbo-version-control/shared-test";
 
 /** The commit a folder is at, by the system's own files (slice-066). */
 
@@ -62,7 +63,7 @@ When(
     const { folder, depths } = asksOf(told);
     const all = told.scene.repos.all();
     const repos = all.filter(([name]) => name !== "plain");
-    const heads = await Promise.all(repos.map(([, repo]) => folder.at(repo.folder)));
+    const heads = await Promise.all(repos.map(([, repo]) => valueOf(folder.at(repo.folder))));
     const files = await Promise.all(all.map(([, repo]) => depths.atByFiles(repo.folder)));
     asked.set(told, new Map(repos.map(([name], at) => [name, heads[at] ?? null])));
     read.set(told, new Map(all.map(([name], at) => [name, files[at] ?? null])));

@@ -1,4 +1,3 @@
-import { execFile } from "node:child_process";
 import {
   chmodSync,
   copyFileSync,
@@ -11,6 +10,7 @@ import { delimiter, dirname, join } from "node:path";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { repoPathSchema } from "dalbo-limits";
 import { tempFolder } from "dalbo-vitest-preset";
+import { programRun } from "#bin/programRun.ts";
 import type { Checker } from "#src/checkers/checkers.ts";
 
 /** A small repo with something for every checker to find, and a stand-in git for it, since no test runs git (slice-023h). */
@@ -48,6 +48,7 @@ const textThen = (asked) => {
 const how = process.env.STAND_IN_GIT;
 if (args[0] === "ls-files" && how === "can't list") process.exit(128);
 else if (args[0] === "ls-files") process.stdout.write(files().map((path) => path + "\\0").join(""));
+else if (args[0] === "ls-tree") process.stdout.write(files().map((path) => "100644 blob ${HEAD}\\t" + path + "\\0").join(""));
 else if (args[0] === "merge-base") process.stdout.write("${"b".repeat(40)}\\n");
 else if (args.at(-1).startsWith("MERGE_HEAD")) process.exit(1);
 else if (args[0] === "cat-file") process.stdout.write(readFileSync(0, "utf8").split("\\0").filter(Boolean).map((asked) => textThen(asked)).join(""));
@@ -129,8 +130,8 @@ const FILES = {
 export interface SmallRepo {
   readonly root: ReturnType<typeof join>;
   readonly git: ReturnType<typeof join>;
-  /** Where a checker is started, where that isn't the repo it's given. */
-  readonly from?: ReturnType<typeof join>;
+  /** Where a checker is started: in the repo it's given, unless a test says. */
+  readonly from: ReturnType<typeof join>;
 }
 
 export const write = (path: ReturnType<typeof join>, text: ShownWords): void => {
@@ -159,7 +160,7 @@ export const smallRepo = (): SmallRepo => {
   copyFileSync(join(REPO, "knip.jsonc"), join(root, "knip.jsonc"));
   symlinkSync(join(REPO, "node_modules"), join(root, "node_modules"));
   gitIn(git);
-  return { root, git };
+  return { root, git, from: root };
 };
 
 interface Ran {
@@ -174,8 +175,8 @@ const LISTS_TODAY: Pick<Checker, "program" | "args" | "root"> = {
   root: "word",
 };
 /** A checker of this repo's run over a small one, by its real program. */
-export const ranOver = (
-  { root, git, from = root }: SmallRepo,
+export const ranOver = async (
+  { root, git, from }: SmallRepo,
   checker: Pick<Checker, "program" | "args" | "root">,
   ...more: readonly ReturnType<typeof join>[]
 ): Promise<Ran> => {
@@ -186,20 +187,14 @@ export const ranOver = (
     "word-after-its-folder": [join(dirname(root), "records"), root],
   }[checker.root];
   const PATH = [git, join(REPO, "node_modules", ".bin"), process.env.PATH ?? ""].join(delimiter);
-  return new Promise((done) => {
-    execFile(
-      process.execPath,
-      [join(REPO, program), ...args, ...where, ...more],
-      { cwd: from, env: { ...process.env, PATH }, maxBuffer: 64 * 1024 * 1024 },
-      (error, stdout, stderr) => {
-        done({
-          exit: shownWords(String(error === null ? 0 : error.code)),
-          stdout: shownWords(stdout),
-          stderr: shownWords(stderr),
-        });
-      },
-    );
-  });
+  const env = { ...process.env, PATH };
+  const words = [join(REPO, program), ...args, ...where, ...more];
+  const { exit, stdout, stderr } = await programRun(process.execPath, words, { cwd: from, env });
+  return {
+    exit: shownWords(String(exit)),
+    stdout: shownWords(stdout),
+    stderr: shownWords(stderr),
+  };
 };
 
 /** An approval as `lists:today` is given it. */
@@ -217,13 +212,11 @@ export const listsToday = (repo: SmallRepo, ...raise: readonly "lint-counts"[]):
 };
 
 /** What `format` says of a file in one, as its exit: 0 where nothing would change. */
-export const formatted = (
+export const formatted = async (
   { root }: SmallRepo,
   path: ReturnType<typeof join>,
-): Promise<ShownWords> =>
-  new Promise((done) => {
-    const oxfmt = join(REPO, "node_modules", ".bin", "oxfmt");
-    execFile(oxfmt, ["--check", path], { cwd: root }, (error) => {
-      done(shownWords(String(error === null ? 0 : error.code)));
-    });
-  });
+): Promise<ShownWords> => {
+  const oxfmt = join(REPO, "node_modules", ".bin", "oxfmt");
+  const { exit } = await programRun(oxfmt, ["--check", path], { cwd: root });
+  return shownWords(String(exit));
+};

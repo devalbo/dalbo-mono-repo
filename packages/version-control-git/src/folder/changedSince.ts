@@ -1,7 +1,8 @@
 import { filePathSchema } from "dalbo-facts";
 import type { ChangedSince, FileChanged } from "dalbo-version-control";
 import { z } from "zod";
-import { asCommitted, printedBy, type Runner } from "#src/runner.ts";
+import { onward, readAs } from "#src/answering.ts";
+import { asCommitted, type Printed, type Runner } from "#src/runner.ts";
 import { headingOf, linesByHeading } from "./patch.ts";
 
 /**
@@ -44,14 +45,14 @@ const NEW = [
 
 /** Each file git names, and the letter for how it stands: `:<modes and hashes> M`, a NUL, its name, a NUL. */
 const NAMED = /:[^\0]* (?<letter>[A-Z])\0(?<name>[^\0]+)\0/gu;
-/** New, gone, changed, or another kind of thing now, as a link is. A letter that isn't one of these is a throw. */
+/** New, gone, changed, or another kind of thing now, as a link is. A letter that isn't one of these is refused by the schema, and thrown. */
 const namedSchema = z.object({ letter: z.enum(["A", "D", "M", "T"]), name: filePathSchema });
 
 /** Between the files' names and the patch. */
 const PATCH = "\0\0";
 
 /** By name. One written again with the same words is left out. */
-const trackedIn = (said: ReturnType<typeof printedBy>): readonly FileChanged[] => {
+const trackedIn = (said: Printed): readonly FileChanged[] => {
   const end = said.indexOf(PATCH);
   const lines = linesByHeading(said.slice(end + PATCH.length));
   return [...said.slice(0, end + 1).matchAll(NAMED)].flatMap(
@@ -65,19 +66,25 @@ const trackedIn = (said: ReturnType<typeof printedBy>): readonly FileChanged[] =
   );
 };
 
+const newIn = (said: Printed): readonly FileChanged[] =>
+  said
+    .split("\0")
+    .filter((name) => name !== "")
+    .map((name): FileChanged => ({ path: filePathSchema.parse(name), lines: "all" }));
+
+/** One that's no longer kept and is still in the folder is a new file there, and not one gone. */
+const allIn = (diff: Printed, others: Printed): readonly FileChanged[] => {
+  const all = [...trackedIn(diff), ...newIn(others)];
+  return [...new Map(all.map((file) => [file.path, file])).values()];
+};
+
 export const gitChangedSince = (runner: Runner): ChangedSince => {
-  const { run } = asCommitted(runner);
+  const { printed } = asCommitted(runner);
   return async (cwd, commit) => {
     const [diff, others] = await Promise.all([
-      run(cwd, null, [...DIFF, commit, "--"]),
-      run(cwd, null, NEW),
+      printed(cwd, null, [...DIFF, commit, "--"]),
+      printed(cwd, null, NEW),
     ]);
-    const added = printedBy(others.args, others.result)
-      .split("\0")
-      .filter((name) => name !== "")
-      .map((name): FileChanged => ({ path: filePathSchema.parse(name), lines: "all" }));
-    // One that's no longer kept and is still in the folder is a new file there, and not one gone.
-    const all = [...trackedIn(printedBy(diff.args, diff.result)), ...added];
-    return [...new Map(all.map((file) => [file.path, file])).values()];
+    return onward(diff, (patch) => readAs(others, (names) => allIn(patch, names)));
   };
 };

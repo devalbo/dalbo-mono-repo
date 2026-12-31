@@ -7,6 +7,7 @@ import { asItIs } from "#tests/helpers/real/made/was.ts";
 import { commits, type Repo, writes } from "#tests/helpers/real/repo.ts";
 import { asksOf, begins, kept, repoOf, type Told } from "#tests/helpers/real/scene.ts";
 import { branchOf, cellOf, meant, type StepWord, type Table } from "#tests/helpers/real/words.ts";
+import { valueOf } from "dalbo-version-control/shared-test";
 
 /** Merges tried, and what can't be answered of what's made (slice-066). */
 
@@ -45,10 +46,10 @@ Given(
 const conflicts = kept<Readonly<Record<StepWord, readonly FilePath[]>>>("what conflicts");
 const tries = async (told: Told, repo: Repo, name: StepWord): Promise<readonly FilePath[]> => {
   const { merges } = asksOf(told);
-  const onto = await merges.headOf(repo.folder, branchOf("main"));
-  const head = await merges.headOf(repo.folder, branchOf(name));
+  const onto = await valueOf(merges.headOf(repo.folder, branchOf("main")));
+  const head = await valueOf(merges.headOf(repo.folder, branchOf(name)));
   if (onto === null || head === null) throw new Error(`no commit is said for main or ${name}`);
-  return merges.between(repo.folder, onto, head);
+  return valueOf(merges.between(repo.folder, onto, head));
 };
 When(/^I try merging "clash" into "main", and then "apart"$/u, async (told: Told) => {
   const repo = repoOf(told);
@@ -65,6 +66,6 @@ Then(
 );
 Then("no merge is stopped there", async (told: Told) => {
   const { folder } = repoOf(told);
-  await expect(asksOf(told).conflicts.inConflict(folder)).resolves.toBeNull();
-  await expect(asksOf(told).folder.unsettled(folder)).resolves.toBe(false);
+  await expect(valueOf(asksOf(told).conflicts.inConflict(folder))).resolves.toBeNull();
+  await expect(valueOf(asksOf(told).folder.unsettled(folder))).resolves.toBe(false);
 });

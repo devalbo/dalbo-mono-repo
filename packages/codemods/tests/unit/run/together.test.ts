@@ -1,5 +1,5 @@
 import { link } from "node:fs/promises";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { moveAskedSchema, renameAskedSchema } from "#src/moving.contract.ts";
 import { aloneIn } from "#src/run/alone.ts";
 import { movingWorkspace } from "#tests/helpers/onMoving.ts";
@@ -24,6 +24,26 @@ const RENAME = renameAskedSchema.parse({
   withSchemaKeys: false,
 });
 
+/** A real link, that gives its answer once the other run has tried for the note too: or one run could be done before the other began. */
+const linkedOnceTried =
+  (hasTried: () => void, otherTried: () => Promise<void>): typeof link =>
+  async (from, to) => {
+    try {
+      await link(from, to);
+    } finally {
+      hasTried();
+      await otherTried();
+    }
+  };
+const linksTogether = (): typeof link => {
+  const first = Promise.withResolvers<void>();
+  const second = Promise.withResolvers<void>();
+  return vi
+    .fn<typeof link>()
+    .mockImplementationOnce(linkedOnceTried(first.resolve, () => second.promise))
+    .mockImplementationOnce(linkedOnceTried(second.resolve, () => first.promise));
+};
+
 describe("two runs begun together", () => {
   it.each([
     { title: "two moves", other: MOVE },
@@ -31,7 +51,7 @@ describe("two runs begun together", () => {
   ])("one is done whole, and the other saves nothing: $title", async ({ other }) => {
     // Arrange
     const { root, run } = await movingWorkspace(FILES);
-    const how = { alone: aloneIn(root, link) };
+    const how = { alone: aloneIn(root, linksTogether()) };
 
     // Act
     const ran = await Promise.all([run(MOVE, how), run(other, how)]);

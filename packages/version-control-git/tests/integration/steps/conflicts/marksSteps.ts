@@ -5,6 +5,7 @@ import { newPlace } from "#tests/helpers/real/place.ts";
 import { newRepo, personSets, type Repo, textIn } from "#tests/helpers/real/repo.ts";
 import { asksIn, isOf, kept, remembers, repoCalled, type Told } from "#tests/helpers/real/scene.ts";
 import { cellOf, meant, quoted, type StepWord, type Table } from "#tests/helpers/real/words.ts";
+import { valueOf } from "dalbo-version-control/shared-test";
 
 /** A merge by line, marked as a merge that has stopped there is (slice-066). */
 
@@ -48,12 +49,12 @@ When(
       .all()
       .map(async ([name, repo]): Promise<readonly [StepWord, StepWord]> => {
         const { conflicts } = asksIn(told, repo.place);
-        const found = await conflicts.inConflict(repo.folder);
+        const found = await valueOf(conflicts.inConflict(repo.folder));
         const versions = found?.find(({ file }) => file === BOTH)?.versions;
         if (versions === undefined || versions === null) throw new Error(`${name} has no conflict`);
         const { base, ours, theirs } = versions;
         const sides = { base: base.text, ours: ours.text, theirs: theirs.text };
-        const { text } = await conflicts.mergedByLine(repo.folder, sides);
+        const { text } = await valueOf(conflicts.mergedByLine(repo.folder, sides));
         return [name, text];
       });
     const all = await Promise.all(texts);

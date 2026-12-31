@@ -15,7 +15,7 @@ export const AT_NONE = rulesNamed({
     array-type ban-tslint-comment class-literal-property-style consistent-generic-constructors consistent-type-exports method-signature-style no-empty-interface
     no-inferrable-types no-unnecessary-qualifier parameter-properties prefer-find prefer-for-of
     prefer-function-type prefer-readonly prefer-reduce-type-parameter prefer-regexp-exec prefer-return-this-type
-    unified-signatures`,
+    prefer-string-starts-ends-with unified-signatures`,
   unicorn: `
     consistent-date-clone consistent-template-literal-escape error-message explicit-timer-delay no-abusive-eslint-disable
     no-array-method-this-argument no-console-spaces no-useless-collection-argument no-zero-fractions numeric-separators-style

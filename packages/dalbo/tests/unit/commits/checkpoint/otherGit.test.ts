@@ -2,7 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 import type { ErrorCode } from "#src/commands/result.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { type At, LINE, name, records, recordsOver, refused } from "./given.ts";
-import type { Checkpoints, CheckpointState } from "dalbo-version-control";
+import type { CheckpointState } from "dalbo-version-control";
+import type { ContextCheckpoints } from "#src/commits/checkpoint.contract.ts";
+
+type Checkpoints = ContextCheckpoints["checkpoints"];
 
 /** `records checkpoint` as something else is at work in the same repo (slice-033b, Design 2): another git, or a change since its first look. */
 

@@ -23,6 +23,14 @@ describe("withLetBy", () => {
     // Assert
     expect(options).toStrictEqual([{ properties: false, ...LET_BY }, "more"]);
   });
+
+  it("adds its names to those the rule lets by already", () => {
+    // Act
+    const options = withLetBy([{ capIsNewExceptions: ["Own"] }], OTHERS);
+
+    // Assert
+    expect(options).toStrictEqual([{ capIsNewExceptions: ["Own", "Shout"] }]);
+  });
 });
 
 /** Whether the check holds `new-cap`, by these options, where the dailies' has it at its own. */

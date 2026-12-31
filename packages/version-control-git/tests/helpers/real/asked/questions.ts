@@ -3,6 +3,7 @@ import { EVERYWHERE } from "dalbo-version-control";
 import type { Asks } from "#tests/helpers/real/asks.ts";
 import type { Repo } from "#tests/helpers/real/repo.ts";
 import { branchOf, pathOf, type StepWord } from "#tests/helpers/real/words.ts";
+import { valueOf } from "dalbo-version-control/shared-test";
 import { inWords } from "./attempts.ts";
 
 /** Every question of an interface asked of one repo, and each answer in words (slice-066). */
@@ -75,7 +76,7 @@ export const NOT_LINES = {
 export const ofConflicts =
   ({ conflicts }: Asks, { folder: cwd }: Repo): AsksAll =>
   async () => {
-    const found = await conflicts.inConflict(cwd);
+    const found = await valueOf(conflicts.inConflict(cwd));
     const versions = found?.find(({ file }) => file === "both.txt")?.versions;
     if (versions === undefined || versions === null)
       throw new Error("both.txt isn't in conflict there");

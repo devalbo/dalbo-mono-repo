@@ -107,9 +107,8 @@ const refusedByItsKind = (fresh: Fresh): void => {
       // Arrange
       const { open } = await fresh();
       await using store = await open(AGENT_A, TEN_SECONDS);
-      const bad = brokenBy(sliceAddedFact({ sliceName: "bad" }), {
-        sliceId: "not a slice id",
-      });
+      // One character too many, which only the schema refuses: an empty name SQLite refuses by itself.
+      const bad = brokenBy(sliceAddedFact({ sliceName: "bad" }), { sliceName: "a".repeat(501) });
 
       // Act
       const kept = store.keep([

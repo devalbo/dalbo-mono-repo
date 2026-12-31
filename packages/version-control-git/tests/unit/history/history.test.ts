@@ -2,6 +2,7 @@ import { branchNameSchema, commitSchema, filePathSchema, fileTextSchema } from "
 import { gitHistory, hashOf } from "dalbo-version-control-git";
 import { describe, expect, it } from "vitest";
 import { commandsOf, ended, printed, scripted } from "#tests/helpers/scriptedGit.ts";
+import { failureOf, valueOf } from "dalbo-version-control/shared-test";
 
 /** What's committed, by git: each question's words, and what's made of each answer. */
 
@@ -19,7 +20,9 @@ describe("which repo it is", () => {
 
   it("is the oldest of its first commits' first twelve letters, asked as git has it now", async () => {
     // Act
-    const repo = await historyBy({ [ASKED]: printed(`${HEAD}\n${OLDEST}\n`) }).whichRepo(HERE);
+    const repo = await valueOf(
+      historyBy({ [ASKED]: printed(`${HEAD}\n${OLDEST}\n`) }).whichRepo(HERE),
+    );
 
     // Assert
     expect(repo).toStrictEqual({ system: { shown: "git" }, own: "fedcba987654" });
@@ -38,9 +41,11 @@ describe("which repo it is", () => {
     ["true\n", false],
   ])("is whole by git's word for one cut short, %s", async (said, whole) => {
     // Act
-    const isWhole = await historyBy({
-      "rev-parse --is-shallow-repository": printed(said),
-    }).isWhole(HERE);
+    const isWhole = await valueOf(
+      historyBy({
+        "rev-parse --is-shallow-repository": printed(said),
+      }).isWhole(HERE),
+    );
 
     // Assert
     expect(isWhole).toBe(whole);
@@ -57,25 +62,25 @@ describe("a branch's head", () => {
 
     // Act
     const [own, shared] = await Promise.all([
-      history.headOf(HERE, MAIN),
-      history.sharedHeadOf(HERE, MAIN),
+      valueOf(history.headOf(HERE, MAIN)),
+      valueOf(history.sharedHeadOf(HERE, MAIN)),
     ]);
 
     // Assert
     expect([own, shared]).toStrictEqual([HEAD, OLDEST]);
   });
 
-  it("is null where it isn't there, and a throw where git failed", async () => {
+  it("is null where it isn't there, and fails where git did", async () => {
     // Arrange
     const history = historyBy({ [OWN]: NONE, [SHARED]: BROKEN });
 
     // Act
-    const own = await history.headOf(HERE, MAIN);
+    const own = await valueOf(history.headOf(HERE, MAIN));
     const shared = history.sharedHeadOf(HERE, MAIN);
 
     // Assert
     expect(own).toBeNull();
-    await expect(shared).rejects.toThrow("fatal: broken");
+    await expect(failureOf(shared)).resolves.toContain("fatal: broken");
   });
 });
 
@@ -89,18 +94,18 @@ describe("whether a branch has been at a commit", () => {
     ["where there's no such branch", { [LINE]: BROKEN, [THERE]: NONE }, false],
   ])("is told %s", async (_which, script, been) => {
     // Act
-    const beenAt = await historyBy(script).beenAt(HERE, MAIN, HEAD);
+    const beenAt = await valueOf(historyBy(script).beenAt(HERE, MAIN, HEAD));
 
     // Assert
     expect(beenAt).toBe(been);
   });
 
-  it("is a throw where the branch is there and git failed", async () => {
+  it("fails where the branch is there and git failed", async () => {
     // Act
     const asked = historyBy({ [LINE]: BROKEN, [THERE]: printed(HEAD) }).beenAt(HERE, MAIN, HEAD);
 
     // Assert
-    await expect(asked).rejects.toThrow("fatal: broken");
+    await expect(failureOf(asked)).resolves.toContain("fatal: broken");
   });
 });
 
@@ -113,7 +118,9 @@ describe("where two lines parted", () => {
     const asked = "--no-replace-objects merge-base refs/heads/main HEAD";
 
     // Act
-    const parted = await historyBy({ [asked]: printed(`${OLDEST}\n`) }).partedFrom(HERE, MAIN);
+    const parted = await valueOf(
+      historyBy({ [asked]: printed(`${OLDEST}\n`) }).partedFrom(HERE, MAIN),
+    );
 
     // Assert
     expect(parted).toBe(OLDEST);
@@ -129,7 +136,7 @@ describe("where two lines parted", () => {
     ],
   ])("is, from a commit, %s", async (_what, script, at) => {
     // Act
-    const left = await historyBy(script).leftAt(HERE, OLDEST);
+    const left = await valueOf(historyBy(script).leftAt(HERE, OLDEST));
 
     // Assert
     expect(left).toBe(at);
@@ -149,18 +156,18 @@ describe("whether a branch has a file", () => {
     ["any, where there's no such branch", { [LISTED]: BROKEN, [THERE]: NONE }, false],
   ])("is told of %s, from the top", async (_which, script, has) => {
     // Act
-    const found = await historyBy(script).has(HERE, MAIN, PATH);
+    const found = await valueOf(historyBy(script).has(HERE, MAIN, PATH));
 
     // Assert
     expect(found).toBe(has);
   });
 
-  it("is a throw where the branch is there and git failed", async () => {
+  it("fails where the branch is there and git failed", async () => {
     // Act
     const asked = historyBy({ [LISTED]: BROKEN, [THERE]: printed(HEAD) }).has(HERE, MAIN, PATH);
 
     // Assert
-    await expect(asked).rejects.toThrow("fatal: broken");
+    await expect(failureOf(asked)).resolves.toContain("fatal: broken");
   });
 });
 
@@ -170,7 +177,7 @@ describe("the hash a text would have", () => {
     const git = scripted({ "hash-object --stdin": printed(`${HEAD}\n`) });
 
     // Act
-    const hash = await hashOf(git.runner)(HERE, fileTextSchema.parse("# a plan\n"));
+    const hash = await valueOf(hashOf(git.runner)(HERE, fileTextSchema.parse("# a plan\n")));
 
     // Assert
     expect(hash).toBe(HEAD);

@@ -2,6 +2,7 @@ import { filePathSchema } from "dalbo-facts";
 import { gitConflicts } from "dalbo-version-control-git/node";
 import { describe, expect, it } from "vitest";
 import { commandsOf, ended, printed, scripted } from "#tests/helpers/scriptedGit.ts";
+import { failureOf, valueOf } from "dalbo-version-control/shared-test";
 
 /** What a stopped merge has in conflict, from git's list of it as git 2.50.1 prints it (src/conflicts/inConflict.ts). */
 
@@ -33,7 +34,9 @@ const allThree = (file: Text): Text =>
 describe("a file both sides changed", () => {
   it("is given as it was and as each side has it", async () => {
     // Act, Assert
-    await expect(asked({ [LIST]: printed(allThree("odd\tname\n.txt")) })).resolves.toStrictEqual([
+    await expect(
+      valueOf(asked({ [LIST]: printed(allThree("odd\tname\n.txt")) })),
+    ).resolves.toStrictEqual([
       {
         file: "odd\tname\n.txt",
         versions: {
@@ -50,10 +53,12 @@ describe("a file both sides changed", () => {
     ["ours", OURS, ["old.txt", "new.txt", "old.txt"]],
   ])("has the name each side has for it, where %s moved it", async (_side, mover, names) => {
     // Act
-    const found = await asked({
-      [LIST]: printed(allThree("new.txt")),
-      [`${MOVES} ${BASE} ${mover}`]: printed("R079\0old.txt\0new.txt\0R100\0x\0y\0"),
-    });
+    const found = await valueOf(
+      asked({
+        [LIST]: printed(allThree("new.txt")),
+        [`${MOVES} ${BASE} ${mover}`]: printed("R079\0old.txt\0new.txt\0R100\0x\0y\0"),
+      }),
+    );
 
     // Assert
     const versions = found?.map((each) => each.versions);
@@ -73,8 +78,11 @@ describe("a file that can't be merged by line", () => {
     ],
     ["one side made it a link", [`100644 ${WAS} 1\ta`, `120000 ${US} 2\ta`, `100644 ${THEM} 3\ta`]],
   ])("is named with no versions, where %s", async (_why, lines) => {
+    // Arrange
+    const list = printed(listOf(...lines));
+
     // Act, Assert
-    await expect(asked({ [LIST]: printed(listOf(...lines)) })).resolves.toStrictEqual([
+    await expect(valueOf(asked({ [LIST]: list }))).resolves.toStrictEqual([
       { file: "a", versions: null },
     ]);
   });
@@ -83,7 +91,7 @@ describe("a file that can't be merged by line", () => {
 describe("a merge that has stopped", () => {
   it("has none in conflict once each is settled, which isn't that no merge is stopped", async () => {
     // Act, Assert
-    await expect(asked({ [LIST]: printed("") })).resolves.toStrictEqual([]);
+    await expect(valueOf(asked({ [LIST]: printed("") }))).resolves.toStrictEqual([]);
   });
 
   it("is told of where the two sides never met, with nothing moved", async () => {
@@ -94,7 +102,7 @@ describe("a merge that has stopped", () => {
     });
 
     // Assert
-    await expect(found).resolves.toStrictEqual([{ file: "a", versions: null }]);
+    await expect(valueOf(found)).resolves.toStrictEqual([{ file: "a", versions: null }]);
   });
 });
 
@@ -107,26 +115,26 @@ describe("a folder with no merge stopped in it", () => {
     });
 
     // Act, Assert
-    await expect(gitConflicts(git.runner).inConflict(HERE)).resolves.toBeNull();
+    await expect(valueOf(gitConflicts(git.runner).inConflict(HERE))).resolves.toBeNull();
     expect(commandsOf(git)).toHaveLength(2);
   });
 
-  it("is a throw in no repo, and never null", async () => {
+  it("fails in no repo, and never null", async () => {
     // Act
     const found = asked({
       "rev-parse --verify --quiet HEAD": ended(128, "fatal: not a git repository"),
     });
 
     // Assert
-    await expect(found).rejects.toThrow("fatal: not a git repository");
+    await expect(failureOf(found)).resolves.toContain("fatal: not a git repository");
   });
 });
 
 describe("a list that git can't read", () => {
-  it("is a throw, and never none in conflict", async () => {
+  it("fails, and never none in conflict", async () => {
     // Act, Assert
-    await expect(asked({ [LIST]: ended(128, "fatal: index file corrupt") })).rejects.toThrow(
-      "fatal: index file corrupt",
-    );
+    await expect(
+      failureOf(asked({ [LIST]: ended(128, "fatal: index file corrupt") })),
+    ).resolves.toContain("fatal: index file corrupt");
   });
 });

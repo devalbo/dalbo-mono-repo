@@ -11,7 +11,6 @@ import {
   type ChangedFile,
   changedFileSchema,
   checkpointPathSchema,
-  type Checkpoints,
   checkpointSubjectSchema,
   type MayStage,
   type StagedTree,
@@ -22,6 +21,7 @@ import {
 /** Git's adapter over the stand-in, and the fake in memory, for G-SAME (`checkpoints.test.ts`): each made afresh, with what a case writes, stages and reads. */
 
 type GitByHand = ReturnType<typeof memoryCheckpoints>["git"];
+type Checkpoints = ReturnType<typeof memoryCheckpoints>["checkpoints"];
 interface World {
   readonly top: FilePath;
   readonly git: GitByHand;

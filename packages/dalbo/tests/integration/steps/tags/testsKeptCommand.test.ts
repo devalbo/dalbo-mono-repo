@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
@@ -151,6 +151,13 @@ const REFUSALS: readonly Refusal[] = [
     says: /not a git repository/u,
     breaks: ({ write }: KeptRepo) => {
       write("../git/git", `#!/bin/sh\necho "fatal: not a git repository" >&2\nexit 128\n`);
+    },
+  },
+  {
+    how: shownWords("git can't say what isn't committed"),
+    says: /status .* failed \(exit 128\): fatal: not a git repository/u,
+    breaks: ({ root }: KeptRepo) => {
+      rmSync(join(root, "../git/status.txt"));
     },
   },
   {

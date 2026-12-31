@@ -70,6 +70,22 @@ describe("a rule some of whose finds are for later", () => {
   });
 });
 
+describe("the calls that run the tests every store shares", () => {
+  it.concurrent("are let by at a file's top, and one made up beside them isn't", async () => {
+    // Arrange
+    const repo = await listed();
+    const calls = ["factStoreContract", "kindsContract", "madeUpContract"];
+    put(repo, HELD, `${HELD_FILE}${calls.map((name) => `${name}("six");`).join("\n")}\n`);
+
+    // Act
+    const checked = await lintCounts(repo);
+
+    // Assert
+    expect(checked.said).toContain("vitest/require-hook: 5, past the 4");
+    expect(checked.exit).toBe("1");
+  });
+});
+
 describe("the two, held and for later", () => {
   it.concurrent("make what lint-dailies finds, each by its name, and only the held ask", async () => {
     // Arrange

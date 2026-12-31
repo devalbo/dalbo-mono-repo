@@ -6,6 +6,7 @@ import { refusesCommits } from "#tests/helpers/real/made/wrong.ts";
 import { commits, headOf, newRepo, type Repo, textIn, writes } from "#tests/helpers/real/repo.ts";
 import { asksOf, isOf, kept, remembers, repoCalled, type Told } from "#tests/helpers/real/scene.ts";
 import { branchOf, type StepWord } from "#tests/helpers/real/words.ts";
+import { valueOf } from "dalbo-version-control/shared-test";
 
 /** A slice's branch and folder made whole, or how far that got (slice-066). */
 
@@ -72,7 +73,7 @@ Then(
 const isListed = async (told: Told): Promise<Repo> => {
   const name = its.get(told);
   const { made } = startOf(told, name);
-  const folders = await asksOf(told).looks.worktrees(repoCalled(told, name).folder);
+  const folders = await valueOf(asksOf(told).looks.worktrees(repoCalled(told, name).folder));
   const { folder } = made;
   const listed = folders.find((each) => each.folder === folder);
   const head = await headOf(made);
@@ -98,9 +99,11 @@ Then(
 const branchSaid = async (told: Told) => {
   const [{ looks, branches }, { folder }] = [asksOf(told), repoCalled(told, its.get(told))];
   const { path } = startOf(told, its.get(told)).plan;
-  const has = await looks.branchHas(folder, SLICE, MAIN);
-  const start = await branches.sliceStart(folder, SLICE, MAIN);
-  const at = await branches.branchesAt(folder, [{ branch: SLICE, onto: MAIN, plan: path }]);
+  const has = await valueOf(looks.branchHas(folder, SLICE, MAIN));
+  const start = await valueOf(branches.sliceStart(folder, SLICE, MAIN));
+  const at = await valueOf(
+    branches.branchesAt(folder, [{ branch: SLICE, onto: MAIN, plan: path }]),
+  );
   return { has, start, at };
 };
 Then(

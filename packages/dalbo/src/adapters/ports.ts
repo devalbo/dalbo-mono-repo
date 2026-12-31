@@ -34,6 +34,7 @@ import type {
   GivenVariables,
   History,
   StartLooks,
+  ValuesOf,
   WorkingFolder,
 } from "dalbo-version-control";
 
@@ -113,11 +114,11 @@ export interface Itself {
  * Nothing here says which system it is, and nothing may be decided by it: `RepoIdentity`'s name is only to be shown or kept.
  */
 export interface ContextVersions {
-  readonly workingFolder: WorkingFolder;
-  readonly history: History;
-  readonly depths: Pick<Depths, "hashOf">;
-  readonly branches: Branches;
-  readonly startLooks: StartLooks;
+  readonly workingFolder: ValuesOf<WorkingFolder>;
+  readonly history: ValuesOf<History>;
+  readonly depths: Pick<ValuesOf<Depths>, "hashOf">;
+  readonly branches: ValuesOf<Branches>;
+  readonly startLooks: ValuesOf<StartLooks>;
 }
 
 export interface Environment {

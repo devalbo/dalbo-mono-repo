@@ -22,9 +22,9 @@
   ],
   "measuredApprovedBy": {
     "approver": "devalbo",
-    "at": "2026-12-27T12:00:00.000Z",
-    "asked": "slice-023k: four counts fall by 1,063 with nothing put right, as those are for later",
-    "words": "don't turn the rules off, just put them into a different bucket for later analysis"
+    "at": "2026-12-31T03:30:00.877Z",
+    "asked": "Should the lint allow `factStoreContract` and `kindsContract` by name, in 057o? (cl-rv1's ask 11)",
+    "words": "yes"
   },
   "measured": {
     "designRules": {
@@ -383,7 +383,11 @@
       "vitest/require-awaited-expect-poll": null,
       "vitest/require-hook": [
         {
-          "options": [],
+          "options": [
+            {
+              "allowedFunctionCalls": ["factStoreContract", "kindsContract"]
+            }
+          ],
           "files": ["**/tests/**", "**/e2e/**", "**/*.test.ts", "**/*.spec.ts"],
           "excludeFiles": [],
           "on": true
@@ -913,12 +917,6 @@
       "most": 1
     },
     {
-      "rule": "eslint/no-template-curly-in-string",
-      "package": "packages/lint",
-      "part": "tests",
-      "most": 2
-    },
-    {
       "rule": "eslint/prefer-destructuring",
       "package": "packages/dalbo",
       "part": "src",
@@ -1027,12 +1025,6 @@
       "most": 63
     },
     {
-      "rule": "import/max-dependencies",
-      "package": "packages/lint",
-      "part": "tests",
-      "most": 1
-    },
-    {
       "rule": "import/no-unassigned-import",
       "package": "packages/dalbo",
       "part": "src",
@@ -1094,18 +1086,6 @@
     },
     {
       "rule": "parameters/no-defaults",
-      "package": "packages/lint",
-      "part": "src",
-      "most": 1
-    },
-    {
-      "rule": "parameters/no-defaults",
-      "package": "packages/lint",
-      "part": "tests",
-      "most": 5
-    },
-    {
-      "rule": "parameters/no-defaults",
       "package": "packages/shared-dalbo-folder",
       "part": "src",
       "most": 1
@@ -1155,12 +1135,6 @@
     {
       "rule": "processes/no-child-process",
       "package": "packages/limits",
-      "part": "tests",
-      "most": 5
-    },
-    {
-      "rule": "processes/no-child-process",
-      "package": "packages/lint",
       "part": "tests",
       "most": 5
     },
@@ -1229,12 +1203,6 @@
       "package": "packages/dalbo",
       "part": "tests",
       "most": 53
-    },
-    {
-      "rule": "typescript/prefer-string-starts-ends-with",
-      "package": "packages/lint",
-      "part": "src",
-      "most": 1
     },
     {
       "rule": "unicorn/catch-error-name",
@@ -1412,12 +1380,6 @@
     },
     {
       "rule": "unwritable/no-throw",
-      "package": "packages/lint",
-      "part": "src",
-      "most": 3
-    },
-    {
-      "rule": "unwritable/no-throw",
       "package": "packages/shared-dalbo-folder",
       "part": "src",
       "most": 11
@@ -1445,18 +1407,6 @@
       "package": "packages/store-sqlite",
       "part": "src",
       "most": 6
-    },
-    {
-      "rule": "unwritable/no-throw",
-      "package": "packages/version-control-git",
-      "part": "src",
-      "most": 6,
-      "approvedBy": {
-        "approver": "devalbo",
-        "at": "2026-12-29T18:29:24.388Z",
-        "asked": "Do you approve both for slice-066: the list of 26 files and 43 uses in `starts-git.approved.json`, and a row of 6 throws for `packages/version-control-git` in `lint-counts.approved.json`?",
-        "words": "yes"
-      }
     },
     {
       "rule": "unwritable/no-throw",
@@ -1532,39 +1482,9 @@
     },
     {
       "rule": "vitest/require-hook",
-      "package": "packages/facts",
-      "part": "tests",
-      "most": 2
-    },
-    {
-      "rule": "vitest/require-hook",
       "package": "packages/shared-dalbo-folder",
       "part": "tests",
       "most": 5
-    },
-    {
-      "rule": "vitest/require-hook",
-      "package": "packages/store-evolu",
-      "part": "tests",
-      "most": 2
-    },
-    {
-      "rule": "vitest/require-hook",
-      "package": "packages/store-json",
-      "part": "tests",
-      "most": 2
-    },
-    {
-      "rule": "vitest/require-hook",
-      "package": "packages/store-sqlite",
-      "part": "tests",
-      "most": 2
-    },
-    {
-      "rule": "vitest/require-hook",
-      "package": "packages/store-tests",
-      "part": "tests",
-      "most": 8
     },
     {
       "rule": "vitest/require-mock-type-parameters",

@@ -26,8 +26,11 @@ const moonPorts: MoonPorts = {
     });
     // The world outside failed: moon isn't there, or can't read its own files.
     if (error !== undefined || status !== 0)
-      throw new Error(error?.message ?? stderr.trim(), { cause: error });
-    return fileTextSchema.parse(stdout);
+      return {
+        kind: "unanswered",
+        why: shownWords(`Error: ${error?.message ?? stderr.trim()}`),
+      };
+    return { kind: "printed", text: fileTextSchema.parse(stdout) };
   },
 };
 

@@ -20,6 +20,7 @@ import {
   type Told,
 } from "#tests/helpers/real/scene.ts";
 import { cellOf, pathOf, type StepWord, type Table } from "#tests/helpers/real/words.ts";
+import { valueOf } from "dalbo-version-control/shared-test";
 
 /** What's in conflict where a merge has stopped, and texts merged by line (slice-066). */
 
@@ -84,14 +85,17 @@ When(
   /^I ask the first what's in conflict, then write "settled" in "both\.txt", say that it's settled, and ask again$/u,
   async (told: Told) => {
     const [{ conflicts }, repo] = [asksOf(told), repoOf(told)];
-    await once.from(told, conflicts.inConflict(repo.folder));
+    await once.answeredBy(told, conflicts.inConflict(repo.folder));
     writes(repo, BOTH, "settled\n");
-    await conflicts.settled(repo.folder, pathOf(BOTH));
-    await twice.from(told, conflicts.inConflict(repo.folder));
+    await valueOf(conflicts.settled(repo.folder, pathOf(BOTH)));
+    await twice.answeredBy(told, conflicts.inConflict(repo.folder));
   },
 );
 When("I ask the second what's in conflict", async (told: Told) => {
-  await second.from(told, asksOf(told).conflicts.inConflict(repoCalled(told, "second").folder));
+  await second.answeredBy(
+    told,
+    asksOf(told).conflicts.inConflict(repoCalled(told, "second").folder),
+  );
 });
 
 const NOT_BY_LINE = "not to be merged by line, as one side hasn't it";
