@@ -100,6 +100,13 @@ None asked.
 
 ## What went differently from the plan, and why
 
+- **15 finds are left, of 32, each waiting for devalbo** (cl-rv1's asks 10, 11 and 12 on `records`): six throws in `version-control-git`, whose contract says they're
+  thrown; `store-tests`' eight, the calls that run every store's shared tests; and `lint`'s throw in `bin/moonPorts.ts`, whose contract says it's thrown.
+- **A `fails loudly` comment clears no throw,** though the leads say so: `throw-fails-loudly` is held at none, so one that has it fails there.
+- **`lint` has a new file, `bin/programRun.ts`,** the one way its tests start a program, and `checkerRun.ts` starts its own by it.
+- **C-KEEPING-04's bad name is one character too long, not empty:** SQLite refuses an empty one by itself, so there the test would have proved nothing.
+- **`prefer-string-starts-ends-with` has come to none everywhere,** so it's held there (`atNone.ts`).
+
 ## Closeout
 
 ## Retro

@@ -57,7 +57,8 @@ interface Repo {
   readonly git?: "can't";
 }
 /** A repo of one package, its list `list` where it has one, and what's asked and written of it. */
-const repoWith = ({ list, output, check = errorsBut(), git }: Repo) => {
+const repoWith = (repo: Repo) => {
+  const { list, output, check, git } = { check: errorsBut(), ...repo };
   const files = new Map(
     ["packages/p/package.json", FILE, "root.ts", "packages/p/README.md"].map((path) => [path, ""]),
   );

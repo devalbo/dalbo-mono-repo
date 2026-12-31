@@ -1,7 +1,9 @@
-import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { type DeepReadonly, freeText } from "dalbo-brands";
+import { folderPathSchema } from "dalbo-limits";
 import { z } from "zod";
+import { lintRatchetPorts } from "#bin/oxlintAt.ts";
+import { programRun } from "#bin/programRun.ts";
 import { BFG_NAMED, BFG_PLUGINS } from "#src/lintCounts/bfgBase.ts";
 import type { SMELLS } from "#src/lintCounts/dailyLint.ts";
 import { type LintRule, lintRuleNameSchema } from "#src/lintCounts/lintCounts.contract.ts";
@@ -9,15 +11,7 @@ import { BFG_CATEGORIES, BFG_OFF } from "./bfgLeftOut.ts";
 
 /** The rules there are to list: those bfg-mono-repo has on, and those `pnpm check` holds, by oxlint's own reading (slice-023b). */
 
-const ROOT = join(import.meta.dirname, "..", "..", "..", "..", "..");
-const oxlint = <Said extends z.ZodType>(
-  said: Said,
-  ...args: readonly ReturnType<typeof join>[]
-) => {
-  const program = join(ROOT, "node_modules/.bin/oxlint");
-  const printed = execFileSync(program, args, { cwd: ROOT, encoding: "utf8" });
-  return said.parse(JSON.parse(printed));
-};
+const ROOT = folderPathSchema.parse(join(import.meta.dirname, "..", "..", "..", "..", ".."));
 
 const registrySchema = z.array(
   z.object({
@@ -26,7 +20,9 @@ const registrySchema = z.array(
     category: freeText("a category, as oxlint lists it"),
   }),
 );
-const REGISTRY = oxlint(registrySchema, "--rules", "-f", "json").map((rule) => ({
+const OXLINT = join(ROOT, "node_modules/.bin/oxlint");
+const listed = await programRun(OXLINT, ["--rules", "-f", "json"], { cwd: ROOT });
+const REGISTRY = registrySchema.parse(JSON.parse(listed.stdout)).map((rule) => ({
   name: lintRuleNameSchema.parse(`${rule.scope.replaceAll("_", "-")}/${rule.value}`),
   plugin: rule.scope.replaceAll("_", "-"),
   category: String(rule.category),
@@ -34,8 +30,10 @@ const REGISTRY = oxlint(registrySchema, "--rules", "-f", "json").map((rule) => (
 
 /** What `pnpm check` holds, by oxlint's own reading of its settings: eslint's are given with no plugin. */
 const heldSchema = z.object({ rules: z.record(freeText("a rule, as oxlint prints it"), z.json()) });
+const printed = lintRatchetPorts.configAt(ROOT, "oxlint.config.ts");
+const held = heldSchema.parse(JSON.parse(printed));
 export const HELD: ReadonlySet<LintRule> = new Set(
-  Object.entries(oxlint(heldSchema, "-c", "oxlint.config.ts", "--print-config").rules)
+  Object.entries(held.rules)
     .filter(([, level]) => level !== "allow" && level !== "off")
     .map(([name]) => lintRuleNameSchema.parse(name.includes("/") ? name : `eslint/${name}`)),
 );

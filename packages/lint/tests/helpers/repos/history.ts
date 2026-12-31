@@ -26,10 +26,14 @@ type AtCommit = readonly [at: Words, text: Words | null];
 /** The commit of the land at `at`, from 0. */
 export const commitAt = (at: Count): Commit => commitSchema.parse(String(at).padStart(40, "0"));
 
-/** What version control says of `lands`, oldest first. */
-export const asksOver = (lands: readonly Land[]): AsksDaily => {
+/** What a land has where a test doesn't say. */
+const USUAL = { changed: ["packages/p/src/a.ts"], oxlint: "1.98.0" };
+
+/** What version control says of `given`, oldest first. */
+export const asksOver = (given: readonly Land[]): AsksDaily => {
+  const lands = given.map((land) => ({ ...USUAL, ...land }));
   const texts = new Map(
-    lands.flatMap(({ list, oxlint = "1.98.0", limits }, at): readonly AtCommit[] => [
+    lands.flatMap(({ list, oxlint, limits }, at): readonly AtCommit[] => [
       [
         `${commitAt(at)}:code-smells.approved.json`,
         list === null || list === "{" ? list : JSON.stringify(list),
@@ -45,7 +49,7 @@ export const asksOver = (lands: readonly Land[]): AsksDaily => {
     ]),
   );
   const steps = lands
-    .map(({ changed = ["packages/p/src/a.ts"] }, at) => ({
+    .map(({ changed }, at) => ({
       commit: commitAt(at),
       parents: at === 0 ? [] : [commitAt(at - 1)],
       message: messageFreeTextSchema.parse("a land"),

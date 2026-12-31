@@ -16,7 +16,7 @@ const folderSaid = ({ lines }: Scene) =>
     .at(1) ?? "";
 
 describe("pnpm counts:keep", () => {
-  it("leaves no folder of tests-kept's own once it has ended", () => {
+  it("leaves no folder of tests-kept's own once it has ended", async () => {
     // Arrange: a stand-in for tests-kept, which says the folder it was given and that it was there.
     const scene = sceneIn(tempFolder("dalbo-counts-"));
     scene.write("package.json", '{ "name": "small", "type": "module" }');
@@ -30,7 +30,7 @@ process.exitCode = 2;
     );
 
     // Act
-    scene.run(`pnpm counts:keep ${RUNS}`);
+    await scene.run(`pnpm counts:keep ${RUNS}`);
 
     // Assert
     const folder = folderSaid(scene);

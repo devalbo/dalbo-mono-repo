@@ -25,13 +25,30 @@ export const filesReadSchema = counted(
   "how many files oxlint read",
   z.int().positive("oxlint read no file"),
 );
+const MARKS = new Map(DAILY_RULES.map(({ rule, mark }) => [rule, mark]));
+/** `eslint(max-params)`, as a warning names its rule. */
+const CODE = /^(?<plugin>[\w-]+)\((?<name>[\w-]+)\)$/u;
+/** A plugin a warning names otherwise than the settings do. */
+const pluginSchema = defaultBranded("LintPluginName", z.string()).schema();
+const PLUGINS = new Map([[pluginSchema.parse("react-hooks"), pluginSchema.parse("react")]]);
+
+/** A warning's rule. One not of the list is refused, as one of a file oxlint couldn't parse, which has no rule. */
+const ruleSchema = codeSchema.transform((code, context) => {
+  const { plugin, name } = CODE.exec(code)?.groups ?? {};
+  const known = PLUGINS.get(pluginSchema.parse(plugin ?? ""));
+  const rule = lintRuleNameSchema.safeParse(`${known ?? plugin}/${name}`);
+  if (rule.success && MARKS.has(rule.data)) return rule.data;
+  context.addIssue(`oxlint warned of what isn't on the dailies' list: ${code}`);
+  return z.NEVER;
+});
+
 /** What `oxlint -f json` prints, as far as it's read here. */
 const reportSchema = z.object({
   number_of_rules: rulesRunSchema,
   number_of_files: filesReadSchema,
   diagnostics: z.array(
     z.object({
-      code: codeSchema,
+      code: ruleSchema,
       filename: lintedSchema,
       labels: z.array(z.object({ span: z.object({ line: siteLineSchema, offset: offsetSchema }) })),
     }),
@@ -41,27 +58,12 @@ const packageSchema = z.object({
   version: defaultBranded("OxlintPackageVersion", z.string()).schema(),
 });
 
-const MARKS = new Map(DAILY_RULES.map(({ rule, mark }) => [rule, mark]));
-/** `eslint(max-params)`, as a warning names its rule. */
-const CODE = /^(?<plugin>[\w-]+)\((?<name>[\w-]+)\)$/u;
-/** A plugin a warning names otherwise than the settings do. */
-const pluginSchema = defaultBranded("LintPluginName", z.string()).schema();
-const PLUGINS = new Map([[pluginSchema.parse("react-hooks"), pluginSchema.parse("react")]]);
-
-/** A warning not of the list is refused, as one of a file oxlint couldn't parse, which has no rule. */
-const ruleOf = (code: Inferred<typeof codeSchema>): LintRule => {
-  const { plugin, name } = CODE.exec(code)?.groups ?? {};
-  const known = PLUGINS.get(pluginSchema.parse(plugin ?? ""));
-  const rule = lintRuleNameSchema.safeParse(`${known ?? plugin}/${name}`);
-  if (!rule.success || !MARKS.has(rule.data))
-    throw new Error(`oxlint warned of what isn't on the dailies' list: ${code}`);
-  return rule.data;
-};
-
+const inPackageSchema = lintedSchema.refine((file) => file.startsWith("packages/"), {
+  error: ({ input }) => `not in a package: ${String(input)}`,
+});
 /** Two folders deep under `src/`, one elsewhere, none for a file straight in its package. */
 const folderOf = (file: Linted): Folder => {
-  const [top, name, part, ...rest] = file.split("/");
-  if (top !== "packages") throw new Error(`not in a package: ${file}`);
+  const [, name, part, ...rest] = inPackageSchema.parse(file).split("/");
   if (rest.length === 0) return lintFolderSchema.parse(name);
   const deep = part === "src" && rest.length > 1 ? [rest[0]] : [];
   return lintFolderSchema.parse([name, part, ...deep].join("/"));
@@ -95,16 +97,13 @@ const reportOf = ({ rules, files }: Ran) =>
 export const findsOf = (printed: LintOutput, ran: Ran): readonly LintFind[] =>
   reportOf(ran)
     .parse(JSON.parse(printed))
-    .diagnostics.map(({ code, filename, labels }) => {
-      const rule = ruleOf(code);
-      return {
-        rule,
-        mark: MARKS.get(rule),
-        file: filename,
-        line: labels[0]?.span.line ?? siteLineSchema.parse(1),
-        at: labels[0]?.span.offset ?? offsetSchema.parse(0),
-      };
-    });
+    .diagnostics.map(({ code: rule, filename, labels }) => ({
+      rule,
+      mark: MARKS.get(rule),
+      file: filename,
+      line: labels[0]?.span.line ?? siteLineSchema.parse(1),
+      at: labels[0]?.span.offset ?? offsetSchema.parse(0),
+    }));
 
 /** Those of the dailies' rules. Without `--type-aware` some of them don't run. */
 export const findsIn = (printed: LintOutput): readonly LintFind[] =>

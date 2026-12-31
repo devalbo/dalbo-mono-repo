@@ -1,13 +1,13 @@
-import { execFile } from "node:child_process";
 import { globSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { checkExitSchema, defaultBranded, shownWords } from "dalbo-brands";
-import { filePathSchema, fileTextSchema } from "dalbo-facts";
+import { defaultBranded, shownWords } from "dalbo-brands";
+import { filePathSchema } from "dalbo-facts";
 import { z } from "zod";
 import type { Checker } from "#src/checkers/checkers.ts";
 import type { PackageKnown } from "#src/counts/approvedLists.ts";
 import type { Ran } from "#src/counts/keepCommand.ts";
+import { programRun } from "./programRun.ts";
 
 /** Each checker's program run at a root for what it counts, by `counts:keep` and `lists:today` (slices 023h and 047d). */
 
@@ -19,28 +19,16 @@ const ownFolderOf = ({ root }: Checker) =>
 
 export const checkerRun =
   (root: Root) =>
-  (checker: Checker): Promise<Ran> =>
-    new Promise<Ran>((done) => {
-      const own = ownFolderOf(checker);
-      const words = checker.root === "cwd" ? [] : [...own, root];
-      execFile(
-        process.execPath,
-        [join(root, checker.program), ...checker.args, ...words, "--json"],
-        { cwd: root, encoding: "utf8", maxBuffer: Number.POSITIVE_INFINITY },
-        (error, stdout, stderr) => {
-          for (const folder of own) rmSync(folder, { recursive: true, force: true });
-          const exit = checkExitSchema
-            .nullable()
-            .catch(null)
-            .parse(error === null ? 0 : error.code);
-          done({
-            exit,
-            stdout: fileTextSchema.parse(stdout),
-            stderr: fileTextSchema.parse(stderr),
-          });
-        },
-      );
+  async (checker: Checker): Promise<Ran> => {
+    const own = ownFolderOf(checker);
+    const words = checker.root === "cwd" ? [] : [...own, root];
+    const program = join(root, checker.program);
+    const ran = await programRun(process.execPath, [program, ...checker.args, ...words, "--json"], {
+      cwd: root,
     });
+    for (const folder of own) rmSync(folder, { recursive: true, force: true });
+    return ran;
+  };
 
 const manifestSchema = z.looseObject({
   name: defaultBranded("CountedPackageName", z.string()).schema(),

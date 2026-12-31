@@ -135,7 +135,12 @@ export const runWith = async (feature: Text, asked: Asked): Promise<Ran> => {
   for (const [path, text] of Object.entries(files)) write(join(root, path), shownWords(text));
   symlinkSync(join(REPO, "packages", "lint", "node_modules"), join(root, "node_modules"));
   const only = asked.only === undefined ? [] : ["-t", asked.only];
-  const { exit, stdout, stderr } = await ranOver({ root, git: top }, VITEST, "run", ...only);
+  const { exit, stdout, stderr } = await ranOver(
+    { root, git: top, from: root },
+    VITEST,
+    "run",
+    ...only,
+  );
   return { exit, printed: `${stdout}${stderr}`, refused: stderr, came: cameIn(root) };
 };
 /** As usual: one project, every row, and the judge there. */

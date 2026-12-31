@@ -913,12 +913,6 @@
       "most": 1
     },
     {
-      "rule": "eslint/no-template-curly-in-string",
-      "package": "packages/lint",
-      "part": "tests",
-      "most": 2
-    },
-    {
       "rule": "eslint/prefer-destructuring",
       "package": "packages/dalbo",
       "part": "src",
@@ -1027,12 +1021,6 @@
       "most": 63
     },
     {
-      "rule": "import/max-dependencies",
-      "package": "packages/lint",
-      "part": "tests",
-      "most": 1
-    },
-    {
       "rule": "import/no-unassigned-import",
       "package": "packages/dalbo",
       "part": "src",
@@ -1094,18 +1082,6 @@
     },
     {
       "rule": "parameters/no-defaults",
-      "package": "packages/lint",
-      "part": "src",
-      "most": 1
-    },
-    {
-      "rule": "parameters/no-defaults",
-      "package": "packages/lint",
-      "part": "tests",
-      "most": 5
-    },
-    {
-      "rule": "parameters/no-defaults",
       "package": "packages/shared-dalbo-folder",
       "part": "src",
       "most": 1
@@ -1155,12 +1131,6 @@
     {
       "rule": "processes/no-child-process",
       "package": "packages/limits",
-      "part": "tests",
-      "most": 5
-    },
-    {
-      "rule": "processes/no-child-process",
-      "package": "packages/lint",
       "part": "tests",
       "most": 5
     },
@@ -1229,12 +1199,6 @@
       "package": "packages/dalbo",
       "part": "tests",
       "most": 53
-    },
-    {
-      "rule": "typescript/prefer-string-starts-ends-with",
-      "package": "packages/lint",
-      "part": "src",
-      "most": 1
     },
     {
       "rule": "unicorn/catch-error-name",
@@ -1414,7 +1378,7 @@
       "rule": "unwritable/no-throw",
       "package": "packages/lint",
       "part": "src",
-      "most": 3
+      "most": 1
     },
     {
       "rule": "unwritable/no-throw",

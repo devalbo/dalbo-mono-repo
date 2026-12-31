@@ -231,7 +231,7 @@ rule takes them. oxlint's tester is never run outside a test (slice-057a).
 | `parameters`   | a parameter with a default                                                                                                                                                                                                                                                                 |
 | `processes`    | `node:child_process` anywhere but a `bin/`, dalbo's adapter for Node and the hold on a test's programs                                                                                                                                                                                     |
 | `site-paths`   | a site's URL written as a root path; dalbo has no site, so it finds none                                                                                                                                                                                                                   |
-| `unwritable`   | `no-throw`: a throw that's a refusal; `throw-fails-loudly`: each that says the world outside failed, a count and never an offence                                                                                                                                                          |
+| `unwritable`   | `no-throw`: a throw that's a refusal; `throw-fails-loudly`: each that says the world outside failed: none today, and held there                                                                                                                                                            |
 
 **A throw says why it's there, in the comment right above it,** and only two kinds pass `no-throw`:
 
