@@ -27,27 +27,6 @@ describe("an archive's commit", { tags: ["slice:078"] }, () => {
     expect(archivedAt(fileTextSchema.parse(text))).toBe(commit);
   });
 
-  it.for<
-    [z.input<typeof fileTextSchema>, typeof COMMIT | null, Top, ReturnType<typeof saysCommit>["is"]]
-  >([
-    ["an archive's, with no git round it", COMMIT, null, "archive"],
-    ["an archive's, in somebody's own repo", COMMIT, "/theirs", "archive"],
-    ["filled in, in this repo's checkout", COMMIT, "/repo", "filled-in-here"],
-    ["not filled in, in this repo's checkout", null, "/repo", "git"],
-    ["not filled in, in somebody's own repo", null, "/theirs", "nobody"],
-    ["not filled in, with no git round it", null, null, "nobody"],
-  ])("is believed from an archive alone: %s", ([, archived, top, is]) => {
-    // Act
-    const says = saysCommit(
-      commitSchema.nullable().parse(archived),
-      filePathSchema.nullable().parse(top),
-      filePathSchema.parse("/repo"),
-    );
-
-    // Assert
-    expect(says.is).toBe(is);
-  });
-
   it("is left for git to write, in the file it's told to", () => {
     // Act, Assert
     expect(keptAs("archived.txt")).toBe("$Format:%H$\n");
@@ -68,5 +47,28 @@ describe("an archive's commit", { tags: ["slice:078"] }, () => {
 
     // Act, Assert
     expect(versionLine({ kind: "built", build })).toContain(`from ${COMMIT}, as an archive of it;`);
+  });
+});
+
+describe("who says which commit is built", { tags: ["slice:078"] }, () => {
+  it.for<
+    [z.input<typeof fileTextSchema>, typeof COMMIT | null, Top, ReturnType<typeof saysCommit>["is"]]
+  >([
+    ["an archive's, with no git round it", COMMIT, null, "archive"],
+    ["an archive's, in somebody's own repo", COMMIT, "/theirs", "archive"],
+    ["filled in, in this repo's checkout", COMMIT, "/repo", "filled-in-here"],
+    ["not filled in, in this repo's checkout", null, "/repo", "git"],
+    ["not filled in, in somebody's own repo", null, "/theirs", "nobody"],
+    ["not filled in, with no git round it", null, null, "nobody"],
+  ])("is the archive, or git in its own checkout, never both: %s", ([, archived, top, is]) => {
+    // Act
+    const says = saysCommit(
+      commitSchema.nullable().parse(archived),
+      filePathSchema.nullable().parse(top),
+      filePathSchema.parse("/repo"),
+    );
+
+    // Assert
+    expect(says.is).toBe(is);
   });
 });

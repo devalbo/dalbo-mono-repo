@@ -116,6 +116,7 @@ None is taken.
 - **Its code lands.** The plan says none does. devalbo, 2026-12-31T15:13:07.380Z, to whether the three patches and the guide go in: "1 - a, as long as we get a couple of feature/scenario files for the happy path". Amended by cl-albo1, above.
 - **An install guide was asked for as the trial went,** devalbo, 2026-12-31T14:57:58.102Z: "add install guide and instructions with skill", and 14:58:32.371Z: "also, basic install instructions for somewhat technically capable reader who is unfamiliar with project".
 - **GitHub's archive was tried with no push,** by a stand-in for its download server on this computer. The mended package from GitHub itself is tried straight after the push (devalbo, the same answer: "3 - a").
+- **Design 8 of slice-002e1 was built short of one line, and is whole since cl-vk7's review:** a filled-in `archived.txt` is refused in a checkout, and git is asked only there. cl-vk7 also has INSTALL-04, dalbo installed from an archive, which had been left for after the push.
 - **RUNS-06's stand-in is mended here:** it killed dalbo once the log of runs was there, which can be before its first line is written, and failed once so on a busy computer. It waits for a line now. It's no part of this slice, and was found by its checks.
 - **Moving our packages to `devDependencies` reached three places no plan named:** the check that a build's libraries agree, the `move` codemod, and the test of dalbo's own folders. Each is mended.
 
@@ -133,4 +134,5 @@ None is taken.
 - 2026-12-31T15:13:07.380Z, devalbo: the patches and the guide go in now, with feature files for the happy path. Amended so by cl-albo1.
 - 2026-12-31, cl-rp1: built to land, and the candidate merged in.
 - 2026-12-31, cl-vk7: the two features and `pnpm e2e`; read and joined by cl-rp1, who has "no key and no password" asked at the end of each, and each block of the page counted.
-- **Next:** its review, by cl-vk7.
+- 2026-12-31, cl-vk7: reviewed, three things sent back, and INSTALL-04; each mended or joined by cl-rp1.
+- **Next:** cl-vk7's yes, then the candidate.
