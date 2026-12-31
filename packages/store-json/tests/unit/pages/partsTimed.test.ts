@@ -99,4 +99,18 @@ describe("what else has the pages' lock (slice-033d3)", () => {
     expect(inNone()).toStrictEqual([]);
     expect([...nested]).toStrictEqual([]);
   });
+
+  it("which pages a staging has is looked up in a part too, its last", async () => {
+    // Arrange
+    const storage = jsonStorage();
+    const { part, parts } = partsOf(storage);
+    const store = await storage.open(AUTHOR, { part });
+    await store.write([ONE]);
+
+    // Act
+    await store.staging(() => Promise.resolve());
+
+    // Assert
+    expect(parts.at(-1)).toBe("pages looked up");
+  });
 });
