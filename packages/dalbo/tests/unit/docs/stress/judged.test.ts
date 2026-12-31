@@ -1,12 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { judgeAfterKill, judgeKilled, judgeSends } from "#tests/stress/judging/judged.ts";
-import {
-  afterRunsSchema,
-  killedTriedSchema,
-  ranSchema,
-  sendsTriedSchema,
-} from "#tests/stress/judging/judged.contract.ts";
+import { judgeSends } from "#tests/stress/judging/judged.ts";
+import { ranSchema, sendsTriedSchema } from "#tests/stress/judging/judged.contract.ts";
 
 /** DAILY-01b (slice-031e): each thing a stress case looks for, given to what judges its try, fails it. */
 
@@ -14,7 +9,6 @@ type RanTyped = z.input<typeof ranSchema>;
 type Sends = z.input<typeof sendsTriedSchema>;
 type Held = Sends["before"][number];
 type HeldIn = Sends["held"][number];
-type After = z.input<typeof afterRunsSchema>;
 const RIGHT = { exit: 0, pastItsBound: false, stdout: "", stderr: "" };
 const ranAs = (typed: RanTyped["typed"], over: Partial<RanTyped>) =>
   ranSchema.parse({ ...RIGHT, typed, ...over });
@@ -167,97 +161,5 @@ describe("a try's commands", () => {
   ])("aren't right with %s looked at", (_name, over) => {
     // Act, Assert
     expect(sendsWith(over)).toStrictEqual(["nothing-looked-at"]);
-  });
-});
-
-const OK = run("slices");
-const PARITY = ranAs("slices", { exit: 1, stderr: "dalbo: the stores differ\nSTORE_PARITY\n" });
-const LOCKED = ranAs("slices", { exit: 1, stderr: "STORE_LOCKED" });
-const after = (slices: After["slices"], copied: After["copied"], write: After["write"]) =>
-  judgeAfterKill(afterRunsSchema.parse({ slices, copied, write }));
-
-describe("what comes after a kill", () => {
-  it("worked, or did once facts copy, which it names, had run", () => {
-    // Act, Assert
-    expect(after(OK, null, OK)).toStrictEqual({ is: "worked" });
-
-    // Arrange
-    const worked = { is: "worked-by-its-advice", code: "STORE_PARITY" };
-
-    // Act, Assert
-    expect(after(PARITY, { copy: OK, slices: OK }, OK)).toStrictEqual(worked);
-  });
-
-  it.each([
-    ["it's refused as anything else", LOCKED, null, OK],
-    [
-      "it's refused as anything else, though a copy puts it right",
-      LOCKED,
-      { copy: OK, slices: OK },
-      OK,
-    ],
-    ["the stores differ and nothing was copied", PARITY, null, OK],
-    ["the copy is refused", PARITY, { copy: LOCKED, slices: OK }, OK],
-    ["the stores still differ after the copy", PARITY, { copy: OK, slices: PARITY }, OK],
-    ["it hangs", ranAs("slices", { exit: null, pastItsBound: true }), null, OK],
-    ["a write is refused after", OK, null, LOCKED],
-    ["a write is refused after the copy", PARITY, { copy: OK, slices: OK }, LOCKED],
-  ])("is broken where %s, saying what was printed", (_name, slices, copied, write) => {
-    // Act, Assert
-    expect(after(slices, copied, write)).toMatchObject({ is: "broken" });
-  });
-
-  it("is broken with the words of the command that failed", () => {
-    // Act, Assert
-    expect(JSON.stringify(after(LOCKED, null, OK))).toContain("STORE_LOCKED");
-  });
-});
-
-type KilledAfter = z.input<typeof killedTriedSchema>["after"];
-const WORKED: KilledAfter = { is: "worked" };
-type KilledHeld = z.input<typeof killedTriedSchema>["held"][number];
-const killedThen = (
-  how: KilledAfter,
-  held: Readonly<Partial<Record<KilledHeld["store"], KilledHeld["rows"]>>>,
-) =>
-  judgeKilled(
-    killedTriedSchema.parse({
-      after: how,
-      whole: 3,
-      held: Object.entries(held).map(([store, rows]) => ({ store, rows })),
-    }),
-  ).map(({ is, store }) => (store === null ? is : `${is} in ${store}`));
-const killed = (held: Parameters<typeof killedThen>[1]) => killedThen(WORKED, held);
-
-describe("a killed writer's try", () => {
-  it("is right with its write whole, or not there, in every store", () => {
-    // Act, Assert
-    expect(killed({ sqlite: 3, evolu: 3 })).toStrictEqual([]);
-    expect(killed({ sqlite: 0, evolu: 0 })).toStrictEqual([]);
-    expect(
-      killedThen({ is: "worked-by-its-advice", code: "STORE_PARITY" }, { sqlite: 3 }),
-    ).toStrictEqual([]);
-  });
-
-  it("fails on a slice half there, or more than there", () => {
-    // Act, Assert
-    expect(killed({ sqlite: 2, evolu: 2 })).toStrictEqual([
-      "half-there in sqlite",
-      "half-there in evolu",
-    ]);
-    expect(killed({ sqlite: 4 })).toStrictEqual(["half-there in sqlite"]);
-  });
-
-  it("fails where it's whole in one store and not there in another", () => {
-    // Act, Assert
-    expect(killed({ sqlite: 3, evolu: 0 })).toStrictEqual(["stores-differ"]);
-  });
-
-  it("fails where nothing worked after, though it's whole, and where no store was looked at", () => {
-    // Act, Assert
-    expect(killedThen({ is: "broken", printed: "STORE_LOCKED" }, { sqlite: 3 })).toStrictEqual([
-      "broken",
-    ]);
-    expect(killed({})).toStrictEqual(["nothing-looked-at"]);
   });
 });

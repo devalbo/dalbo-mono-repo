@@ -16,14 +16,20 @@ interface Beyond {
   readonly store: OneStore;
   readonly rows: Count;
 }
+type Ids = ReadonlySet<Row["id"]>;
+const idsNew = (rows: readonly Row[], had: readonly Row[]): readonly Row["id"][] => {
+  const before = new Set(had.map(({ id }) => id));
+  return rows
+    .filter(({ id, type }) => !before.has(id) && !OF_ITS_OWN.has(type))
+    .map(({ id }) => id);
+};
 export const rowsBeyond = (held: HeldRows, was: HeldRows): readonly Beyond[] =>
-  [...held].map(([store, rows]) => {
-    const had = new Set((was.get(store) ?? []).map(({ id }) => id));
-    return {
-      store,
-      rows: rows.filter(({ id, type }) => !had.has(id) && !OF_ITS_OWN.has(type)).length,
-    };
-  });
+  [...held].map(([store, rows]) => ({ store, rows: idsNew(rows, was.get(store) ?? []).length }));
+/** The same rows in any store, by their ids: a write that's finished keeps them. */
+const idsBeyond = (held: HeldRows, was: HeldRows): Ids =>
+  new Set([...held].flatMap(([store, rows]) => idsNew(rows, was.get(store) ?? [])));
+const rowsAmong = (held: HeldRows, ids: Ids): readonly Beyond[] =>
+  [...held].map(([store, rows]) => ({ store, rows: rows.filter(({ id }) => ids.has(id)).length }));
 
 /** The next command, as the one killed left it; and what it advises, where it's refused for the stores differing. */
 const goingOn = async (run: RunHere) => {
@@ -47,17 +53,20 @@ export const afterAKill = async (
 ): Promise<Tried> => {
   const { ran: killed } = await stepped(run, at);
   const next = await goingOn(run);
-  // Read before the write after, whose rows are none of the killed one's.
+  // Which rows are the killed one's is read before the write after, whose own are none of them.
   const there = await heldIn(folder, world.set);
-  const held = rowsBeyond(there, was);
+  const afterRead = rowsBeyond(there, was);
+  const its = idsBeyond(there, was);
   const write = await run(adding("third"));
+  const then = await heldIn(folder, world.set);
+  const afterWrite = rowsAmong(then, its);
   const after = judgeAfterKill(afterRunsSchema.parse({ ...next, write }));
   const { slices, copied } = next;
   return {
     ran: [killed, slices, ...(copied === null ? [] : [copied.copy, copied.slices]), write],
     faults: [
       ...judgeWasKilled(killed),
-      ...judgeKilled(killedTriedSchema.parse({ after, whole, held })),
+      ...judgeKilled(killedTriedSchema.parse({ after, whole, afterRead, afterWrite })),
     ],
   };
 };
