@@ -1,0 +1,466 @@
+diff --git a/packages/dalbo/src/adapters/timings/stores.ts b/packages/dalbo/src/adapters/timings/stores.ts
+index 756972b7f..1311493b1 100644
+--- a/packages/dalbo/src/adapters/timings/stores.ts
++++ b/packages/dalbo/src/adapters/timings/stores.ts
+@@ -41,7 +41,7 @@ const heldByJson = (
+     timeOver(`${JSONL_FS} keepHeld`, rows, () => inner.keepHeld(rows, hold)),
+   staging: (body) => {
+     const what = `${JSONL_FS} staging`;
+-    return time(what, () => inner.staging((staged) => within(what, () => body(staged))));
++    return time(what, () => within(what, () => inner.staging(body)));
+   },
+   everyPage: (check) => {
+     const what = `${JSONL_FS} everyPage`;
+diff --git a/packages/dalbo/src/recording/trouble/watch/cameTo.ts b/packages/dalbo/src/recording/trouble/watch/cameTo.ts
+index b24a9870c..09d54bd16 100644
+--- a/packages/dalbo/src/recording/trouble/watch/cameTo.ts
++++ b/packages/dalbo/src/recording/trouble/watch/cameTo.ts
+@@ -43,12 +43,14 @@ interface HeldTo {
+   readonly limits: Limits;
+   readonly waitingFrom: Moment | null;
+   readonly counters: Counters;
++  /** What it came to with the commands run in it, which its counters have too. */
++  readonly withThoseInIt: Pick<CameTo, "waits" | "steps">;
+ }
+ 
+ export const wentThrough = (
+   whole: Stretch,
+   done: CameTo,
+-  { limits, waitingFrom, counters }: HeldTo,
++  { limits, waitingFrom, counters, withThoseInIt }: HeldTo,
+ ): WentThrough => {
+   const waiting = waitingNow(waitingFrom, whole);
+   const { holds, outside } = wentOn(done, done.steps, waiting);
+@@ -59,7 +61,11 @@ export const wentThrough = (
+     holds: [...holds],
+     outside: [...outside],
+     outsideInNoStepMs: inNoStep(whole, [...done.holds, ...done.waits, ...waiting, ...done.steps]),
+-    worked: workedOf(whole, { waits: [...done.waits, ...waiting], steps: done.steps }, counters),
++    worked: workedOf(
++      whole,
++      { waits: [...withThoseInIt.waits, ...waiting], steps: withThoseInIt.steps },
++      counters,
++    ),
+     troubles: troublesIn({ waits: done.waits, holds, ownMs }, limits),
+   };
+ };
+diff --git a/packages/dalbo/src/recording/trouble/watch/gathering.ts b/packages/dalbo/src/recording/trouble/watch/gathering.ts
+index ccdf50bf9..fe0976664 100644
+--- a/packages/dalbo/src/recording/trouble/watch/gathering.ts
++++ b/packages/dalbo/src/recording/trouble/watch/gathering.ts
+@@ -8,6 +8,8 @@ import type { CameTo, TroublePorts } from "./troublePorts.ts";
+ interface Gathering {
+   /** All that's come to it so far. */
+   readonly soFar: () => CameTo;
++  /** The same, and what came to each command run in it: its time went on theirs too (slice-033d3). */
++  readonly withThoseInIt: () => CameTo;
+   readonly ended: () => void;
+ }
+ 
+@@ -41,25 +43,53 @@ export const keptSince = (since: TroublePorts["since"]): HoldsKept => {
+   };
+ };
+ 
++/** One going now: what tells it what's come to itself, and to one run in it, as that ends; its own, and all of it. */
++interface Open {
++  readonly ownCame: (came: CameTo) => void;
++  readonly cameInIt: (came: CameTo) => void;
++  readonly own: () => CameTo;
++  readonly all: () => CameTo;
++}
++
++const opened = (): Open => {
++  const own: CameTo[] = [];
++  const inIt: CameTo[] = [];
++  return {
++    ownCame: (came) => {
++      own.push(came);
++    },
++    cameInIt: (came) => {
++      inIt.push(came);
++    },
++    own: () => cameTogether(own),
++    all: () => cameTogether([...own, ...inIt]),
++  };
++};
++
+ /** Those going now, the innermost last: whatever's told is that one's. */
+-const OPEN: CameTo[][] = [];
++const OPEN: Open[] = [];
+ 
+ export const gathering = ({ since }: Pick<TroublePorts, "since">): Gathering => {
+   const settle = (): void => {
+     const came = since();
+-    OPEN.at(-1)?.push(came);
++    OPEN.at(-1)?.ownCame(came);
+   };
+   settle();
+-  const own: CameTo[] = [];
+-  OPEN.push(own);
++  const its = opened();
++  OPEN.push(its);
+   return {
+     soFar: () => {
+       settle();
+-      return cameTogether(own);
++      return its.own();
++    },
++    withThoseInIt: () => {
++      settle();
++      return its.all();
+     },
+     ended: () => {
+       settle();
+-      OPEN.splice(OPEN.lastIndexOf(own), 1);
++      OPEN.splice(OPEN.lastIndexOf(its), 1);
++      OPEN.at(-1)?.cameInIt(its.all());
+     },
+   };
+ };
+diff --git a/packages/dalbo/src/recording/trouble/watch/watch.ts b/packages/dalbo/src/recording/trouble/watch/watch.ts
+index 6a4e47598..52dd097fa 100644
+--- a/packages/dalbo/src/recording/trouble/watch/watch.ts
++++ b/packages/dalbo/src/recording/trouble/watch/watch.ts
+@@ -48,6 +48,7 @@ const seenOf = ({ ports, command }: Watched): Seen => {
+         limits,
+         waitingFrom: ports.waitingFrom(),
+         counters: countersSince(ports.counters(), before),
++        withThoseInIt: withGoing(came.withThoseInIt(), began, ports),
+       }),
+     own: () => ownTime(whole(), came.soFar(), ports.waitingFrom()),
+     ended: came.ended,
+diff --git a/packages/dalbo/tests/unit/adapters/timings/partsGoing.test.ts b/packages/dalbo/tests/unit/adapters/timings/partsGoing.test.ts
+index 03bdebebf..b139b233f 100644
+--- a/packages/dalbo/tests/unit/adapters/timings/partsGoing.test.ts
++++ b/packages/dalbo/tests/unit/adapters/timings/partsGoing.test.ts
+@@ -40,6 +40,7 @@ const holding = async () => {
+         write: (rows) => inAPart(() => store.write(rows)),
+         keep: (rows) => inAPart(() => store.keep(rows)),
+         everyPage: (check) => inAPart(() => store.everyPage(check)),
++        staging: (body) => inAPart(() => store.staging(body)),
+       };
+     },
+   });
+@@ -74,6 +75,7 @@ describe("a hold of the pages' lock (slice-033d3)", () => {
+         await store.everyPage(true);
+       },
+     ],
++    [shownWords("jsonl-fs staging"), (store) => store.staging(() => Promise.resolve())],
+   ])("says which part it's in, not ended, and that it's in %s", async (step, does) => {
+     // Arrange
+     const { store, told } = await holding();
+diff --git a/packages/dalbo/tests/unit/recording/trouble/reportLine.test.ts b/packages/dalbo/tests/unit/recording/trouble/reportLine.test.ts
+index 96f972b8c..0d46d2bef 100644
+--- a/packages/dalbo/tests/unit/recording/trouble/reportLine.test.ts
++++ b/packages/dalbo/tests/unit/recording/trouble/reportLine.test.ts
+@@ -113,6 +113,21 @@ describe("whether it was at work or waiting (slice-033d3)", () => {
+     );
+   });
+ 
++  it("is said of one that held a lock too long, and was in its time otherwise", () => {
++    // Arrange
++    const since = "2026-12-31T03:00:00.000Z";
++    const report = slow({
++      worked: WORKED,
++      troubles: [{ is: "held-too-long", lock: "pages", ms: 3000, since }],
++    });
++
++    // Act
++    const line = reportLine(report, KEPT);
++
++    // Assert
++    expect(line).toContain("held the pages lock for 3.0 s; mostly kept waiting by the computer");
++  });
++
+   it("isn't said of a lock refused, nor by a report an older dalbo wrote", () => {
+     // Act
+     const refused = reportLine(reportWith({ worked: WORKED }), KEPT);
+diff --git a/packages/dalbo/tests/unit/recording/trouble/watch/worked.test.ts b/packages/dalbo/tests/unit/recording/trouble/watch/worked.test.ts
+index efb70aec1..707e00665 100644
+--- a/packages/dalbo/tests/unit/recording/trouble/watch/worked.test.ts
++++ b/packages/dalbo/tests/unit/recording/trouble/watch/worked.test.ts
+@@ -11,7 +11,7 @@ import { watching } from "#src/recording/trouble/watch/watching.ts";
+ import { wentThrough } from "#src/recording/trouble/watch/cameTo.ts";
+ import { countersSince, workedOf } from "#src/recording/trouble/watch/worked.ts";
+ import { WORKED } from "#tests/unit/recording/trouble/reports.ts";
+-import { bench, type Ms, ms, only, RUN } from "./bench.ts";
++import { bench, type Ms, ms, named, only, RUN } from "./bench.ts";
+ 
+ /** Whether a command was at work or waiting (slice-033d3, Designs 2 and 3). */
+ 
+@@ -114,6 +114,7 @@ describe("a watched command's report (slice-033d3)", () => {
+         limits: { longest, waitMs: ms(200) },
+         waitingFrom: momentSchema.parse(400),
+         counters: WORKED_LITTLE,
++        withThoseInIt: { waits: [], steps: [] },
+       },
+     );
+ 
+@@ -162,3 +163,42 @@ describe("the report of a command, by what it did itself (slice-033d3)", () => {
+     expect([asked, at.last, at.files.size]).toStrictEqual([[], [], 0]);
+   });
+ });
++
++describe("the report of a block, a line of it a command too (slice-033d3)", () => {
++  it("says a block was waiting for a lock where a line of it was, though the wait's in the line's report alone", async () => {
++    // Arrange
++    const at = bench({});
++
++    // Act
++    await watching(at.ctx, named("cmd"), async (ctx) => {
++      await watching(ctx, RUN, () => {
++        at.pass(1000);
++        at.waited("folder", 1000);
++        return Promise.resolve();
++      });
++      at.pass(60);
++      at.held("pages", 60);
++    });
++
++    // Assert
++    const each = [...at.files.values()].map(({ command, waits, worked: its }) => ({
++      command,
++      waits: waits.length,
++      mostly: its?.mostly,
++    }));
++    expect(each).toStrictEqual([
++      { command: "label", waits: 1, mostly: "lock" },
++      { command: "cmd", waits: 0, mostly: "lock" },
++    ]);
++  });
++});
++
++describe("a command that waited for half its time, and was busy since (slice-033d3)", () => {
++  it.each<readonly [ShownWords, Ran]>([
++    [shownWords("a lock"), { had: 400, waits: [from(0, 500)] }],
++    [shownWords("git"), { had: 400, steps: [step("program", from(0, 500))] }],
++  ])("was at work, not waiting for %s", (_what, ran) => {
++    // Act, Assert
++    expect(worked(ran).mostly).toBe("at-work");
++  });
++});
+diff --git a/packages/store-json/src/pages/pagesShared.ts b/packages/store-json/src/pages/pagesShared.ts
+index ca22985e3..d4333acb5 100644
+--- a/packages/store-json/src/pages/pagesShared.ts
++++ b/packages/store-json/src/pages/pagesShared.ts
+@@ -3,7 +3,7 @@ import type { JsonFiles } from "#src/jsonFiles.ts";
+ import { leftNames, seenTo } from "./leftToPage.ts";
+ import { pageAt, type PageFound } from "./pagesWritten.ts";
+ import type { EveryPageShared, SharedRenderPorts } from "./sharing.ts";
+-import { type Rendering, rowsOf, shownWith, textsHeld, type ToDo, toDoFrom } from "./toDo.ts";
++import { type Rendering, rowsRead, shownWith, textsHeld, type ToDo, toDoFrom } from "./toDo.ts";
+ import { turnsTaken } from "./turns.ts";
+ 
+ /**
+@@ -46,8 +46,8 @@ const onlyLooked = async ({ ports, files, messagePages }: Rendering): Promise<Re
+   const shown = shownWith(ports.pages, messagePages);
+   const { rows, present } = await locking(async () => {
+     const texts = await textsHeld(ports, files);
++    const read = await rowsRead(ports, files, texts);
+     return ports.timing.part("pages looked up", async () => {
+-      const read = rowsOf(ports, files, texts);
+       const there = new Map<PagePath, Awaited<ReturnType<typeof ops.read>>>();
+       for (const page of ports.pages.touched(read, read).filter((each) => shown(each))) {
+         const text = await ops.read(pageAt(files, page));
+diff --git a/packages/store-json/src/pages/pagesStaged.ts b/packages/store-json/src/pages/pagesStaged.ts
+index 67975960a..3a0c06686 100644
+--- a/packages/store-json/src/pages/pagesStaged.ts
++++ b/packages/store-json/src/pages/pagesStaged.ts
+@@ -3,7 +3,7 @@ import type { PagePath, PagesStaged } from "dalbo-store-interface";
+ import type { JsonFiles } from "#src/jsonFiles.ts";
+ import { sameTexts } from "#src/jsonRead.ts";
+ import type { RenderDone } from "./pagesShared.ts";
+-import { rowsOf, textsHeld } from "./toDo.ts";
++import { rowsRead, textsHeld } from "./toDo.ts";
+ import { pageAt, pagesOwed } from "./pagesWritten.ts";
+ import { leftThere } from "./leftToPage.ts";
+ import { pagesOf } from "./pagesAfter.ts";
+@@ -44,7 +44,7 @@ export const stagingOver = <R>(
+     const same = last !== null && sameTexts(texts, last.texts);
+     if (same && stale.length === 0 && left.size === 0)
+       return body({ pages: last.pages, keptAmong });
+-    const rows = await part("pages read", () => Promise.resolve(rowsOf(ports, files, texts)));
++    const rows = await rowsRead(ports, files, texts);
+     await pagesOf(ports, files, { holding, read: { rows, left } });
+     if (same) return body({ pages: last.pages, keptAmong });
+     const pages = await part("pages looked up", async () => {
+diff --git a/packages/store-json/src/pages/toDo.ts b/packages/store-json/src/pages/toDo.ts
+index 446cf754b..f310b41bf 100644
+--- a/packages/store-json/src/pages/toDo.ts
++++ b/packages/store-json/src/pages/toDo.ts
+@@ -24,7 +24,7 @@ export const textsHeld = (
+   });
+ 
+ /** The logs' rows, as pages are made from them; a torn line said. */
+-export const rowsOf = (
++const rowsOf = (
+   { said }: Pick<SharedRenderPorts, "said">,
+   files: JsonFiles,
+   texts: LogTexts,
+@@ -76,14 +76,23 @@ const lookedAt = async (
+   return { left, right };
+ };
+ 
++/** `rowsOf`, told as reading them: checking every line is most of what reading the logs takes. */
++export const rowsRead = (
++  ports: Pick<SharedRenderPorts, "said" | "timing">,
++  files: JsonFiles,
++  texts: LogTexts,
++): Promise<readonly HeldRow[]> =>
++  ports.timing.part("pages read", () => Promise.resolve(rowsOf(ports, files, texts)));
++
+ /** The pages the logs make, and what's still to do with them. */
+ export const toDoFrom = async (render: Rendering, texts: LogTexts): Promise<ToDo> => {
+   const { ports, files, messagePages } = render;
+   const shown = shownWith(ports.pages, messagePages);
++  const rows = await rowsRead(ports, files, texts);
+   const made = await ports.timing.part("pages made", () =>
+     Promise.resolve(
+       ports.pages
+-        .of(rowsOf(ports, files, texts))
++        .of(rows)
+         .made()
+         .filter(({ page }) => shown(page)),
+     ),
+diff --git a/packages/store-json/tests/unit/pages/partsTimed.test.ts b/packages/store-json/tests/unit/pages/partsTimed.test.ts
+index e2e359ff0..caeeb8798 100644
+--- a/packages/store-json/tests/unit/pages/partsTimed.test.ts
++++ b/packages/store-json/tests/unit/pages/partsTimed.test.ts
+@@ -13,15 +13,19 @@ const partsOf = (storage: JsonStorage) => {
+   const inOne = new Set<MeasureValue>();
+   const nested = new Set<HoldPart>();
+   const going = new Set<HoldPart>();
++  /** Those a lock was asked for in: its wait is told by itself, and would be counted in the part too. */
++  const lockedIn = new Set<HoldPart>();
+   const part: TimesPart = async (name, body) => {
+     if (going.size > 0) nested.add(name);
+     going.add(name);
+     parts.push(name);
+     const from = storage.last().done.length;
++    const tries = storage.lock.tries();
+     try {
+       return await body();
+     } finally {
+       going.delete(name);
++      if (storage.lock.tries() !== tries) lockedIn.add(name);
+       const to = storage.last().done.length;
+       for (const at of Array.from({ length: to - from }, (_, more) => from + more))
+         inOne.add(measureValueSchema.parse(at));
+@@ -34,7 +38,7 @@ const partsOf = (storage: JsonStorage) => {
+       .last()
+       .done.filter((_, at) => at > first && !inOne.has(measureValueSchema.parse(at)));
+   };
+-  return { part, parts, nested, inNone };
++  return { part, parts, nested, lockedIn, inNone };
+ };
+ 
+ /** Each once, where the same comes twice or more in a row. */
+@@ -45,13 +49,15 @@ describe("a write's pages, the lock had for them (slice-033d3)", () => {
+   it("are read, looked up, made and written, each told, and every file operation is in one", async () => {
+     // Arrange
+     const storage = jsonStorage();
+-    const { part, parts, nested, inNone } = partsOf(storage);
++    const { part, parts, nested, lockedIn, inNone } = partsOf(storage);
+     const store = await storage.open(AUTHOR, { part });
+ 
+     // Act
+     await store.write([ONE]);
+ 
+     // Assert
++    // Read twice: whether its rows are still to be put on pages, then the rows.
++    expect(parts.slice(0, 3)).toStrictEqual(["pages read", "pages read", "pages looked up"]);
+     expect(inOrder(parts)).toStrictEqual([
+       "pages read",
+       "pages looked up",
+@@ -59,46 +65,72 @@ describe("a write's pages, the lock had for them (slice-033d3)", () => {
+       "pages written",
+     ]);
+     expect(inNone()).toStrictEqual([]);
+-    expect([...nested]).toStrictEqual([]);
++    expect([...nested, ...lockedIn]).toStrictEqual([]);
+   });
+ });
+ 
+ type Doing = (store: OpenedJson) => Promise<void>;
+-const EACH: readonly (readonly [ShownWords, Doing])[] = [
++/** What's done, and its parts in order. */
++const EACH: readonly (readonly [ShownWords, Doing, readonly HoldPart[]])[] = [
+   [
+     shownWords("every page rendered"),
+     async (store) => {
+       await store.everyPage(false);
+     },
++    // Its pages are in two folders, so in two turns, each reading the logs again first.
++    [
++      "pages read",
++      "pages made",
++      "pages looked up",
++      "pages read",
++      "pages written",
++      "pages read",
++      "pages written",
++    ],
+   ],
+   [
+     shownWords("every page looked at"),
+     async (store) => {
+       await store.everyPage(true);
+     },
++    ["pages read", "pages looked up"],
++  ],
++  [
++    shownWords("a staging"),
++    (store) => store.staging(() => Promise.resolve()),
++    [
++      "pages read",
++      "pages looked up",
++      "pages read",
++      "pages looked up",
++      "pages written",
++      "pages looked up",
++    ],
+   ],
+-  [shownWords("a staging"), (store) => store.staging(() => Promise.resolve())],
+ ];
+ 
+ describe("what else has the pages' lock (slice-033d3)", () => {
+-  it.each(EACH)("%s: every file operation is in one part, and one alone", async (_what, does) => {
+-    // Arrange
+-    const storage = jsonStorage();
+-    const before = await storage.open(AUTHOR);
+-    await before.write([ONE, TWO]);
+-    for (const page of [...storage.files.keys()].filter((file) => file.endsWith(".md")))
+-      storage.files.delete(page);
+-    const { part, parts, nested, inNone } = partsOf(storage);
+-    const store = await storage.open(AUTHOR, { part });
++  it.each(EACH)(
++    "%s: every file operation is in one part, and one alone",
++    async (_what, does, itsParts) => {
++      // Arrange
++      const storage = jsonStorage();
++      const before = await storage.open(AUTHOR);
++      await before.write([ONE, TWO]);
++      for (const page of [...storage.files.keys()].filter((file) => file.endsWith(".md")))
++        storage.files.delete(page);
++      const { part, parts, nested, inNone } = partsOf(storage);
++      const store = await storage.open(AUTHOR, { part });
+ 
+-    // Act
+-    await does(store);
++      // Act
++      await does(store);
+ 
+-    // Assert
+-    expect(parts.length).toBeGreaterThan(1);
+-    expect(inNone()).toStrictEqual([]);
+-    expect([...nested]).toStrictEqual([]);
+-  });
++      // Assert
++      expect(inOrder(parts)).toStrictEqual(itsParts);
++      expect(inNone()).toStrictEqual([]);
++      expect([...nested]).toStrictEqual([]);
++    },
++  );
+ 
+   it("which pages a staging has is looked up in a part too, its last", async () => {
+     // Arrange

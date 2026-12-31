@@ -31,8 +31,8 @@ None written.
 
 ## Once it's landed
 
-- **Went well:**
-- **Didn't:**
-- **Differently:**
+- **Went well:** the hand-off said where faults had been planted, so I could see where they hadn't been.
+- **Didn't:** four cases that matter were held by no test, and it went back for them.
+- **Differently:** I run a planted fault against the two or three test files that use its line, and not the whole package's.
 
-Done: not yet.
+Done: 2026-12-30.

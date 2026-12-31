@@ -336,6 +336,8 @@ package's tests, is by the hand-off's words.
 
 **A long run, `pnpm daily` or `pnpm stress`, is made after the review and not before** (devalbo, 2026-12-23, slice-031e's retro, 3: "yes"): a review changes the cases it would run.
 
+**A candidate's landing check may run stress cases too, where they're needed** (devalbo, 2026-12-30T20:22:58.473Z: "if necessary, a candidate landing run could run stress tests"). That's where a slice changes locks, or how several dalbos write at once, and something says the daily after it is too late. The build coordinator says which cases and why on the landing page, and runs those alone, after the whole check and not beside it. A slice's hand-off still waits for none.
+
 **What a reviewer tries by hand, it asks for as a test,** and at the review for `main` one that's missing is sent back (devalbo, 2026-12-23, slice-031b's retro proposal 2: "ok"; [building](building.md) 2, 4).
 
 - **Into `main`:** a plan reviewer and a verifier, from their briefs, in rounds the user

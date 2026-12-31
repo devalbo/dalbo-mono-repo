@@ -10,7 +10,7 @@ import type { Before, Reading } from "#src/stores/shortHolds.ts";
  */
 
 /** What a part answers: what was asked for, or why not, by a type of the part's own. `CommandResult` is this with `CommandError`. */
-export type Answered<T, R> =
+export type AnsweredOrRefused<T, R> =
   | { readonly success: true; readonly data: T }
   | { readonly success: false; readonly error: R };
 
@@ -72,9 +72,11 @@ export interface HandedWrite<
   /** With no lock: it may show, refuse, and take its time. */
   readonly before: (
     read: HandedRead<S, T, H>,
-  ) => Promise<Answered<Before<H["found"], H["made"]>, H["refusal"]>>;
+  ) => Promise<AnsweredOrRefused<Before<H["found"], H["made"]>, H["refusal"]>>;
   /** Under the lock: decided again by every row there is. It prints nothing, and asks no file and no git. */
-  readonly decide: (read: HandedDeciding<S, T, H>) => Promise<Answered<H["made"], H["refusal"]>>;
+  readonly decide: (
+    read: HandedDeciding<S, T, H>,
+  ) => Promise<AnsweredOrRefused<H["made"], H["refusal"]>>;
   /** What's said where `before` showed something and the lock then wasn't had; null, as for any command. */
   readonly heldOff: ((locked: StoreLockedOf, found: H["found"]) => H["refusal"]) | null;
 }
@@ -92,7 +94,9 @@ export interface HandedCheck<
   T extends FactType<S>,
   H extends CheckedHanding,
 > extends Pick<HandedWrite<S, T, H>, "kinds" | "first"> {
-  readonly check: (read: HandedRead<S, T, H>) => Promise<Answered<H["checked"], H["refusal"]>>;
+  readonly check: (
+    read: HandedRead<S, T, H>,
+  ) => Promise<AnsweredOrRefused<H["checked"], H["refusal"]>>;
   readonly make: (
     checked: H["checked"],
     by: Pick<HandedDeciding<S, T, H>, "who" | "at">,

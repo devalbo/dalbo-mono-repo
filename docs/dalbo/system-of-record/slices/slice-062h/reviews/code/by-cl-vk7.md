@@ -40,3 +40,15 @@ A test for each, and for 1, with the mend: [by-cl-vk7/mend.diff.txt](by-cl-vk7/m
 ## Signed off at `6cef424764a7feb716d70d759186848716668790`
 
 cl-rv1/1149: the static checks, `dalbo`'s 3,335 unit tests with coverage at 100%, and the 42 of `facts-migrate-whole.feature` passed there.
+
+## Its words, on `slice-062h.words`
+
+At `a88aebec213e4574176c1502e6fbaa4a4f166ce5`, 2026-12-30 19:01 UTC, msg 1024. Right in all it changes, and sent back for one comment: `outcome.ts`, line 49, still says of `finished` "if one had stopped".
+
+**Signed off** at `5d5dcca6bcc762b0dc735f7a491aabe1da5ddf8a`, msg 1026: that one line is all that changed.
+
+## After it landed, 2026-12-30T20:26Z: a kill that lands later than its name says
+
+`migrateStoppedAt.ts` has `once-SQLite-had-its-first-change` as SQLite's first commit since the rows were kept. It watches for `exec("COMMIT")`, which is dalbo's own. Drizzle commits a migration by a prepared `commit`, so the kill comes after the first rows are written. I reviewed this and didn't see it.
+
+**Killed at the migration's own commit,** in a throwaway copy: the old field was gone and both old messages were still there. MIGRATE-40b, 41b and 44 passed all the same, so dalbo is right and only the test falls short. The change I tried it with: [by-cl-vk7-killed-at-the-migration.diff.txt](by-cl-vk7-killed-at-the-migration.diff.txt).

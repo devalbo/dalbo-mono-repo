@@ -1,0 +1,209 @@
+{
+  "knipVersion": "6.57.0",
+  "found": [
+    {
+      "kind": "type",
+      "file": "packages/brands/src/index.ts",
+      "name": "ReadAt",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/codemods/src/codemod.contract.ts",
+      "name": "CodemodName",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/dalbo/shared-test/saidAs.ts",
+      "name": "saidTogether",
+      "foundBy": "production"
+    },
+    {
+      "kind": "type",
+      "file": "packages/dalbo/src/commands/check/dalboCheck.contract.ts",
+      "name": "CheckResult",
+      "foundBy": "production"
+    },
+    {
+      "kind": "export",
+      "file": "packages/dalbo/src/commands/check/listing/runsIn.ts",
+      "name": "runsIn",
+      "foundBy": "production"
+    },
+    {
+      "kind": "type",
+      "file": "packages/dalbo/src/commands/check/runsListed.contract.ts",
+      "name": "RunsRefusal",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "file",
+      "file": "packages/dalbo/src/facts/landing/landing.contract.ts",
+      "name": null,
+      "foundBy": "production"
+    },
+    {
+      "kind": "file",
+      "file": "packages/dalbo/src/facts/landing/landing.ts",
+      "name": null,
+      "foundBy": "production"
+    },
+    {
+      "kind": "file",
+      "file": "packages/dalbo/src/facts/landing/landingDrawn.ts",
+      "name": null,
+      "foundBy": "production"
+    },
+    {
+      "kind": "file",
+      "file": "packages/dalbo/src/facts/landing/landingTable.ts",
+      "name": null,
+      "foundBy": "production"
+    },
+    {
+      "kind": "file",
+      "file": "packages/dalbo/src/facts/landing/landingsOf.ts",
+      "name": null,
+      "foundBy": "production"
+    },
+    {
+      "kind": "type",
+      "file": "packages/dalbo/src/facts/migrating/migrateKept.contract.ts",
+      "name": "RowFound",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/dalbo/src/facts/migrating/stoppedBackup.ts",
+      "name": "leftOf",
+      "foundBy": "production"
+    },
+    {
+      "kind": "type",
+      "file": "packages/dalbo/src/recording/trouble/trouble.contract.ts",
+      "name": "RowAtFault",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/dalbo/src/workspace/shipped/builtHere.contract.ts",
+      "name": "BUILT_FOR_FILE",
+      "foundBy": "production"
+    },
+    {
+      "kind": "type",
+      "file": "packages/dalbo/tests/integration/steps/records/checks/made/story.ts",
+      "name": "WordHeard",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/facts/shared-test/index.ts",
+      "name": "JsonField",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "file",
+      "file": "packages/limits/src/partRules/nodes.ts",
+      "name": null,
+      "foundBy": "production"
+    },
+    {
+      "kind": "file",
+      "file": "packages/limits/src/partRules/partRulesPlugin.ts",
+      "name": null,
+      "foundBy": "production"
+    },
+    {
+      "kind": "export",
+      "file": "packages/limits/src/partRules/storeNamed.contract.ts",
+      "name": "storeWordSchema",
+      "foundBy": "production"
+    },
+    {
+      "kind": "file",
+      "file": "packages/limits/src/partRules/storeNamed/rule.ts",
+      "name": null,
+      "foundBy": "production"
+    },
+    {
+      "kind": "export",
+      "file": "packages/shared-dalbo-folder/shared-test/rows.ts",
+      "name": "upTo",
+      "foundBy": "production"
+    },
+    {
+      "kind": "type",
+      "file": "packages/shared-dalbo-folder/src/index.ts",
+      "name": "ChecksNotSeen",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/shared-dalbo-folder/src/index.ts",
+      "name": "LookAtChecks",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/store-interface/src/index.ts",
+      "name": "MadeWhole",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/store-interface/src/storeKeeping.contract.ts",
+      "name": "KeepingIn",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "file",
+      "file": "packages/store-sqlite/shared-test/busy/beginStore.ts",
+      "name": null,
+      "foundBy": "everything"
+    },
+    {
+      "kind": "file",
+      "file": "packages/store-sqlite/shared-test/busy/churnStore.ts",
+      "name": null,
+      "foundBy": "everything"
+    },
+    {
+      "kind": "file",
+      "file": "packages/store-sqlite/shared-test/busy/holdStore.ts",
+      "name": null,
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/version-control/src/index.ts",
+      "name": "CommitUnknown",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/version-control/src/index.ts",
+      "name": "EverHeldAsked",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/version-control/src/index.ts",
+      "name": "TreeAt",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/version-control/src/index.ts",
+      "name": "VersionControlFailed",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/vitest-preset/src/daily/devCheck.contract.ts",
+      "name": "DevCheckProblems",
+      "foundBy": "production"
+    }
+  ]
+}

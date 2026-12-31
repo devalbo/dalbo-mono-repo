@@ -21,7 +21,8 @@ none
 
 ## Joining the candidate
 
-<Not joined yet.>
+- **2026-12-30T14:07:52Z:** joined, as `dd5ac87d`. Nothing was asked of me for it.
+- **Three small mends went on `main` after it, for this slice** (`b21b774d`, `c461041d`, `da54615f`). None was in my scenarios.
 
 ## My own mistakes
 
@@ -38,3 +39,11 @@ none yet
 not yet: its build isn't done
 
 **2026-12-30T13:56Z, after the review:** my scenarios killed a `sliks tx` with the stores whole but for that write, and never with a gap of another kind beside it, so cl-rp1's reading found a hang that they'd have passed. STOPPED-43 has it now, at `2d2e16a7366f3f58466a74ddd34436e7d562ff37`. No scenario of mine asked what a command does if it never ends: one that hangs outlives its scenario, so a step ends it after 30 s.
+
+## Once it's landed
+
+- **Went well:** scenarios for a stopped write were in hand before its build was done.
+- **Didn't:** none of mine had a second fault beside the stopped write, and none asked what happens if a command never ends. cl-rp1 found that hang by reading.
+- **Differently:** for each thing that can stop partway, one scenario with another gap beside it, and a limit on how long a step may wait, from the first.
+
+Done: 2026-12-30.

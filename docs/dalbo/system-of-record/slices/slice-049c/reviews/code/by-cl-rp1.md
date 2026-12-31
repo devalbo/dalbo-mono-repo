@@ -16,3 +16,13 @@ Read 2026-12-30 (UTC), at `0c3f5bdc56042c9ec72cc17d13bec6356a98ee8f`: the plan, 
 - **Eleven faults planted in the checker** ([planted-faults.py.txt](planted-faults.py.txt)): each fails a test of `tests/unit/partRules`, and the control passes 314.
 - **`pnpm dead-code` beside the day's:** ten new, none in a file that this slice adds or changes, but `storeNamed/rule.ts`, which came with slice-062e.
 - **Joined to the candidate at `2b9939a050f8afdcec491744393696c3ecd29ec7`,** in a copy: no clash, the same 78 in 23, and `store-named`, `code-smells` and `folder-sizes` pass.
+
+# Signed off, 2026-12-30, at `81ddebbc4901ae8fe6fe0819618ed321fef06ae1`
+
+Read since the first time: the merge of `main`, the new lines of `HOLDS`, and cl-rv1's `byThePlan.test.ts`. **Nothing blocks.**
+
+- **The new lines of `HOLDS`:** each file is used by the stores' own files, or by `adapters/facts.ts`, which opens the stores. `facts/anyFact.ts` has three that use it, all the stores'. The two lines taken out name files that are gone.
+- **Counted again by the other reader** at this head: 106 imports, 75 files, 23 pairs, and no row different. The check says the same 75 and 23. It was 78 files before slice-062h.
+- **cl-rv1's three tests:** the rule is said there in the plan's words, and not read from `MAY_USE`, so a slip in that table would fail. Each of the other two holds something no other test does, by cl-rv1's own faults.
+- **What it joins with:** no clash with the candidate at `1f28e7e34`, nor with slice-057f at `a3cb62f9b`, by git. Whether they pass together is for `quick` on the candidate to say.
+- **Not run by me:** any suite. cl-rv1's results at this head are in its msg 1155.

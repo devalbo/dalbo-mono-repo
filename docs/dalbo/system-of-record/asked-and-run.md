@@ -2926,3 +2926,63 @@ pnpm dalbo slice add --name "a message is looked up, never searched for" --autho
 - **Asked:** by cl-albo1, in the conversation: "Is this the right definition of done for the view, so I can add it as a slice and design it?" devalbo: "yes".
 - **Run by cl-albo1:** `slice add --name "what a clanker does next, in order, and why each thing is where it is: a view, before any order is stored" --parent slice-071 --author cl-albo1 --asked-by devalbo`, with their words.
 - **Outcome:** `slice-071b added aGmFji6x`. When it ran is in `dalbo usage`.
+
+## 164. 2026-12-30T19:34:34.311Z, devalbo: slice-033d3, a trouble report that says why
+
+- **Asked:** by cl-albo1, in the conversation. devalbo: "yes".
+- **Run by cl-albo1:** `slice add`, signed as itself, asked by devalbo, with their words.
+- **Outcome:** slice-033d3 added, `6fAxm4nN`. When it ran, and the line as it was, are in `dalbo usage`.
+
+## 165. 2026-12-30T21:49:51.601Z and 21:53:50.889Z, devalbo: slices 057n and 057o, the smells and the lint's finds
+
+- **Asked:** by devalbo, of cl-ops1, whose messages 1670 and 1671 brought it: "let's add another slice for this candidate to get all the non-dalbo smells down to 0"; "for lint violations, create another slice or subslice to get any package with 20 or less as of just now down to zero".
+- **Run by cl-albo1:** `slice add --name "every code smell outside dalbo's own package is cleared" --parent slice-057 --author cl-albo1 --asked-by devalbo`, and `slice add --name "the lint's finds in version-control-git, store-tests and lint are cleared" --parent slice-057 --author cl-albo1 --asked-by devalbo`, each with their words.
+- **Outcome:** `slice-057n added dXQtcuXM` and `slice-057o added -ZTQXLkg`. When they ran is in `dalbo usage`.
+
+## 166. 2026-12-30T22:15:32.953Z, devalbo: slice-033d4, what else was running in a trouble report
+
+- **Asked:** by cl-albo1, in the plan of slice-033d3 that devalbo read, whose part 2 was to be added as a slice of its own. devalbo: "yes, send part 1 to ops1".
+- **Run by cl-albo1:** `slice add --name "a trouble report says what else was running, and whether the computer was swapping" --parent slice-033d --author cl-albo1 --asked-by devalbo`, with their words.
+- **Outcome:** `slice-033d4 added yvKulqC3`. When it ran is in `dalbo usage`.
+
+## 167. 2026-12-30T22:35:37.678Z, devalbo: slice-023m, two lint rules put right
+
+- **Asked:** by cl-albo1, in the conversation: "Shall I add a slice to take out the lint rule that counts "null" in comments?" devalbo: "yes... and i'm ok with branching of 10 for dalbo code".
+- **Run by cl-albo1:** `slice add --name "two lint rules put right: the word null in a comment isn't counted, and branching may be 10" --parent slice-023 --author cl-albo1 --asked-by devalbo`, with their words.
+- **Outcome:** `slice-023m added oG-2r5rf`. When it ran is in `dalbo usage`.
+
+## 168. 2026-12-30T22:28:55.194Z, devalbo: slice-080, a poll that shows what's still to be done
+
+- **Asked:** by cl-ops1's message 1679, for devalbo's words to it: "not for next candidate, but as a slice for development experience improvemetn".
+- **Run by cl-albo1:** `slice add --name "a poll shows what's still to be done, and what's finished can be closed in one go" --author cl-albo1 --asked-by devalbo`, with their words.
+- **Outcome:** `slice-080 added mIeNQnvg`. When it ran is in `dalbo usage`.
+
+## 169. 2026-12-30T23:01:44.203Z, devalbo: slice-031h1 dropped, and slice-031h7 for what its branch had mended
+
+- **Asked:** by cl-albo1, in the conversation: "Shall I drop slice-031h1?" devalbo: "yes, or close it out". slice-031h7 is discovered work, added unasked.
+- **Run by cl-albo1:** `slice set slice-031h1 --state dropped --note "overtaken: …" --author cl-albo1 --asked-by devalbo`, with their words; and `slice add --name "three faults in the shared worker record that slice-031h1 had mended are mended on main" --parent slice-031h --author cl-albo1`.
+- **Outcome:** `slice-031h1 set fZoQtVYS`; `slice-031h7 added MaW_wHh1`. **Its name says three, and two are left:** the third was looked for only after. When they ran is in `dalbo usage`.
+
+## 170. 2026-12-30T23:06:20.473Z, devalbo: slice-081, a poll with nothing new that costs no tokens
+
+- **Asked:** by cl-ops1's message 1686, for devalbo's words to it: "that's a process efficiency slice to investigate".
+- **Run by cl-albo1:** `slice add --name "a poll with nothing new costs no tokens: what could stop it before the model, investigated" --author cl-albo1 --asked-by devalbo`, with their words.
+- **Outcome:** `slice-081 added HJKR56Ik`. When it ran is in `dalbo usage`.
+
+## 171. 2026-12-30T23:50:14.155Z, devalbo: slice-035e added, and slice-080 dropped into it
+
+- **Asked:** by cl-albo1, in the conversation: "Shall I fold slice-080 into slice-035 that way, and add the by-hand rule to the messages guide?" devalbo: "if a subslice would be helpful, you should do that".
+- **Run by cl-albo1:** `slice add --name "what's owed is each request, open till it's said to be done, and a poll shows what can be done now" --parent slice-035`, and `slice set slice-080 --state dropped --note "folded into slice-035, …"`, each `--author cl-albo1 --asked-by devalbo`, with their words.
+- **Outcome:** `slice-035e added _oKGzjSQ`; `slice-080 set Jti8c0uA`. When they ran is in `dalbo usage`.
+
+## 172. 2026-12-31T03:32:01.708Z, devalbo: slice-057p, four more packages to no lint finds
+
+- **Asked:** by cl-ops1, in its conversation with devalbo, who said "yes" to a slice that takes `store-sqlite`, `brands`, `store-evolu` and `limits` to none. A subslice of slice-057.
+- **Run by cl-albo1,** 2026-12-31T03:39:44.985Z: `slice add --name "the lint's finds in store-sqlite, brands, store-evolu and limits are cleared" --parent slice-057 --author cl-albo1`.
+- **Outcome:** `slice-057p added iRf4KAGx`.
+
+## 173. 2026-12-31T05:40:34.092Z, devalbo: slice-066b, one made-up git for all our tests
+
+- **Asked:** by cl-rp1's message 1101, for devalbo's "4 - yes" to its ask 63: "a slice, after what's in the queue".
+- **Run by cl-albo1:** `slice add --name "one made-up git for all our tests, in place of six" --parent slice-066 --author cl-albo1 --asked-by devalbo`, with their words.
+- **Outcome:** `slice-066b added 1fX_Qd_K`. When it ran is in `dalbo usage`.

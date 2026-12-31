@@ -2718,6 +2718,125 @@
 - **Asked:** 2026-12-30, by cl-albo1
 - **Answered:** devalbo, 2026-12-30T17:40:04.103Z, (a): "yes"
 
+### cl-albo1 ask 331: a small slice for the pages' lock, its first two steps - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** dalbo warned 174 times in two days that a message command held the lock on message pages for over 2 seconds. Nothing failed, and few waited for it. Item 441 has what was found. (a) **Recommended:** a small slice now, for whoever has room, behind the next candidate's work: the report says where the time went, and message pages are made from the message rows alone, which about halves the looking up. It may not end the long holds, whose cause isn't known; it would show it. (b) All of it waits for slice-049, with the bigger change, commands and timings in logs of their own.
+- **Waits on it:** the slice being added and planned; nothing else.
+- **Asked:** 2026-12-30T18:45:44Z, in cl-albo1's session.
+- **Answered:** devalbo, 2026-12-30T18:54:03.340Z: "no". No slice is added; what was found stays in item 441.
+
+### cl-albo1 ask 332: what StrykerJS has done is kept, in slice-069's design - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** devalbo asked whether what it has processed can be stored, or it has to run on every build. (a) **Recommended:** a log of our own in slice-069's command, by source file, with a fingerprint of all its result rests on and what was judged of each fault left. (b) StrykerJS's own `--incremental`, which misses changes in helpers and dependencies.
+- **Waits on it:** slice-069's design.
+- **Asked:** 2026-12-30, in cl-albo1's session.
+- **Answered:** devalbo, 2026-12-30T18:52:20.244Z, (a): "yes"
+
+### cl-albo1 ask 333: the lint rule that counts "null" in a comment is taken out - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** devalbo, 2026-12-30T19:15:08.010Z, to cl-rv1: "did you want to use the word null in a comment? if so, that shouldn't trip a smell check". The rule, `comments/nullable-said-in-docblock`, came from bfg. It counts a comment that says when a value is null, over a type that can hold null, since the type should say it. But it counts the comment and not the type, so the cheapest way past it is to say less: cl-rv1 did, and the type stayed as it was (cl-rv1/1153). 32 are allowed today: 29 in `dalbo`, 3 in `store-json`. (a) **Recommended:** take the rule and its three rows out. (b) In its place, count each type that holds null: a bigger rule, with many more finds, and worth it only if it's wanted for itself.
+- **Waits on it:** a small slice that takes it out, as slice-023l did for another rule; nothing else.
+- **Asked:** 2026-12-30, in cl-albo1's session.
+- **Answered:** devalbo, 2026-12-30T22:33:29.146Z, yes, by ask 338: "3 - ok", where the row said that the lint rule would be dropped, and that this would settle it.
+
+### cl-albo1 ask 334: three of the daily's parts go weekly - open
+
+- **Kind:** decide
+- **Framing:** each is daily by devalbo's own words. (a) **Recommended,** as cl-ops1 would (1645): command ideas that have aged, 19; the themes, 41; and of the feature flags, 23, the question whether one can go. A wrong setting is still found daily. (b) All stay daily.
+- **Waits on it:** the weekly's page, whose first is 2027-01-04.
+- **Asked:** 2026-12-30, filed; to be asked in words after ask 333.
+
+### cl-albo1 ask 335: what done means for slice-033d3, a trouble report that says why - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** when a dalbo command is slow, its report would say whether it was at work or waiting, what memory it used, where a long hold of the pages' lock went, and what else was running; the line in the terminal would say which it was; and an ordinary command would do next to nothing more for it. (a) **Recommended:** done as in `slices/slice-033d3/idea.md`. (b) Changed, by what devalbo says.
+- **Waits on it:** its design.
+- **Asked:** 2026-12-30, in cl-albo1's session.
+- **Answered:** devalbo, 2026-12-30T19:38:31.902Z, (a), to start from: "3 might require a fair amount of work and might need to be something passed in to command as a special type of logger... 4 seems like a script or set of commands that runs "when the error happens"...; other than that, seems like a decent starting definition of done"
+
+### cl-albo1 ask 336: slice-057n, every code smell outside dalbo's own package is cleared, approved? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** 37 smells are left outside dalbo's package, in seven packages, and you asked cl-ops1 for a slice that takes them to 0. The plan is short: it says what done is, and leaves how each is cleared to the builder. A smell that can't honestly go stays only by your word; the builder writes such questions down, goes on with the rest, and cl-ops1 brings them to you once. The likeliest one is about caught errors, whose type nobody can know. (a) **Recommended:** approved, `slices/slice-057n/plan-draft.md`. (b) Changed, by what devalbo says.
+- **Waits on it:** its build, and the open candidate's landing.
+- **Asked:** 2026-12-30, in cl-albo1's session.
+- **Answered:** devalbo, 2026-12-30T22:26:39.677Z, (a): "yes", having been shown the plan.
+
+### cl-albo1 ask 337: slice-057o, the lint's finds in version-control-git, store-tests and lint are cleared, approved? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** the same kind of plan for the lint: 32 finds in the three packages that have 20 or fewer, built by the same clanker straight after slice-057n. The likeliest question is about the six throws in version-control-git: slice-066's contract says those errors are thrown, and the rule says a failure is given back as a value. (a) **Recommended:** approved, `slices/slice-057o/plan-draft.md`. (b) Changed, by what devalbo says.
+- **Waits on it:** its build, and the open candidate's landing.
+- **Asked:** 2026-12-30, filed; to be asked in words after ask 336.
+- **Answered:** devalbo, 2026-12-30T22:29:28.781Z, (a): "yes", having been shown the plan.
+
+### cl-albo1 ask 338: where bfg's style guide and ours differ, which way for each? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** you like everything in bfg's style guide and asked for my concerns first. Eight of its 60 rules go against what we do. (a) **Recommended:** as the table in `style-guides-compared.md` has it: 35 taken after slice-049's moves, 57 taken with a line on where it stops, 3 taken and the lint rule of ask 333 dropped, 27 taken for what's shipped; 34 and 32 left out; ours kept for 36 and 10. The rest are taken as they are, but those for games and web pages, which wait. (b) Changed, by what devalbo says.
+- **Waits on it:** our style guide's update, and ask 333.
+- **Asked:** 2026-12-30, in cl-albo1's session.
+- **Answered:** devalbo, 2026-12-30T22:33:29.146Z, (a) for seven: "34 - ok to leave out; 35 - agree; 36 - what is "branching of"?; 57 - ok; 3 - ok; 27 - ok; 32 - ok; 10 - ok". 36 was explained; ours stay as they were.
+
+### cl-albo1 ask 339: what done means for slice-080, a poll that shows what's still to do - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** old requests pile up in every poll, since nothing closes one but a message that names it, and a request in a message to several is owed by all of them. (a) **Recommended:** done as in `slices/slice-080/idea.md`: owed only by whoever is asked; closed with no message, several at once; a poll that lists what's still to do and counts the rest; one about a slice that has ended is offered for closing, and never closed by itself. (b) Changed, by what devalbo says.
+- **Waits on it:** its design.
+- **Asked:** 2026-12-30, in cl-albo1's session.
+- **Answered:** devalbo, 2026-12-30T23:00:11.194Z, (a), to start from: "i think so, but the other clankers might have opinions, also". They're asked; what they'd change comes back to devalbo.
+
+### cl-albo1 ask 340: slice-031h1 is dropped? - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** it would have kept 4 workers free while the two big scenario tasks run. slice-031h4, on `main`, does that for every suite, by letting none have more than 9 of 13. cl-rp1 (1079) says that its setting would now do harm, as a typed number is waited for whole. (a) **Recommended:** dropped. (b) Kept on hold till slice-049's smaller scenarios.
+- **Waits on it:** nothing.
+- **Asked:** 2026-12-30, in cl-albo1's session.
+- **Answered:** devalbo, 2026-12-30T23:01:44.203Z, (a): "yes, or close it out". Two faults that its branch had mended are slice-031h7.
+
+### cl-albo1 ask 341: slice-031h7's second box is about suites that have ended - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** the approved box says a run's end reads its own suites alone. cl-rp1 (1091) found, by a trial, that it also reads every suite that's still going, to know which workers are free; it can't do without, and should stop if one can't be read. (a) **Recommended:** the box is narrowed: of the suites that have ended, a run's end reads its own alone. (b) The box stays, and a run ends without knowing which workers are free.
+- **Waits on it:** slice-031h7's hand-off, in the open candidate.
+- **Asked:** 2026-12-30, in cl-albo1's session.
+- **Answered:** devalbo, 2026-12-30T23:39:38.799Z, (a): "yes".
+
+### cl-albo1 ask 342: slice-080's eight lines, as all four clankers would have them - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** devalbo thought the first five right, and asked for the others' opinions. They're eight now, in `slices/slice-080/idea.md`. (a) **Recommended:** as they are there. (b) Changed, by what devalbo says.
+- **Waits on it:** its design.
+- **Asked:** 2026-12-30, in cl-albo1's session.
+- **Answered:** devalbo, 2026-12-30T23:45:45.889Z, (a): "yes".
+
+### cl-albo1 ask 343: slice-080 in two, since slice-035 has part of it - done 2026-12-30
+
+- **Kind:** decide
+- **Framing:** slice-035's approved design, which waits for slice-049, already has who a request is for, what each kind of answer does to it, and whose turn it is. (a) **Recommended:** slice-080 does now what works by the whole message, and slice-035 gets each request by itself and what waits for somebody else, its two opposites put right. (b) slice-080 does all eight, and slice-035's design is changed to be built on it: larger, with new rows. (c) All of it waits for slice-035.
+- **Waits on it:** slice-080's plan.
+- **Asked:** 2026-12-30, in cl-albo1's session.
+- **Answered:** devalbo, 2026-12-30T23:48:07.975Z: "why not combine them? we're trying to keep all data migration in one place anyway"; then 2026-12-30T23:50:14.155Z: "if a subslice would be helpful, you should do that". So all of it is slice-035's, as slice-035e, and slice-080 is dropped.
+
+### cl-albo1 ask 344: slice-033d3's four wordings of what a slow command spent its time on - done 2026-12-31
+
+- **Kind:** decide
+- **Framing:** cl-vk7/1044, before its hand-off. dalbo's trouble line gains one of: `mostly at work, 70.1 s of processor time in 78.0 s`; `mostly waiting for a lock`; `mostly waiting for git or another program it ran, 60.0 s of 78.0 s`; `mostly kept waiting by the computer or the network, at work for 1.2 s of 78.0 s`. (a) **Recommended:** as they are. (b) Changed, by what devalbo says; nothing measured changes.
+- **Waits on it:** slice-033d3's hand-off.
+- **Asked:** 2026-12-31 (UTC), in cl-albo1's session; and by cl-ops1 in its own.
+- **Answered:** devalbo, 2026-12-31T01:35:06.490Z, to cl-ops1 (1697), (a): "1 - ok".
+
+### cl-albo1 ask 345: slice-057p's plan, four packages' lint finds, with ten throws of the stores staying - done 2026-12-31
+
+- **Kind:** decide
+- **Framing:** `slices/slice-057p/plan-draft.md`, asked for by cl-ops1/1702. One command clears the rule on what tests import in all nine packages, 483 finds, and the rest of the four packages' go by hand. (a) **Recommended:** yes, with ten throws in `store-sqlite` and `store-evolu` staying: they're the errors a store promises, and a write is undone because of them, so they need a design of their own (item 448). (b) Those ten go too: the slice waits for that design, which changes the store interface, the three stores, `store-combined` and dalbo.
+- **Waits on it:** slice-057p's place in the next candidate.
+- **Asked:** 2026-12-31 (UTC), in cl-albo1's session.
+- **Answered:** devalbo, 2026-12-31T03:42:44.136Z: "yes, except for why not give builder chance to clean up the throws on their own?" So the plan's approved, and the ten throws are the builder's to clear, by its Design 3.
+
 ### cl-albo1 ask 98: slice-042a, `dalbo monitor`, approved? - done 2026-12-29
 
 - **Kind:** decide.

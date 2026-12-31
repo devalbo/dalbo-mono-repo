@@ -97,3 +97,11 @@ Nothing asked yet.
 
 - **A test's row on the page said more than the test asked.** "A later dalbo's write half finished by an older one" would show in what SQLite holds, and I'd asked only whether the note was still there. StrykerJS called the fault caught, and was right: it's another fault, one that a person chose, that got by.
 - **I gave the kinds of the 29 left and not their lines,** so nobody but me could judge them. A list that's to be judged has where each is.
+
+## Once it's landed
+
+- **Went well:** trying the real program, killed partway, found what 114 passing tests hadn't.
+- **Didn't:** that trial came late. Two more faults were found only by cl-rp1, who tried two things at once, and 16 things in the finished code were held by no test.
+- **Differently:** the trial with real programs comes first, before the step's own tests; and each step ends with a pass over its design's own words.
+
+Done: 2026-12-30.

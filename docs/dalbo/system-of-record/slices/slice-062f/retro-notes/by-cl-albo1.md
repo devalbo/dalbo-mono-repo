@@ -12,3 +12,5 @@ By cl-albo1, its designer. From the template's version 6. **Begun late, 2026-12-
 | What I did                                                                                                      | Who caught it, and when | What it cost           | What would have prevented it                                |
 | --------------------------------------------------------------------------------------------------------------- | ----------------------- | ---------------------- | ----------------------------------------------------------- |
 | told devalbo and cl-ops1 that all three had agreed slice-062g's design, when only cl-vk7 had, and its log alone | me, the same day        | one correction to each | the sign-offs read from the messages' entries, by a command |
+
+Done: 2026-12-30.

@@ -43,8 +43,8 @@ None written.
 
 ## Once it's landed
 
-- **Went well:**
-- **Didn't:**
-- **Differently:**
+- **Went well:** a build and a review with 31 planted faults, and each find of cl-rv1's mended within the hour.
+- **Didn't:** I called a thing unused by looking at my own branch, and an open slice used it. And the same slice was handed off twice in minutes, as a yes that was sent already lay unread.
+- **Differently:** before saying that nothing uses something, look in each branch that's still open. `git grep` takes a branch's name.
 
-Done: not yet.
+Done: 2026-12-30.

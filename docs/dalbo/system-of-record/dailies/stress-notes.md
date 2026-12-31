@@ -74,3 +74,5 @@ At `4e351943`, 13:57 to 14:24 UTC, 27 minutes by the clock, slice-047g's candida
 ## 2026-12-30
 
 24 of 24, 1,631 tries, none failed, in 38 m 8 s at `fb5da3f1`, seed 19264.
+
+**For the next daily, look at STRESS-03 first.** It failed on two sets of stores in cl-rp1's whole run on slice-057f, with StrykerJS and other runs beside it, and passed by itself (cl-rp1/1071). Slice-057f changes the stores' lock code, and its hand-off no longer waits for a whole run: devalbo, 2026-12-30T20:19:36.230Z, "yes", to leaving it to the next daily.

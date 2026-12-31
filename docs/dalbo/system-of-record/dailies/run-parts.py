@@ -4,7 +4,7 @@
 # during each daily run (additions, deletions, and transitions into underway)"). Reads only: no git write, no store write, no network but part 4's: the registry, and nodejs.org's index for the Node moon pins.
 #
 # usage: python3 -I run-parts.py <date> <worktree at main's head> [part …]
-#   parts: 2 3 4 5 6 8 9 10 11 13 14 17 19 20 22 23 26 32 33 34 35 (all, by default), and 24, then 31 and 39, asked for by number; 3, 10, 13, 14, 19, 20 and 22 by this folder's check-*.py (2026-12-16); 17, the backlog's size, numbered for now, the guide's numbering cl-albo1's
+#   parts: 2 3 4 5 6 8 9 10 11 13 14 17 19 20 22 23 26 32 33 34 35 38 42 (all, by default), and 24, then 31 and 39, asked for by number; 3, 10, 13, 14, 19, 20 and 22 by this folder's check-*.py (2026-12-16); 17, the backlog's size, numbered for now, the guide's numbering cl-albo1's
 #
 # Writes, in ../historic/dailies/<date>/:
 #   runs.json   the run: the machine, the tools, and for each part its command, start and end (UTC), wall seconds,
@@ -13,7 +13,7 @@
 import hashlib, json, os, platform, random, re, subprocess, sys, time
 
 date, tree = sys.argv[1], os.path.abspath(sys.argv[2])
-wanted = sys.argv[3:] or ['2', '3', '4', '5', '6', '8', '9', '10', '11', '13', '14', '17', '19', '20', '22', '23', '26', '32', '33', '34', '35', '38']
+wanted = sys.argv[3:] or ['2', '3', '4', '5', '6', '8', '9', '10', '11', '13', '14', '17', '19', '20', '22', '23', '26', '32', '33', '34', '35', '38', '42']
 here = os.path.dirname(os.path.abspath(__file__))
 # each day's folder, moved out of dailies/ as slice-023h landed, 2026-12-27
 DAYS = os.path.abspath(os.path.join(here, '..', 'historic', 'dailies'))
@@ -302,7 +302,20 @@ def level(part, check):
 
 for part, check in LEVELS.items():
     parts[part] = level(part, check)
-wanted = [each for p in wanted for each in (LEVELS if p == '24' else [p])]
+# The same tests, a package at a time in place of a kind at a time, for `24-area` (devalbo, 2026-12-30T13:23:59.302Z: "i guess we
+# could do suites first by kind one day, first by code area the next and see how that goes"). Which kinds a package has, moon says.
+def areas():
+    tasks = json.loads(subprocess.run(['pnpm', 'exec', 'moon', 'query', 'tasks'], cwd=tree, capture_output=True, text=True).stdout)['tasks']
+    has = {p: [c for c in LEVELS.values() if c in tasks[p]] for p in tasks}
+    # dalbo last, as it has the scenarios, which are most of the time
+    return {f'24-area-{p}': [f'{p}:{c}' for c in has[p]] for p in sorted(has, key=lambda p: (p == 'dalbo', p)) if has[p]}
+
+
+AREAS = areas() if '24-area' in wanted or any(p.startswith('24-area-') for p in wanted) else {}
+for part, targets in AREAS.items():
+    parts[part] = (lambda part, targets: lambda: run(part, f"{' '.join(targets)}, afresh, seed {SEED}",
+                   [f"pnpm exec moon exec --on-failure continue --force --summary normal {' '.join(targets)}"], daily, env=TESTS))(part, targets)
+wanted = [each for p in wanted for each in (LEVELS if p == '24' else AREAS if p == '24-area' else [p])]
 parts['39'] = lambda: run('39', f'the stress cases, seed {SEED}',
                           ['pnpm stress', f'{TOOL("stress-rows.py")} {date} {tree} {utc()}'], stress, env=TESTS)
 
@@ -378,6 +391,18 @@ def build_in_use(text, codes):
 
 # Every worktree, and which are done (the 2026-12-28 daily's list, by hand till then).
 parts['38'] = lambda: run('38', 'the worktrees, and which are done', [f'{TOOL("worktrees.py")} {here}/../../../../../dalbo-mono-repo'], lines_first)
+
+
+# What each clanker has still to answer (devalbo, 2026-12-30T22:58:24.526Z). Its page has a row a clanker a day, so a rise
+# is seen there.
+def boxes(text, codes):
+    rows = [[c.strip() for c in l.strip('|').split('|')] for l in text.splitlines() if l.startswith('| ')]
+    if codes[0] != 0 or len(rows) < 2:
+        raise ValueError('no requests read')
+    return {r[1]: dict(zip(rows[0][2:], r[2:])) for r in rows[1:]}
+
+
+parts['42'] = lambda: run('42', 'what each clanker has still to answer', [f'{TOOL("message-boxes.py")} {date} {here}/../../../../../dalbo-mono-repo --write'], boxes)
 parts['34'] = lambda: run('34', 'the build of dalbo in use',
                           ['pnpm --silent dalbo:use', 'pnpm --silent dalbo:use | grep -qF "is $(git rev-parse main | cut -c1-12)-"'], build_in_use)
 

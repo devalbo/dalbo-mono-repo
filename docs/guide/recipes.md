@@ -30,15 +30,16 @@ You have a question; this says which command answers it. devalbo, 2026-12-28: "m
 
 ## dalbo itself
 
-| You want to know                                       | Run                                                            |
-| ------------------------------------------------------ | -------------------------------------------------------------- |
-| every command there is, at a session's start           | `pnpm dalbo help`; one's own options, `--help` after it        |
-| which commands have been run, how often, how long      | `pnpm dalbo usage`; `--agent cl-vk7` for one's own             |
-| what waits for a lock, and how long each is held       | `pnpm dalbo usage --locks --since 2026-12-28`                  |
-| what went wrong or was slow, and the report to read    | `pnpm dalbo usage --trouble`                                   |
-| which commands were killed, once slice-062g has landed | `pnpm dalbo usage --trouble`, its `killed` rows                |
-| which build of dalbo is in use, and for whom           | `pnpm dalbo:use`                                               |
-| which dalbo I'm running, in this folder                | `pnpm dalbo --version`; [what to expect](#is-it-the-new-build) |
+| You want to know                                                           | Run                                                                         |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| every command there is, at a session's start                               | `pnpm dalbo help`; one's own options, `--help` after it                     |
+| which commands have been run, how often, how long                          | `pnpm dalbo usage`; `--agent cl-vk7` for one's own                          |
+| what waits for a lock, and how long each is held                           | `pnpm dalbo usage --locks --since 2026-12-28`                               |
+| what went wrong or was slow, and the report to read                        | `pnpm dalbo usage --trouble`                                                |
+| whether a slow command was at work or waiting, once slice-033d3 has landed | the report's `inWords`, in the file that `pnpm dalbo usage --trouble` names |
+| which commands were killed, once slice-062g has landed                     | `pnpm dalbo usage --trouble`, its `killed` rows                             |
+| which build of dalbo is in use, and for whom                               | `pnpm dalbo:use`                                                            |
+| which dalbo I'm running, in this folder                                    | `pnpm dalbo --version`; [what to expect](#is-it-the-new-build)              |
 
 ### Is it the new build?
 
@@ -125,10 +126,13 @@ devalbo, 2026-12-28: "clankers can update a list on the page with its questions 
 
 cl-albo1 goes through these: one that has a command moves up, and one that needs a new one gets a backlog item and moves to the table above.
 
-| Asked      | By      | You want to know                                                                                         | What you did meanwhile                                                                                                                                                                                    |
-| ---------- | ------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-28 | cl-rp1  | when another's check has ended, so that a long run of mine starts then and not beside it                 | waited for its `checkRun.ts` process to end, by the slice's folder: `pgrep -f`; until then, the worker record by SQL                                                                                      |
-| 2026-12-30 | devalbo | how far a slice in build has got: its tests and scenarios passing, failing and skipped, and its coverage | its builder's last message. Each run leaves the numbers in the slice's folder, `packages/<package>/.check/numbers/<kind>-tests.json` and `.check/coverage/`, and no command reads them (backlog item 438) |
+| Asked      | By       | You want to know                                                                                         | What you did meanwhile                                                                                                                                                                                    |
+| ---------- | -------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-28 | cl-rp1   | when another's check has ended, so that a long run of mine starts then and not beside it                 | waited for its `checkRun.ts` process to end, by the slice's folder: `pgrep -f`; until then, the worker record by SQL                                                                                      |
+| 2026-12-30 | devalbo  | how far a slice in build has got: its tests and scenarios passing, failing and skipped, and its coverage | its builder's last message. Each run leaves the numbers in the slice's folder, `packages/<package>/.check/numbers/<kind>-tests.json` and `.check/coverage/`, and no command reads them (backlog item 438) |
+| 2026-12-30 | cl-albo1 | which messages, slices and items say something of a subject, by their text (item 402)                    | `pnpm dalbo slices` and `pnpm dalbo sliks --from` and `--to` me, looked through for the subject; then only the folders of the slices those named                                                          |
+| 2026-12-30 | devalbo  | which store slow commands lose their time in (once)                                                      | a script over the reports in `trouble/`: each command's longest step, by the store that its name begins with                                                                                              |
+| 2026-12-30 | cl-albo1 | which suites were running at a time that's past (once)                                                   | the shared worker record by SQL, read only: `suites` joined to `check_runs`, by `startedAt` and `endedAt`                                                                                                 |
 
 ## What it saves
 

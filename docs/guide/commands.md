@@ -114,6 +114,8 @@ dalbo
 │   ├── <name> --watch              for a person: the view stays in place and is drawn again every few seconds, what changed marked; stopped by `q`   named: 2026-12-24, by devalbo ("like a primitive dashboard"); wish: item 289
 │   ├── buildqueue                  the slices approved and being built, in the order to land: where each is, who's working on it now and on what, who's next, what it waits for   named: 2026-12-24, by devalbo ("it would be good know who is working on what"); the twin of designqueue, cl-ops1 msg 418; by hand from cl-ops1's board; to be `queue build`
 │   ├── candidates                  the open candidate and how far it is, and the slices lining up for the next; those before it, `log candidates`   by hand from git; designed: slice-046h
+│   ├── candidate current           the open candidate: what's in it, and what's still to come, each with its next step   named: 2026-12-30, by devalbo; by hand; beside `candidates`, slice-046h
+│   ├── candidate next              the candidate after the open one: what's expected in it, and what each waits for; the open one is called `current`   named: 2026-12-30, by devalbo (2026-12-30T18:58:15.570Z: "it should show candidate after this one (which i'll refer to as "current")"); by hand from `merge-plan.md`, the roadmap and the plans; beside `candidates`, slice-046h
 │   ├── checks [--exit-code] [<slice or folder>...]   who has this computer's workers now, and who's waiting, a line a check; `--exit-code` for a script: 0 none there, 1 one running or waiting, 2 unable; opens no store   built: slice-046f1; how far each is, and the load, slice-046f
 │   ├── landings                    what `main` waits for, a row a candidate in order: its state, what it waits for and whose move that is; what has landed, `log landings`   named: 2026-12-24, by devalbo; slice-046g
 │   ├── conflicts [<slice>…]        each slice's branch tried on `main` as it is now, and the files that conflict; none named: every one building, the first started first; exits 0 either way. Not tried, and says so: a branch that isn't here, a slice with no start. `SLICE_NOT_FOUND`. On each other: slice-048a, designed   built: slice-048
@@ -708,7 +710,9 @@ slices        1     1        0       0    7 ms     7 ms
 **When something's wrong dalbo leaves a report** on this computer, and says so on a last line begun `dalbo: trouble:`. A
 command past its longest time, which its entry gives, is reported and goes on. A report says whose database or which
 file, what was being written and which stores have it, and what the command is allowed; `inWords` says it in a sentence
-(slice-033d2). The rest of what's a trouble, and what a
+(slice-033d2). Once slice-033d3 has landed, it says whether the command was at work or waiting (for a lock, for git or another
+program, or for the computer or the network), on the last line too where it's for time; and where a hold of the pages' lock went:
+read, looked up, made, written. The rest of what's a trouble, and what a
 report has, is in [dalbo's README](https://github.com/devalbo/dalbo-mono-repo/blob/main/packages/dalbo/README.md).
 
 With nothing run, it prints `dalbo: no commands run`. Contract: [usage](../dalbo/features/README.md),

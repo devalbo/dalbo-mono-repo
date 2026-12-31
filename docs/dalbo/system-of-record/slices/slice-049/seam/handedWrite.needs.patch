@@ -5,7 +5,7 @@
    shortHoldsOver,
  } from "#src/stores/shortHolds.ts";
 +export type {
-+  Answered,
++  AnsweredOrRefused,
 +  CheckedHanding,
 +  CheckedWriteOf,
 +  HandedCheck,
@@ -17,6 +17,6 @@
 +  HandedWrite,
 +  Handing,
 +} from "#src/stores/commands/handedWrite.contract.ts";
- export { heldBy } from "#src/stores/holding/heldBy.ts";
+ export { heldBy, whoseCommand } from "#src/stores/holding/heldBy.ts";
  export { namedOnce, noted, watching } from "#src/stores/holding/watching.ts";
  export { lockFileOf, notHad, StoreLocked } from "#src/stores/storeLocked.ts";

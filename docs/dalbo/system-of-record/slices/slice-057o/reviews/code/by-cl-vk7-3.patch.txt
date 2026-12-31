@@ -1,0 +1,444 @@
+diff --git a/packages/codemods/tests/integration/command.test.ts b/packages/codemods/tests/integration/command.test.ts
+index 7bf2b03f0..f2313d4a6 100644
+--- a/packages/codemods/tests/integration/command.test.ts
++++ b/packages/codemods/tests/integration/command.test.ts
+@@ -1,3 +1,5 @@
++import { writeFile } from "node:fs/promises";
++import { join } from "node:path";
+ import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
+ import { describe, expect, it } from "vitest";
+ import { TOP } from "#tests/helpers/cases.ts";
+@@ -76,6 +78,28 @@ describe("pnpm codemod, typed with --write", () => {
+     },
+     PROGRAM_LIMIT_MS,
+   );
++
++  it(
++    "saves nothing where git can't say what's committed, and says so in its words",
++    async () => {
++      // Arrange
++      const workspace = await workspaceOf(FILES);
++      const stoodIn = await ignoring(workspace, ONE);
++      await writeFile(
++        join(stoodIn.folder, "git"),
++        '#!/bin/sh\necho "fatal: it broke" >&2\nexit 128\n',
++      );
++
++      // Act
++      const { exit, err } = await typed(workspace, [...TYPED, "--write"], stoodIn);
++
++      // Assert
++      expect(exit).toBe("2");
++      expect(err).toContain("fatal: it broke");
++      await expect(workspace.asItIs()).resolves.toStrictEqual(new Map(Object.entries(FILES)));
++    },
++    PROGRAM_LIMIT_MS,
++  );
+ });
+ 
+ describe("pnpm codemod await-alone, typed with how long is too long", () => {
+diff --git a/packages/dalbo/moon.yml b/packages/dalbo/moon.yml
+index b8fadfc8e..91fb60481 100644
+--- a/packages/dalbo/moon.yml
++++ b/packages/dalbo/moon.yml
+@@ -81,6 +81,8 @@ tasks:
+         # A build has these in it, and one of these tests makes one (slice-045b).
+         "skills/**/*",
+         "bin/**/*",
++        # The programs that read tests' tags, and list what's kept, which some of these run (slice-057o).
++        "tests/tags/**/*",
+         # `pnpm tests:list`, which one of these runs (slice-031e).
+         "/packages/vitest-preset/bin/testsList.ts",
+         # And `pnpm tests:kept`, which lists as it does (slice-047f).
+diff --git a/packages/dalbo/tests/integration/steps/tags/commitWhole.test.ts b/packages/dalbo/tests/integration/steps/tags/commitWhole.test.ts
+new file mode 100644
+index 000000000..43d277abd
+--- /dev/null
++++ b/packages/dalbo/tests/integration/steps/tags/commitWhole.test.ts
+@@ -0,0 +1,48 @@
++import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
++import { delimiter, join } from "node:path";
++import { filePathSchema } from "dalbo-facts";
++import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
++import { describe, expect, it, vi } from "vitest";
++import { dalboAt, freshFolder } from "#tests/helpers/realDalbo.ts";
++
++/** The commit that the scenarios' times are kept under: the repo's, where all of its files are that commit's, and none otherwise (slice-057o). */
++
++vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
++
++const HEAD = "b".repeat(40);
++const PRESET = join(import.meta.dirname, "..", "..", "..", "..", "..", "vitest-preset");
++/** Says which commit the folder it's in is. */
++const SAYS = `import { commitWholeAt } from "${join(PRESET, "bin/kept/commitWhole.ts")}";
++process.stdout.write(String(await commitWholeAt(process.cwd())()));
++`;
++
++describe("the commit the scenarios' times are kept under", () => {
++  it.each([
++    ["the repo's, with nothing changed", `echo ${HEAD}`, "exit 0", HEAD],
++    ["none, with a file changed", `echo ${HEAD}`, `printf '? a.md\\0'`, "null"],
++    ["none, where git can't say what's changed", `echo ${HEAD}`, "exit 128", "null"],
++    ["none, where git can't say which it is", "exit 128", "exit 0", "null"],
++  ])("is %s", async (_what, head, status, said) => {
++    // Arrange
++    const folder = await freshFolder();
++    const git = join(folder, "git");
++    mkdirSync(git);
++    writeFileSync(
++      join(git, "git"),
++      `#!/bin/sh\ncase "$*" in *status*) ${status} ;; *) ${head} ;; esac\n`,
++    );
++    chmodSync(join(git, "git"), 0o755);
++    const program = join(folder, "says.mjs");
++    writeFileSync(program, SAYS);
++    const { PATH = "" } = process.env;
++
++    // Act
++    const run = await dalboAt(filePathSchema.parse(program), folder, [], {
++      HOME: folder,
++      PATH: [git, PATH].join(delimiter),
++    });
++
++    // Assert
++    expect(run).toMatchObject({ code: 0, stdout: said, stderr: "" });
++  });
++});
+diff --git a/packages/dalbo/tests/integration/steps/tags/gitFails.test.ts b/packages/dalbo/tests/integration/steps/tags/gitFails.test.ts
+index ad0ff4ab5..d2b722c77 100644
+--- a/packages/dalbo/tests/integration/steps/tags/gitFails.test.ts
++++ b/packages/dalbo/tests/integration/steps/tags/gitFails.test.ts
+@@ -11,22 +11,35 @@ vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
+ 
+ const PACKAGES = join(import.meta.dirname, "..", "..", "..", "..", "..");
+ 
+-describe("a program that goes by what's changed, over a git that fails", () => {
++/** A git that says a commit to each question, but the one whose words have `FAILS_AT`; with none said, it fails at all. */
++const GIT = `#!/bin/sh
++case "$*" in *"$FAILS_AT"*) echo "fatal: it broke" >&2; exit 128 ;; esac
++echo ${"b".repeat(40)}
++`;
++const QUICK = "vitest-preset/bin/quick.ts";
++const TESTS_KEPT = "dalbo/tests/tags/testsKept.ts";
++
++describe("a program that goes by what git says, over a git that fails", () => {
+   it.each([
+-    ["vitest-preset/bin/quick.ts", /^quick: git .+ failed \(exit 128\): fatal: it broke\n$/u],
++    [QUICK, "", /^quick: git .+ failed \(exit 128\): fatal: it broke\n$/u],
++    [QUICK, "merge-base", /^quick: git .*merge-base .+ failed \(exit 128\): fatal: it broke\n$/u],
++    [QUICK, "diff", /^quick: git .*diff.* failed \(exit 128\): fatal: it broke\n$/u],
++    [TESTS_KEPT, "", /^tests-kept: git .+ failed \(exit 128\): fatal: it broke\n$/u],
++    [TESTS_KEPT, "diff", /^tests-kept: git .*diff.* failed \(exit 128\): fatal: it broke\n$/u],
+     [
+-      "dalbo/tests/tags/testsKept.ts",
+-      /^tests-kept: git .+ failed \(exit 128\): fatal: it broke\n$/u,
++      "dalbo/tests/tags/testTags.ts",
++      "",
++      /^✗ test-tags couldn't look: git .+ failed \(exit 128\): fatal: it broke\n$/u,
+     ],
+-  ])("%s ends 2, in git's words alone", async (program, words) => {
++  ])("%s ends 2 where it fails at '%s', in git's words alone", async (program, failsAt, words) => {
+     // Arrange
+     const folder = await freshFolder();
+     const git = join(folder, "git");
+     mkdirSync(git);
+-    writeFileSync(join(git, "git"), '#!/bin/sh\necho "fatal: it broke" >&2\nexit 128\n');
++    writeFileSync(join(git, "git"), GIT);
+     chmodSync(join(git, "git"), 0o755);
+     const { PATH = "" } = process.env;
+-    const vars = { HOME: folder, PATH: [git, PATH].join(delimiter) };
++    const vars = { HOME: folder, PATH: [git, PATH].join(delimiter), FAILS_AT: failsAt };
+ 
+     // Act
+     const run = await dalboAt(filePathSchema.parse(join(PACKAGES, program)), folder, [], vars);
+diff --git a/packages/dalbo/tests/integration/steps/tags/testsKeptCommand.test.ts b/packages/dalbo/tests/integration/steps/tags/testsKeptCommand.test.ts
+index 06a4123d6..633fb4e35 100644
+--- a/packages/dalbo/tests/integration/steps/tags/testsKeptCommand.test.ts
++++ b/packages/dalbo/tests/integration/steps/tags/testsKeptCommand.test.ts
+@@ -1,4 +1,4 @@
+-import { existsSync } from "node:fs";
++import { existsSync, rmSync } from "node:fs";
+ import { join } from "node:path";
+ import { type ShownWords, shownWords } from "dalbo-brands";
+ import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
+@@ -153,6 +153,13 @@ const REFUSALS: readonly Refusal[] = [
+       write("../git/git", `#!/bin/sh\necho "fatal: not a git repository" >&2\nexit 128\n`);
+     },
+   },
++  {
++    how: shownWords("git can't say what isn't committed"),
++    says: /status .* failed \(exit 128\): fatal: not a git repository/u,
++    breaks: ({ root }: KeptRepo) => {
++      rmSync(join(root, "../git/status.txt"));
++    },
++  },
+   {
+     how: shownWords("a file isn't committed"),
+     says: /not committed.*\npackages\/one\/tests\/unit\/new\.test\.ts/u,
+diff --git a/packages/lint/tests/helpers/repos/smallRepo.ts b/packages/lint/tests/helpers/repos/smallRepo.ts
+index 4c7ba68c2..36d00f633 100644
+--- a/packages/lint/tests/helpers/repos/smallRepo.ts
++++ b/packages/lint/tests/helpers/repos/smallRepo.ts
+@@ -48,6 +48,7 @@ const textThen = (asked) => {
+ const how = process.env.STAND_IN_GIT;
+ if (args[0] === "ls-files" && how === "can't list") process.exit(128);
+ else if (args[0] === "ls-files") process.stdout.write(files().map((path) => path + "\\0").join(""));
++else if (args[0] === "ls-tree") process.stdout.write(files().map((path) => "100644 blob ${HEAD}\\t" + path + "\\0").join(""));
+ else if (args[0] === "merge-base") process.stdout.write("${"b".repeat(40)}\\n");
+ else if (args.at(-1).startsWith("MERGE_HEAD")) process.exit(1);
+ else if (args[0] === "cat-file") process.stdout.write(readFileSync(0, "utf8").split("\\0").filter(Boolean).map((asked) => textThen(asked)).join(""));
+diff --git a/packages/version-control-git/src/history/batch.ts b/packages/version-control-git/src/history/batch.ts
+index 5e994311a..109e2e24a 100644
+--- a/packages/version-control-git/src/history/batch.ts
++++ b/packages/version-control-git/src/history/batch.ts
+@@ -16,7 +16,7 @@ const LINE_END = 10;
+ const SIZED = /^[0-9a-f]+ blob (?<size>\d+)$/u;
+ 
+ /** git gave no text for a path. */
+-const noTextFor = (path: FilePath): Failed => ({
++export const noTextFor = (path: FilePath): Failed => ({
+   is: "failed",
+   said: shownWords(`git cat-file: no blob for ${path}`),
+ });
+diff --git a/packages/version-control-git/src/history/filesAt.ts b/packages/version-control-git/src/history/filesAt.ts
+index 9f5a430d4..22daf669d 100644
+--- a/packages/version-control-git/src/history/filesAt.ts
++++ b/packages/version-control-git/src/history/filesAt.ts
+@@ -1,8 +1,8 @@
+ import { type Commit, type FilePath, filePathSchema } from "dalbo-facts";
+ import { type CommitUnknown, type Failed, type History, inByteOrder } from "dalbo-version-control";
+-import { readAs } from "#src/answering.ts";
++import { allOf, answered, onward } from "#src/answering.ts";
+ import type { Printed, Runner } from "#src/runner.ts";
+-import { textsIn } from "./batch.ts";
++import { noTextFor, textsIn } from "./batch.ts";
+ import { commitHere } from "./commitAt.ts";
+ 
+ /** Files as they stand at a commit, nothing checked out (slice-012f, answer 8). Paths are the repo's, from its top. */
+@@ -18,13 +18,6 @@ const refusedAt = async (
+   return known.answer === null ? { is: "commit-unknown", commit } : null;
+ };
+ 
+-export const textsAt =
+-  (runner: Runner): History["textsAt"] =>
+-  async (cwd, commit, paths) => {
+-    const refused = await refusedAt(runner, cwd, commit);
+-    return refused ?? textsIn(runner)(cwd, commit, paths);
+-  };
+-
+ /** A file's line of `ls-tree`: its mode, that it's a file's text, its hash, and its name. A folder's says `tree`, and a repo's inside this one `commit`. */
+ const FILE = /^\d+ blob [0-9a-f]+\t(?<name>[\s\S]+)$/u;
+ /** The files of what `ls-tree -z` printed, by their names from the top. */
+@@ -35,6 +28,22 @@ export const filesListed = (said: Printed): readonly FilePath[] =>
+     .map((name) => filePathSchema.parse(name));
+ 
+ const LIST = ["ls-tree", "-r", "-z", "--full-tree"];
++/** git says the same of a file that wasn't there and of one whose text the repo has lost, so where it has none for a path, its list is asked. */
++export const textsAt =
++  (runner: Runner): History["textsAt"] =>
++  async (cwd, commit, paths) => {
++    const refused = await refusedAt(runner, cwd, commit);
++    if (refused !== null) return refused;
++    const texts = await textsIn(runner)(cwd, commit, paths);
++    if (texts.is === "failed" || !texts.answer.includes(null)) return texts;
++    const listed = await runner.printed(cwd, null, [...LIST, commit]);
++    return onward(listed, (said) => {
++      const there = new Set(filesListed(said));
++      const lost = paths.find((path, at) => texts.answer[at] === null && there.has(path));
++      return lost === undefined ? texts : noTextFor(lost);
++    });
++  };
++
+ export const filesAt =
+   (runner: Runner): History["filesAt"] =>
+   async (cwd, commit, folder) => {
+@@ -44,12 +53,12 @@ export const filesAt =
+     if (listed.is === "failed") return listed;
+     const paths = inByteOrder(filesListed(listed.answer));
+     const texts = await textsIn(runner)(cwd, commit, paths);
+-    return readAs(texts, (found) =>
+-      paths.map((path, at) => {
+-        const text = found[at] ?? null;
+-        // can't happen: git had just listed it at that commit
+-        if (text === null) throw new Error(`git cat-file: no blob for ${path}`);
+-        return { path, text };
+-      }),
++    return onward(texts, (found) =>
++      allOf(
++        paths.map((path, at) => {
++          const text = found[at] ?? null;
++          return text === null ? noTextFor(path) : answered({ path, text });
++        }),
++      ),
+     );
+   };
+diff --git a/packages/version-control-git/tests/integration/lostText.test.ts b/packages/version-control-git/tests/integration/lostText.test.ts
+new file mode 100644
+index 000000000..170efddc6
+--- /dev/null
++++ b/packages/version-control-git/tests/integration/lostText.test.ts
+@@ -0,0 +1,34 @@
++import { rmSync } from "node:fs";
++import { join } from "node:path";
++import { filePathSchema } from "dalbo-facts";
++import { failureOf } from "dalbo-version-control/shared-test";
++import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
++import { describe, expect, it, vi } from "vitest";
++import { gitAsks } from "#tests/helpers/real/asks.ts";
++import { newPlace } from "#tests/helpers/real/place.ts";
++import { commits, newRepo, writes } from "#tests/helpers/real/repo.ts";
++
++/** A real repo that's damaged: git still lists a file, and has no text for it (slice-057o). */
++
++vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
++
++describe("a repo that has lost one file's text", () => {
++  it("fails for that file, and never says it wasn't there", async () => {
++    // Arrange
++    const repo = await newRepo(newPlace(), "repo");
++    writes(repo, "lib/a.txt", "a\n");
++    const at = await commits(repo, "a file");
++    const blob = await repo.git("rev-parse", `${at}:lib/a.txt`);
++    rmSync(join(repo.folder, ".git", "objects", blob.slice(0, 2), blob.slice(2)));
++    const { history } = gitAsks(repo.place.startsWith({}));
++    const [folder, file] = [filePathSchema.parse("lib"), filePathSchema.parse("lib/a.txt")];
++
++    // Act
++    const files = await failureOf(history.filesAt(repo.folder, at, folder));
++    const texts = await failureOf(history.textsAt(repo.folder, at, [file]));
++
++    // Assert
++    expect(files).toBe("git cat-file: no blob for lib/a.txt");
++    expect(texts).toBe("git cat-file: no blob for lib/a.txt");
++  });
++});
+diff --git a/packages/version-control-git/tests/unit/asking/stoppedPartway.test.ts b/packages/version-control-git/tests/unit/asking/stoppedPartway.test.ts
+index 529ce10fe..d0a4c72b2 100644
+--- a/packages/version-control-git/tests/unit/asking/stoppedPartway.test.ts
++++ b/packages/version-control-git/tests/unit/asking/stoppedPartway.test.ts
+@@ -95,6 +95,15 @@ const history: readonly Row[] = [
+     },
+     (runner) => gitHistory(runner).filesAt(HERE, COMMIT, FILE),
+   ],
++  [
++    "some files' texts, one of them not there",
++    {
++      [`${AS_IS} rev-parse --verify --quiet ${FIRST}^{commit}`]: printed(FIRST),
++      [`${AS_IS} cat-file --batch -z`]: printed(`${FIRST}:a.md missing\n`),
++      [`${AS_IS} ls-tree -r -z --full-tree ${FIRST}`]: printed(""),
++    },
++    (runner) => gitHistory(runner).textsAt(HERE, COMMIT, [FILE]),
++  ],
+ ];
+ const branches: readonly Row[] = [
+   [
+diff --git a/packages/version-control-git/tests/unit/history/filesAt.test.ts b/packages/version-control-git/tests/unit/history/filesAt.test.ts
+index c3cacb5ce..18b1797eb 100644
+--- a/packages/version-control-git/tests/unit/history/filesAt.test.ts
++++ b/packages/version-control-git/tests/unit/history/filesAt.test.ts
+@@ -12,6 +12,7 @@ const AT = commitSchema.parse("0123456789abcdef0123456789abcdef01234567");
+ const BOXES = filePathSchema.parse("sliks/messages");
+ const KNOWN = `--no-replace-objects rev-parse --verify --quiet ${AT}^{commit}`;
+ const LISTED = `--no-replace-objects ls-tree -r -z --full-tree ${AT} -- ${BOXES}`;
++const ALL = `--no-replace-objects ls-tree -r -z --full-tree ${AT}`;
+ const BATCH = "--no-replace-objects cat-file --batch -z";
+ /** A file, as `ls-tree -z` has it. */
+ const listed = (path: z.input<typeof filePathSchema>) => `100644 blob ${"a".repeat(40)}\t${path}\0`;
+@@ -74,6 +75,10 @@ describe("the files at a commit that can't be read", () => {
+       "git --no-replace-objects cat-file --batch -z failed (exit 128): bad blob",
+     ],
+     [{ ...ONE, [BATCH]: printed("") }, "no blob for sliks/messages/a.md"],
++    [
++      { ...ONE, [BATCH]: printed(`${AT}:${BOXES}/a.md missing\n`) },
++      "no blob for sliks/messages/a.md",
++    ],
+   ])("fail, in git's words, %#", async (script, words) => {
+     // Act
+     const asking = askedOf(script);
+@@ -81,23 +86,19 @@ describe("the files at a commit that can't be read", () => {
+     // Assert
+     await expect(failureOf(asking)).resolves.toContain(words);
+   });
++});
+ 
+-  it("are a throw for one that git has just listed and hasn't, which can't happen", async () => {
+-    // Act
+-    const asking = askedOf({ ...ONE, [BATCH]: printed(`${AT}:${BOXES}/a.md missing\n`) });
+-
+-    // Assert
+-    await expect(asking).rejects.toThrow("no blob for sliks/messages/a.md");
++const paths = ["b.md", "none\nhere.md", "a.md"].map((path) => filePathSchema.parse(path));
++const asking = (batch: ReturnType<typeof printed>) => {
++  const { runner, seen } = scripted({
++    [KNOWN]: printed(`${AT}\n`),
++    [BATCH]: batch,
++    [ALL]: printed(listed("b.md") + listed("a.md")),
+   });
+-});
++  return { seen, asked: gitHistory(runner).textsAt(HERE, AT, paths) };
++};
+ 
+ describe("some files' texts at a commit", () => {
+-  const paths = ["b.md", "none\nhere.md", "a.md"].map((path) => filePathSchema.parse(path));
+-  const asking = (batch: ReturnType<typeof printed>) => {
+-    const { runner, seen } = scripted({ [KNOWN]: printed(`${AT}\n`), [BATCH]: batch });
+-    return { seen, asked: gitHistory(runner).textsAt(HERE, AT, paths) };
+-  };
+-
+   it("are in the order asked, null for one that wasn't there, a line end in its name as it is", async () => {
+     // Arrange
+     const { asked, seen } = asking(
+@@ -109,18 +110,11 @@ describe("some files' texts at a commit", () => {
+ 
+     // Assert
+     expect(found).toStrictEqual(["bé\n", null, ""]);
+-    expect(seen.at(-1)?.input).toBe(`${AT}:b.md\0${AT}:none\nhere.md\0${AT}:a.md\0`);
+-  });
+-
+-  it.each([
+-    ["a folder", printed(`${"c".repeat(40)} tree 33\n…\n`)],
+-    ["a file whose bytes are no text", printed(`${"c".repeat(40)} blob 1\n\uFFFD\n`)],
+-  ])("fail for %s, never a text cut wrong", async (_what, batch) => {
+-    // Act
+-    const { asked } = asking(batch);
+-
+-    // Assert
+-    await expect(failureOf(asked)).resolves.toContain("no blob for b.md");
++    expect(seen.map(({ input }) => input)).toStrictEqual([
++      null,
++      `${AT}:b.md\0${AT}:none\nhere.md\0${AT}:a.md\0`,
++      null,
++    ]);
+   });
+ 
+   it("are none where none is asked for, and nothing is read", async () => {
+@@ -135,3 +129,29 @@ describe("some files' texts at a commit", () => {
+     expect(seen).toHaveLength(1);
+   });
+ });
++
++describe("some files' texts at a commit, where one can't be read", () => {
++  it("fail where one's listed there and the repo has lost its text, and are never null for it", async () => {
++    // Arrange
++    const { asked } = asking(
++      printed(`${blob("bé\n")}${AT}:none\nhere.md missing\n${AT}:a.md missing\n`),
++    );
++
++    // Act
++    const failed = await failureOf(asked);
++
++    // Assert
++    expect(failed).toBe("git cat-file: no blob for a.md");
++  });
++
++  it.each([
++    ["a folder", printed(`${"c".repeat(40)} tree 33\n…\n`)],
++    ["a file whose bytes are no text", printed(`${"c".repeat(40)} blob 1\n\uFFFD\n`)],
++  ])("fail for %s, never a text cut wrong", async (_what, batch) => {
++    // Act
++    const { asked } = asking(batch);
++
++    // Assert
++    await expect(failureOf(asked)).resolves.toContain("no blob for b.md");
++  });
++});

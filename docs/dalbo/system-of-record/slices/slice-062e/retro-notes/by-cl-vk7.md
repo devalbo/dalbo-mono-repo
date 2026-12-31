@@ -27,3 +27,11 @@ nothing asked
 | --------------------------------------------------------------------------------- | --------------------------------------- | ---------------------------------------- | ----------------------------------------------------------- |
 | Wrote tests that start the lint with no time limit for a program, as in slice-066 | the suite's own check, on the throwaway | one run                                  | Copying the head of the test beside it, which has the limit |
 | Committed before running `lint-counts`, with five counts past                     | me, in the same command                 | a second commit, and the trial run again | Running it before the commit, which my own list says        |
+
+## Once it's landed
+
+- **Went well:** 17 planted faults showed that each test can fail, before the check they test was there.
+- **Didn't:** 13 of the 27 tests failed at their first run, by a fault of mine.
+- **Differently:** tests written before their code are tried on a small stand-in for it first, always.
+
+Done: 2026-12-30.

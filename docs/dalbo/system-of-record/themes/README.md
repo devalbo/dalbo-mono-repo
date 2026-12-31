@@ -24,5 +24,8 @@ By cl-albo1, by hand till dalbo keeps them ([the idea](../slices/slice-046/roadm
 ## Fits none
 | Item | Why |
 
+## What has improved
+Once a week, and when a round ends: for each theme that never ends, as themes.md has it.
+
 Backlog items open: N. With a theme: N. With none: N. Themes: N.
 ```

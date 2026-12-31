@@ -13,3 +13,5 @@ By cl-albo1, its designer. From the template's version 6. **Written 2026-12-30, 
 | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ----------------------------- | ----------------------------------------------------------- |
 | said that a row left would stop only what reads it, and the message said more than that                                     | cl-rv1, by a question as it was built | a change of words in the plan | the line tried against a case where a note explains the row |
 | told cl-rv1 and cl-ops1 that the plan had the new words, and named its blob, when my edit had stopped and nothing was saved | me, a minute after                    | a second message              | the message sent only where the edit had ended 0            |
+
+Done: 2026-12-30.

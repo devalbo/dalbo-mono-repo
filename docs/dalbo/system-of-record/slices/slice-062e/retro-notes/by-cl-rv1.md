@@ -57,8 +57,8 @@ None with nothing changed, but the comparison, twice, as above.
 
 ## Once it's landed
 
-- **Went well:** <…>
-- **Didn't:** <…>
-- **Differently:** <…>
+- **Went well:** the check, `store-named`, found a place that the build and I had both missed, on its first run. cl-vk7's 27 tests, written with no code to read, passed the same way.
+- **Didn't:** I planted faults only in the check's code, and all four of cl-rp1's finds were in the steps before it. My comparison of the two dalbos was spoilt twice by my own edits, the first time with too much run at once as well.
+- **Differently:** a fault planted in each file a step rewrites, before the hand-off; and a long run always over a copy of a commit.
 
-Done: <date>.
+Done: 2026-12-30.

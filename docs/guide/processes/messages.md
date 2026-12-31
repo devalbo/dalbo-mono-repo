@@ -130,7 +130,7 @@ A message is kept whole or not at all.
 2. **`dalbo poll --self` shows them and marks them seen,** once all of it is printed: every message to you not yet
    seen, whole, oldest first. So it's run once a poll, and its output read whole: a second run won't show them again
    (`dalbo sliks --to <you>` lists them). `--check` looks and marks nothing.
-3. **Do what a request asks, then answer it** (Polling 3), naming it (`--re <agent>/<M>`). A request you can't
+3. **Do what a request asks, then answer it** (Polling 3), naming it (`--re <agent>/<M>`). **Name it so only once all it asks of you is done or declined,** since any reply that names it ends it; before that, write its number in your words (devalbo, 2026-12-30T23:50:14.155Z, till slice-035e; cl-rv1/1163 lost three pieces of work from its list that way). A request you can't
    answer yet, or won't do, gets a response, as the poll's `respond:` line gives it: `dalbo label <agent>/<M> accepted`,
    or `declined` or `questioned` with `--reason`. A message that arrives twice is the same
    message: acted on once, and answered "already filed".

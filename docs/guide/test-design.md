@@ -172,11 +172,13 @@ Every value: `TAG_GROUPS`, in `packages/vitest-preset/src/tags/tags.contract.ts`
 - **Whoever writes a case's check takes each thing the case promises, and plants its loss, before the build** (devalbo, 2026-12-23, slice-031e's retro, 1: "i think i said yes already").
 - **A fault planted, then taken out:** the verifier's surest check. On 2026-12-22 a store was made to drop a note's last letter, and all five scenarios on that command passed.
 - **A planted fault nothing catches may have changed nothing.** Before calling the check weak, or the fault harmless, print what the program says with it in: a second layer may be hiding it (cl-rv1, 2026-12-22, who met one of each that day). Where it does show a test missing, whether it's sent now or with the rest is the reviewer's call: [the decision guide](processes/decision-guides/missing-tests.md).
-- **The small faults are planted by StrykerJS,** which lists those no unit test caught; the ones that matter where parts work together, by hand. Which is which, and how to run it and read its list: [planted faults](planted-faults.md) (slice-069a).
+- **A test's bad row is bad in one way only, one that only the check under test refuses.** Plant the fault on every store to know: an empty name is refused by SQLite itself, so C-KEEPING-04 had proved nothing there (cl-rv1/1174, slice-057o).
+- **Every fault is planted by hand for now,** the small ones too, where one matters: StrykerJS is out of building and reviewing (devalbo, 2026-12-31T06:35:36.326Z: "yes, we need to take it out for now"), till slice-069b runs it by itself ([planted faults](planted-faults.md)).
 - **Faults are planted in settings too,** `moon.yml` and the lint's config, where a slice's rule is held by one. **On trial** (devalbo, 2026-12-24, slice-031g's retro, 2: "try it and we'll see how it goes"); slice-031h is the first.
 - **A tool that lists what it finds has one of each kind planted, and looked for in its list, before its count is believed** (devalbo, 2026-12-24, slice-023c's retro: "generally, yes").
 - **A setup that tidies its input hides the faults in it.** A path made real first never meets the link a person's would go through, and that was a fault in slice-033b (cl-vk7, 2026-12-22).
 - **Two callers at once, wherever work can stop partway or is left for later** (devalbo, 2026-12-28, slice-033c's retro): two commands arrive together, one of them while the other's is half done. Asked for in the design, and not remembered at the review.
+- **Two troubles at once, for a command that can stop partway, and for no other** (devalbo, 2026-12-31T05:40:34.092Z: "yes", cl-rp1's ask 63, 1): the plan lists what can go wrong, and names the test that holds each pair. Slices 062g and 062h tested a store that's lost, and a run that's stopped, but never both together. Five faults hid in pairs like that, and one made the next command wait for ever.
 - **Each skip the change adds or leaves is confirmed:** the reviewer reads what's written beside the test with its setup, and says whether the two make sense together (slice-040b).
 - **Read to have run:** passed, and not skipped, in the set it's for. A scenario that's skipped holds nothing.
 - **No test is expected to fail** (devalbo, 2026-12-22: "in general, i'm not a fan of expected test failures"; 2026-12-23, asked to stop allowing them: "yes"). A fault known and not mended is a backlog item, and its test is written with its fix. `pnpm check` refuses a mark (slice-031a).
@@ -194,6 +196,8 @@ Every value: `TAG_GROUPS`, in `packages/vitest-preset/src/tags/tags.contract.ts`
 - **Each helper that a stress case looks by has a small test of its own,** that says what it looks at (devalbo: "if we can isolate where the stress happens, that would be ideal").
 - **A failure shows what the program said:** its output and its errors, not an exit code alone. Its setup's steps too (slice-031a).
 - **A test changed to pass is a decision:** wrong code, or wrong expectation? Say which.
+
+**A check that reads what another tool reads is tried against that tool from its first round,** and not against a list of ours: files changed by a script, before the first hand-off. The script is kept, so the tool can be asked again when it's upgraded (slice-038a's retro, 2; devalbo: "this makes sense").
 
 ## What each of you looks at
 

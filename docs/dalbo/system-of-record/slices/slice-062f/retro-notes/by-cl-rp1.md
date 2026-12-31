@@ -35,8 +35,8 @@ None written.
 
 ## Once it's landed
 
-- **Went well:**
-- **Didn't:**
-- **Differently:**
+- **Went well:** the mend for a write that goes on though the store moved on was tried before I asked for it, and it came back once, and right.
+- **Didn't:** that fault was on `main` already, for all three stores together, and earlier reviews hadn't found it.
+- **Differently:** for each lock a review meets, I ask what may have changed while a command waited for it.
 
-Done: not yet.
+Done: 2026-12-30.

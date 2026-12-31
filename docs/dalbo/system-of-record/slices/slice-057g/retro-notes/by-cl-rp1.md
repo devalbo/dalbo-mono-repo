@@ -51,8 +51,8 @@ None written.
 
 ## Once it's landed
 
-- **Went well:**
-- **Didn't:**
-- **Differently:**
+- **Went well:** the whole sequence tried first in a throwaway clone. It showed which names were needed before anything was committed.
+- **Didn't:** the codemod's count and the lint's weren't the same, and nobody who had reviewed the codemod had compared them. And a line I'd changed by hand had no fault planted in it.
+- **Differently:** a codemod is held to the count of the rule it serves, in its own tests. Each line changed by hand has a fault planted in it.
 
-Done: not yet.
+Done: 2026-12-30.

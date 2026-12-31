@@ -1,0 +1,73 @@
+[
+ {
+  "machine": {
+   "started": "2026-12-31T07:03:45Z",
+   "load": [
+    8.59,
+    15.08,
+    21.64
+   ],
+   "cpus": 14,
+   "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+   "head": "11f02974367b1b78fa6b4c48bc932d966dd0dae5",
+   "main": "11f02974367b1b78fa6b4c48bc932d966dd0dae5",
+   "node": "v26.15.1",
+   "pnpm": "12.30.1",
+   "moon": "moon 2.6.10",
+   "oxlint": "Version: 1.98.0",
+   "dalbo_author": "cl-ops1"
+  },
+  "outcome": "begun, and not ended",
+  "parts": [
+   {
+    "part": "2",
+    "name": "what nothing uses, and what only tests do",
+    "commands": [
+     "pnpm --silent dead-code"
+    ],
+    "env": {},
+    "started": "2026-12-31T07:03:46Z",
+    "load_before": [
+     8.59,
+     15.08,
+     21.64
+    ],
+    "wall_s": 4.075,
+    "ended": "2026-12-31T07:03:50Z",
+    "load_after": [
+     8.06,
+     14.86,
+     21.52
+    ],
+    "exit_codes": [
+     0
+    ],
+    "output": {
+     "file": "2026-12-31/2.txt",
+     "lines": 209,
+     "sha256": "d0527ad4a0050fafa35dea20afbbb064d10b806962735dc65467b4b2b8a994ba"
+    },
+    "measured": {
+     "knip": "6.57.0",
+     "found": 34,
+     "by_kind": {
+      "type, nothing uses": 15,
+      "export, only tests use": 6,
+      "type, only tests use": 2,
+      "file, only tests use": 8,
+      "file, nothing uses": 3
+     }
+    },
+    "outcome": "passed"
+   },
+   {
+    "part": "3",
+    "started": "2026-12-31T07:03:50Z",
+    "outcome": "begun, and not ended",
+    "measured": {
+     "error": "begun, and not ended"
+    }
+   }
+  ]
+ }
+]

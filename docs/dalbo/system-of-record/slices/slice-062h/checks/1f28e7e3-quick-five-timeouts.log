@@ -1,0 +1,604 @@
+$ node packages/vitest-preset/bin/checkRun.ts quick -- node packages/vitest-preset/bin/quick.ts
+edited, on every store it could differ on: scenarios: ../../docs/dalbo/features/facts-migrate-whole.feature:96
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  RUN  v5.1.2 /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ↓ |scenarios-on-paired-stores| ../../docs/dalbo/features/slice-start-in.feature (20 tests | 20 skipped)
+         dalbo:scenarios-quick |  ↓ |scenarios-on-paired-stores| ../../docs/dalbo/features/store-stopped.feature (35 tests | 35 skipped)
+         dalbo:scenarios-quick |  ↓ |scenarios-on-paired-stores| ../../docs/dalbo/features/facts-migrate-whole.feature (42 tests | 42 skipped)
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/view.feature
+         dalbo:scenarios-quick | Started on port 56239
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/sliks.feature
+         dalbo:scenarios-quick | Started on port 56240
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/sliks-tx.feature
+         dalbo:scenarios-quick | Started on port 56241
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/poll.feature
+         dalbo:scenarios-quick | Started on port 56242
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ↓ |scenarios-on-paired-stores| ../../docs/dalbo/features/slice-start-in-stopped.feature (14 tests | 14 skipped)
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/label.feature
+         dalbo:scenarios-quick | Started on port 56243
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/common.feature
+         dalbo:scenarios-quick | Started on port 56244
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ↓ |scenarios-on-paired-stores| ../../docs/dalbo/features/slice-start-in-refused.feature (16 tests | 16 skipped)
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/common.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/common.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ✓ |scenarios-on-paired-stores| ../../docs/dalbo/features/common.feature (60 tests | 59 skipped) 1552ms
+         dalbo:scenarios-quick |    ✓ Feature: Every dalbo command (60)
+         dalbo:scenarios-quick |      ✓ Rule: Help (3)
+         dalbo:scenarios-quick |        ✓ Scenario: help (@command:help @slice:002a @test-id:ALL-06 @test-phase:quick+) 1525ms
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/records-checkpoint.feature
+         dalbo:scenarios-quick | Started on port 56301
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ↓ |scenarios-on-paired-stores| ../../docs/dalbo/features/store-held.feature (35 tests | 35 skipped)
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/check.feature
+         dalbo:scenarios-quick | Started on port 56395
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/sliks-tx.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/sliks-tx.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ✓ |scenarios-on-paired-stores| ../../docs/dalbo/features/sliks-tx.feature (47 tests | 46 skipped) 4916ms
+         dalbo:scenarios-quick |    ✓ Feature: dalbo sliks tx (47)
+         dalbo:scenarios-quick |      ✓ Rule: A message is written, numbered next, and says where it went (5)
+         dalbo:scenarios-quick |        ✓ Scenario: a message to one agent, its page written and named (@command:sliks-tx @slice:012d @test-id:TX-01b @store-setup:with-json @test-phase:quick+) 4807ms
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/sliks-owed.feature
+         dalbo:scenarios-quick | Started on port 56434
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/check.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/check.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ✓ |scenarios-on-paired-stores| ../../docs/dalbo/features/check.feature (48 tests | 47 skipped) 2189ms
+         dalbo:scenarios-quick |    ✓ Feature: dalbo check (48)
+         dalbo:scenarios-quick |      ✓ Rule: The answer is the checks' own (22)
+         dalbo:scenarios-quick |        ✓ Scenario: Checking my work before I ask for a review, and having it on record (@command:check @slice:003a4 @store-setup:none @test-id:CHECKS-01 @test-phase:quick+) 2104ms
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/sliks.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/sliks.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ✓ |scenarios-on-paired-stores| ../../docs/dalbo/features/sliks.feature (30 tests | 29 skipped) 6429ms
+         dalbo:scenarios-quick |    ✓ Feature: dalbo sliks, the list (30)
+         dalbo:scenarios-quick |      ✓ Rule: Every message, oldest first, a line each agent it's to (2)
+         dalbo:scenarios-quick |        ✓ Scenario: three messages: imported, a request, and one to nobody (@command:sliks @slice:012e @test-id:SLIKS-01 @store-setup:each @test-phase:quick+) 6334ms
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/label.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/label.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ✓ |scenarios-on-paired-stores| ../../docs/dalbo/features/label.feature (25 tests | 24 skipped) 5876ms
+         dalbo:scenarios-quick |    ✓ Feature: dalbo label, for a message (25)
+         dalbo:scenarios-quick |      ✓ Rule: A response by an agent the message is to (6)
+         dalbo:scenarios-quick |        ✓ Scenario: accepted (@command:label @slice:012c @test-id:LABEL-01 @store-setup:each @test-phase:quick+) 5845ms
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/sliks-receipts.feature
+         dalbo:scenarios-quick | Started on port 56453
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/records-checkpoint.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/records-checkpoint.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ✓ |scenarios-on-paired-stores| ../../docs/dalbo/features/records-checkpoint.feature (27 tests | 26 skipped) 4746ms
+         dalbo:scenarios-quick |    ✓ Feature: dalbo records checkpoint (27)
+         dalbo:scenarios-quick |      ✓ Rule: One commit, with the store whole and what was asked for (7)
+         dalbo:scenarios-quick |        ✓ Scenario: a document named, and another that isn't (@command:records-checkpoint @slice:033 @test-id:CHECK-09 @store-setup:with-json @test-phase:quick+) 4717ms
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/poll.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/poll.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/facts-migrate.feature
+         dalbo:scenarios-quick | Started on port 56457
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ✓ |scenarios-on-paired-stores| ../../docs/dalbo/features/poll.feature (65 tests | 64 skipped) 7215ms
+         dalbo:scenarios-quick |    ✓ Feature: dalbo poll (65)
+         dalbo:scenarios-quick |      ✓ Rule: The four parts, in order, then the seen marks (2)
+         dalbo:scenarios-quick |        ✓ Scenario: --self, the four parts under their headings (@command:poll @slice:012d @test-id:POLL-01 @store-setup:each @test-phase:quick+) 7093ms
+         dalbo:scenarios-quick |  ↓ |scenarios-on-paired-stores| ../../docs/dalbo/features/trouble.feature (31 tests | 31 skipped)
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/facts-import.feature
+         dalbo:scenarios-quick | Started on port 56477
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/slice-add.feature
+         dalbo:scenarios-quick | Started on port 56482
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/view-conflicts.feature
+         dalbo:scenarios-quick | Started on port 56491
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/facts-migrate.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/facts-migrate.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ✓ |scenarios-on-paired-stores| ../../docs/dalbo/features/facts-migrate.feature (28 tests | 27 skipped) 1499ms
+         dalbo:scenarios-quick |    ✓ Feature: dalbo facts migrate (28)
+         dalbo:scenarios-quick |      ✓ Rule: Refused, nothing written (3)
+         dalbo:scenarios-quick |        ✓ Scenario: a store not set up (@command:facts-migrate @test-id:MIGRATE-01 @store-setup:each @test-phase:quick+) 1453ms
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/sliks-rx.feature
+         dalbo:scenarios-quick | Started on port 56522
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/view.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/view.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ✓ |scenarios-on-paired-stores| ../../docs/dalbo/features/view.feature (32 tests | 31 skipped) 10698ms
+         dalbo:scenarios-quick |    ✓ Feature: dalbo view (32)
+         dalbo:scenarios-quick |      ✓ Rule: How much of it is shown, a word after its name (14)
+         dalbo:scenarios-quick |        ✓ Scenario: with no flavor: what's being built, and what has an owner outside the backlog (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-07a @test-phase:quick+) 10612ms
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/sliks-owed.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/sliks-owed.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ✓ |scenarios-on-paired-stores| ../../docs/dalbo/features/sliks-owed.feature (15 tests | 14 skipped) 5618ms
+         dalbo:scenarios-quick |    ✓ Feature: dalbo sliks owed (15)
+         dalbo:scenarios-quick |      ✓ Rule: A request seen, and not answered, declined or superseded, is owed (5)
+         dalbo:scenarios-quick |        ✓ Scenario: a request seen and not answered is owed (@command:sliks-owed @slice:012d @test-id:OWED-01 @store-setup:each @test-phase:quick+) 5590ms
+         dalbo:scenarios-quick |  ↓ |scenarios-on-paired-stores| ../../docs/dalbo/features/slices-changed.feature (12 tests | 12 skipped)
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/slice-add.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/slice-add.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ✓ |scenarios-on-paired-stores| ../../docs/dalbo/features/slice-add.feature (20 tests | 19 skipped) 3771ms
+         dalbo:scenarios-quick |    ✓ Feature: dalbo slice add (20)
+         dalbo:scenarios-quick |      ✓ Rule: Added and assigned in one write (slice-012c, item 160) (2)
+         dalbo:scenarios-quick |        ✓ Scenario: a slice and its owner (@command:slice-add @slice:012c @test-id:ADD-18 @test-phase:quick+) 3725ms
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/runs.feature
+         dalbo:scenarios-quick | Started on port 56613
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/slice-start.feature
+         dalbo:scenarios-quick | Started on port 56622
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/sliks-receipts.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/sliks-receipts.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ✓ |scenarios-on-paired-stores| ../../docs/dalbo/features/sliks-receipts.feature (16 tests | 15 skipped) 5635ms
+         dalbo:scenarios-quick |    ✓ Feature: dalbo sliks receipts (16)
+         dalbo:scenarios-quick |      ✓ Rule: Each reader's seen, response and answer, on the writer's messages (7)
+         dalbo:scenarios-quick |        ✓ Scenario: seen alone (@command:sliks-receipts @slice:012d @test-id:REC-01b @store-setup:each @test-phase:quick+) 5606ms
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/config.feature
+         dalbo:scenarios-quick | Started on port 56623
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/facts-import.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/facts-import.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ✓ |scenarios-on-paired-stores| ../../docs/dalbo/features/facts-import.feature (16 tests | 15 skipped) 32222ms
+         dalbo:scenarios-quick |    ✓ Feature: dalbo facts import (16)
+         dalbo:scenarios-quick |      ✓ Rule: A new store, from a zip, checked (1)
+         dalbo:scenarios-quick |        ✓ Scenario: the store exported, then built again from its zip (@command:facts-import @slice:003a2d @test-id:IMPORT-01 @store-setup:each @test-phase:quick+) 31738ms
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/slice-set.feature
+         dalbo:scenarios-quick | Started on port 56680
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/view-conflicts.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/view-conflicts.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ❯ |scenarios-on-paired-stores| ../../docs/dalbo/features/view-conflicts.feature (8 tests | 1 failed | 7 skipped) 68183ms
+         dalbo:scenarios-quick |    ❯ Feature: dalbo view conflicts (8)
+         dalbo:scenarios-quick |      ❯ Rule: Each branch is tried on main as it is now (2)
+         dalbo:scenarios-quick |        × Scenario: Finding out before I land anything which branches will need a merge put right (@command:view-conflicts @slice:048 @test-id:CONF-01a @test-phase:quick+) 67866ms
+         dalbo:scenarios-quick |        ↓ Scenario: Looking again after something has landed (@command:view-conflicts @slice:048 @test-id:CONF-01b)
+         dalbo:scenarios-quick |      ↓ Rule: Which slices are tried (3)
+         dalbo:scenarios-quick |        ↓ Scenario: Asking of one slice, not all of them (@command:view-conflicts @slice:048 @test-id:CONF-02)
+         dalbo:scenarios-quick |        ↓ Scenario: Asking of everything that's being built (@command:view-conflicts @slice:048 @test-id:CONF-03a)
+         dalbo:scenarios-quick |        ↓ Scenario: Asking when nothing is being built (@command:view-conflicts @slice:048 @test-id:CONF-03b @store-setup:each)
+         dalbo:scenarios-quick |      ↓ Rule: A branch that couldn't be tried says so, and is never shown as having no conflict (2)
+         dalbo:scenarios-quick |        ↓ Scenario: A branch that isn't in my clone (@command:view-conflicts @slice:048 @test-id:CONF-04)
+         dalbo:scenarios-quick |        ↓ Scenario: A slice being built that dalbo never saw started (@command:view-conflicts @slice:048 @test-id:CONF-05)
+         dalbo:scenarios-quick |      ↓ Rule: Refused, nothing tried (1)
+         dalbo:scenarios-quick |        ↓ Scenario: Mistyping a slice (@command:view-conflicts @slice:048 @test-id:CONF-06)
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/runs.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/runs.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ❯ |scenarios-on-paired-stores| ../../docs/dalbo/features/runs.feature (28 tests | 1 failed | 27 skipped) 70313ms
+         dalbo:scenarios-quick |    ❯ Feature: dalbo runs (28)
+         dalbo:scenarios-quick |      ❯ Rule: What can be taken for a commit's pass, and what can't (12)
+         dalbo:scenarios-quick |        × Scenario: Finding the run that shows my commit passed before I ask for a review (@command:runs @slice:003a4 @store-setup:none @test-id:RUNS-01 @test-phase:quick+) 68914ms
+         dalbo:scenarios-quick |        ↓ Scenario: What had passed over the same files may come from the cache, for a step that lets it (@command:runs @slice:003a4 @store-setup:none @test-id:RUNS-02)
+         dalbo:scenarios-quick |        ↓ Scenario Outline: Its checks passed, and the commit still has no pass of review: it passes them all (@command:runs @slice:003a4 @store-setup:none @test-id:RUNS-03)
+         dalbo:scenarios-quick |        ↓ Scenario Outline: Its checks passed, and the commit still has no pass of review: it runs sizes alone, and says what it leav… (@command:runs @slice:003a4 @store-setup:none @test-id:RUNS-03)
+         dalbo:scenarios-quick |        ↓ Scenario Outline: Its checks passed, and the commit still has no pass of review: it passes them all, from the cache, for a … (@command:runs @slice:003a4 @store-setup:none @test-id:RUNS-03)
+         dalbo:scenarios-quick |        ↓ Scenario Outline: Its checks passed, and the commit still has no pass of review: it changes a file before its first line (@command:runs @slice:003a4 @store-setup:none @test-id:RUNS-03)
+         dalbo:scenarios-quick |        ↓ Scenario Outline: Its checks passed, and the commit still has no pass of review: it changes a file as it runs (@command:runs @slice:003a4 @store-setup:none @test-id:RUNS-03)
+         dalbo:scenarios-quick |        ↓ Scenario Outline: Its checks passed, and the commit still has no pass of review: it passes them all, a file changed and the… (@command:runs @slice:003a4 @store-setup:none @test-id:RUNS-03)
+         dalbo:scenarios-quick |        ↓ Scenario: I committed as it ran: what passed is neither commit's (@command:runs @slice:003a4 @store-setup:none @test-id:RUNS-15)
+         dalbo:scenarios-quick |        ↓ Scenario Outline: A file wasn't committed as it began: said, and no pass: notes.md has been changed there, and no… (@command:runs @slice:003a4 @store-setup:none @test-id:RUNS-04)
+         dalbo:scenarios-quick |        ↓ Scenario Outline: A file wasn't committed as it began: said, and no pass: notes.md is there, and git doesn't know… (@command:runs @slice:003a4 @store-setup:none @test-id:RUNS-04)
+         dalbo:scenarios-quick |        ↓ Scenario: The log's last line couldn't be written: its end is from its report, and it says so (@command:runs @slice:003a4 @store-setup:none @test-id:RUNS-05)
+         dalbo:scenarios-quick |      ↓ Rule: How each came out is said, and one with no end never passed (4)
+         dalbo:scenarios-quick |        ↓ Scenario: Killed partway, dalbo with it: never ended, and never passed (@command:runs @slice:003a4 @store-setup:none @test-id:RUNS-06)
+         dalbo:scenarios-quick |        ↓ Scenario: Still going: running, and never passed (@command:runs @slice:003a4 @store-setup:none @test-id:RUNS-07)
+         dalbo:scenarios-quick |        ↓ Scenario: What failed is said, by its stage and its check (@command:runs @slice:003a4 @store-setup:none @test-id:RUNS-08)
+         dalbo:scenarios-quick |        ↓ Scenario: Another computer's run with no end: nobody here can say whether it's still going (@command:runs @slice:003a4 @store-setup:none @test-id:RUNS-09)
+         dalbo:scenarios-quick |      ↓ Rule: Which are listed (6)
+         dalbo:scenarios-quick |        ↓ Scenario: The newest first, and twenty (@command:runs @slice:003a4 @store-setup:none @test-id:RUNS-10)
+         dalbo:scenarios-quick |        ↓ Scenario: One clanker's runs (@command:runs @slice:003a4 @store-setup:none @test-id:RUNS-11)
+         dalbo:scenarios-quick |        ↓ Scenario: One commit's runs, and no other's (@command:runs @slice:003a4 @store-setup:none @test-id:RUNS-17)
+         dalbo:scenarios-quick |        ↓ Scenario Outline: The log has a line cut short: passed over, and counted (@command:runs @slice:003a4 @store-setup:none @test-id:RUNS-12)
+         dalbo:scenarios-quick |        ↓ Scenario Outline: The log has the end of a run that never began: passed over, and counted (@command:runs @slice:003a4 @store-setup:none @test-id:RUNS-12)
+         dalbo:scenarios-quick |        ↓ Scenario: A line cut short doesn't spoil the run after it (@command:runs @slice:003a4 @store-setup:none @test-id:RUNS-13)
+         dalbo:scenarios-quick |      ↓ Rule: One run, whole (6)
+         dalbo:scenarios-quick |        ↓ Scenario: What a run was and how each of its checks did, after its report is gone (@command:runs @slice:003a4 @store-setup:none @test-id:RUNS-14)
+         dalbo:scenarios-quick |        ↓ Scenario: One that ran part of a step says what it left out, and where it was typed (@command:runs @slice:003a4 @store-setup:none @test-id:RUNS-20)
+         dalbo:scenarios-quick |        ↓ Scenario: A run that this computer hasn't got is refused, and never an empty list (@command:runs @slice:003a4 @store-setup:none @test-id:RUNS-21)
+         dalbo:scenarios-quick |        ↓ Scenario: An earlier run is shown as it was, and nothing of the one after it (@command:runs @slice:003a4 @store-setup:none @test-id:RUNS-18)
+         dalbo:scenarios-quick |        ↓ Scenario: A check that came from the cache names the run that really ran it (@command:runs @slice:003a4 @store-setup:none @test-id:RUNS-19)
+         dalbo:scenarios-quick |        ↓ Scenario: The log of results has a line cut short: the others are shown, and it's counted (@command:runs @slice:003a4 @store-setup:none @test-id:RUNS-16)
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/slice-start.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/slice-start.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ❯ |scenarios-on-paired-stores| ../../docs/dalbo/features/slice-start.feature (37 tests | 1 failed | 36 skipped) 80169ms
+         dalbo:scenarios-quick |    ❯ Feature: dalbo slice start (37)
+         dalbo:scenarios-quick |      ↓ Rule: Started (7)
+         dalbo:scenarios-quick |        ↓ Scenario: drafted from the template (@command:slice-start @slice:002a @test-id:START-01 @blocked-by:item-436)
+         dalbo:scenarios-quick |        ↓ Scenario: the plan it wrote (@command:slice-start @slice:002a @test-id:START-02 @blocked-by:item-436)
+         dalbo:scenarios-quick |        ↓ Scenario: from a plan's file (@command:slice-start @slice:002a @test-id:START-03 @blocked-by:item-436)
+         dalbo:scenarios-quick |        ↓ Scenario: a slice planned already (@command:slice-start @slice:002a @test-id:START-04 @blocked-by:item-436)
+         dalbo:scenarios-quick |        ↓ Scenario: a part, its parent started (@command:slice-start @slice:002a @test-id:START-05 @blocked-by:item-436)
+         dalbo:scenarios-quick |        ↓ Scenario: a part whose parent has no start, with --onto (@command:slice-start @slice:002a @test-id:START-06 @blocked-by:item-436)
+         dalbo:scenarios-quick |        ↓ Scenario: a part whose parent is dropped, or landed (@command:slice-start @slice:002a @test-id:START-07 @blocked-by:item-436)
+         dalbo:scenarios-quick |      ❯ Rule: Refused, nothing written (20)
+         dalbo:scenarios-quick |        ↓ Scenario Outline: refused: --plan-from a file that isn't there (@command:slice-start)
+         dalbo:scenarios-quick |        ↓ Scenario Outline: refused: a title with no letters or digits, no -… (@command:slice-start)
+         dalbo:scenarios-quick |        ↓ Scenario: a slice not added (@command:slice-start @slice:002a @test-id:START-10)
+         dalbo:scenarios-quick |        ↓ Scenario: a slice started already (@command:slice-start @slice:002a @test-id:START-11 @blocked-by:item-436)
+         dalbo:scenarios-quick |        × Scenario: a slice past planned (@command:slice-start @slice:002a @test-id:START-12 @test-phase:quick+) 79842ms
+         dalbo:scenarios-quick |        ↓ Scenario: a part whose parent has no start, no --onto (@command:slice-start @slice:002a @test-id:START-13)
+         dalbo:scenarios-quick |        ↓ Scenario: --onto other than the parent's recorded branch (@command:slice-start @slice:002a @test-id:START-14 @blocked-by:item-436)
+         dalbo:scenarios-quick |        ↓ Scenario: --onto a branch that isn't there (@command:slice-start @slice:002a @test-id:START-15 @blocked-by:item-436)
+         dalbo:scenarios-quick |        ↓ Scenario: the branch there already (@command:slice-start @slice:002a @test-id:START-16 @blocked-by:item-436)
+         dalbo:scenarios-quick |        ↓ Scenario: a file at the plan's path already (@command:slice-start @slice:002a @test-id:START-17 @blocked-by:item-436)
+         dalbo:scenarios-quick |        ↓ Scenario: the template itself, its title unfilled (@command:slice-start @slice:002a @test-id:START-19)
+         dalbo:scenarios-quick |        ↓ Scenario: a heading renamed (@command:slice-start @slice:002a @test-id:START-20)
+         dalbo:scenarios-quick |        ↓ Scenario: a plan naming another slice (@command:slice-start @slice:002a @test-id:START-21)
+         dalbo:scenarios-quick |        ↓ Scenario: a branch line half filled in (@command:slice-start @slice:002a @test-id:START-22)
+         dalbo:scenarios-quick |        ↓ Scenario: --short against the plan's own (@command:slice-start @slice:002a @test-id:START-23)
+         dalbo:scenarios-quick |        ↓ Scenario Outline: refused: a plan without its Affects line (@command:slice-start @slice:002a @test-id:START-26)
+         dalbo:scenarios-quick |        ↓ Scenario Outline: refused: a plan without "## Retro" (@command:slice-start @slice:002a @test-id:START-26)
+         dalbo:scenarios-quick |        ↓ Scenario Outline: refused: a plan without "## Done when" (@command:slice-start @slice:002a @test-id:START-26)
+         dalbo:scenarios-quick |        ↓ Scenario Outline: refused when given both a plan's file and a title (@command:slice-start @slice:002a @test-id:START-25)
+         dalbo:scenarios-quick |        ↓ Scenario Outline: refused when given neither a plan's file nor a title (@command:slice-start @slice:002a @test-id:START-25)
+         dalbo:scenarios-quick |      ↓ Rule: Recorded, the plan not written (1)
+         dalbo:scenarios-quick |        ↓ Scenario: the plans folder not writable (@command:slice-start @slice:002a @test-id:START-30 @blocked-by:item-436)
+         dalbo:scenarios-quick |      ↓ Rule: Finished, run again (3)
+         dalbo:scenarios-quick |        ↓ Scenario: refused, the store read-only, nothing written (@command:slice-start @test-id:START-31a @blocked-by:item-436)
+         dalbo:scenarios-quick |        ↓ Scenario: run again, the store made writable, and it finishes (@command:slice-start @test-id:START-31b @blocked-by:item-436)
+         dalbo:scenarios-quick |        ↓ Scenario: run again, the plans folder made writable, and the plan's written (@command:slice-start @test-id:START-32 @blocked-by:item-436)
+         dalbo:scenarios-quick |      ↓ Rule: A purpose subslice, started with no plan (slice-003a2a, Design 6) (6)
+         dalbo:scenarios-quick |        ↓ Scenario: started, its branch from its parent's (@command:slice-start @slice:003a2 @test-id:START-33 @blocked-by:item-436)
+         dalbo:scenarios-quick |        ↓ Scenario: started, its branch there already, switched to (@command:slice-start @slice:003a2 @test-id:START-38 @blocked-by:item-436)
+         dalbo:scenarios-quick |        ↓ Scenario: refused, its parent not started (@command:slice-start @slice:003a2 @test-id:START-37)
+         dalbo:scenarios-quick |        ↓ Scenario Outline: a plan's option refused with it: --title "a title" (@command:slice-start)
+         dalbo:scenarios-quick |        ↓ Scenario Outline: a plan's option refused with it: --plan-from plan.md (@command:slice-start)
+         dalbo:scenarios-quick |        ↓ Scenario Outline: a plan's option refused with it: --short checks (@command:slice-start)
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/sliks-rx.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/sliks-rx.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ❯ |scenarios-on-paired-stores| ../../docs/dalbo/features/sliks-rx.feature (12 tests | 1 failed | 11 skipped) 87725ms
+         dalbo:scenarios-quick |    ❯ Feature: dalbo sliks rx (12)
+         dalbo:scenarios-quick |      ❯ Rule: New messages whole, oldest first, then marked seen (3)
+         dalbo:scenarios-quick |        × Scenario: two new messages, printed whole, then each marked seen (@command:sliks-rx @slice:012d @test-id:RX-01 @store-setup:each @test-phase:quick+) 87541ms
+         dalbo:scenarios-quick |        ↓ Scenario: by its own name, the same (@command:sliks-rx @slice:012d @test-id:RX-01b)
+         dalbo:scenarios-quick |        ↓ Scenario: only what's new: a message seen before isn't printed again (@command:sliks-rx @slice:012d @test-id:RX-01c)
+         dalbo:scenarios-quick |      ↓ Rule: Under each request still owed, how to respond (2)
+         dalbo:scenarios-quick |        ↓ Scenario: a request's respond line, and none under a message that isn't one (@command:sliks-rx @slice:012d @test-id:RX-02)
+         dalbo:scenarios-quick |        ↓ Scenario: a request the reader answered before seeing it: shown new, with no respond line (@command:sliks-rx @slice:012d @test-id:RX-02b)
+         dalbo:scenarios-quick |      ↓ Rule: Nothing new, one line, nothing marked (1)
+         dalbo:scenarios-quick |        ↓ Scenario: nothing new (@command:sliks-rx @slice:012d @test-id:RX-04)
+         dalbo:scenarios-quick |      ↓ Rule: Another's messages aren't the runner's to mark (4)
+         dalbo:scenarios-quick |        ↓ Scenario: another agent's name, refused (@command:sliks-rx @slice:012d @test-id:RX-05)
+         dalbo:scenarios-quick |        ↓ Scenario: neither a name nor --self: AGENT_REQUIRED, before the store opens (@command:sliks-rx @slice:012d @test-id:RX-05b)
+         dalbo:scenarios-quick |        ↓ Scenario: a name and --self both: a usage error (@command:sliks-rx @slice:012d @test-id:RX-05c)
+         dalbo:scenarios-quick |        ↓ Scenario: --self's line first, the refusal right under it, no blank line (answer 25) (@command:sliks-rx @slice:012d @test-id:RX-05d)
+         dalbo:scenarios-quick |      ↓ Rule: The runner is the author, never DALBO_CLANKER (answer 23) (2)
+         dalbo:scenarios-quick |        ↓ Scenario: devalbo in their own terminal, DALBO_CLANKER empty: their messages printed and marked seen, their act (@command:sliks-rx @slice:012d @test-id:RX-07)
+         dalbo:scenarios-quick |        ↓ Scenario: the name is the clanker's but not the author's: AGENT_NOT_YOU (@command:sliks-rx @slice:012d @test-id:RX-07b)
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/usage.feature
+         dalbo:scenarios-quick | Started on port 56727
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/config.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/config.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ✓ |scenarios-on-paired-stores| ../../docs/dalbo/features/config.feature (24 tests | 23 skipped) 93605ms
+         dalbo:scenarios-quick |    ✓ Feature: dalbo config (24)
+         dalbo:scenarios-quick |      ✓ Rule: Every setting, with what it is and where that's from (7)
+         dalbo:scenarios-quick |        ✓ Scenario: one setting changed: that one from the file, the others as shipped (@command:config @slice:043 @test-id:CONFIG-01b @store-setup:with-json @test-phase:quick+) 92928ms
+         dalbo:scenarios-quick |  ↓ |scenarios-on-paired-stores| ../../docs/dalbo/features/label-build.feature (10 tests | 10 skipped)
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/inbox.feature
+         dalbo:scenarios-quick | Started on port 56737
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ↓ |scenarios-on-paired-stores| ../../docs/dalbo/features/pages.feature (10 tests | 10 skipped)
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/view-clankers.feature
+         dalbo:scenarios-quick | Started on port 56748
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/facts-copy.feature
+         dalbo:scenarios-quick | Started on port 56750
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/secrets-scan.feature
+         dalbo:scenarios-quick | Started on port 56788
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/pages-render.feature
+         dalbo:scenarios-quick | Started on port 56789
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/slice-set.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/slice-set.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ❯ |scenarios-on-paired-stores| ../../docs/dalbo/features/slice-set.feature (14 tests | 1 failed | 13 skipped) 120578ms
+         dalbo:scenarios-quick |    ❯ Feature: dalbo slice set (14)
+         dalbo:scenarios-quick |      ❯ Rule: Set (5)
+         dalbo:scenarios-quick |        × Scenario: a move the lifecycle allows (@command:slice-set @slice:002a @test-id:SET-01 @store-setup:each @test-phase:quick+) 120034ms
+         dalbo:scenarios-quick |        ↓ Scenario: the owner alone (@command:slice-set @slice:002a @test-id:SET-02a)
+         dalbo:scenarios-quick |        ↓ Scenario: a state and an owner together (@command:slice-set @slice:003a2 @test-id:SET-02c)
+         dalbo:scenarios-quick |        ↓ Scenario: back to planned from building (@command:slice-set @slice:002a @test-id:SET-04a)
+         dalbo:scenarios-quick |        ↓ Scenario: back to backlog from dropped (@command:slice-set @slice:002a @test-id:SET-04b)
+         dalbo:scenarios-quick |      ↓ Rule: Set, and warned about (2)
+         dalbo:scenarios-quick |        ↓ Scenario: a landing from backlog (@command:slice-set @slice:002a @test-id:SET-03a)
+         dalbo:scenarios-quick |        ↓ Scenario: a landing from planned (@command:slice-set @slice:002a @test-id:SET-03b)
+         dalbo:scenarios-quick |      ↓ Rule: Nothing new, nothing written (1)
+         dalbo:scenarios-quick |        ↓ Scenario: the state it's in already (@command:slice-set @slice:002a @test-id:SET-09)
+         dalbo:scenarios-quick |      ↓ Rule: Refused, nothing written (6)
+         dalbo:scenarios-quick |        ↓ Scenario: nothing given (@command:slice-set @slice:002a @test-id:SET-05)
+         dalbo:scenarios-quick |        ↓ Scenario: a note alone (@command:slice-set @slice:002a @test-id:SET-02b)
+         dalbo:scenarios-quick |        ↓ Scenario: a slice not added (@command:slice-set @slice:002a @test-id:SET-06)
+         dalbo:scenarios-quick |        ↓ Scenario: landed-on-parent at the top (@command:slice-set @slice:002a @test-id:SET-07)
+         dalbo:scenarios-quick |        ↓ Scenario: out of dropped to a landing (@command:slice-set @slice:002a @test-id:SET-08a)
+         dalbo:scenarios-quick |        ↓ Scenario: out of a landing (@command:slice-set @slice:002a @test-id:SET-08b)
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/secrets-scan.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/secrets-scan.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ✓ |scenarios-on-paired-stores| ../../docs/dalbo/features/secrets-scan.feature (66 tests | 65 skipped) 878ms
+         dalbo:scenarios-quick |    ✓ Feature: the secrets scan, bin/scrubCheck.ts (66)
+         dalbo:scenarios-quick |      ✓ Rule: It reads every file git tracks or would add, but the two archives (5)
+         dalbo:scenarios-quick |        ✓ Scenario: a stop in each file read, by its file, line and kind (@command:secrets-scan @store-setup:none @slice:024 @test-id:SCAN-01 @test-phase:quick+) 830ms
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/status.feature
+         dalbo:scenarios-quick | Started on port 56826
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/slices.feature
+         dalbo:scenarios-quick | Started on port 56833
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/usage.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/usage.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ✓ |scenarios-on-paired-stores| ../../docs/dalbo/features/usage.feature (21 tests | 20 skipped) 65354ms
+         dalbo:scenarios-quick |    ✓ Feature: dalbo usage (21)
+         dalbo:scenarios-quick |      ✓ Rule: What's been run, by command (2)
+         dalbo:scenarios-quick |        ✓ Scenario: each command run, named with its runs (@command:usage @slice:013a @test-id:USAGE-01 @store-setup:each @test-phase:quick+) 64688ms
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/view-questions.feature
+         dalbo:scenarios-quick | Started on port 56868
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/pages-render.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/pages-render.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ✓ |scenarios-on-paired-stores| ../../docs/dalbo/features/pages-render.feature (14 tests | 13 skipped) 2966ms
+         dalbo:scenarios-quick |    ✓ Feature: dalbo pages render (14)
+         dalbo:scenarios-quick |      ✓ Rule: Every page rendered again from the rows (5)
+         dalbo:scenarios-quick |        ✓ Scenario: a page gone, written again (@command:pages-render @slice:012c @test-id:PAGES-RENDER-02 @store-setup:with-json @test-phase:quick+) 2929ms
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/cmd.feature
+         dalbo:scenarios-quick | Started on port 56894
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/inbox.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/inbox.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ✓ |scenarios-on-paired-stores| ../../docs/dalbo/features/inbox.feature (7 tests | 6 skipped) 38405ms
+         dalbo:scenarios-quick |    ✓ Feature: dalbo inbox --unread (7)
+         dalbo:scenarios-quick |      ✓ Rule: A line each agent with unseen messages, by name (5)
+         dalbo:scenarios-quick |        ✓ Scenario: three agents, each its count and its oldest, in byte order (@command:inbox @slice:012e @test-id:INBOX-01 @store-setup:each @test-phase:quick+) 37862ms
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/facts-copy.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/facts-copy.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ✓ |scenarios-on-paired-stores| ../../docs/dalbo/features/facts-copy.feature (13 tests | 12 skipped) 14658ms
+         dalbo:scenarios-quick |    ✓ Feature: dalbo facts copy (13)
+         dalbo:scenarios-quick |      ✓ Rule: Three stores, each filled from the others (2)
+         dalbo:scenarios-quick |        ✓ Scenario: a fact in SQLite alone, copied to the other two (@command:facts-copy @slice:003a3 @test-id:COPY-09 @store-setup:all-together @test-phase:quick+) 13179ms
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/slice-assign.feature
+         dalbo:scenarios-quick | Started on port 56912
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/view-questions.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/view-questions.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ✓ |scenarios-on-paired-stores| ../../docs/dalbo/features/view-questions.feature (14 tests | 13 skipped) 1703ms
+         dalbo:scenarios-quick |    ✓ Feature: dalbo view questions (14)
+         dalbo:scenarios-quick |      ✓ Rule: What's still to be answered, the oldest first (2)
+         dalbo:scenarios-quick |        ✓ Scenario: Sitting down to answer what everybody is waiting on me for (@command:view-questions @slice:046b @test-id:QUES-01 @test-phase:quick+ @store-setup:with-json) 1679ms
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/init.feature
+         dalbo:scenarios-quick | Started on port 56920
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/view-checks.feature
+         dalbo:scenarios-quick | Started on port 56938
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/view-checks.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/view-checks.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ✓ |scenarios-on-paired-stores| ../../docs/dalbo/features/view-checks.feature (14 tests | 13 skipped) 598ms
+         dalbo:scenarios-quick |    ✓ Feature: dalbo view checks (14)
+         dalbo:scenarios-quick |      ✓ Rule: A line a check, with what it has and what it waits for (4)
+         dalbo:scenarios-quick |        ✓ Scenario: Seeing who has the workers, before I start a long run (@command:view-checks @store-setup:none @slice:046f1 @test-id:CHECKS-NOW-01 @test-phase:quick+) 554ms
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/cmd.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/cmd.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ✓ |scenarios-on-paired-stores| ../../docs/dalbo/features/cmd.feature (8 tests | 7 skipped) 2469ms
+         dalbo:scenarios-quick |    ✓ Feature: dalbo cmd (8)
+         dalbo:scenarios-quick |      ✓ Rule: A block run, a line at a time (1)
+         dalbo:scenarios-quick |        ✓ Scenario: every line run, each a command of the block (@command:cmd @slice:013a @test-id:CMD-01 @store-setup:each @test-phase:quick+) 2446ms
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/view-clankers.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/view-clankers.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ✓ |scenarios-on-paired-stores| ../../docs/dalbo/features/view-clankers.feature (9 tests | 8 skipped) 31157ms
+         dalbo:scenarios-quick |    ✓ Feature: dalbo view clankers (9)
+         dalbo:scenarios-quick |      ✓ Rule: Each clanker, once, with its times and what it hasn't read (3)
+         dalbo:scenarios-quick |        ✓ Scenario: Seeing who hasn't read what, before I decide whom to poll (@command:view-clankers @slice:046c @test-id:CLAN-01 @store-setup:each @test-phase:quick+) 30375ms
+         dalbo:scenarios-quick |  ↓ |scenarios-on-paired-stores| ../../docs/dalbo/features/secrets-scan-repo.feature (11 tests | 11 skipped)
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/facts-export.feature
+         dalbo:scenarios-quick | Started on port 56958
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/relay.feature
+         dalbo:scenarios-quick | Started on port 56963
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/commit-msg.feature
+         dalbo:scenarios-quick | Started on port 56966
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/slice-assign.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/slice-assign.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ✓ |scenarios-on-paired-stores| ../../docs/dalbo/features/slice-assign.feature (5 tests | 4 skipped) 2857ms
+         dalbo:scenarios-quick |    ✓ Feature: dalbo slice assign (5)
+         dalbo:scenarios-quick |      ✓ Rule: Assigned (2)
+         dalbo:scenarios-quick |        ✓ Scenario: the agent as --owner, with a note (@command:slice-assign @slice:002a @test-id:ASSIGN-02 @store-setup:each @test-phase:quick+) 2833ms
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/commit-msg.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/commit-msg.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ✓ |scenarios-on-paired-stores| ../../docs/dalbo/features/commit-msg.feature (7 tests | 6 skipped) 374ms
+         dalbo:scenarios-quick |    ✓ Feature: the commit-msg hook's merges (7)
+         dalbo:scenarios-quick |      ✓ Rule: A merge's message is its subject alone (5)
+         dalbo:scenarios-quick |        ✓ Scenario: a merge with its subject alone (@command:commit-msg @slice:029 @test-id:MSG-01 @store-setup:none @test-phase:quick+) 350ms
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/status.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/status.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ✓ |scenarios-on-paired-stores| ../../docs/dalbo/features/status.feature (8 tests | 6 skipped) 6016ms
+         dalbo:scenarios-quick |    ✓ Feature: dalbo status (8)
+         dalbo:scenarios-quick |      ✓ Rule: It's the clankers' view (2)
+         dalbo:scenarios-quick |        ✓ Scenario Outline: Asking how everybody stands, by either name: pnpm dalbo status (@command:status @slice:046c @test-id:STATUS-01 @store-setup:each @test-phase:quick+) 2999ms
+         dalbo:scenarios-quick |        ✓ Scenario Outline: Asking how everybody stands, by either name: pnpm dalbo view clankers (@command:status @slice:046c @test-id:STATUS-01 @store-setup:each @test-phase:quick+) 2983ms
+         dalbo:scenarios-quick |  ↓ |scenarios-on-paired-stores| ../../docs/dalbo/features/secrets-scan-row.feature (8 tests | 8 skipped)
+         dalbo:scenarios-quick |  ↓ |scenarios-on-paired-stores| ../../docs/dalbo/features/store-read-only.feature (9 tests | 9 skipped)
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/relay.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/relay.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ✓ |scenarios-on-paired-stores| ../../docs/dalbo/features/relay.feature (3 tests | 2 skipped) 1232ms
+         dalbo:scenarios-quick |    ✓ Feature: dalbo relay (3)
+         dalbo:scenarios-quick |      ✓ Rule: Its port, read as digits (3)
+         dalbo:scenarios-quick |        ✓ Scenario: refused: a port with spaces (@command:relay @slice:012b @test-id:RELAY-01c @test-phase:quick+) 1210ms
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/init.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/init.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ✓ |scenarios-on-paired-stores| ../../docs/dalbo/features/init.feature (6 tests | 5 skipped) 3733ms
+         dalbo:scenarios-quick |    ✓ Feature: dalbo init (6)
+         dalbo:scenarios-quick |      ✓ Scenario: a new store, set up and used (@command:init @test-id:INIT-01 @store-setup:each @test-phase:quick+) 3684ms
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/facts-export.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/facts-export.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ✓ |scenarios-on-paired-stores| ../../docs/dalbo/features/facts-export.feature (2 tests | 1 skipped) 2794ms
+         dalbo:scenarios-quick |    ✓ Feature: dalbo facts export (2)
+         dalbo:scenarios-quick |      ✓ Rule: Every row, out to one zip (1)
+         dalbo:scenarios-quick |        ✓ Scenario: the store's slices, exported (@command:facts-export @slice:003a2d @test-id:EXPORT-01 @store-setup:each @test-phase:quick+) 2764ms
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/slices.feature
+         dalbo:scenarios-quick | WebSocketServer closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | stdout | ../../docs/dalbo/features/slices.feature
+         dalbo:scenarios-quick | HTTP server closed
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  ✓ |scenarios-on-paired-stores| ../../docs/dalbo/features/slices.feature (16 tests | 15 skipped) 8561ms
+         dalbo:scenarios-quick |    ✓ Feature: dalbo slices (16)
+         dalbo:scenarios-quick |      ✓ Rule: Listed (6)
+         dalbo:scenarios-quick |        ✓ Scenario: slices, some parts (@command:slices @slice:002a @test-id:SLICES-02 @test-phase:quick+) 8531ms
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick |  Test Files  5 failed | 30 passed | 13 skipped (48)
+         dalbo:scenarios-quick |       Tests  5 failed | 31 passed | 982 skipped (1018)
+         dalbo:scenarios-quick |    Start at  14:38:27
+         dalbo:scenarios-quick |    Duration  178.68s (tests 66%, setup 32%, transform 1%)
+         dalbo:scenarios-quick | 
+         dalbo:scenarios-quick | JSON report written to /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo/.check/numbers/scenarios-quick-tests.json
+quick: dalbo, which no other's unit tests use
+limits's contract can't be told: its types can't be written out: src/partRules/partRulesPlugin.ts(161,7): error TS4023: Exported variable 'partRulesPlugin' has or is using name 'MaybeWorkedOut' from external module "/Users/ajb/Projects/devalbo.com/dalbo-mono-repo-062h/packages/limits/src/partRules/storeNamed/rule" but cannot be named.; dalbo-vitest-preset, which it uses, has no sum to go by; what uses it is tested at any change to it
+usually 490 s (last run)
+failed: dalbo:scenarios-quick
+not run: integration; property; 713 scenarios
+from the cache, not run now: typecheck of 17 packages; lint of 17 packages; exclusions; format; sizes; limits; package-rules; part-rules; starts-git; test-tags of dalbo; naked-types; code-smells; lint-counts; closed-sets-spelled-once; config-by-convention; brand-names; tests-load; switched-off-checks; secrets-scan; one-way-to-home; vitest-configs-by-preset; quick-unit of 14 packages
+not looked at: AGENTS.md changed
+coverage 100%
+pnpm check runs all of it
+tests-kept: 1 added, 1 gone, 0 moved, 0 weaker
+  gone from packages/dalbo/tests/unit/commands/store/migrating/scopeNamed.test.ts: a run that names one store, where what an earlier one kept is there still > doesn't call that a run that stopped, as one that names none does
+  say in the hand-off why each went: what it tested went too, or what tests that now
+[ELIFECYCLE] Command failed with exit code 1.

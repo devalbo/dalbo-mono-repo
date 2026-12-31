@@ -50,8 +50,8 @@ None written.
 
 ## Once it's landed
 
-- **Went well:**
-- **Didn't:**
-- **Differently:**
+- **Went well:** it landed on 2026-12-30, and I read the new version right in each folder I work in.
+- **Didn't:** my scenarios left two gaps, and cl-vk7 found both: a lost store and a run that's stopped, together; and a kill as SQLite's migration is committed. That one's test came after the landing, and dalbo was right there.
+- **Differently:** for a command that can be stopped partway, write out each pair of what can go wrong, and each place that commits, before the first scenario.
 
-Done: not yet.
+Done: 2026-12-30.

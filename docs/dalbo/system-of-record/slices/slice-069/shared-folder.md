@@ -17,6 +17,10 @@ Who has which test worker: `packages/shared-dalbo-folder/src/`, the four files `
 | `rows.ts:61`, `:66`, `:106` | which table has the row that can't be read                                     | the wrong table said, or none                           |
 | `progress.ts:46`            | the files a stuck suite was on, one from the next                              | their names run together                                |
 
+## One more gap, for the sweep: not held on that branch
+
+**A suite that waits doesn't count itself among those that may be abandoned** (`watching.ts:48`, `id !== me`). Without it, a suite whose run's command has gone ends itself, with nothing said. cl-vk7 had it among what changes nothing; cl-rv1 found it (1160, 29 and 30). By reading, by both: no test has been written, and it hasn't been planted by hand.
+
 ## What's left to be
 
 - **The 9 that ran too long** take away what ends a wait, so the test waits for ever. That's them being caught, by my reading of each line.

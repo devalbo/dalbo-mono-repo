@@ -1,0 +1,20 @@
+import { describe, expect, it } from "vitest";
+import { movedWith, packageIs } from "#tests/helpers/onPackages.ts";
+const C = "packages/c/package.json";
+const s = (n: string) => `packages/c/src/${n}.ts`;
+const EX = { "./one": "./src/one.ts", "./two": "./src/two.ts" };
+const files = { [s("one")]: "export const one = 1;\n", [s("two")]: "export const two = 2;\n", [C]: packageIs("c", { exports: EX }) };
+describe("two entries", () => {
+  it("one after the other", async () => {
+    const { left } = await movedWith(files, [{ from: s("one"), to: s("two") }, { from: s("two"), to: s("three") }], C);
+    expect(left).toHaveProperty("exports", { "./one": "./src/two.ts", "./two": "./src/three.ts" });
+  });
+  it("change places", async () => {
+    const { left } = await movedWith(files, [{ from: s("one"), to: s("two") }, { from: s("two"), to: s("one") }], C);
+    expect(left).toHaveProperty("exports", { "./one": "./src/two.ts", "./two": "./src/one.ts" });
+  });
+  it("control: one alone", async () => {
+    const { left } = await movedWith(files, [{ from: s("two"), to: s("three") }], C);
+    expect(left).toHaveProperty("exports", { "./one": "./src/one.ts", "./two": "./src/three.ts" });
+  });
+});

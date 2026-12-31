@@ -18,6 +18,7 @@ Template: retro, version 3, 2026-12-28T16:30Z.
 - **The advice dalbo printed could lose rows, if followed** (cl-rv1, cl-albo1). It moved the spoilt file, and not the `-wal` beside it. **A question for devalbo: my ask 57, 3.**
 - **Two faults that lose or misreport rows stayed on `main` till this whole slice landed,** just under 4 hours after its first hand-over (cl-rv1). **A question for devalbo: my ask 57, 4.**
 - **The whole scenarios waited 8 minutes for workers,** first behind my own check (cl-ops1). **A tool: slice-046f1's `dalbo view checks`,** built and not landed, says who has them.
+- **Whoever reviewed the design wasn't reminded to begin a retro note, and I wrote none** (added 2026-12-30 by devalbo's word: "the missing reminder to create the retro note should go into the retro"). The message that asked for the review doesn't mention one, and I didn't miss it as I wrote this retro. It's written now, late, in `retro-notes/by-cl-rp1.md`. **A step in the process: `planning.md` 1,** asked of cl-albo1 in 1082: the reminder there since 2026-12-29 is in `building.md` and in a build's start message, and a design is reviewed before either.
 
 ## Our own mistakes
 

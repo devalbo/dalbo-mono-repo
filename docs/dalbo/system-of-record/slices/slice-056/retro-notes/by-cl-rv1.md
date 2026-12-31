@@ -20,7 +20,7 @@ none
 
 ## Joining the candidate
 
-<Not joined yet.>
+- **2026-12-30T01:23:52Z:** joined, as `0244aaf1`. The builder merged the candidate in, and I read that merge and signed it at `efda124b`: `starts-git` was the one I'd said it would meet.
 
 ## My own mistakes
 
@@ -38,8 +38,8 @@ none written
 
 ## Once it's landed
 
-- **Went well:** <…>
-- **Didn't:** <…>
-- **Differently:** <…>
+- **Went well:** the builder's answer to my find was a test that asks it of every task, by the files each names, and not of the four by name.
+- **Didn't:** one fault I planted lived, in a property of my own from an earlier slice, which is still so: P-PENDING passes where a lock is had twice.
+- **Differently:** a line in that property's world that throws where a lock is had twice. It's mine, and not done yet.
 
-Done: <date>.
+Done: 2026-12-30.

@@ -1,0 +1,20 @@
+diff --git a/packages/dalbo/tests/unit/commands/starting/anothers.test.ts b/packages/dalbo/tests/unit/commands/starting/anothers.test.ts
+index a686b4265..d68d7e3f9 100644
+--- a/packages/dalbo/tests/unit/commands/starting/anothers.test.ts
++++ b/packages/dalbo/tests/unit/commands/starting/anothers.test.ts
+@@ -71,6 +71,15 @@ const ANOTHERS: readonly (readonly [
+       if (tree !== undefined) at.git.checkouts.set(FOLDER, { ...tree, head });
+     },
+   ],
++  [
++    "its folder, put on another branch since",
++    "FOLDER_TAKEN",
++    async (at) => {
++      await marked(at);
++      const tree = at.git.checkouts.get(FOLDER);
++      if (tree !== undefined) at.git.checkouts.set(FOLDER, { ...tree, branch: MAIN });
++    },
++  ],
+   ["a folder that's no worktree", "FOLDER_TAKEN", (at) => void at.files.set(inFolder("a.md"), "a")],
+   [
+     "another plan where its own goes",

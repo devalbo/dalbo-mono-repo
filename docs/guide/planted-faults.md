@@ -1,16 +1,18 @@
 # Planted faults: finding what no test would catch
 
-How we check that our unit tests would notice if the code broke. **StrykerJS** does the small ones: it changes the code in one small way, runs the unit tests, and lists each change that no test failed for. **For all new work, since slice-069a landed, 2026-12-30** (devalbo, 2026-12-30T15:21:08.297Z: "we should use it after landing this candidate for all new work"). Practice P44 points here; this page is its one home.
+How we check that our unit tests would notice if the code broke. **StrykerJS** does the small ones: it changes the code in one small way, runs the unit tests, and lists each change that no test failed for. Practice P44 points here; this page is its one home.
+
+**It's out of building and reviewing for now** (devalbo, 2026-12-31T06:35:36.326Z: "yes, we need to take it out for now"). **Nobody starts a run of it, on new code or old, till slice-069b is started,** which runs it by itself. Faults are planted by hand, the small ones that matter too, as [building](processes/building.md) has it. This takes the place of 2026-12-30T15:21:08.297Z, "we should use it after landing this candidate for all new work". The rest of this page is kept for slice-069b.
 
 It's a list to read, never a check: no command fails by it, and there's no score to reach.
 
 ## When
 
-Once your slice's code is written and its unit tests pass, on the files you changed. **What a hand-off owes by it isn't decided yet:** devalbo is to be asked. Till they've said, planting by hand goes on as [building](processes/building.md) has it.
+In slice-069b, once it's started, and nowhere else. **Not in the package `dalbo`** till devalbo says otherwise (devalbo, 2026-12-30T19:00:49.912Z: "maybe not use stryker in dalbo code yet?"). A hand-off and a review owe nothing by it.
 
 ## Running it
 
-In the folder of the package you changed, with `HOME` a new folder, since some of our code works on files in your home:
+In the package's folder, with `HOME` a new folder, since some of our code works on files in your home:
 
 ```sh
 cd /Users/ajb/Projects/devalbo.com/<your worktree>/packages/limits
@@ -18,6 +20,8 @@ HOME=<a new folder> pnpm exec stryker run ../../stryker.config.json --mutate "sr
 ```
 
 **In a package it hasn't been run in, first with `--dryRunOnly` at the end:** that runs the tests in its copy with no fault planted, and it's where a test that looks outside its package fails. The line is as slice-069a's builder ran it, in `packages/brands` and `packages/limits`.
+
+**Name in `--mutate` a file that tests reach.** With one that none does, StrykerJS stops with `No tests were executed`, which reads like a broken setup (cl-rv1, 2026-12-30).
 
 **It ends 0 with faults left,** so "it passed" says nothing. The list has to be read; it's printed, and written to `planted.json` in the package's folder.
 

@@ -1,0 +1,178 @@
+diff --git a/lint-counts.approved.json b/lint-counts.approved.json
+index cd326d5ea..3029295db 100644
+--- a/lint-counts.approved.json
++++ b/lint-counts.approved.json
+@@ -616,7 +616,7 @@
+       "rule": "boundaries/entry-exported-in-tests",
+       "package": "packages/facts",
+       "part": "tests",
+-      "most": 138,
++      "most": 136,
+       "approvedBy": {
+         "approver": "devalbo",
+         "at": "2026-12-28T12:00:00.000Z",
+diff --git a/packages/dalbo/tests/unit/facts/migrating/rewriteOrder.test.ts b/packages/dalbo/tests/unit/facts/migrating/rewriteOrder.test.ts
+new file mode 100644
+index 000000000..8f86045f7
+--- /dev/null
++++ b/packages/dalbo/tests/unit/facts/migrating/rewriteOrder.test.ts
+@@ -0,0 +1,36 @@
++import { agentSchema, blobSchema, factIdSchema } from "dalbo-facts";
++import { migrationNameSchema } from "dalbo-store-interface";
++import { rawRowOf } from "dalbo-facts/shared-test";
++import { describe, expect, it } from "vitest";
++import { rewriteOld } from "#src/facts/migrating/rewrite.ts";
++
++/** The order a rewrite writes old rows in, where their ids would give another (slice-057n). */
++
++const VK7 = agentSchema.parse("cl-vk7");
++const BY = {
++  runner: VK7,
++  migration: migrationNameSchema.parse("20261220162356_facts"),
++  labelsBlob: blobSchema.parse("edd4f3a3233fe20730f729e954b3c0f47a926edc"),
++};
++const EARLIER = "2026-12-13T10:01:00.000Z";
++const LATER = "2026-12-13T10:02:00.000Z";
++
++const written = (letter: "A" | "B", atTime: typeof EARLIER | typeof LATER) => ({
++  type: "slikWritten",
++  id: factIdSchema.parse(letter.repeat(22)),
++  author: VK7,
++  fields: rawRowOf("slikWritten", { replacesSlikId: null, atTime }),
++});
++
++describe("old rows rewritten", () => {
++  it("are written by their times, and not by their ids", async () => {
++    // Arrange
++    const rows = [written("A", LATER), written("B", EARLIER)];
++
++    // Act
++    const { gone } = await rewriteOld(rows, BY);
++
++    // Assert
++    expect(gone).toStrictEqual(rows.map(({ id }) => id).toReversed());
++  });
++});
+diff --git a/packages/facts/tests/unit/stores/storeWriteError.test.ts b/packages/facts/tests/unit/stores/storeWriteError.test.ts
+index 56b25f54e..9336ae3ac 100644
+--- a/packages/facts/tests/unit/stores/storeWriteError.test.ts
++++ b/packages/facts/tests/unit/stores/storeWriteError.test.ts
+@@ -1,6 +1,6 @@
+ import { describe, expect, it } from "vitest";
+ import { CommitFailed } from "#src/stores/commitFailed.ts";
+-import { StoreWriteError, whyOf } from "#src/stores/storeWriteError.ts";
++import { StoreWriteError, thrownSchema, whyOf } from "dalbo-facts";
+ 
+ /** A write a store didn't take: which store, why, and who holds the facts all the same. */
+ 
+@@ -15,6 +15,17 @@ describe("why something failed", () => {
+   });
+ });
+ 
++describe("what was thrown", () => {
++  it("is itself where it's an error, and the cause of one where it isn't", () => {
++    // Arrange
++    const thrown = new Error("disk full");
++
++    // Act, Assert
++    expect(thrownSchema.parse(thrown)).toBe(thrown);
++    expect(thrownSchema.parse(7)).toMatchObject({ message: "7", cause: 7 });
++  });
++});
++
+ describe("a write a store didn't take", () => {
+   it("names the store and why, keeps what was thrown, and says who holds the facts", () => {
+     // Arrange
+diff --git a/packages/vitest-preset/src/inTests/programLimit.ts b/packages/vitest-preset/src/inTests/programLimit.ts
+index 1f6ba2666..90fae38d6 100644
+--- a/packages/vitest-preset/src/inTests/programLimit.ts
++++ b/packages/vitest-preset/src/inTests/programLimit.ts
+@@ -41,17 +41,17 @@ const startsSchema = z.enum([
+ export const STARTS: readonly Inferred<typeof startsSchema>[] = startsSchema.options;
+ 
+ /** `start`, refused inside a test whose limit is too low. Outside a test, as in a hook or a file's top, it's as it was. */
+-export const heldToLimit = <Start extends CallableFunction>(
+-  start: Start,
++export const heldToLimit = <Start extends (...given: never) => Started, Started>(
++  start: Start & ((...given: never) => Started),
+   running: () => Running | undefined,
+ ): Start =>
+   new Proxy(start, {
+-    apply: (target, self, args): ReturnType<typeof Reflect.apply> => {
++    apply: (target, self, given: never): Started => {
+       const test = running();
+       if (test !== undefined && test.timeout > 0 && test.timeout < PROGRAM_LIMIT_MS)
+         throw new Error(
+           `"${test.fullTestName}" starts a program, so it needs a limit of ${PROGRAM_LIMIT_MS} ms or more, and has ${test.timeout} (slice-031h)`,
+         );
+-      return Reflect.apply(target, self, args);
++      return Reflect.apply(target, self, given);
+     },
+   });
+diff --git a/packages/vitest-preset/src/inTests/programLimitHeld.ts b/packages/vitest-preset/src/inTests/programLimitHeld.ts
+index e359cae4b..61f3952e0 100644
+--- a/packages/vitest-preset/src/inTests/programLimitHeld.ts
++++ b/packages/vitest-preset/src/inTests/programLimitHeld.ts
+@@ -5,10 +5,15 @@ import { heldToLimit, refuseOver, STARTS } from "./programLimit.ts";
+ 
+ const running = () => TestRunner.getCurrentTest<RunnerTestCase | undefined>();
+ 
++/** Any of the functions that start a program, and what each gives of the one it started. */
++type Start = (typeof childProcess)[(typeof STARTS)[number]];
++
+ /** In every kind's run, each test that starts a program held to its limit (slice-031h, Design 9). */
+ for (const name of STARTS)
+   // Which throws where it can't be set: a limit that nothing holds would say nothing.
+-  Object.defineProperty(childProcess, name, { value: heldToLimit(childProcess[name], running) });
++  Object.defineProperty(childProcess, name, {
++    value: heldToLimit<Start, ReturnType<Start>>(childProcess[name], running),
++  });
+ syncBuiltinESMExports();
+ 
+ /** And every test to the most one may have (slice-031h2, Design 12). */
+diff --git a/packages/vitest-preset/tests/unit/quick/contract/valuesKinds.test.ts b/packages/vitest-preset/tests/unit/quick/contract/valuesKinds.test.ts
+index 4340701b7..e47679356 100644
+--- a/packages/vitest-preset/tests/unit/quick/contract/valuesKinds.test.ts
++++ b/packages/vitest-preset/tests/unit/quick/contract/valuesKinds.test.ts
+@@ -17,6 +17,41 @@ describe("a value JSON has no word for", () => {
+   });
+ });
+ 
++describe("a list, a Set and a Map of the same things", () => {
++  it("are each other than the rest", () => {
++    // Arrange
++    const pairs: readonly (readonly ["a", 1])[] = [["a", 1]];
++    const values = [pairs, new Set(pairs), new Map(pairs)];
++
++    // Act
++    const texts = values.map((value) => valuesWritten({ value }, new Set()).text);
++
++    // Assert
++    expect(new Set(texts).size).toBe(values.length);
++  });
++});
++
++/** What has itself in it, one thing between. */
++interface Round {
++  readonly next: { readonly back: Round };
++}
++
++describe("a thing met within itself, with another between", () => {
++  it("is refused by where it's met again", () => {
++    // Arrange
++    const round: Round = {
++      next: {
++        get back() {
++          return round;
++        },
++      },
++    };
++
++    // Act, Assert
++    expect(valuesWritten({ round }, new Set()).refused).toStrictEqual(["round.next.back"]);
++  });
++});
++
+ describe("what's named as not to be written", () => {
+   it("isn't gone into, and is still there by its name", () => {
+     // Arrange

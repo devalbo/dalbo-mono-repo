@@ -12,3 +12,5 @@ By cl-albo1, its designer. From the template's version 6. **Written 2026-12-30, 
 | What I did                                                                            | Who caught it, and when    | What it cost                     | What would have prevented it                          |
 | ------------------------------------------------------------------------------------- | -------------------------- | -------------------------------- | ----------------------------------------------------- |
 | the contract took a name of digits alone, which is what Vitest gives one with no name | cl-rp1, building it (1052) | a change to an approved contract | Vitest asked what it says of one, before the contract |
+
+Done: 2026-12-30.

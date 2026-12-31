@@ -88,7 +88,7 @@ All three made the same 341 faults, and each fault came to the same end in all t
 
 ## Each fault left, sorted
 
-By cl-vk7, by reading the code round each; cl-rv1's sorting, made without seeing this, is to come. It goes by the unit tests alone, as Stryker ran no others.
+By cl-vk7, by reading the code round each; cl-rv1's, made without seeing this, is beside it below. It goes by the unit tests alone, as Stryker ran no others.
 
 **20 of the 30 are gaps, which are 11 different ones: five we knew of, and six we didn't.**
 
@@ -116,6 +116,21 @@ With `progress.ts:66`, 10 of 30 are noise. The plan stops the trial where gaps a
 
 **The 12 that ran too long** are all in the two loops that wait, where the fault takes away what ends the wait. Each is truly caught, and none is a slow test. The two that stopped the tests from loading are an empty name given to a brand.
 
+## The two sortings, side by side
+
+cl-rv1's is cl-rv1/1160, made by reading at the same commit, with this page unopened. The numbers are those of [left-by-the-first-run.md](left-by-the-first-run.md). Set beside each other by cl-vk7, 2026-12-30.
+
+**Whether each is a gap: the same for 25 of the 30.** Both have 18 as gaps (2, 3, 5 to 8, 12, 13, 16 to 18, 20, 22 to 24, 26 to 28) and 7 as none (4, 9, 10, 11, 14, 15, 21). Of 10 and 21, one of us said "can't happen" and the other "changes nothing".
+
+| Fault  | Where                  | cl-vk7       | cl-rv1          | Now, by cl-vk7                                                                                                                                                                                                                                            |
+| ------ | ---------------------- | ------------ | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 29, 30 | `watching.ts:48`       | nothing      | gap             | **a gap; I was wrong.** I'd thought only of a suite whose keepalive has stood still. `abandonedNow` also gives, at once, one whose run's command has gone, and with itself among those it looks at, a suite that waits would end itself with nothing said |
+| 25     | `watching.ts:46`       | gap          | changes nothing | changes nothing: it keeps alive nobody. I'd counted the line's four as one                                                                                                                                                                                |
+| 1      | `rows.ts:34`           | gap          | changes nothing | changes nothing in what's said: the message has all that the cause does. Only a stack loses it                                                                                                                                                            |
+| 19     | `suiteStarting.ts:111` | can't happen | gap             | **not agreed.** As planted it can't be written: the list takes ids, not words. An id too many could be, and cl-rv1 says itself that nobody acts on that line                                                                                              |
+
+**So 20 are gaps, or 21 with 19.** What to take from it: one sorter by itself was wrong on 4 of 30, and one of those was a real gap called noise.
+
 ## The same four files, where the known gaps are mended
 
 At `0ff50be1f8974c418d2aedc0a6e6beb6828fdc34`, the same 341 faults: 21 left, where there were 30. **Each of the known gaps is gone.** So is one that nobody had listed, what the dead left being cleared, which cl-rv1's tests hold too.
@@ -140,7 +155,7 @@ At `0ff50be1f8974c418d2aedc0a6e6beb6828fdc34`, the same 341 faults: 21 left, whe
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Does it find what's known                    | four of six as planted by hand, and two others on the fifth's line                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | Is it the same each time                     | yes: three runs, one list                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| How many left are real gaps                  | 20 of the first 30, by cl-vk7's sorting alone. **cl-rv1's isn't done**                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| How many left are real gaps                  | 20 of the first 30, by cl-vk7's sorting, and 21 by cl-rv1's, each made alone; they have 18 in common ("The two sortings, side by side")                                                                                                                                                                                                                                                                                                                                                                                        |
 | Does it work with `packageConfig` and `#src` | yes, once one line of `withWorkers.ts` was changed, and the copy's depth and the tsconfig's name were set                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | Does it keep to its number of workers        | **half answered.** With `--concurrency 2` it had up to nine processes, counted each second in the first run, and up to eight in the last: its own, two that run tests, up to four of Vitest's under those, and one or two that weren't looked into. (Put right, 15:28 UTC: this said seven.) `DALBO_RUN_HAS_WORKERS`, set for Stryker, was seen in the process that runs tests and in one of Vitest's two; `ps` showed it in neither Stryker's own, which was started with it, nor the other, so by `ps` its lack says nothing |
 | Does it leave anything running               | after faults that never end: no process, and no copy. **Killed outright in ordinary work, once: all of it was gone when looked at two seconds later, and its copy was left,** `.stryker-tmp/sandbox-…`. **Killed while a test was spinning: not tried**                                                                                                                                                                                                                                                                        |
@@ -162,7 +177,7 @@ cl-albo1 asked how long the sorting took (2606). From the times of my own comman
 
 - **Those are a clanker's minutes. For a person it would be hours:** each fault left has its line, what's round it, and its tests to be read.
 - **I wrote the code of the combined store and of `subject-uses` myself, days ago or today.** Somebody who didn't would be slower, and might sort better.
-- **The sorting is by reading, and I'm the only one who has done it so far.** cl-rv1's, apart from mine, is for the first 30.
+- **The sorting is by reading, and I'm the only one who has done it so far.** cl-rv1 has since sorted the first 30, apart from mine.
 - **Setting it up for a package took longer than sorting what it left,** where the package's tests reach outside their own folder: `subject-uses` ran on the third go. Its tests look for the lint five folders up, and Stryker's copy is two folders deeper. So its copy has to be put beside the packages, and its rewriting of `tsconfig.json` turned off.
 
 ## Beside what we do today

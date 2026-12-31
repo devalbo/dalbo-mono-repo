@@ -87,6 +87,18 @@ stateDiagram-v2
 
 **A file, a function or a block that would pass its size limit is split, and nobody is asked** (devalbo, 2026-12-27: "why do you need approval to split files up? as long as the functionality is the same and code doesn't get too long, i think clankers should be able to clank"). What it does stays the same, no limit is raised, and what moved is named at the hand-off.
 
+**Code that moves and changes does it in two commits,** one of them the move alone, so the change can be read. slice-066 cut 236 files up as they went (its retro, cl-rp1/1090).
+
+**The real thing is tried first** (devalbo, 2026-12-31T05:40:34.092Z: "yes", cl-rp1's ask 63, 3): a step that changes what's kept, or that stands in front of another program, is run for real, by hand or by a scenario, before its smaller tests are written. In slice-062g 114 tests passed while no real command could finish a stopped write.
+
+**As each step ends, the plan's list of tests is read line by line,** and each line has its test, or is said to have none yet (devalbo, 2026-12-31T05:40:34.092Z: "yes", cl-rp1's ask 63, 2). Four things that plans named had no test, and one hid a fault. [The review](reviews.md#the-review) reads the list again.
+
+**A long run is given a copy of a commit,** and never the folder being worked in, where the next edit spoils it: twice in slice-062e, and once in slice-056 (their retros, the same).
+
+**A plan that says its commits can be made again has its commands run once, as they're written, before the hand-off.** Slices 057g and 057h were sent back for it, both in a day (their retro, the same).
+
+**A tool meant for every package is tried in every package before it lands.** StrykerJS stopped in every store's (slice-069a's retro, the same).
+
 **A slice that changes hands is committed first:** whoever has it commits what's there and names the hash, and the other starts from that (cl-rp1, slice-062d's retro, 2026-12-29).
 
 **Each step starts by reading the slice's row in the store** (devalbo, 2026-12-15, slice-003a3's retro proposal 2): `pnpm
@@ -139,7 +151,7 @@ slice promises that faults are caught (devalbo, 2026-12-23, slice-031a's retro, 
 tests that expect failure cases as part of normal test-writing"). So the tests of what goes wrong, each refusal and fault, are written with the
 others; that's not a test marked as expected to fail, which is refused. **Its time is kept,** as above, in the retro note.
 
-**The small ones by StrykerJS, on the files you changed** (slice-069a): how to run it, how to sort what it lists, and what's still planted by hand, in [planted faults](../planted-faults.md). It runs unit tests alone, and never changes your files.
+**All of them by hand: StrykerJS is out of building and reviewing for now** (devalbo, 2026-12-31T06:35:36.326Z: "yes, we need to take it out for now"). That includes the small ones it was to take over, where you think one matters. Nobody runs it till slice-069b is started ([planted faults](../planted-faults.md)).
 
 **A clean-up plants faults too, in what it cleans, before it's handed over** (devalbo, 2026-12-28, "yes", slice-057c's retro, cl-rp1's ask 51), and not
 only the review after it. By the same yes, so that none can be left in:

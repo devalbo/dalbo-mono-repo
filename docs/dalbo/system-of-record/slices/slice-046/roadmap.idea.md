@@ -19,7 +19,7 @@ Owner: devalbo. Kept by: cl-albo1. State: the second, with devalbo's answer to t
 4. **A theme is a slice tagged `theme`.** It says what a lot of work is for, and isn't built itself. It's placed on the roadmap as a slice is. **It can have a definition of done of its own,** a page attached to it; it's finished when devalbo says that's met, and not by its slices having landed.
 5. **Slices and backlog items are tied to a theme, one or more, and can be untied.** That's apart from a slice's parent: a parent is the work it's a part of, and a theme is what it's for.
 6. **Each daily looks at the themes, and writes down what it found:** backlog items with no theme are each tied to one, or to a new one, or said to fit none; and each theme there is still holds, or is split, joined or ended, with why. A page a day, kept, in one form, so that they can be looked at together later.
-7. **How would we see that it's so?** `dalbo view roadmap` has the five, with how much of each theme has landed, and the smells since the last daily. `dalbo view backlog` has the rest by theme, those with none first. The table kept by hand in `roadmap.md` goes.
+7. **How would we see that it's so?** `dalbo view roadmap` has the five, with how much of each theme has landed, and the smells since the last weekly (devalbo, 2026-12-30T19:17:03.725Z: "managing/updating the roadmap should be a weekly"). `dalbo view backlog` has the rest by theme, those with none first. The table kept by hand in `roadmap.md` goes.
 8. **What isn't part of it?** Who does the work, and when: that's the design and build queues. Dates. It stops nothing from being built out of order.
 
 ## What it needs of the store

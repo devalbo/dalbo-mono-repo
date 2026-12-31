@@ -6,6 +6,8 @@ Affects: `packages/planted-faults` (new), `package.json`, `packages/limits` (`PA
 
 **State: the second version, signed by its four readers, up to date with `main` at `98f885d4`, 2026-12-28 (UTC), by cl-albo1;** new since is "What it rests on". **The trial is approved, with 10.2.0 in a throwaway clone only** (devalbo, 2026-12-28: "yes"; cl-rp1 for the packages); the rest isn't yet. What done means is agreed (devalbo, 2026-12-28: "yes"). slice-069, `rSNrbBxH`. Nobody owns it. **Its first step is a trial, and the rest is built only if that goes well.** **The trial is a builder's, and goes on now, beside the roadmap** (devalbo, 2026-12-30T13:33:12.466Z: "while candidate is running, we should have a clanker do the strykerjs spike so we can try it out during 49 work and see if this overlaps with 420"; and 2026-12-30T14:09:04.909Z: "i'm expecting a builder clanker to do the spike"). What's known of setting it up is [trial-start.md](trial-start.md). But for that, nothing here has been run: what's said of Stryker is from its docs, its changelog and npm, and of ours from the code.
 
+**Waiting, 2026-12-31 (UTC): StrykerJS is out of building and reviewing for now** (devalbo, 2026-12-31T06:35:36.326Z: "yes, we need to take it out for now"), so nothing of this is built till slice-069b's trial is in and devalbo has said it comes back.
+
 ## Why this slice
 
 Planting faults in all of a slice's new code is a rule. By hand, a builder plants what they think of, and can miss just what their tests missed. StrykerJS makes the small faults itself, and lists those no test caught.
@@ -32,6 +34,7 @@ The numbers are made up.
 - [ ] **It lists each fault no test caught,** by file and line.
 - [ ] **It can't overload the computer:** its workers come from the shared count.
 - [ ] **It isn't part of `pnpm check`, and there's no score to reach.**
+- [ ] **What it has done is kept:** a file where nothing its result rests on has changed isn't planted in again, and a fault somebody has judged isn't judged again (devalbo, 2026-12-30T18:52:20.244Z: "yes").
 - [ ] **The guide says which faults it takes over,** and which are still planted by hand.
 
 ## Design and contracts
@@ -107,10 +110,18 @@ Contract: [plantedFaults.contract.ts](plantedFaults.contract.ts).
      - **The simulator first,** for any change to who goes before whom, as for the other ideas about order.
      - **What goes then:** slice-069a's rule of one run at a time, and none while a landing's check runs.
 4. **Only ever on a copy.** Stryker can plant in the real files, `inPlace`: that's never switched on, since a run that's killed would leave a fault in somebody's work. The copy is taken away at the end, however it ends, and its folder is in `.gitignore`.
-5. **Every run is whole.** Its incremental mode doesn't see a change outside the tests and the files it plants in, as in a helper or a dependency, so it would say "caught" of what isn't now.
+5. **What it has done is kept, and a file isn't planted in again while its result still holds.** devalbo, 2026-12-30T18:51:06.646Z: "is there a way to log/store what test files have already been reviewed/processed by stryker or does it have to be run on every build?"; and of a log of our own, 18:52:20.244Z: "yes". **To be designed, with Design 3:**
+   - **Kept by source file, since that's what it plants in:** which lines, or the whole file; the fingerprint of all that the result rests on; and each fault left.
+   - **The fingerprint is of what the package's unit tests' task names as its inputs in `moon.yml`,** with the lock file, StrykerJS's version and its settings. A test that reads a file outside its package has to be named there already, or moon's own cache would be wrong too. Anything in it changed, and the file is run again whole. So a changed helper has every file that rests on it run again: slower than StrykerJS's own way, and what it skips can be trusted.
+   - **What somebody judged is kept with its reason:** changes nothing, or can't happen. While the code it's in is the same it isn't asked again; once that has changed, the old reason is shown beside the fault, to be looked at again.
+   - **To settle, where each is kept.** Suggested: results on this computer, shared by its worktrees as moon's cache is, since they can be worked out again; judgements in git, since they can't.
+   - **It says what it skipped,** by file, and when that was run. An option runs all of it again.
+   - **slice-069b's sweep reads it** for what's done and what's left.
+   - **It can say, over a week, how many faults were left and how many of those were real gaps,** each with the test written for it: what this has been worth, for its theme's look back (`themes/themes.md`). A list of gaps found, and never a score (8). **How much planting by hand it took over is to be settled:** it can't be told from what's kept, so a builder would say it at the hand-off.
+   - **StrykerJS's own, `--incremental`, stays off:** it doesn't see a change outside the tests and the files it plants in, as in a helper or a dependency, so it would say "caught" of what isn't now. **slice-069b tries it first** ([its idea](../slice-069b/idea.md); devalbo, 2026-12-31T06:34:22.117Z: "we need the incremental trial in the 69b plan"), and which of the two is worth having is settled by what that shows, before either is built.
 6. **What it says:** the lines above, and it ends 0 whatever is left, since it's a list and not a check. It ends 1 where the tests fail as they are, or Stryker stopped: then there's no list, and it says why. Nothing changed: it says so, and ends 0.
 7. **`// Stryker disable` is refused,** by `switched-off-checks`, as the other comments of the kind are, and with no row that could allow it. A fault that changes nothing has its reason in the hand-off, and not in the code.
-8. **No score is kept or shown.** The contract has no place for one.
+8. **No score is kept or shown,** in what's kept by 5 either. The contract has no place for one.
 
 ### Which it takes over, and which stay by hand
 
@@ -170,7 +181,10 @@ StrykerJS 10.2.0. **All of it is read and none of it tried,** which is what the 
 - **Two at once in one folder:** both end, each with its own list.
 - **Tests that fail as they are, and Stryker stopping:** it ends 1, and gives no list.
 - **Only what changed:** a test, a contract and a file of another package's that didn't change have none planted. Git is given, never run.
-- **A helper changed so that a test catches nothing,** between two runs: the second says so.
+- **A helper changed so that a test catches nothing,** between two runs: the second runs the file again, and says so.
+- **Nothing changed between two runs:** the second plants nothing, and says which files it skipped. **Each thing in the fingerprint changed by itself,** a test, a helper, the lock file, a setting: the file is run again.
+- **A fault that was judged:** not asked again while its code is the same; shown with its old reason once that has changed.
+- **Two runs at once that keep results of one file, and one killed as it keeps them:** what's kept is whole, one's or the other's.
 - **`// Stryker disable` in a file** fails `switched-off-checks`.
 - `pnpm check`, and it takes no longer than before.
 
@@ -196,4 +210,5 @@ None is taken. **It had a limit, taken out** (devalbo, 2026-12-29T17:42:15.252Z:
 - **2026-12-28:** signed by all four, and "What it rests on" added.
 - **2026-12-28:** the trial approved by devalbo, "yes", and handed to cl-ops1.
 - **Next:** the trial, and what it shows brought to devalbo.
+- **2026-12-30T18:52:20.244Z:** devalbo says yes to keeping what it has done, so that it needn't run again: Design 5, Done's own line, and its tests. Not designed yet, and the contract hasn't it.
 - **2026-12-30T15:30:27.278Z:** devalbo asks for its workers to be fitted in with our other tooling: Design 3. The packages, the settings and the docs are slice-069a's, for the open candidate; the sweep is slice-069b's.

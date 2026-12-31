@@ -1,0 +1,81 @@
+# slice-031h7: two faults in the shared worker record that slice-031h1 had mended are mended on main
+
+Branch `slice-031h7-worker-record-mends`. Decided by devalbo.
+
+Affects: `packages/shared-dalbo-folder`, `src/node/sqlite.ts`, `src/node/rows.ts` and their tests
+
+**State: approved by devalbo,** 2026-12-30T23:08:19.432Z, "yes, but in the current candidate". By cl-albo1, read on `main` at `11f02974`. slice-031h7, `MaW_wHh1`, a subslice of slice-031h. Backlog item 350. For the open candidate.
+
+## Why this slice
+
+slice-031h1 was dropped, since slice-031h4 does what it was for. Its branch also has mends of older faults, in `34d43658a`, and `main` still has two of the faults. Its name says three: the third was in two lines of the README, which `main` no longer has.
+
+## Interview
+
+- devalbo, 2026-12-30T23:01:44.203Z, asked whether to drop slice-031h1: "yes, or close it out".
+- devalbo, 2026-12-28, of leftovers: none by default.
+
+## Goal
+
+A test suite doesn't stop for a fault in the shared worker record that isn't one, or isn't its own.
+
+## Done when
+
+- [ ] **Every kind of SQLite's "busy" is waited for.** Today only code 5 is, and others, as 261, when another program is recovering the log, stop the suite with an error.
+- [ ] **A run's end reads, of the suites that have ended, its own alone.** Today it reads every run's and then picks, so one bad row of another's stops it. A bad row of a suite that's still open does stop it, and should.
+
+## Design and contracts
+
+### The subslices
+
+This is one. A builder, and a reviewer who isn't the builder.
+
+### What it rests on
+
+Nothing outside our own code.
+
+### The design
+
+1. **The two mends are in `34d43658a` on `slice-031h1-room-for-the-rest`,** with their tests. They're brought over by hand or taken from there, as the builder finds best: `main` has changed since.
+2. **Nothing else of that branch comes:** its usual times and its 4 workers kept free went with slice-031h1.
+3. **It's run with `HOME` a new folder,** as all work on this package is.
+
+### What it changes, and what that reaches
+
+- **Adds:** tests. **Reworks:** the two. **Takes out:** nothing.
+- **Crosses:** `slice-031h6.held`, in the same package.
+- **The guide's pages, and their words:** none.
+
+## Implementation steps
+
+1. A test that fails for each. 2. The mends.
+
+## Validation
+
+- A busy of code 261 is waited for, and an error that isn't busy is still thrown.
+- A run ends well with another run's ended row broken, and a change is still refused beside a bad open one.
+- The hand-off's checks, by the guide's merging 1.
+
+## Timings
+
+None asked.
+
+## Verification record
+
+| Step | Commit | Verified by | Came back |
+| ---- | ------ | ----------- | --------- |
+
+## What went differently from the plan, and why
+
+## Closeout
+
+## Retro
+
+## Review
+
+## The story so far
+
+- **2026-12-30 (UTC):** found as slice-031h1 was dropped, added, and planned.
+- **2026-12-30T23:08:19.432Z:** approved by devalbo, for the open candidate, and given to cl-ops1's build queue.
+- **2026-12-30T23:39:38.799Z:** its second box narrowed to suites that have ended, by cl-rp1's trial (1091); approved by devalbo, "yes".
+- **Next:** its build.

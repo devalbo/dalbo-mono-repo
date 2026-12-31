@@ -1,0 +1,45 @@
+diff --git a/packages/dalbo/tests/integration/steps/storeVersions/whole/migrateStoppedAt.ts b/packages/dalbo/tests/integration/steps/storeVersions/whole/migrateStoppedAt.ts
+index 64f403cca..9b29b38d3 100644
+--- a/packages/dalbo/tests/integration/steps/storeVersions/whole/migrateStoppedAt.ts
++++ b/packages/dalbo/tests/integration/steps/storeVersions/whole/migrateStoppedAt.ts
+@@ -65,7 +65,28 @@ const killedExec = new Proxy(execSchema.parse(Reflect.get(DatabaseSync.prototype
+     if (args[0] === "COMMIT") killedHere("once-SQLite-had-its-first-change");
+   },
+ });
++const prepareWas = DatabaseSync.prototype.prepare;
++const killedPrepare = function (this: DatabaseSync, sql: string) {
++  const made = prepareWas.call(this, sql);
++  if (sql.trim().toLowerCase() !== "commit") return made;
++  for (const how of ["run", "all", "get"] as const) {
++    const was = made[how].bind(made) as (...given: readonly unknown[]) => unknown;
++    Reflect.set(made, how, (...given: readonly unknown[]) => {
++      const done = was(...given);
++      if (where !== "" && existsSync(join(folder, KEPT))) {
++        const left = this.prepare("SELECT name FROM pragma_table_info('slik_written') WHERE name LIKE '%replaces%'").all();
++        const rows = this.prepare("SELECT count(*) AS n FROM slik_written").all();
++        writeFileSync(`${told}-at-migration`, JSON.stringify({ left, rows }));
++        console.error("KILLED AT THE MIGRATION'S COMMIT", JSON.stringify({ left, rows }));
++      }
++      killedHere("once-SQLite-had-its-first-change");
++      return done;
++    });
++  }
++  return made;
++};
+ if (where !== "") {
+   Reflect.set(DatabaseSync.prototype, "exec", killedExec);
++  Reflect.set(DatabaseSync.prototype, "prepare", killedPrepare);
+   syncBuiltinESMExports();
+ }
+diff --git a/packages/dalbo/tests/integration/steps/storeVersions/whole/migrateStoppedSteps.ts b/packages/dalbo/tests/integration/steps/storeVersions/whole/migrateStoppedSteps.ts
+index caab3491b..49776dea7 100644
+--- a/packages/dalbo/tests/integration/steps/storeVersions/whole/migrateStoppedSteps.ts
++++ b/packages/dalbo/tests/integration/steps/storeVersions/whole/migrateStoppedSteps.ts
+@@ -22,6 +22,7 @@ Given(
+     const line = `NODE_OPTIONS=--import=${KILLED_AT} ${at} pnpm dalbo facts migrate --author ${who}`;
+     const { stdout, stderr } = await world.run(line);
+     expect(existsSync(told), `it never got so far\n${stdout}${stderr}`).toBe(true);
++    console.log(`TRIED ${place}: at the migration ${String(existsSync(`${told}-at-migration`))}; ${stderr.split("\n").filter((one) => one.includes("KILLED")).join(" ")}`);
+     await storesMade(world);
+   }),
+ );

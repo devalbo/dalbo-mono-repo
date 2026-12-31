@@ -1,0 +1,2 @@
+{"atTime":"2026-12-30T22:57:06.767Z","author":"cl-albo1","id":"mIeNQnvgZ9fXOYo8AvfPPA","parentSliceId":null,"repoId":"a5e9d7879587","sliceId":"slice-080","sliceName":"a poll shows what's still to be done, and what's finished can be closed in one go","type":"sliceAdded"}
+{"atCommit":null,"atTime":"2026-12-30T23:50:28.057Z","author":"cl-albo1","id":"Jti8c0uAhjhs8PfYuV03sg","note":"folded into slice-035, as a subslice of it, so requests are designed and migrated once","repoId":"a5e9d7879587","sliceId":"slice-080","sliceState":"dropped","stateReason":null,"type":"sliceStateSet"}

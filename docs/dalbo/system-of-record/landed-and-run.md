@@ -1199,3 +1199,33 @@ Written together at 16:15, from the messages and git's own times, and not one by
 - **The commands:** `pnpm dalbo records checkpoint --subject "records: candidate 7 landed, and the next one opened" docs …`; `git push origin records:refs/heads/records`; and one push for each branch, by the commit that was scanned: slice-057f-stores-clean `d47fe04ea276de7f5573da494ca6805d81debf32`, slice-057i-codemods-dalbo-rest `703408e3b3f6b0ab097d10288102006dac7036e9`, slice-064b-moves-and-renames `1c3743a7ea002dcf08aeb2fcbe5b5f1d7a958dd3`, slice-064b.verification `d5ff78a67a02a066bcdc4cd0106c5b48843bac64`, slice-049c-parts-counted `0c3f5bdc56042c9ec72cc17d13bec6356a98ee8f`.
 - **Scanned first,** every line their commits add that `main` hasn't, and the records' changed files: no key and no token.
 - **Outcome:** written before they were run, so that it's in the checkpoint; what came of it is in cl-ops1's session.
+
+## 112. 2026-12-30 (UTC), 20:34: slice-040c started, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-30T20:30:33.264Z: "yes", to "Shall I move the old `slice-040-switched-off` branch up to the candidate and start slice-040c from it, once the quick tests pass?", both commands shown above it. They'd said "go" to cl-vk7 at 20:28:03.582Z (cl-vk7/1032).
+- **The commands,** in the main checkout: `git fetch . ffd87d9251d73ad862e5682f786e18bc7633547a:slice-040-switched-off`, a fast-forward from `d68980cd75c3c66af3841fccd6890b8c7dec5513`, on this computer alone; `pnpm dalbo slice start slice-040c --short waited-for-git --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-040c --plan-from ../dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-040/waited-for-git/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-30T20:30:33.264Z: yes"`. Its plan was `43b8c3363235d5f1d062fd4b61f0433023481b3b`.
+- **Outcome:** both 0. `slice-040c-waited-for-git`, from `ffd87d9251d73ad862e5682f786e18bc7633547a`, after `quick` had passed there. cl-vk7 builds it, cl-rv1 reviews.
+
+## 113. 2026-12-30 (UTC), 23:11: slice-031h7 started, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-30T23:10:55.338Z: "yes", to "Should I start slice-031h7 now with those two commands, for cl-rv1 to build?", both commands shown above it.
+- **The commands,** in the main checkout: `git fetch . candidate/main/2026-12-30-1-attempt-1:slice-031h-worker-pool`, a fast-forward from `aad5fc588e207c71515ced862a13fecf5e815d2d` to `b30cd6a21941dc6670795d2b943f8262a4047826`, on this computer alone; `pnpm dalbo slice start slice-031h7 --short worker-record-mends --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-031h7 --plan-from ../dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-031h7/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-30T23:10:55.338Z: yes"`. Its plan was `fca0255da9bd7b57068b79e267af7c58270d678b`.
+- **Outcome:** both 0. `slice-031h7-worker-record-mends`, at `70bac321de6f31b09529b14dcf4b6d6170d25717`. cl-rv1 builds it, cl-rp1 reviews.
+
+## 114. 2026-12-30 (UTC), 23:32: slices 057n and 033d3 started, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-30T22:48:14.803Z: "yes", to "Should I start slices 057n and 033d3 with those commands as soon as 057i is in the candidate?", the three commands shown above it. slice-057i joined at 23:31Z.
+- **The commands,** in the main checkout: `pnpm dalbo slice start slice-057n --short smells-outside-dalbo --onto candidate/main/2026-12-30-1-attempt-1 --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-057n --plan-from ../dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-057n/plan-draft.md`; `git fetch . candidate/main/2026-12-30-1-attempt-1:slice-033d-trouble`, a fast-forward from `98f885d4b` to `88fee1076`, on this computer alone; `pnpm dalbo slice start slice-033d3 --short why-it-was-slow --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-033d3 --plan-from ../dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-033d3/plan-draft.md`. Both starts with `--author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-30T22:48:14.803Z: yes"`. Their plans were `59351e842067358326ab54ec630e5b9273f7cdd2` and `de7ceb5485f69890d7707088f1f3039be8324999`.
+- **Outcome:** all 0. `slice-057n-smells-outside-dalbo` at `1336844e55e58209101534c69097dca108579e79`, for cl-rv1; `slice-033d3-why-it-was-slow` at `9d1de4ecbdfea7d5afd2cad52d62b10cff55e9ec`, for cl-vk7.
+
+## 115. 2026-12-31 (UTC), 01:35: slice-057o started, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-31T01:35:06.490Z: "3 - yes", to "Can I start 057o?", the command shown below it.
+- **The command,** in the main checkout: `pnpm dalbo slice start slice-057o --short lint-finds-three-packages --onto slice-057n-smells-outside-dalbo --in /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-057o --plan-from ../dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-057o/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo, 2026-12-31T01:35:06.490Z: 3 - yes;"`. Its plan was `68465734db20669916e45cfa2546c4a489351f4b`.
+- **Outcome:** 0. `slice-057o-lint-finds-three-packages`, at `7462518c5fb4017107df16126d23f99051e8f06a`, from slice-057n's `a6051bbf0e92c18e806282932fbcdf6dcdb4a505`. cl-rv1 builds it, cl-vk7 reviews.
+
+## 116. 2026-12-31 (UTC), 07:48: slices 057f, 064b, 049c, 057i, 031h7, 057n, 057o, 040c and 033d3 landed on `main`, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-31T07:12:17.029Z: "ok, start the candidate and land it if its checks are successful", given before the check. The commands were shown in short after it, with where they stand whole.
+- **The commands** are blocks 2 to 9 of [the landing page](slices/slice-057f/landing.md), run to the letter.
+- **Outcome:** the landing's check passed in 23 m 32 s, and STRESS-03 by itself in 4 m 55 s. `main` went from `11f02974367b1b78fa6b4c48bc932d966dd0dae5` to `d7c4090ebf060a411f3b00ddad870cf367920db8` at 07:48:17Z. The install, the build, the states, the records' checkpoint and the two pushes come after this line is written, and are in `candidates.md`.

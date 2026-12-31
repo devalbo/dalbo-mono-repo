@@ -182,7 +182,7 @@ devalbo, with this page.
 
 **A scenario's steps, and a message given to `expect`, are counted for later and fail nothing** (slice-023k). `pnpm counts:for-later` shows them.
 
-**The sizes among them,** for `src/` only: `complexity` 8, `max-depth` 3, `max-lines` 200 and `max-lines-per-function` 30 (blank lines and comments not counted), `max-nested-callbacks` 3, `max-params` 3, `max-statements` 15. New code keeps to them, as a find more than the row fails.
+**The sizes among them,** for `src/` only: `complexity` 8 (10 from slice-023m's landing), `max-depth` 3, `max-lines` 200 and `max-lines-per-function` 30 (blank lines and comments not counted), `max-nested-callbacks` 3, `max-params` 3, `max-statements` 15. New code keeps to them, as a find more than the row fails.
 
 **`pnpm lint-dailies` counts every rule bfg-mono-repo has on that the check doesn't hold as an error,** its eleven plugins' too (slices 023b, 023d): `oxlint.dailies.config.ts`, its rules by name in `packages/lint/src/lintCounts/dailyRules.ts`. A `design` rule is counted by folder; a `layout` rule, put right by blank lines, braces or order alone, goes into one number, and nothing holds it. For the history, `lint-counts` is the one read. What each counts is in `packages/lint/README.md`.
 
@@ -245,3 +245,73 @@ with `--no-edit` and commitlint reads as comments (`packages/dalbo/bin/commitMsg
 merge body"). Commit one with `-m "<subject>"`. The
 subject's form is the process's, not the hook's: `<kind>: <line>` on a slice branch, lowercase; `records: <line>` on
 `records` (AGENTS.md).
+
+## 7. Rules with a number, for a review to cite
+
+**A review says which rule a line breaks: "style-rule-8: `as const` with no why".** Rules 1 to 60 are bfg-mono-repo's, by its own numbers (its `docs/style-guide.md` at `7ce6e0de0`), so a number means the same in both repos; the numbers missing here are the ones that dalbo hasn't taken. Ours, and bfg's where we changed one, are from 101. A new rule takes the next number and keeps it, wherever it's moved. devalbo, 2026-12-30T21:57:39.552Z: "i like everything from the bfg monorepo - update our style guide"; what was left out or changed is theirs too, 2026-12-30T22:33:29.146Z, in [the comparison](../dalbo/system-of-record/style-guides-compared.md).
+
+**(lint)** is one our lint sees, as an error or in a count that only goes down (section 2). The rest are a review's.
+
+### Code
+
+- **1. Name things in the words of whoever uses them,** not by how they're stored: `slicesInReview`, not `filteredRows`.
+- **2. A name that leaves its file says whose it is:** `sliceStateWords`, not `words`.
+- **3. A comment says why, and never what or how.** Where one is needed to say what a thing is, or what `null` or a flag means, mend the name or the type, so nothing is left to say: `{ is: "not-kept", why }` in place of "null when it couldn't be kept".
+- **4. A file may open with what it serves,** the slice, check or decision it carries out, and never with a summary of the code under it.
+- **5. Say what went wrong as data, not a sentence:** `{ is: "not-there", folder }`. The words are written where a person sees them, so a test can check which failure it was, and the words can change.
+- **6. A value from a fixed list has that list's type,** everywhere it goes. (lint)
+- **7. Parse, don't cast,** in tests too. (lint) Where `.parse()` may be used is under Why, 2.
+- **8. No `as const` without its reason on the line above.** A zod enum, or a type that's named, comes first. (lint)
+- **9. A type is taken from its schema,** and the schema keeps its own Zod type, so that others can extend it.
+- **11. Several simple regexes, not one clever one,** and `startsWith` or `includes` where that says it.
+- **12. Look at what our tools do before writing one.** Where you do write it, say which you looked at and why they didn't fit.
+- **13. When a tool gets in the way, ask what its makers recommend,** and weigh it. Where that goes against something we took for granted, it goes to devalbo.
+- **14. A command in `bin/` is thin:** it reads its inputs, calls `src/`, prints, and sets the exit code.
+- **15. A dependency says what the package needs,** and is never there only to satisfy a check.
+- **16. A name that two places must agree on is one constant.** Our environment variables start with `DALBO_`.
+- **33. A function is a `const` holding an arrow.** (lint)
+- **35. A type's import is a line of its own,** `import type { X } from …`, apart from the values'. `import { type X }` still loads the file when it runs. **Not so in most of the code yet:** a codemod brings it, once slice-049 has moved the files (backlog item 445). New files are written so.
+- **37. A function's name starts with a small letter;** a capital is a type's or a class's. (lint)
+- **38. Copy, don't write onto:** `{ ...entry, n: 1 }`, never `Object.assign(entry, …)`. (lint)
+- **39. Await first, then choose.** No `await` in a condition, and no choice in an `await`. (lint) Where the choice would have skipped the call, keep that guard on the line before.
+- **40. Every case is named, with no `default`.** An exported function writes its return type.
+- **45. A case is named for what it is:** never two that are a letter or a tense apart, as `reading` and `read`.
+- **46. A package runs only the tools it lists** in its own `package.json`.
+- **47. Every value of a closed set is in one place.** (`closed-sets-spelled-once`)
+- **48. No default values for parameters.** (lint) The caller passes each one; or a function named `…WithDefaults` takes them from a `DEFAULT_…` constant; or the plain name is the usual case and calls the full one, `openSeat` and `openSeatWith`, and its docblock says what it chose.
+- **49. A package's `src/` is grouped by subject,** early where it's easy: at 11 entries, not when the check refuses the 13th. No folder by kind of file, as `utils/`. A schema is beside the code that reads it.
+- **50. An `await` stands alone:** a `const`'s whole value, a statement, or what's returned. (lint)
+- **51. Everything in a type is `readonly`,** but a list that a function makes and fills itself. (lint)
+- **52. A schema's value is `Inferred`,** never `z.infer`. (lint)
+- **55. Calls nest three deep at most;** name a step before that. (lint)
+- **56. A package's way in is its `exports`.** Inside it, `#src/…`, and no file that only passes others' names on.
+- **58. A new command is one Optique parser and one function,** both exported from `src/`. A command that needs another calls its function, and never runs it as a process.
+- **59. State that a module holds is one value, in one `let`,** changed by a pure `next(state, event)`. Never a cell in disguise, as a `Map` with one key.
+
+### Tests
+
+- **17. Titles read as sentences,** and name the situation: never "works", "valid" or "everything".
+- **18. Arrange, act, assert,** each marked. (`code-smells`)
+- **19. What a file's tests share is at its top, named for what it stands for.**
+- **20. No fallbacks in a test:** it finds exactly what it means to check, and fails where that isn't there. Never `?? false`.
+- **21. Hard to test means change the code.**
+- **22. Async code only wires; a pure function decides,** and is tested with plain values.
+- **41. Equality is `toStrictEqual`, and called once is `toHaveBeenCalledTimes(1)`.** `describe`, `it` and `expect` are imported, and a call at a file's top goes in a hook. (lint)
+
+### Words
+
+- **24. Plain sentences, short, in the present tense,** for somebody new to the repo.
+- **25. A decision of devalbo's is quoted, with its time.**
+- **26. A check's name is code:** `naked-types`, in backticks.
+- **28. A diagram has a few words a box,** and the detail is in the text beside it. Where a colour says something, the label says it too.
+- **31. Recommend one thing,** and beside it say the one to three you set aside, each with why.
+
+### Ours, or bfg's as we changed it
+
+- **101. Small pieces:** in `src/`, 3 parameters, 15 statements, 30 lines and 8 ways through a function, 10 from slice-023m's landing (each `if`, `? :`, `&&`, loop or `case` adds one to the first); 50 lines and a file of 300 anywhere, with 10 imports a file and 5 `expect`s a test. bfg's 36 has 4, 10 and 10; its branching rule, at 10, is counted here too, in tests as well. **Those over a limit are counted, and the count only goes down; at none, the rule is an error.** (lint)
+- **102. A throw says why it's there, on the line above:** `// can't happen: …` or `// fails loudly: …`. A refusal is given back as a value, and never thrown. **`// fails loudly:` lets no new throw by:** the lint holds those at none, so give the failure back, or have the schema that reads the input refuse it (cl-rv1/1174, slice-057o). bfg's 10, and more. (lint)
+- **103. What we ship names nobody's site or repo:** the code, the help and the README of each package. The records do name them. bfg's 27, in part.
+- **104. A command does one named step.** It may record what follows from what it did, and may say what's next; **it never does the next step by itself,** nor works out from the machine's state which step that is. bfg's 57, and where it stops.
+- **105. What's thrown is read by `thrownSchema` where it's caught** (slice-057n, from its landing), and a store's row as `JsonFields` where it comes in: never `unknown` passed along. `z.json()` inside `Inferred` doesn't compile (TS5114), so read it to what's wanted first.
+- **106. A type that must be refused is tested by `expectTypeOf(…).not.toExtend<…>()`** (slice-057n, from its landing), and not by a comment that switches the check off. A fixture made to fail a check is written out as text by its test.
+- **107. A function that hands on what another gives names its result as a type parameter, and takes its arguments as `never`** (slice-057n, from its landing). `Reflect.apply` then gives that result, where otherwise it gives `any`. `heldToLimit` in `packages/vitest-preset/src/inTests/programLimit.ts` is the example.

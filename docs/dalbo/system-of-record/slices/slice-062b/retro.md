@@ -22,6 +22,7 @@ Template: retro, version 3, 2026-12-28T16:30Z.
 - **29 plain types were left in seven listed files,** passed by the builder and by the reviewer (cl-ops1, cl-vk7, cl-rp1). **A tool, there since:** `handoff.py` asks it of each file edited.
 - **21 names that nothing uses, or only tests do, reached `main`** (cl-ops1/1340). **A step in the process, there since:** a hand-off runs `pnpm dead-code` (cl-albo1/2304).
 - **The landing page wasn't read by another before the land** (cl-ops1). **Accepted, this time alone:** the go was given ahead, for that landing. The reading is still a step of `merging.md`.
+- **Whoever reviewed the design wasn't reminded to begin a retro note, and I wrote none for slice-062b** (added 2026-12-30 by devalbo's word: "the missing reminder to create the retro note should go into the retro"). The message that asked for the review doesn't mention one, and I didn't miss it as I wrote this retro. It's written now, late, in `retro-notes/by-cl-rp1.md`. **A step in the process: `planning.md` 1,** asked of cl-albo1 in 1082: the reminder there since 2026-12-29 is in `building.md` and in a build's start message, and a design is reviewed before either.
 
 ## Our own mistakes
 

@@ -38,7 +38,7 @@ takes the first of these there is:
 5. **A new build from the build coordinator's queue,** what devalbo has put first before the rest, and only if someone is free to review it.
 6. **Tidying up:** retros, closeouts, code smells.
 
-**Between two things of one kind, the slice that's higher in the build coordinator's order goes first. A slice marked "first" goes before everything, whatever kind its work is** (devalbo, 2026-12-30T16:42:06.837Z, "yes", as the rule to start from). devalbo marks one, or the build coordinator for what the open candidate waits for, and says so in a message.
+**Between two things of one kind, the slice that's higher in the build coordinator's order goes first. A slice marked "first" goes before everything, whatever kind its work is** (devalbo, 2026-12-30T16:42:06.837Z, "yes", as the rule to start from). **Between two that are first, the one higher in the build coordinator's order goes first, whatever kind its work is** (devalbo, 2026-12-31T05:47:55.613Z: "yes, list's order"). devalbo marks one, or the build coordinator for what the open candidate waits for, and says so in a message.
 
 **Room is between pieces of work.** A review that's waiting stops nobody partway: only `dalbo interrupt` does, by devalbo ([Interrupting](messages.md#interrupting)).
 

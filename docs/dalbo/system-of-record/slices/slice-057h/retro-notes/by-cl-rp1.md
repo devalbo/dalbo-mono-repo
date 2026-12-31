@@ -45,8 +45,8 @@ None written.
 
 ## Once it's landed
 
-- **Went well:**
-- **Didn't:**
-- **Differently:**
+- **Went well:** about 1,800 places changed by program and 190 by hand, and no test's meaning with them. The trial had the splits right.
+- **Didn't:** the plan's commands were sent back for what slice-057g's had been sent back for already.
+- **Differently:** a find in one of two slices built alike is looked for in the other, the same hour.
 
-Done: not yet.
+Done: 2026-12-30.

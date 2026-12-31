@@ -24,3 +24,11 @@ Nothing asked of me.
 ## My own mistakes
 
 none so far
+
+## Once it's landed
+
+- **Went well:** making the 33 commits again left only the commits by hand to read.
+- **Didn't:** the plan's commands couldn't be run as they were written, the second time that day.
+- **Differently:** a plan that says anyone can make its commits again has its commands run once, as they're written, before the hand-off.
+
+Done: 2026-12-30.

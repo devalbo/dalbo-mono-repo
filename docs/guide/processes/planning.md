@@ -33,6 +33,7 @@ the rest to the build. A design question that's neither goes to the backlog, not
   - **What would be a note of its own is a slice of its own,** never carried because this one lands next. The pieces are grouped after, under a parent slice.
   - **A parent has the goal, in words somebody could be told; each distinct thing to check is a subslice of it.** A small fix that tags along is one too, never a line in another's plan: "fixing nits to tagalong is understandable, but they should probably be denoted as a subslice to show it's a distinct thing to check/consider/reason about" (devalbo, 2026-12-23).
   - **A part that's signed off apart is a subslice, with an id, and is always called by it:** never "slice-042's first part" (devalbo, 2026-12-23: "i'd rather be explicit about a subslice"). They're made once the design is agreed, and before it's approved (1.4).
+  - **Work that goes two ways from one slice: "can the parent be done without it?"** (devalbo's question; devalbo, 2026-12-31T05:40:34.092Z: "a", cl-rp1's ask 63, 6). If it can, it's a subslice. If it can't, the boxes of Done when that need it move to the subslice, or it isn't split.
 - **Out, to another slice or subslice:** a design question too big to settle here (3.2), planned on its own.
 - **Out, to [building](building.md):** the implementation and verification plans approved and merged into the slice's branch (3.3). A slice too
   small for multiple subslices goes there from 1.4 ([Exceptions](#exceptions)).
@@ -161,7 +162,7 @@ A design found wrong as it's built comes back in at `drafting`.
 
 **A plan is read against `main` on the day it starts,** its source, tests and callers, by the build coordinator as it hands the slice to its builder; what's out of date comes to the planner before the start (devalbo, the same day; [roles](roles.md)).
 
-1. **Taken up,** once the user has agreed what done means (0). It's in dalbo with no owner (`slice add`, and no `--owner`), since nothing is assigned until its design is complete
+1. **Taken up,** once the user has agreed what done means (0). **Whoever writes or reviews a design begins `retro-notes/by-<you>.md` first,** as [building](building.md) 1 has it, and a message that asks for a design's review says so, as a build's start does (devalbo, 2026-12-30, through cl-rp1/1082: "the missing reminder to create the retro note should go into the retro"). It's in dalbo with no owner (`slice add`, and no `--owner`), since nothing is assigned until its design is complete
    (devalbo, 2026-12-26: "we shouldn't be assigning ANYTHING until design is complete"); its owner there is set once it is. Its draft is made from the
    template in its folder on `records`, `docs/dalbo/system-of-record/slices/<slice>/`. No branch yet: that's the build's start, 6.
    - **A subslice for work found on the way is added by the planner, unasked** (devalbo, 2026-12-29T22:33:11.915Z: "if you need to create subslices because of discovered work, do so, just link it back to the source slice and reference/decision docs and messages"). Its page in its folder links the slice it came from, the documents and asks that decided it, and the messages, by number; the user is told. New work that isn't part of a slice already agreed is an idea still, and theirs (0).
@@ -175,6 +176,7 @@ A design found wrong as it's built comes back in at `drafting`.
    when, and committed or not; where the repo already has a pattern for it, the design names the pattern and the
    builder follows it; a new way of persisting, found needed at the build, goes back to the design as a question,
    never pioneered in the code. slice-012f's feature flag was left "the builder's" and put back.
+   **What the builder will know better is left to the builder** (devalbo, 2026-12-30T22:04Z: "do you need to plan all these fixes or should you let the implementer make some of the decisions?"; "since that's where/when the research will be most timely and useful"): before looking into a question, the planner asks who will know most when it has to be answered. Contracts, what's kept and what done means are the design's; how each fix or piece of code is made is the builder's. The plan then names the question, what the builder may not decide alone, and any leads, marked as not tried.
    **A feature flag's design says what ends it,** and what goes with it then, the code, tests and docs of the way not taken; taking it out is a Done when line, or a backlog item where that comes after the slice. The daily asks of each one whether it can go ([dailies](dailies.md), part 23; devalbo, 2026-12-23).
    **A plan that says "nothing uses this any more" says what will keep it so,** or why nothing does (devalbo, 2026-12-29, "yes", cl-rp1's ask 54).
    **The design names each check's kind** (devalbo, 2026-12-20, slice-024's retro proposal 5, cl-rv1's): for each case
@@ -328,6 +330,10 @@ asked and answered as a contract question, never made at the build.
 **A plan that changes how something is written looks for every check that reads it as text,** and says what each will see after (slice-051's retro, cl-vk7, 2026-12-28).
 
 **A plan that says "every" gives the search that finds them all,** the command itself, and what it found (devalbo, 2026-12-29, of slice-049a's retro, cl-rp1's ask 57, 2: "this can't hurt and eliminates guessing"). slice-049a's list of every refusal was made by reading, and missed two commands.
+
+**A plan that moves files gives how many finds they carry,** by `codeSmells.ts --json` and `lintRatchet.ts --json`. slice-062f's move was planned as a change of imports alone, and had some 285 to mend first (its retro, cl-rp1/1090).
+
+**Each scenario is set against the step that builds what it asks,** as the plan is read. slice-066's step 4 leaned on its step 5 (its retro, the same).
 
 **What dalbo tells people is prototyped before its design is agreed** (devalbo, the same day, ask 57, 3: "i think this is like UX prototyping, but at a word/text/semantics level"). Two ways, since they find different faults:
 
@@ -513,6 +519,8 @@ as they were begun.
    **The plan's Validation names each check that runs before the hand-off,** and whoever reads the plan agrees to them (devalbo, 2026-12-29T14:17:30.357Z; [merging](merging.md) 1 has the list they start from).
 
    **Where work can stop partway, or is left for later, the design has a test with two callers at once** (devalbo, 2026-12-28: "yes to "two-callers test required in every design where work can stop partway""): two commands arrive together, and the plan's Validation says what each is to find ([test design](../test-design.md)).
+
+   **Where a command can stop partway, the plan lists what can go wrong before it lists its tests,** and says which test holds each pair of those (devalbo, 2026-12-31T05:40:34.092Z: "yes", cl-rp1's ask 63, 1; [test design](../test-design.md)).
 
    **A plan sets no timing limit, unless making something faster, or keeping it fast, is what the slice is for** (devalbo, 2026-12-29T17:42:15.252Z: "as a rule, let's not set timing limits in the planning cycle unless we are doing explicity time senstive work";
    and of test suites, 17:38:22.569Z: "we SHOULD NOT be setting timing expectations for how long test suites run from the

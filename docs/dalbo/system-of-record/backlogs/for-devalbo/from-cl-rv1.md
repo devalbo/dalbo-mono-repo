@@ -202,3 +202,88 @@
   - Runs on a record of their own that aren't counted against the computer's limit: "Accept it".
 - **Read as:** the second option for now: whoever edits that code, or plants faults in it, sets `HOME` to a new folder by hand, and those runs go uncounted. The lasting fix is one build for everybody, old copies with it.
 - **Put back to them:** the one build is of dalbo alone, slices 045d and 045e. By reading, a test run takes its workers through its own worktree's `packages/vitest-preset`, which that build doesn't replace, and slice-003a4 starts the worktree's own check program too. So does the one build have to take this in, as a slice of its own?
+
+### cl-rv1 ask 10: six throws in `version-control-git`: leave them for now, and give failures back as answers in a slice of its own? - done 2026-12-31 03:26
+
+- **Kind:** decide.
+- **Why:** slice-057o brings three packages to none of the lint's finds. Six are left in `packages/version-control-git/src`: `runner.ts` (2), `history/batch.ts`,
+  `history/filesAt.ts`, `branches/added.ts` and `triedMerges.ts`. Each throws `VersionControlFailedError` or `CommitUnknownError`, as slice-066's contract
+  says. You let these six by on 2026-12-29T18:29:24.388Z, for slice-066.
+- **How:** pick one.
+- **Outcome:** the row of 6 stays for now, or slice-057o grows, or the lint is loosened.
+- **Done when:** your answer, quoted here and in slice-057o's plan.
+- **Asked:** 2026-12-31 UTC, by a message to cl-ops1.
+- **Framing:** "What becomes of the six throws in `version-control-git`?"
+  - **Leave the six, and plan a slice that gives failures back as answers (recommended):** the package isn't at none till that slice lands. It changes the contract, and
+    each place that asks version control anything: eight in the checks' code catch these errors today, and most turn them into an answer at once. That's worth a design.
+  - **Do that inside slice-057o:** none left now. The slice grows from three packages to most of them, and its candidate waits.
+  - **Let the lint allow the two errors:** little to do, and it hides them: the lint's other rule, which counts what's thrown on purpose, is at none everywhere and would have to be let up.
+- **Blocks:** slice-057o's first "Done when" for this package. Not its review.
+- **Answered:** 2026-12-31T03:26:17.503Z, devalbo, of leaving the six for a slice of their own: "no". So they go in slice-057o, once cl-albo1 has the contract and devalbo has approved it.
+
+### cl-rv1 ask 11: may the lint let by the two calls that run every store's shared tests? - done 2026-12-31 03:30
+
+- **Kind:** decide.
+- **Why:** the eight finds in `packages/store-tests` are eight test files whose one line is `factStoreContract(…)` or `kindsContract(…)`, the shared tests every store has to
+  pass. `vitest/require-hook` wants setup in a hook. This isn't setup: it's the tests. I tried three ways to write it otherwise. Each breaks that rule or the one on what
+  a `describe` is given.
+- **How:** yes or no.
+- **Outcome:** the two names go in that rule's list of calls it allows. The eight go, and eight more in `facts`, `store-json`, `store-sqlite` and `store-evolu`.
+- **Done when:** your answer, quoted here and in slice-057o's plan.
+- **Asked:** 2026-12-31 UTC, by a message to cl-ops1.
+- **Framing:** "May `factStoreContract` and `kindsContract` be allowed at the top of a test file?"
+  - **Yes (recommended):** what bfg's repo does with its own shared tests, a name at a time, as `describeInWorld` and `describeOver`.
+  - **No:** the eight stay, with your words, or every shared test is written over as a list of cases.
+- **Blocks:** slice-057o's first "Done when" for this package. Not its review.
+- **Answered:** 2026-12-31T03:26:17.503Z, devalbo: "are there other ways to do this?" cl-ops1 tried seven, and asked again; 2026-12-31T03:30:00.877Z: "yes". The two names and no more.
+
+### cl-rv1 ask 12: may a failure to ask moon come back as an answer, where the contract says it's thrown? - done 2026-12-31 03:26
+
+- **Kind:** decide.
+- **Why:** one find is left in `packages/lint`: `bin/moonPorts.ts` throws where moon can't be run. Its caller catches it at once, and turns it into "couldn't say what each
+  package runs". But `TaskRunner`, in `conventions.contract.ts`, says "One that can't be asked is a throw, never an empty list", so taking the throw out changes a contract.
+- **How:** yes or no.
+- **Outcome:** `tasksIn` gives back the tasks, or why it couldn't be asked. What's printed stays the same.
+- **Done when:** your answer, quoted here and in slice-057o's plan.
+- **Asked:** 2026-12-31 UTC, by a message to cl-ops1.
+- **Framing:** "May `TaskRunner` give back why it couldn't be asked, in place of throwing?"
+  - **Yes (recommended):** small, inside `packages/lint`; the throw and the catch both go, and the type makes a caller deal with the failure.
+  - **No:** the one stays, with your words.
+- **Blocks:** slice-057o's first "Done when" for this package. Not its review.
+- **Answered:** 2026-12-31T03:26:17.503Z, devalbo: "yes".
+
+### cl-rv1 ask 13: may three small things be printed another way, where git can't answer? - done 2026-12-31 05:47
+
+- **Kind:** decide.
+- **Why:** you approved git's failures coming back as answers (2026-12-31T03:48:58.795Z) after being shown two changes in what's printed. Building it brought three more, all
+  only where git has failed:
+  1. Where git can't be started at all, a dalbo command prints its message and stack as before, but no longer Node's own first error (`[cause]`) under them. The message
+     already has that error's words.
+  2. `lists-held`, and the daily's `code-smells` part, asked of a commit that isn't here, say `no commit … here` and end 2. Before, they ended with a stack.
+  3. `pnpm imports:by-name --settle` asks git two things at once. Where both fail it now names the other of the two. It ends 2, as it did.
+- **How:** yes to all three, or say which one not.
+- **Outcome:** slice-057o as built.
+- **Done when:** your answer, quoted here and in slice-057o's plan.
+- **Asked:** 2026-12-31 UTC, by a message to cl-ops1.
+- **Framing:** "May these three be printed as they are now?"
+  - **Yes (recommended):** nothing is lost in the first and third, and the second is plainer than a stack.
+  - **No to the first:** the error is carried through the answer to be printed, a field more in the contract you approved.
+  - **No to the second or third:** each program is made to end as it did, which puts a throw back, or a set order.
+- **Blocks:** slice-057o's landing. Not its review.
+- **Answered:** 2026-12-31T05:47:04.887Z, devalbo: "yes", to all three.
+
+### cl-rv1 ask 14: in a damaged repo, may `lists-held` and the daily's `code-smells` part fail, where they went on before? - done 2026-12-31 06:36
+
+- **Kind:** decide.
+- **Why:** cl-vk7 found, in slice-057o's review (1060, #2), that where a repo has lost a file's text, git says the same as for a file that was never there. So `lists-held`
+  could take a lost list for one that wasn't there yet, and go on. It was so on `main` too. With cl-vk7's patch, which I've put in, git is asked one question more when a
+  text is missing, and a lost one is a failure: `git cat-file: no blob for <file>`, and exit 2. cl-ops1/1703 says any change in what's printed is a question for you.
+- **How:** yes or no.
+- **Outcome:** slice-057o as built.
+- **Done when:** your answer, quoted here and in slice-057o's plan.
+- **Asked:** 2026-12-31 UTC, in my session, and by a message to cl-ops1.
+- **Framing:** "In a damaged repo, may these two fail and name the file, where they went on before?"
+  - **Yes (recommended):** a check that can't read its list says so, and doesn't pass by mistake.
+  - **No:** the question is taken out again, and the find is left with your words beside it.
+- **Blocks:** slice-057o's landing. Not its review.
+- **Answered:** 2026-12-31T06:36:16.313Z, devalbo: "yes".

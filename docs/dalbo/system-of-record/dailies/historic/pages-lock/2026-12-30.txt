@@ -1,0 +1,26 @@
+reports by day, kind and lock
+   2026-12-28 held-too-long folder 3
+   2026-12-28 held-too-long pages 37
+   2026-12-28 held-too-long sqlite 2
+   2026-12-28 waited-long folder 4
+   2026-12-29 held-too-long folder 17
+   2026-12-29 held-too-long pages 90
+   2026-12-29 held-too-long sqlite 14
+   2026-12-29 too-slow None 3
+   2026-12-30 held-too-long folder 10
+   2026-12-30 held-too-long pages 47
+   2026-12-30 held-too-long sqlite 10
+pages held too long: 174
+   2026-12-28 label times 12 median ms 2875 most 4371
+   2026-12-28 poll times 10 median ms 2857 most 6323
+   2026-12-28 sliks tx times 15 median ms 2789 most 3962
+   2026-12-29 label times 27 median ms 2675 most 4634
+   2026-12-29 poll times 32 median ms 3051 most 5644
+   2026-12-29 sliks tx times 31 median ms 3061 most 8020
+   2026-12-30 label times 7 median ms 2593 most 3657
+   2026-12-30 poll times 12 median ms 2391 most 3717
+   2026-12-30 sliks tx times 28 median ms 2621 most 6653
+where the time went inside the pages lock, over the last 40
+the last one's steps in its pages hold
+  hold 6653 waited inside 0
+reports in which somebody waited over 1 s for it {'2026-12-28': 1, '2026-12-29': 2}

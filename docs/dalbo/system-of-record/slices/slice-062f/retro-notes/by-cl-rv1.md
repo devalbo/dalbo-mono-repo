@@ -35,7 +35,10 @@ none
 
 ## Joining the candidate
 
-<Not joined yet.>
+- **2026-12-30T03:14Z:** the candidate merged in, at `b0934ba0`: one clash, in `lint-counts.approved.json`.
+- **2026-12-30T03:26Z:** and again at `816ec4ac`, once slice-066a had joined first: the same list clashed, and nothing else. All the checks ran again for it.
+- **2026-12-30T03:34:50Z:** joined, as `b934a0dd`.
+- **Worth it early:** yes, since slices 062g and 062h were built on it. The second merge was the cost of two slices ready at once; the order said first would have saved one.
 
 ## My own mistakes
 
@@ -59,8 +62,8 @@ none written yet
 
 ## Once it's landed
 
-- **Went well:** <…>
-- **Didn't:** <…>
-- **Differently:** <…>
+- **Went well:** slices 062g and 062h could both start on it before it had landed, and its package's bounds held.
+- **Didn't:** the move was far bigger than its plan had it: some 285 finds to mend before a file could move. And a write made to wait at a lock opened a gap that cl-rp1 found and I hadn't asked about.
+- **Differently:** count what a move carries before planning it; and of any new wait, ask first what may happen meanwhile.
 
-Done: <date>.
+Done: 2026-12-30.

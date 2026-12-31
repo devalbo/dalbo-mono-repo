@@ -1,0 +1,6 @@
+| Day | Clanker | Unanswered | Since the day before | Not read yet | Read, no reply | Accepted, not done | Over a day old | Oldest, days |
+| 2026-12-30 | cl-albo1 | 0 | - | 0 | 0 | 0 | 0 | - |
+| 2026-12-30 | cl-ops1 | 8 | - | 4 | 0 | 8 | 5 | 2.8 |
+| 2026-12-30 | cl-rp1 | 1 | - | 4 | 0 | 1 | 0 | 0.0 |
+| 2026-12-30 | cl-rv1 | 0 | - | 2 | 0 | 0 | 0 | - |
+| 2026-12-30 | cl-vk7 | 3 | - | 3 | 0 | 3 | 0 | 0.4 |

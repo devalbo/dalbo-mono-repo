@@ -17,8 +17,17 @@ none
 
 ## Joining the candidate
 
-<Not joined yet.>
+- **2026-12-30T03:15Z:** the candidate merged in by cl-vk7, at `3a18afd4`, six clashes; I read each and signed it.
+- **2026-12-30T03:18:36Z:** joined, as `b3b16432`, ahead of slice-062f at my asking, which cost slice-062f one more merge.
 
 ## My own mistakes
 
 - My first script counted every package a test loads as missing from its inputs, though moon names one package deep on purpose. Narrowed to the packages newly leaned on before I believed it.
+
+## Once it's landed
+
+- **Went well:** 26 of 27 planted faults were caught by its own tests, and all three finds were mended in one round.
+- **Didn't:** the first find, a file loaded from another package that no task names, is one that no check would show: the cache would have passed an old answer.
+- **Differently:** a check that asks it: what a package's tests load, held to what its tasks name. I had a script that does. For the retro: is it worth being one?
+
+Done: 2026-12-30.

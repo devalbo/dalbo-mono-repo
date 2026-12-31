@@ -13,3 +13,11 @@ Template: retro-note, version 6, 2026-12-29T18:39Z. I build it. **Begun 2026-12-
 - **2026-12-30T15:55Z:** the same again: my count of a whole run held six workers while the candidate's `quick` waited, and I stopped it partway. So the plan's last box says what wasn't compared. Would have wanted: dalbo to give a landing's check its workers before a comparison of mine, by what each run says it's for.
 - **2026-12-30T16:20Z, sent back (cl-vk7/1015):** I ran the tests of each package I'd changed, and `lint` wasn't one: its integration tests start Vitest by the settings of a package that was. One of them failed on this slice's new line. `merging.md` 1 has "every test of each package it changed", and a package whose tests run another's program isn't named there. Would have wanted: moon to say which packages' tests start a program of a changed package, as `quick` works out its scenarios.
 - **2026-12-30T16:20Z, the same:** the design says "in every run", and I took the runs from `settingsOf`, where the reporters are. The root's run doesn't go through it. The guide has it that a plan that says "every" gives its search; this one gave none, and neither the plan's reader nor I, who were the same, asked.
+
+## Once it's landed
+
+- **Went well:** ten lines of trial before any code, which found two cases the contract didn't have.
+- **Didn't:** sent back twice, for a run I hadn't thought of: the root's own, and a package whose tests start another package's program. And `pnpm dead-code` wasn't run again on the mended head.
+- **Differently:** the list of what a hand-off runs is run again for each head that's handed off, a one-line mend's too. slice-057f's hand-off is done so.
+
+Done: 2026-12-30.

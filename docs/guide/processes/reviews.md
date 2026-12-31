@@ -48,6 +48,8 @@ proposal 4: "Everywhere"; slice-022a's and 022b's starts failed for want of it, 
 
 **A type is borrowed only from where its value comes from,** as Node's `AddressInfo["port"]` for a port. One that's `number` or `string` by another name, as `ReadonlySet<unknown>["size"]` for a count, passes `naked-types` and is sent back (devalbo, 2026-12-24: "Send them back").
 
+**The plan's list of tests is read line by line, and the test for each line is found** (devalbo, 2026-12-31T05:40:34.092Z: "yes", cl-rp1's ask 63, 2). A line with none is a finding.
+
 **The change is held to the areas its plan names.** One outside them isn't refused: the plan's "What went differently" says it, and why.
 
 **A finding can be understood by itself, and says where it goes** (devalbo, 2026-12-24: "a finding without being able to figure out what it's referring to is not very helpful"): what it's about, by file and line or by case; and what would mend it, in this slice; where devalbo has let it wait, their words and where it went. Never "yours to take or leave".
@@ -77,6 +79,8 @@ for a test gives the fault to try.**
    **A reviewer's yes waits till the faults they've planted have finished running** (devalbo, 2026-12-26: "1 - a; 2 - a; 3 - a; 4 - a"; cl-rp1's ask 44, slice-044's retro). **Tests found missing on the way are sent together or one by one, as the reviewer decides:** [the decision guide](decision-guides/missing-tests.md).
 
    **What reading alone has settled is sent at once, and the yes once the runs are done** (cl-rp1/982: devalbo had to ask how slice-031i's review stood).
+
+   **Of each lock that a command waits at, the review asks what may have changed while it waited.** slice-062f's fault of that kind was on `main` already, for all three stores (its retro, cl-rp1/1090).
 
    **Of each query that names a list, the review asks how long the list can be,** and a slice that rewrites rows is tried at the shared store's size (slice-062b's retro, cl-rp1/937: more than 32,766 rows in one rewrite were refused, and half of that fault was older than the slice).
 

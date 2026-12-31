@@ -65,3 +65,9 @@ none
 No new check. Two new tests were each seen to pass on the right code and fail with the fault: a codemod's `--write`, and a check whose files can't be listed.
 
 ## Once it's landed
+
+- **Went well:** setting every checker's `--json` beside what it said before found a fault that no test had.
+- **Didn't:** five stand-ins for git were each met by a failed run, and I blamed load, twice, for what was a real slowness.
+- **Differently:** all the stand-ins are listed by one search before the first change; and a cause is measured before it's named.
+
+Done: 2026-12-30.

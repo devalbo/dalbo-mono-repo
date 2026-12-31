@@ -57,8 +57,6 @@ none so far
 
 - **`starts-git`:** run on the repo as it is, it refused 43 uses in 26 files, which are the ones the list is for. Its time wasn't kept.
 
-## Once it's landed
-
 ## For the retro: a fork, as an idea of devalbo's
 
 devalbo, 2026-12-29T22:28:30.088Z, of making step 5 a subslice: "can the parent slice be considered done without step 5? if not, no... that is more a fork". Then, at 22:28:58.981Z: "but maybe the concept of a fork would be helpful for you to handle these divergences?", and "if so, put it in a retro note". **It would.**
@@ -78,3 +76,11 @@ devalbo, 2026-12-29T22:28:30.088Z, of making step 5 a subslice: "can the parent 
 
 - **Done:** every checker's `--json` from before, in scratch, `066-json/before`; `UnapprovedIn`, with three tests of `secretsRows.test.ts` waiting for the answer.
 - **Next:** `limits`' `commit-messages` and `gitAt.ts`, then `lint`, `vitest-preset`, `brands` and `codemods`, a commit each.
+
+## Once it's landed
+
+- **Went well:** the suite on real git found what no scripted git could: a branch whose commit is gone was said not to be there.
+- **Didn't:** step 4 leaned on step 5, and four words on another package were nine. I'd read both designs before they were approved, and saw neither.
+- **Differently:** when I read a plan, each scenario is set against the step that builds what it asks.
+
+Done: 2026-12-30.

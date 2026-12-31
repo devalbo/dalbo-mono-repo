@@ -1,0 +1,36 @@
+import json, glob, collections, statistics
+D = "/Users/ajb/.local/share/dalbo/a5e9d7879587/trouble/"
+rows = []
+allkinds = collections.Counter()
+for p in sorted(glob.glob(D + "*.json")):
+    try: r = json.load(open(p))
+    except Exception: continue
+    for t in r.get("troubles", []):
+        allkinds[(r["at"][:10], t.get("is"), t.get("lock"))] += 1
+        if t.get("lock") == "pages" and t.get("is") == "held-too-long":
+            rows.append((r["at"], r["command"], r.get("clanker"), t["ms"], r.get("tookMs"), (r.get("dalbo") or "")[:8], p, r))
+print("reports by day, kind and lock")
+for k, n in sorted(allkinds.items(), key=str)[-24:]: print("  ", *k, n)
+print("pages held too long:", len(rows))
+g = collections.defaultdict(list)
+for r in rows: g[(r[0][:10], r[1])].append(r[3])
+for k, v in sorted(g.items()): print("  ", *k, "times", len(v), "median ms", int(statistics.median(v)), "most", max(v))
+steps = collections.defaultdict(lambda: [0, 0])
+for r in rows[-40:]:
+    for h in r[7].get("holds", []):
+        if h.get("lock") == "pages":
+            for s in h.get("steps", []):
+                steps[s["step"]][0] += s["times"]; steps[s["step"]][1] += s["ms"] or 0
+print("where the time went inside the pages lock, over the last", min(40, len(rows)))
+for k, v in sorted(steps.items(), key=lambda x: -x[1][1])[:14]: print("  ", k, "times", v[0], "ms", v[1])
+print("the last one's steps in its pages hold")
+for h in rows[-1][7].get("holds", []):
+    if h.get("lock") == "pages":
+        print("  hold", h["ms"], "waited inside", h.get("waitedInsideMs"))
+        for s in sorted(h["steps"], key=lambda s: -(s["ms"] or 0))[:12]: print("    ", s["step"], "inside", s.get("inside"), "times", s["times"], "ms", s["ms"])
+w = collections.Counter()
+for p in glob.glob(D + "2026-12-*.json"):
+    r = json.load(open(p))
+    for x in r.get("waits", []):
+        if x["lock"] == "pages" and x["waitedMs"] > 1000: w[r["at"][:10]] += 1
+print("reports in which somebody waited over 1 s for it", dict(w))

@@ -1,0 +1,13 @@
+diff --git a/packages/codemods/tests/unit/rename/told.test.ts b/packages/codemods/tests/unit/rename/told.test.ts
+index 64d3e12cf..b3da86761 100644
+--- a/packages/codemods/tests/unit/rename/told.test.ts
++++ b/packages/codemods/tests/unit/rename/told.test.ts
+@@ -68,7 +68,7 @@ describe("a comment that's told of", () => {
+     // Arrange
+     const files = {
+       [FILE]: "export const at$one = 1;\n",
+-      [USE]: "// at$one, once\n// at$ones and $at$one\nexport const two = 2;\n",
++      [USE]: "// at$one, once\n// at$ones, at$one$ and $at$one\nexport const two = 2;\n",
+     };
+ 
+     // Act

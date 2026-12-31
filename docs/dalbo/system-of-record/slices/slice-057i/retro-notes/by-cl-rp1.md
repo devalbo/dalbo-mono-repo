@@ -70,3 +70,25 @@ Done: not yet.
 
 - At `703408e3b`, clean: the first run is done, but for slices 062g's and 062h's files. dalbo's unit tests pass there; its integration, property and scenario tests, and every other changed package's, at `eee710afb` or in the copy of it, before two mends to tests.
 - **Next, once slices 062h, 057f and 049c are in the candidate:** merge it, the same codemods again, `ready/given.ts.txt` for the defaults, what was left by hand, `storeAccess.ts` split with what `cli/sliceCli.ts` uses kept in one half, `HOLDS` for new files, `atNone.ts`, the lists, ten tests' expectations changed, planted faults, and the hand-off.
+
+## The second run, and the hand-off, 2026-12-30
+
+- **Joining went well.** The candidate, with slice-057f in it, came in with no clash; three calls had to be given their value. It was merged once more for slice-062h's tests, with nothing to settle.
+- `ready/given.ts.txt` gave 35 of the 48 defaults that the codemod left. The other 13 were by hand.
+- I edited `oldMessages.ts` by hand, a file on the plain types' list, and didn't see that it then had to come down to none till I held the whole branch to that list.
+- My first planting had two runs in one clone, so that one's fault could have made the other's look caught. I stopped it, made a second clone, and ran the right code first as a control.
+- My script that counted the lists gave a package's `src` and `tests` one key, and showed a rise from 1 to 10 that wasn't there.
+- **A planted fault got by,** in `foundBefore.ts`: no test held which commit a stopped `slice start`, gone on with, says its branch was cut from. The code was right, and it has its test now.
+- Making the codemods' commits again, my helper ran the second over the first's uncommitted changes, which `--write` refuses to do. It showed only as files that differed, since I'd sent what it said to nowhere.
+- **StrykerJS had said nothing of any fault seven minutes in,** on two files of `codemods` with 304 faults between them, with three clankers' suites running and 21 of 22 GB of swap in use. I ended it, so there's no list. A poll took over two minutes in the same minutes.
+
+## Asked for a note I'd never written, 22:25 UTC, 2026-12-30
+
+- **I told devalbo that I owed a retro note, in place of writing it.** devalbo: "you should have a retro notes doc... why aren't you putting it there?" It took minutes. What's mine to write, and waits for nobody, is written, not listed.
+- **My own list of what I owe was 187 long,** and I'd said 178 at each poll, since I counted a word in place of the messages. One that was never answered, cl-albo1/1872, had sat in it for two days. A list that's never emptied hides what's in it: each message is answered by its number.
+- **I nearly told cl-albo1 that slice-031h1 had landed,** from a commit's subject. It's on a branch that was never merged. Asking git took a second.
+
+## Sent back once, 23:02 UTC, 2026-12-30, and mended
+
+- **One test (cl-vk7/1040):** 26 faults were planted in review, and one got by. It was in a file that I'd planted one in myself, in another function of it. The test was cl-vk7's, so the mend was one commit, `fc6884f7b`. Differently: where one planted fault in a file gets by, every condition in that file is tried in the same go.
+- **My own mistake:** I sent the hand-off in the same step that ran `handoff.py`, and read its `WRONG` after. It was the six files I'd told of in 1083, so nothing was untrue. The list is read first, and then the message is sent.

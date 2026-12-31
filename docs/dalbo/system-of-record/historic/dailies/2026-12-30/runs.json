@@ -6305,5 +6305,196 @@
         "outcome": "passed"
       }
     ]
+  },
+  {
+    "machine": {
+      "started": "2026-12-30T22:59:43Z",
+      "head": "fb5da3f1d1239750d10ac333ed9410150c78fbe6",
+      "main": "11f02974367b1b78fa6b4c48bc932d966dd0dae5"
+    },
+    "outcome": "refused: ~/Projects/devalbo.com/dalbo-mono-repo-ops1-daily is at fb5da3f1d1239750d10ac333ed9410150c78fbe6, and main is at 11f02974367b1b78fa6b4c48bc932d966dd0dae5",
+    "parts": []
+  },
+  {
+    "machine": {
+      "started": "2026-12-30T22:59:50Z",
+      "load": [13.22, 22.38, 29.14],
+      "cpus": 14,
+      "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+      "head": "11f02974367b1b78fa6b4c48bc932d966dd0dae5",
+      "main": "11f02974367b1b78fa6b4c48bc932d966dd0dae5",
+      "node": "v26.15.1",
+      "pnpm": "12.30.1",
+      "moon": "moon 2.6.10",
+      "oxlint": "Version: 1.98.0",
+      "dalbo_author": "cl-ops1",
+      "ended": "2026-12-30T22:59:59Z"
+    },
+    "outcome": "ended",
+    "parts": [
+      {
+        "part": "42",
+        "name": "message boxes",
+        "commands": [
+          "python3 -I ~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/dailies/message-boxes.py 2026-12-30 ~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/dailies/../../../../../dalbo-mono-repo --write"
+        ],
+        "env": {},
+        "started": "2026-12-30T22:59:51Z",
+        "load_before": [13.22, 22.38, 29.14],
+        "wall_s": 7.423,
+        "ended": "2026-12-30T22:59:59Z",
+        "load_after": [13.92, 22.38, 29.1],
+        "exit_codes": [0],
+        "output": {
+          "file": "2026-12-30/42.txt",
+          "lines": 6,
+          "sha256": "4d4e58c33136df467cffbaafbaec3092d6d00571c0122d2bfe406cde648081e3"
+        },
+        "measured": {
+          "cl-albo1": {
+            "Sent": "2598",
+            "New since the last": "-",
+            "Size, KB": "4628",
+            "Mean, KB": "1.8",
+            "Not read": "0",
+            "Owes": "0",
+            "Owed over a day": "0",
+            "Oldest owed, days": "-",
+            "Owed in a poll, KB": "0.0"
+          },
+          "cl-ops1": {
+            "Sent": "1685",
+            "New since the last": "-",
+            "Size, KB": "3355",
+            "Mean, KB": "2.0",
+            "Not read": "1",
+            "Owes": "8",
+            "Owed over a day": "5",
+            "Oldest owed, days": "2.8",
+            "Owed in a poll, KB": "1.8"
+          },
+          "cl-rp1": {
+            "Sent": "1083",
+            "New since the last": "-",
+            "Size, KB": "2450",
+            "Mean, KB": "2.3",
+            "Not read": "2",
+            "Owes": "1",
+            "Owed over a day": "0",
+            "Oldest owed, days": "0.0",
+            "Owed in a poll, KB": "0.2"
+          },
+          "cl-rv1": {
+            "Sent": "1156",
+            "New since the last": "-",
+            "Size, KB": "2905",
+            "Mean, KB": "2.5",
+            "Not read": "1",
+            "Owes": "4",
+            "Owed over a day": "0",
+            "Oldest owed, days": "0.3",
+            "Owed in a poll, KB": "0.9"
+          },
+          "cl-vk7": {
+            "Sent": "1024",
+            "New since the last": "-",
+            "Size, KB": "2689",
+            "Mean, KB": "2.6",
+            "Not read": "1",
+            "Owes": "4",
+            "Owed over a day": "0",
+            "Oldest owed, days": "0.4",
+            "Owed in a poll, KB": "0.9"
+          }
+        },
+        "outcome": "passed"
+      }
+    ]
+  },
+  {
+    "machine": {
+      "started": "2026-12-30T23:03:15Z",
+      "load": [4.99, 14.17, 24.21],
+      "cpus": 14,
+      "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+      "head": "11f02974367b1b78fa6b4c48bc932d966dd0dae5",
+      "main": "11f02974367b1b78fa6b4c48bc932d966dd0dae5",
+      "node": "v26.15.1",
+      "pnpm": "12.30.1",
+      "moon": "moon 2.6.10",
+      "oxlint": "Version: 1.98.0",
+      "dalbo_author": "cl-ops1",
+      "ended": "2026-12-30T23:03:21Z"
+    },
+    "outcome": "ended",
+    "parts": [
+      {
+        "part": "42",
+        "name": "what each clanker has still to answer",
+        "commands": [
+          "python3 -I ~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/dailies/message-boxes.py 2026-12-30 ~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/dailies/../../../../../dalbo-mono-repo --write"
+        ],
+        "env": {},
+        "started": "2026-12-30T23:03:16Z",
+        "load_before": [4.99, 14.17, 24.21],
+        "wall_s": 5.384,
+        "ended": "2026-12-30T23:03:21Z",
+        "load_after": [5.23, 14.07, 24.11],
+        "exit_codes": [0],
+        "output": {
+          "file": "2026-12-30/42.txt",
+          "lines": 6,
+          "sha256": "2da48947adcf163ebefcde40efd6651213178ce6cb1657dfd7615ff9fd1fe213"
+        },
+        "measured": {
+          "cl-albo1": {
+            "Unanswered": "0",
+            "Since the day before": "-",
+            "Not read yet": "0",
+            "Read, no reply": "0",
+            "Accepted, not done": "0",
+            "Over a day old": "0",
+            "Oldest, days": "-"
+          },
+          "cl-ops1": {
+            "Unanswered": "8",
+            "Since the day before": "-",
+            "Not read yet": "4",
+            "Read, no reply": "0",
+            "Accepted, not done": "8",
+            "Over a day old": "5",
+            "Oldest, days": "2.8"
+          },
+          "cl-rp1": {
+            "Unanswered": "1",
+            "Since the day before": "-",
+            "Not read yet": "4",
+            "Read, no reply": "0",
+            "Accepted, not done": "1",
+            "Over a day old": "0",
+            "Oldest, days": "0.0"
+          },
+          "cl-rv1": {
+            "Unanswered": "0",
+            "Since the day before": "-",
+            "Not read yet": "2",
+            "Read, no reply": "0",
+            "Accepted, not done": "0",
+            "Over a day old": "0",
+            "Oldest, days": "-"
+          },
+          "cl-vk7": {
+            "Unanswered": "3",
+            "Since the day before": "-",
+            "Not read yet": "3",
+            "Read, no reply": "0",
+            "Accepted, not done": "3",
+            "Over a day old": "0",
+            "Oldest, days": "0.4"
+          }
+        },
+        "outcome": "passed"
+      }
+    ]
   }
 ]

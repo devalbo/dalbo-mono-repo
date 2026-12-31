@@ -1110,3 +1110,40 @@ the answers quoted.
 - **Done when:** your answer, quoted here, and what follows from it on the backlog, by cl-albo1.
 - **Blocks:** nothing.
 - **Asked:** 2026-12-29 (UTC), here; and in my session.
+
+### cl-rp1 ask 63: which of six changes, from the retros of the 2026-12-30 landing, do we take? - open
+
+- **Turn:** devalbo.
+- **Kind:** decide. Each number can be answered by itself, as "1 yes, 2 no".
+- **Framing:** eleven slices landed together on 2026-12-30, and their retros name the same few troubles again and again. The retros are in `slices/slice-062h/`, `slice-066/`, `slice-057h/` and `slice-040b/`, each in its `retro.md`.
+  1. **Test two troubles at once, for any command that can stop partway.** We tested a store that's lost, and a run that's stopped, and never a lost store in a stopped run. Five faults hid in such pairs in slices 062g and 062h, and one of them made the next command wait for ever. The change: the plan lists what can go wrong first, and says which test holds each pair. It costs more scenarios and a longer plan. **Mine: yes,** for commands that can stop partway and no others.
+  2. **Read the plan's list of tests line by line as each step ends, and again in the review.** Four things the plans named had no test, and one of those hid a fault. It costs some minutes a step. **Mine: yes.**
+  3. **Try the real thing first.** In slice-062g 114 tests passed while no real command could finish a stopped write. In slice-066 the suite on real git came last, and found what our made-up git couldn't. The change: a step that changes what's kept, or stands in front of another program, is run for real, by hand or by a scenario, before its smaller tests are written. It costs minutes, and an earlier start on the scenarios. **Mine: yes.**
+  4. **One made-up git for all our tests, in place of the six we have.** Each knows git's exact words, so asking git something in a new way breaks them one after another. This one would come from git's own package, and say so when it's asked what it doesn't know. It costs a small slice. **Mine: yes, a slice,** after what's in the queue.
+  5. **A check that each task names every file its tests load.** The cache passes a task again if none of its named files changed. Twice, in slices 056 and 066a, a file that mattered wasn't named, so a broken one would have passed. cl-rv1 has a script that finds these. It costs a small slice, and some work to keep false alarms out. **Mine: yes, a slice.**
+  6. **Your idea of a fork.** One slice's work went two ways from one commit, both needed before it was done, and cl-vk7 had no word for it. It came out as a subslice, slice-066a.
+     - a, no new word: the guide gets your question, "can the parent be done without it?". If it can, it's a subslice. If it can't, the boxes that need it move to the subslice, or it isn't split. It costs one line.
+     - b, a word and a rule of its own: who joins the two sides, and no landing while one is open. The guide has "fork" already, for ways that are tried to be compared, so it needs another word.
+     - c, dalbo keeps it as well, and refuses to land the parent while a side is open. It costs a slice.
+     - **Mine: a.** It's happened once. If it comes again, b.
+- **Done when:** each number has your answer, quoted here. The ones you take go to cl-albo1, for the guide or the backlog.
+- **Blocks:** nothing.
+- **Asked:** 2026-12-30 (UTC), here; and in my session.
+- **Answered so far:** devalbo, 2026-12-31T05:40:34.092Z: "1 - yes; 2 - yes; 3 - yes; 4 - yes; 5 - is this normal? seems like overkill/using the tool wrong; 6 - a". 1 to 4 and 6 went to cl-albo1. **Only 5 is open.**
+- **5, asked again, and mine is now no:** a checker for this isn't normal. Tools like moon expect a task to name whole folders, its own and those of the packages it uses, and most of ours do. What slipped through twice was outside those folders. slice-066a's gap is closed already, by a test that each package names every folder it lets others use, and the daily runs everything with no cache, so a miss is found within a day. What's odd is that `packages/dalbo/moon.yml` lists eight separate files and patterns of `vitest-preset/bin`.
+  - a, no check, and those picked files become the whole folder `packages/vitest-preset/bin`, in a clean-up slice. dalbo's integration tests run again a little oftener. **Mine: a.**
+  - b, no check, and nothing changed.
+  - c, the check, as first asked.
+
+### cl-rp1 ask 64: may one code smell stay outside dalbo's own package, where it's hidden now? - answered 2026-12-31
+
+- **Answer:** devalbo, 2026-12-31T01:40:14.012Z: "i agree i don't want to obfuscate with a reflection based return type".
+- **Read as:** not b. And a isn't needed: the search devalbo asked for (01:39:50.236Z) led to a type that says what the function gives, with no `any` and no `unknown`, so no smell stays and no row is asked for.
+- **Kind:** decide.
+- **Framing:** slice-057n was to bring every smell outside dalbo's own package to none, or bring you the ones that can't go. cl-rv1 cleared 37. One of them, in `packages/vitest-preset/src/inTests/programLimit.ts`, isn't really gone. That code stands in front of whatever starts a program in a test, and passes on whatever comes back, so it can't know what that is. It said `unknown`, which is counted. It now says `ReturnType<typeof Reflect.apply>`, which is TypeScript's `any` by a longer name: it isn't counted, and it checks less than `unknown` did. cl-rv1 pointed it out and found nothing nearer. I tried four other ways, and each fails the type check or the lint.
+  - a, put `unknown` back, with a row of 1 in `code-smells.approved.json`, approved by you. The count then says what's there, and a second one still fails. It costs the clean "none outside dalbo".
+  - b, leave it as it is, with a comment that says it's `any`. The list has no row but dalbo's, and the next one to be stuck has an example of how to get round the count.
+- **Mine:** a.
+- **Done when:** your answer, quoted here, and the line and its row as you say, in slice-057n.
+- **Blocks:** slice-057n's sign-off, and so its joining the candidate.
+- **Asked:** 2026-12-31 (UTC), here; and in my session.

@@ -9,6 +9,7 @@ I build it. Begun 2026-12-30T15:35Z, before anything else of it, while slice-049
 - **A new library's lock file failed our secrets scan,** on a package's name, `@inquirer/password`. The plan looked at licences and known faults, and not at our own checks over the lock file. It cost devalbo a question in the middle of a landing.
 
 - **pnpm installed two packages that were a day old, and nothing of ours said so** (cl-rp1/1058#1). "Nothing under a week old is installed" was in slice-069's plan and not in this slice's, and it's held by nobody but a reviewer who thinks of it. pnpm has a setting for it, `minimumReleaseAge`; kept in `pnpm-workspace.yaml` it would hold for every slice.
+- **I tried StrykerJS in `brands` and `limits` alone, and it stopped in every store's package** (cl-rp1/1068), after the landing. Neither uses another package's shared tests, and I never asked which packages would differ. A run of each package's tests in a copy, which takes minutes, would have said so before it landed.
 
 ## As it went
 
@@ -38,3 +39,13 @@ none
 ## Each new check, run on the right code first
 
 none written: it adds no check
+
+- **A mend was finished after devalbo had said it wasn't wanted yet.** cl-ops1/1639 asked for it at 19:00:16Z, and cl-ops1/1641 took that back at 19:01:34Z. I polled at 19:01:41Z and was shown 1639 alone, then worked on it till 19:22Z. A request that's been taken back could be said at the next `label` or `tx` that names it.
+
+## Once it's landed
+
+- **Went well:** what the plan called unknown worked at the first try in the two packages I tried.
+- **Didn't:** it stopped in every store's package after the landing, and it had put in two packages that were a day old.
+- **Differently:** a tool for every package is tried in every package before it lands. Backlog item 440, slice-077, is for the packages' age.
+
+Done: 2026-12-30.

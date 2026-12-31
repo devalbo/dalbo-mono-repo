@@ -13,6 +13,19 @@ By cl-albo1, 2026-12-29. `wbOSDO3c`. Backlog item 423. Added by devalbo, 2026-12
 - **What would change a part's place:** the day a decision rests on it. A check's result is something to reason over till a landing counts it as proof (slices 003d and 003e), and critical from then.
 - **A name with "critical" in it says how much it matters, and not what it is.** "Decided" and "observed" say what it is; to be settled with the page.
 
+## A second question of each kind: who is it for?
+
+devalbo, 2026-12-30T19:33:09.226Z: "maybe we need concept of public/shareable and private/local stores?" A maybe, said of keeping ordinary commands' numbers on one computer (item 444). Not agreed as a rule.
+
+**It isn't the same question as the first.** A sign-off is decided by, and shared; which build of dalbo is in use here is decided by, and is this computer's; a landing's counts are only reasoned over, and shared, for the history.
+
+- **Local things are kept already, each in its own way,** beside the store and under `~/.dalbo/machine`: trouble reports, the log of check runs, the shared record of workers, which build is in use. Nothing says in one place which they are, or why.
+- **Something is shared that may not need to be:** every command run and its measures are rows, in git, for everybody: 69,920 of 127,650 on 2026-12-30.
+- **"Private" is two things, and only one is a promise.** _Local_ is of no use to anybody else: if it leaks, nothing's lost. _Private_ must not leave: a secret, somebody's words or paths. The second needs a check that holds it, and not a place alone.
+- **What it costs to keep something local:** it's gone with the computer, nobody else can look at it, and nothing in git shows how it was.
+
+**By cl-albo1's suggestion, it starts as a word on each kind of fact, shared or local, and not as two kinds of store.** The word says what's meant, whichever store has it; where each is kept follows from that. It also needs settling before dalbo is in a repo that others can read.
+
 ## Wider: how facts are stored at all
 
 devalbo, 2026-12-30T16:05:45.999Z: "i think down the road, we can take a look at how facts are stored and see if there are better ways to do it". An idea for later, and nobody starts it till they say. It's kept here and not as a slice of its own, since this spike and slice-073 ask most of it already. **What it adds: the form a fact is kept in, whichever store has it.**

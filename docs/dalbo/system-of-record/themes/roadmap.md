@@ -18,11 +18,15 @@ By hand, by cl-albo1, till dalbo keeps it ([the idea](../slices/slice-046/roadma
 
 **It blocks nothing:** whoever can't help with the first takes from further down.
 
+**It's managed and brought up to date once a week, on Mondays, the first on 2027-01-04** (devalbo, 2026-12-30T19:19:50.365Z: "monday is fine for weeklies"), and no longer in each daily: devalbo, 2026-12-30T19:17:03.725Z: "managing/updating the roadmap should be a weekly". How: [weeklies](weeklies.idea.md). **Each daily only confirms its first two:** devalbo, 2026-12-30T19:19:23.064Z: "maybe the daily should just confirm the top 2 things in the roadmap". Of each: is it still what's wanted there, is somebody at work on it, and if not, what's in the way? One that isn't right goes to devalbo that day, and doesn't wait for the week's end; a change to it is written below, as any is.
+
 **Monitor comes after the questions page** since that says what waits for devalbo, which guides what monitor does (devalbo, the same).
 
 ## Not on it, and why
 
 - **dalbo installed in another repo, slice-002e1:** patches made from what somebody meets as they try it, and no goal of its own for a clanker. devalbo, 2026-12-30T14:00:15.789Z: "i think installing dalbo in another repo would be another 'make patches based on feedback' rather than do it as a dedicated clanker goal during regular slice work". Its approved plan is kept, and each patch is made by what it says. **Trying it is the first part of slice-078** (devalbo, 2026-12-30T14:04:46.895Z: "maybe installing from public repo with no SSH should be the first quality of life improvement/tooling spike - on dalbo itself... but it doesn't have to stay in ops1 build queue for now..."). It's on [the list of what connects to the outside](outside.md).
+
+- **slice-037, the backlog's items kept by dalbo as notes:** asked of devalbo for line 4, 2026-12-30T19:17:03.725Z: "no".
 
 ## Changes
 

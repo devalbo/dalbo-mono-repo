@@ -20,7 +20,7 @@ None.
 
 ## Joining the candidate
 
-Nothing asked.
+- **2026-12-29T22:47:46Z:** joined, as `bbd412bf`. Nothing was asked of me.
 
 ## My own mistakes
 
@@ -36,8 +36,8 @@ The scenarios have no steps yet. All four files parse, 102 scenarios.
 
 ## Once it's landed
 
-- **Went well:** <not landed yet>
-- **Didn't:** <not landed yet>
-- **Differently:** <not landed yet>
+- **Went well:** the scenarios were written from the guarantees with no code to read, and say the same thing of any version control, so jujutsu's and fossil's are there for when they're built.
+- **Didn't:** its design went round four times in an hour, with my findings and a new version crossing once.
+- **Differently:** all the readers' findings in one round; and first a look at how the last slice with the same need did it, here the stores' own features.
 
-Done: not yet.
+Done: 2026-12-30.

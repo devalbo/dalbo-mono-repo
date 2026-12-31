@@ -37,8 +37,8 @@ None written.
 
 ## Once it's landed
 
-- **Went well:**
-- **Didn't:**
-- **Differently:**
+- **Went well:** asking the new code real questions of real repos found two faults in minutes.
+- **Didn't:** one of them, a person's own git settings, is of a kind that a scripted git can't show, and the suite over real git came last.
+- **Differently:** where code stands in front of a real program, the suite over that program is written first.
 
-Done: not yet.
+Done: 2026-12-30.

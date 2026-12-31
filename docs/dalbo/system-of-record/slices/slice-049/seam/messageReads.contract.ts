@@ -1,7 +1,7 @@
 import type { Inferred, ShownWords } from "dalbo-brands";
 import type {
   Agent,
-  Answered,
+  AnsweredOrRefused,
   DalboFacts,
   FieldValue,
   FileText,
@@ -32,7 +32,7 @@ import type { MessagesRefusal } from "#src/sliks/messages/refusals.contract.ts";
  */
 
 export type MessageNamed = Inferred<typeof slikNamedSchema>;
-type OrRefused<T> = Answered<T, MessagesRefusal>;
+type OrRefused<T> = AnsweredOrRefused<T, MessagesRefusal>;
 
 /** The kinds of row a message is read from. */
 export const messageKindSchema = z.enum([
