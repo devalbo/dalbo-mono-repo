@@ -23,10 +23,10 @@ No package but dalbo has a code smell, and the code is better for it.
 
 ## Done when
 
-- [ ] **`code-smells.approved.json` has no row but dalbo's,** or a row that devalbo has said may stay, with their words and why.
-- [ ] **Each one that went is really gone.** The code says more than it did, or says the same more simply. None is hidden: no other name for `unknown`, no cast, no folder or file the count no longer reads, and no change to what's counted.
-- [ ] What the packages do is as it was: every test there was is there and passes, but where the hand-off says why one changed.
-- [ ] No count of any other list has risen.
+- [x] **`code-smells.approved.json` has no row but dalbo's,** or a row that devalbo has said may stay, with their words and why.
+- [x] **Each one that went is really gone.** The code says more than it did, or says the same more simply. None is hidden: no other name for `unknown`, no cast, no folder or file the count no longer reads, and no change to what's counted.
+- [x] What the packages do is as it was: every test there was is there and passes, but where the hand-off says why one changed.
+- [x] No count of any other list has risen.
 
 ## Design and contracts
 
@@ -79,10 +79,18 @@ None asked.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                   | Commit      | Verified by         | Came back                                                                                                                                                                                            |
+| ---------------------- | ----------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1, every smell cleared | `56b0cee20` | cl-rv1, its builder | Static checks, `quick` against the candidate, the integration and property tests of dalbo, `store-tests` and `lint`, and the import, migrate and held-store scenarios pass. 13 planted faults caught |
 
 ## What went differently from the plan, and why
+
+- **No smell stays, so there's no question for devalbo.** What was thrown looked likeliest to need one: a schema, `thrownSchema`, reads it as an error, anything else that was thrown being its cause.
+- **Three of dalbo's own went too,** 42 of `unknown` to 39, since a store's old rows have `JsonFields` now, what JSON holds. So `importRows.ts` was edited, and its 9 naked types came to none.
+- **Two contracts' words changed, and not what they mean.** `quick.contract.ts`: an entry is `Exports`, by its schema, in place of `object`. `switchedOff.contract.ts`: a rule's setting is read to its level, and its options as JSON, which is what oxlint takes; options that aren't JSON were let by, and a config with one is refused now.
+- **`IsBusy` is gone from `given.ts`,** a type with one function of its kind; `isBusy` has its schema's.
+- **Tests that say it another way:** the five `@ts-expect-error`s are `expectTypeOf(…).not.toExtend<…>()`. `toEvolu`'s value it can't take is `NaN`, where it was a `Date`, which no longer compiles. `written.test.ts` gives a `StoreWriteError` an error, where it gave words. The lint's fixture is written out by its test, `smellsRepo.ts`, and its folder is gone. Each has a planted fault it fails on, but `written.test.ts`'s, whose setup alone changed.
+- **Tests added:** `oldRows.test.ts`, and `U-SQLITE-ROWS-05`, a column its kind hasn't. **None was taken out or made weaker.**
 
 ## Closeout
 
@@ -94,4 +102,5 @@ None asked.
 
 - **2026-12-30 (UTC):** asked for by devalbo, through cl-ops1 (1670 to 1672), added, and planned.
 - **2026-12-30T22:26:39.677Z:** approved by devalbo, and given to cl-ops1's build queue.
-- **Next:** its build, once slice-057i is in the candidate.
+- **2026-12-31:** built by cl-rv1.
+- **Next:** its review, by cl-rp1.
