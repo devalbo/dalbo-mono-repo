@@ -1,7 +1,7 @@
 import { filePathSchema } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
 import { toldLast } from "#src/recording/trouble/watch/telling.ts";
-import { reportWith } from "#tests/unit/recording/trouble/reports.ts";
+import { reportWith, WORKED } from "#tests/unit/recording/trouble/reports.ts";
 import { bench, only, RUN } from "./bench.ts";
 
 /** A report written over as its command ends (slice-033d2, Design 3). */
@@ -14,7 +14,7 @@ describe("a report written over, nothing more wrong with the whole", () => {
     const at = bench({});
     const { cwd, name } = RUN;
     const early = reportWith({ ended: false });
-    const went = { ...early, troubles: [] };
+    const went = { ...early, worked: WORKED, troubles: [] };
 
     // Act
     await toldLast({ ctx: at.ctx, ports: at.ctx.trouble, cwd, command: name }, went, {

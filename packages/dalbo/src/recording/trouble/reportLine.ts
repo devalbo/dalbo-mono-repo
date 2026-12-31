@@ -1,6 +1,12 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { faultSaid } from "./faultWords.ts";
-import { type Kept, type ReportLine, REPORTS_A_DAY, type Trouble } from "./trouble.contract.ts";
+import {
+  type Kept,
+  type Report,
+  type ReportLine,
+  REPORTS_A_DAY,
+  type Trouble,
+} from "./trouble.contract.ts";
 
 /** What each trouble is, in a few words, for the one line a report says (slice-033d, Design 6) and for the report itself. */
 
@@ -28,6 +34,34 @@ export const troubleSaid = <K extends Is>(
   return by(trouble);
 };
 
+/** Whether it was at work or waiting, in a few words (slice-033d3). */
+export const workedSaid = ({
+  worked,
+  tookMs,
+}: Pick<Report, "worked" | "tookMs">): ShownWords | null => {
+  if (worked === undefined) return null;
+  const { mostly, processorMs, inProgramsMs } = worked;
+  const took = inSeconds(tookMs);
+  switch (mostly) {
+    case "at-work":
+      return shownWords(`mostly at work, ${inSeconds(processorMs)} of processor time in ${took}`);
+    case "lock":
+      return shownWords("mostly waiting for a lock");
+    case "program":
+      return shownWords(
+        `mostly waiting for git or another program it ran, ${inSeconds(inProgramsMs)} of ${took}`,
+      );
+    case "kept-waiting":
+      return shownWords(
+        `mostly kept waiting by the computer or the network, at work for ${inSeconds(processorMs)} of ${took}`,
+      );
+  }
+};
+
+/** A trouble that's over its time, where it matters which it was. */
+export const isOfItsTime = ({ is }: Trouble): boolean =>
+  is === "held-too-long" || is === "too-slow";
+
 /** Where the report is, or why there's none. */
 const placeOf = (kept: Kept): ShownWords => {
   switch (kept.is) {
@@ -40,7 +74,11 @@ const placeOf = (kept: Kept): ShownWords => {
   }
 };
 
-export const reportLine: ReportLine = ({ command, troubles }, kept) =>
-  shownWords(
-    `dalbo: trouble: ${command}: ${troubles.map((trouble) => troubleSaid(trouble)).join("; ")}: ${placeOf(kept)}`,
-  );
+export const reportLine: ReportLine = (report, kept) => {
+  const { command, troubles } = report;
+  const said = [
+    ...troubles.map((trouble) => troubleSaid(trouble)),
+    troubles.some((trouble) => isOfItsTime(trouble)) ? workedSaid(report) : null,
+  ].filter((part) => part !== null);
+  return shownWords(`dalbo: trouble: ${command}: ${said.join("; ")}: ${placeOf(kept)}`);
+};

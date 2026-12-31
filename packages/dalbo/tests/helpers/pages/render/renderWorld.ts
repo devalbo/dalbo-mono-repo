@@ -229,6 +229,7 @@ interface Given extends Pick<SharedRenderPorts, "clock" | "ops" | "said"> {
 /** The ports of a render, its asking whether the store is still current held to the lock. */
 const portsOver = (course: Course, { port, clock, ops, said }: Given): SharedRenderPorts => ({
   pages: PAGES,
+  timing: timedBy(clock),
   featureFlags: () => Promise.resolve({ messagePages: true }),
   said,
   locking: (body) =>

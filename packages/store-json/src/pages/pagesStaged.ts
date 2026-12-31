@@ -38,17 +38,20 @@ export const stagingOver = <R>(
   ports.locking(async (holding) => {
     const texts = await textsHeld(ports, files);
     const keptAmong = keptIn(ports, files);
-    const left = await leftThere(ports.ops, files);
+    const { part } = ports.timing;
+    const left = await part("pages read", () => leftThere(ports.ops, files));
     const stale = await pagesOwed(ports, files, { touching: [], rows: [] });
     const same = last !== null && sameTexts(texts, last.texts);
     if (same && stale.length === 0 && left.size === 0)
       return body({ pages: last.pages, keptAmong });
-    const rows = rowsOf(ports, files, texts);
+    const rows = await part("pages read", () => Promise.resolve(rowsOf(ports, files, texts)));
     await pagesOf(ports, files, { holding, read: { rows, left } });
     if (same) return body({ pages: last.pages, keptAmong });
-    const { messagePages } = await ports.featureFlags();
-    const pages = ports.pages
-      .touched(rows, rows)
-      .filter((page) => messagePages || !ports.pages.flagged(page));
+    const pages = await part("pages looked up", async () => {
+      const { messagePages } = await ports.featureFlags();
+      return ports.pages
+        .touched(rows, rows)
+        .filter((page) => messagePages || !ports.pages.flagged(page));
+    });
     return body({ pages, keptAmong });
   });

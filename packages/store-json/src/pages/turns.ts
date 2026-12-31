@@ -68,6 +68,7 @@ const nextIn = (
 const pagesOfTurn = async (render: Rendering, turn: Turn): Promise<TurnDone> => {
   const { ports, files, settled } = render;
   const { holding, toDo } = turn;
+  const { part } = ports.timing;
   const wrote: PagePath[] = [];
   const refused: PagePath[] = [];
   // When its first page was begun, once it has been.
@@ -75,11 +76,13 @@ const pagesOfTurn = async (render: Rendering, turn: Turn): Promise<TurnDone> => 
   for (const page of inOrder(toDo.left)) {
     if (nextIn(render, turn, begun) !== "write a page") break;
     if (begun.length === 0) begun.push(ports.clock.now());
-    const done = await written({ ...ports, holding }, files, page);
+    const done = await part("pages written", () => written({ ...ports, holding }, files, page));
     (done ? wrote : refused).push(page.page);
     settled.set(page.page, done ? "written" : "stale");
   }
-  await staleSettled(ports.ops, files, { holding, written: [...wrote, ...toDo.right], refused });
+  await part("pages written", () =>
+    staleSettled(ports.ops, files, { holding, written: [...wrote, ...toDo.right], refused }),
+  );
   const left = toDo.left.filter(({ page }) => !settled.has(page));
   return { wrote: counted(wrote), toDo: { ...toDo, left, right: [] }, again: false };
 };

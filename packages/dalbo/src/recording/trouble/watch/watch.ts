@@ -6,6 +6,7 @@ import type { Watched } from "./ending.ts";
 import { gathering } from "./gathering.ts";
 import { longestOf } from "./longestOf.ts";
 import type { CameTo, TroublePorts } from "./troublePorts.ts";
+import { countersSince } from "./worked.ts";
 import { type AsItEnds, toldEarly, toldLast } from "./telling.ts";
 
 /** One run's watch: what's seen of it, its timer, and what's told as it ends (slice-033d, Design 7). */
@@ -37,6 +38,7 @@ const withGoing = (came: CameTo, began: Moment, { going }: Pick<TroublePorts, "g
 const seenOf = ({ ports, command }: Watched): Seen => {
   const came = gathering(ports);
   const began = ports.moment();
+  const before = ports.counters().processorMs;
   const limits = ports.limits(longestOf(command));
   const whole = () => ({ from: began, to: ports.moment() });
   return {
@@ -45,6 +47,7 @@ const seenOf = ({ ports, command }: Watched): Seen => {
       wentThrough(whole(), withGoing(came.soFar(), began, ports), {
         limits,
         waitingFrom: ports.waitingFrom(),
+        counters: countersSince(ports.counters(), before),
       }),
     own: () => ownTime(whole(), came.soFar(), ports.waitingFrom()),
     ended: came.ended,

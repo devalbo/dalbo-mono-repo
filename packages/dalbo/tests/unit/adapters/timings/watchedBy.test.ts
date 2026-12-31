@@ -6,7 +6,7 @@ import {
   StoreLocked,
   storeFolderSchema,
 } from "dalbo-facts";
-import { UNNAMED, waitUnseen } from "dalbo-facts/shared-test";
+import { UNNAMED, unparted, waitUnseen } from "dalbo-facts/shared-test";
 import { shownWords } from "dalbo-brands";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { nodeReports } from "#src/adapters/node/kept/troubleReports.ts";
@@ -104,11 +104,28 @@ describe("a lock refused (slice-033d, cl-rp1/799#7)", () => {
     };
 
     // Act
-    const run = namedOnce({ clock: realClock, times, naming }, refused);
+    const run = namedOnce({ clock: realClock, times, naming, part: unparted }, refused);
 
     // Assert
     await expect(run).rejects.toThrow(StoreLocked);
     expect(trouble.trouble?.waitingFrom()).toBeNull();
+  });
+});
+
+describe("what the process has had of the computer (slice-033d3)", () => {
+  it("is there to be read, in numbers, what it has worked in its processor time", () => {
+    // Arrange
+    const { trouble } = watched(REAL).trouble;
+    const till = performance.now() + 20;
+    while (performance.now() < till);
+
+    // Act
+    const now = trouble?.counters();
+
+    // Assert
+    expect(now?.processorMs).toBeGreaterThanOrEqual(20);
+    expect(now?.mostMemoryMb).toBeGreaterThan(10);
+    expect(now?.waitsForMemory).toBeGreaterThanOrEqual(0);
   });
 });
 

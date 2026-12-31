@@ -1,5 +1,5 @@
 import { shownWords } from "dalbo-brands";
-import type { LockTimes } from "dalbo-facts";
+import type { LockTimes, TimesPart } from "dalbo-facts";
 import type { CompileCacheState } from "#src/adapters/node/compileCache/compileCache.contract.ts";
 import type { FactsApart } from "#src/adapters/folderPorts.ts";
 import type { Processes, Timings } from "#src/adapters/ports.ts";
@@ -34,6 +34,8 @@ export interface Timing {
   readonly processes: (processes: Processes) => Processes;
   /** Each lock's waits and holds, a line for each; a refusal has none of its own (slice-033a). */
   readonly lockTimes: LockTimes;
+  /** What a store does by itself, told by its part: a step as the rest are (slice-033d3, Design 1). */
+  readonly part: TimesPart;
   /** Each step done since this was last asked, for a hold's time by its steps (slice-033d, Design 4). */
   readonly takeSteps: () => readonly StepDone[];
   /** Each step begun and not ended, up to now. */
@@ -62,12 +64,14 @@ export const timingOn = (clock: Clock): Timing => {
   const totals: Totals = new Map();
   const steps = stepsInto(clock, totals);
   const programs = steps.of("program");
+  const stores = steps.of("store");
   return {
     timings: { report: () => summary(totals, clock() - began) },
     lockTimes: lockTimesInto(totals),
     takeSteps: () => steps.take(),
     stepsGoing: () => steps.going(),
-    facts: (facts) => factsTimed(facts, steps.of("store")),
+    facts: (facts) => factsTimed(facts, stores),
+    part: (part, body) => stores.time(part, body),
     processes: (processes) => ({
       ...processes,
       run: (tool, args, cwd, input, given) =>

@@ -226,6 +226,15 @@ Feature: What goes wrong leaves a report
       Then cl-b's slice add is reported as ended, held-too-long
       And the hold it reports is the one that was seen by whoever waited
 
+    @slice:033d3 @test-id:TROUBLE-23 @store-setup:with-json
+    Scenario: where a hold of the pages' lock went, and whether the command was at work
+      Given dalbo reports what takes more than 1 ms
+      When I run "pnpm dalbo slice add --name second --author devalbo"
+      Then it exits 0
+      And its last line on stderr names a report of slice add, held-too-long
+      And that line says whether it was at work or waiting
+      And that report has the pages' lock go on pages read, pages looked up, pages made, pages written
+
   Rule: No report has a command's words in it
 
     @slice:033d @test-id:TROUBLE-10 @store-setup:folder-lock

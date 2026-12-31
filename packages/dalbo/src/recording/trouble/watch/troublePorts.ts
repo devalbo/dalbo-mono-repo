@@ -10,6 +10,7 @@ import type {
   ReportsIn,
   StepDone,
   Trouble,
+  Worked,
 } from "#src/recording/trouble/trouble.contract.ts";
 
 /** What a command is watched by (slice-033d, Design 12): the clock, the locks and the steps, the computer, and where its reports go. */
@@ -31,6 +32,9 @@ export interface Limits {
 /** What's called no more. */
 type Stopped = () => void;
 
+/** What this process has had of the computer up to now, by counters it keeps anyway (slice-033d3, Design 3). */
+export type Counters = Pick<Worked, "processorMs" | "mostMemoryMb" | "waitsForMemory">;
+
 export interface TroublePorts {
   /** The command's own clock, which its locks and its steps are timed by. */
   readonly moment: () => Moment;
@@ -44,6 +48,7 @@ export interface TroublePorts {
   readonly waitingFrom: () => Moment | null;
   readonly me: Pick<Report, "process" | "clanker">;
   readonly computer: () => Omit<Computer, "diskWriteMs">;
+  readonly counters: () => Counters;
   readonly reportsIn: ReportsIn;
   /** A command's own limits, or the one a test gives in place of each. */
   readonly limits: (longest: Longest) => Limits;

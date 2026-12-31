@@ -72,7 +72,7 @@ const openSqliteOver =
       sqliteKeeping(DALBO_SQLITE, { lockWait, timing })(judged.folder).opened(author),
     );
 
-type JsonGiven = Pick<FactsTimed, "said" | "lockWait" | "clock" | "lockTimes" | "naming">;
+type JsonGiven = Pick<FactsTimed, "said" | "lockWait" | "clock" | "lockTimes" | "naming" | "part">;
 
 /** Where one is: its root, and the store folder whose lock it takes. */
 interface JsonAt extends Pick<JudgedStore, "folder"> {

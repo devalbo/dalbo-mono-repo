@@ -97,6 +97,20 @@ Then(
   },
 );
 
+Then("that line says whether it was at work or waiting", (world: Scenario) => {
+  expect(world.ran.stderr.trimEnd()).toMatch(/; mostly (?:at work|waiting|kept waiting)\b[^\n]*$/u);
+  expect(lastNamed(world)?.worked?.processorMs).toBeGreaterThan(0);
+});
+
+Then(
+  /^that report has the pages' lock go on (?<parts>.+)$/u,
+  (world: Scenario, parts: ShownWords) => {
+    const holds = lastNamed(world)?.holds.filter(({ lock }) => lock === "pages");
+    const steps = holds?.flatMap((hold) => hold.steps.map(({ step }) => step));
+    expect(steps).toStrictEqual(expect.arrayContaining(parts.split(", ")));
+  },
+);
+
 Then("that report says it hadn't ended", (world: Scenario) => {
   expect(lastNamed(world)?.ended).toBe(false);
 });

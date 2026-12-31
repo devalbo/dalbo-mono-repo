@@ -8,7 +8,7 @@ import type {
   PagesOfRows,
   PagesRead,
 } from "dalbo-store-interface";
-import { type STORE_FILES, whyOf } from "dalbo-facts";
+import { type LockTiming, type STORE_FILES, whyOf } from "dalbo-facts";
 import { type FileOps, type JsonPath, jsonPathSchema } from "#src/fileOps.ts";
 import type { JsonFiles } from "#src/jsonFiles.ts";
 import { staleIn, staleSettled } from "./staleNames.ts";
@@ -39,6 +39,8 @@ export interface PagePorts {
   readonly ops: FileOps;
   readonly pages: PagesOfRows;
   readonly featureFlags: PageFlags;
+  /** Each part of the hold it's done in is timed by it (slice-033d3, Design 1). */
+  readonly timing: Pick<LockTiming, "part">;
 }
 
 /** A hold of the pages' lock: every writer of a page, and of their stale names, is given one, so one written without it doesn't compile (slice-033c). */
@@ -94,15 +96,16 @@ interface Owing {
 }
 
 /** The pages to write, in order: those named stale, and those these rows touch. */
-export const pagesOwed = async (
+export const pagesOwed = (
   ports: PagePorts,
   files: JsonFiles,
   { touching, rows }: Owing,
-): Promise<readonly PagePath[]> => {
-  const text = await ports.ops.read(files.pagesStale);
-  const touched = [...new Set([...staleIn(text), ...ports.pages.touched(touching, rows)])];
-  return touched.some((page) => ports.pages.flagged(page)) ? flagged(touched, ports) : touched;
-};
+): Promise<readonly PagePath[]> =>
+  ports.timing.part("pages looked up", async () => {
+    const text = await ports.ops.read(files.pagesStale);
+    const touched = [...new Set([...staleIn(text), ...ports.pages.touched(touching, rows)])];
+    return touched.some((page) => ports.pages.flagged(page)) ? flagged(touched, ports) : touched;
+  });
 
 /** The pages to make again, from every row there is, by whoever has the pages' lock. */
 interface Rewriting {
@@ -141,17 +144,20 @@ export const rewritePages = async (
   { holding, pages, rows }: Rewriting,
 ): Promise<readonly PagePath[]> => {
   if (pages.length === 0) return [];
+  const { part } = ports.timing;
   const refused: PagePath[] = [];
-  const read = ports.pages.of(rows);
+  const read = await part("pages made", () => Promise.resolve(ports.pages.of(rows)));
   for (const page of pages) {
-    const text = textOr(read, page, ports.said);
+    const text = await part("pages made", () => Promise.resolve(textOr(read, page, ports.said)));
     const done = await settledBy(text, (words) =>
-      written({ ...ports, holding }, files, { page, text: words }),
+      part("pages written", () => written({ ...ports, holding }, files, { page, text: words })),
     );
     if (!done) refused.push(page);
   }
   const settled = pages.filter((page) => !refused.includes(page));
-  await staleSettled(ports.ops, files, { holding, written: settled, refused });
+  await part("pages written", () =>
+    staleSettled(ports.ops, files, { holding, written: settled, refused }),
+  );
   return refused;
 };
 

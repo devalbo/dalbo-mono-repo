@@ -25,7 +25,7 @@ const writtenInTurns = async (render: Rendering): Promise<RenderDone> => {
   // What's left by then is on the pages made from these logs, or later ones: seen to, once they're written (slice-033c, Design 13a).
   const { texts, left } = await locking(async () => {
     const read = await textsHeld(ports, files);
-    const names = await leftNames(ports.ops, files);
+    const names = await ports.timing.part("pages read", () => leftNames(ports.ops, files));
     return { texts: read, left: names };
   });
   const first = await toDoFrom(render, texts);
@@ -46,13 +46,15 @@ const onlyLooked = async ({ ports, files, messagePages }: Rendering): Promise<Re
   const shown = shownWith(ports.pages, messagePages);
   const { rows, present } = await locking(async () => {
     const texts = await textsHeld(ports, files);
-    const read = rowsOf(ports, files, texts);
-    const there = new Map<PagePath, Awaited<ReturnType<typeof ops.read>>>();
-    for (const page of ports.pages.touched(read, read).filter((each) => shown(each))) {
-      const text = await ops.read(pageAt(files, page));
-      there.set(page, text);
-    }
-    return { rows: read, present: there };
+    return ports.timing.part("pages looked up", async () => {
+      const read = rowsOf(ports, files, texts);
+      const there = new Map<PagePath, Awaited<ReturnType<typeof ops.read>>>();
+      for (const page of ports.pages.touched(read, read).filter((each) => shown(each))) {
+        const text = await ops.read(pageAt(files, page));
+        there.set(page, text);
+      }
+      return { rows: read, present: there };
+    });
   });
   const foundOf = ({ page, text }: PageMade): PageFound => {
     const there = present.get(page) ?? null;

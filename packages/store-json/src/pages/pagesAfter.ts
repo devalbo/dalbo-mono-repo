@@ -76,7 +76,7 @@ export const pagesOf = async (
   const touching = some === null ? rows : rows.filter(({ id }) => some.has(id));
   const pages = await pagesOwed(ports, files, { touching, rows });
   await rewritePages(ports, files, { holding, pages, rows });
-  await seenTo(ports.ops, files, left.keys());
+  await ports.timing.part("pages written", () => seenTo(ports.ops, files, left.keys()));
 };
 
 /** The pages of `own`, and whatever else was left by then. */
@@ -89,7 +89,9 @@ export const writesPages = async (
     const waiting = await anyStillThere(ports.ops, files, own);
     if (!waiting) return "seen-to-by-another";
     return await ports.holdingPages(async (holding) => {
-      const still = await anyStillThere(ports.ops, files, own);
+      const still = await ports.timing.part("pages read", () =>
+        anyStillThere(ports.ops, files, own),
+      );
       if (!still) return "seen-to-by-another";
       const read = await ports.readForPages(holding);
       await pagesOf(ports, files, { holding, read });

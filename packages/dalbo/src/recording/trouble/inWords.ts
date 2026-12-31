@@ -1,8 +1,8 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { type DurationMs, durationMsSchema } from "dalbo-facts";
 import { longestOf } from "#src/recording/trouble/watch/longestOf.ts";
-import { inSeconds, troubleSaid } from "./reportLine.ts";
-import type { Hold, InWords, Longest, Report, Trouble } from "./trouble.contract.ts";
+import { inSeconds, isOfItsTime, troubleSaid, workedSaid } from "./reportLine.ts";
+import type { Hold, InWords, Longest, Report } from "./trouble.contract.ts";
 
 /** A report in a sentence or two, for whoever opens the file (slice-033d2, Design 3). */
 
@@ -47,11 +47,19 @@ const holdsSaid = ({ holds, allowed }: Told): ShownWords | null => {
   return shownWords(`it held ${each.join(", ")}${most}`);
 };
 
-/** Said already by the times above. */
-const isInItsTimes = ({ is }: Trouble) => is === "held-too-long" || is === "too-slow";
+/** Whether it was at work or waiting, and its memory. */
+const workSaid = (report: Told): ShownWords | null => {
+  const [said, worked] = [workedSaid(report), report.worked];
+  if (said === null || worked === undefined) return null;
+  const { mostMemoryMb, waitsForMemory } = worked;
+  const back = waitsForMemory === 1 ? "once" : `${waitsForMemory} times`;
+  return shownWords(
+    `it was ${said}; it held ${mostMemoryMb} MB at the most, and waited ${back} for memory to be read from disk`,
+  );
+};
 
 const troublesSaid = ({ troubles }: Pick<Report, "troubles">): readonly ShownWords[] =>
-  troubles.filter((trouble) => !isInItsTimes(trouble)).map((trouble) => troubleSaid(trouble));
+  troubles.filter((trouble) => !isOfItsTime(trouble)).map((trouble) => troubleSaid(trouble));
 
 export const inWords: InWords = (report) =>
   shownWords(
@@ -59,6 +67,7 @@ export const inWords: InWords = (report) =>
       ...troublesSaid(report),
       timeSaid(report),
       holdsSaid(report),
+      workSaid(report),
       report.ended ? null : "it hadn't ended when this was written",
     ]
       .filter((part) => part !== null)

@@ -1,5 +1,5 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
-import { memoryLock, steppedClock, UNTOLD, waitOf } from "dalbo-facts/shared-test";
+import { memoryLock, steppedClock, UNTOLD, unparted, waitOf } from "dalbo-facts/shared-test";
 import { describe, expect, it, vi } from "vitest";
 import type { LockTiming } from "#src/basics/lockTiming.ts";
 import { type LockHold, type LockPort, holdLock } from "#src/stores/lockHeld.ts";
@@ -35,7 +35,7 @@ const doneWith = (body: () => Promise<void>) => {
     who: () => Promise.resolve(null),
   };
   const naming = { notesIn: () => notes, me: () => holderAt(1) };
-  const timing = { clock: steppedClock(0), times: UNTOLD, naming };
+  const timing = { clock: steppedClock(0), times: UNTOLD, naming, part: unparted };
   const holding = holdLock({ lock: told, timing, folder: FOLDER, lockWait: TEN_SECONDS }, body);
   return { done, holding };
 };
@@ -55,7 +55,7 @@ const waited = async (ms: Parameters<typeof waitOf>[0], answers: readonly (NoteF
     },
   };
   const naming = { notesIn: () => notes, me: () => holderAt(9) };
-  const timing: LockTiming = { clock, times: UNTOLD, naming };
+  const timing: LockTiming = { clock, times: UNTOLD, naming, part: unparted };
   const waiting = holdLock({ lock: lock.port, timing, folder: FOLDER, lockWait: waitOf(ms) }, ran);
   return { waiting, notes, looks };
 };

@@ -22,6 +22,10 @@ const pastItsTime = (at: Bench, then: () => void) =>
     then();
   });
 
+/** What one that waited past its time says, as that's due. */
+const DUE =
+  /^dalbo: trouble: label: 0\.1 s of its own time; mostly kept waiting by .*: .*\/1\.json$/u;
+
 const nothing = (): void => {
   // it only goes on
 };
@@ -45,9 +49,7 @@ describe("a command past its time (slice-033d, Design 7)", () => {
     expect(reports.mock.calls).toMatchObject([
       [{ ended: false, troubles: [{ is: "too-slow", ownMs: 100 }] }],
     ]);
-    expect(lines.mock.calls).toStrictEqual([
-      [[expect.stringMatching(/^dalbo: trouble: label: 0\.1 s of its own time: .*\/1\.json$/u)]],
-    ]);
+    expect(lines.mock.calls).toStrictEqual([[[expect.stringMatching(DUE)]]]);
   });
 
   it("goes on, and as it ends the same file has the whole of it, named by when it was first told, with no second line", async () => {
@@ -98,7 +100,7 @@ describe("what's told once a command past its time ends (slice-033d, Design 6)",
     // Assert
     expect(at.over).toStrictEqual([]);
     expect(at.fake.printedError).toStrictEqual([
-      "dalbo: trouble: label: 0.1 s of its own time: not kept, 200 today already",
+      "dalbo: trouble: label: 0.1 s of its own time; mostly kept waiting by the computer or the network, at work for 0.0 s of 0.1 s: not kept, 200 today already",
     ]);
   });
 });

@@ -138,6 +138,28 @@ export const computerSchema = z.strictObject({
 export type Computer = Inferred<typeof computerSchema>;
 
 /**
+ * Where most of a command's time went (slice-033d3, Design 2). `lock` and `program`: waiting for a lock, or for a program it ran, as git. What's left of its time is dalbo's
+ * own, and is `at-work` where the processor time covers half of it or more, and `kept-waiting` where it doesn't: for the disk, the network, or a turn on the processor.
+ */
+export const mostlySchema = z.enum(["at-work", "lock", "program", "kept-waiting"]);
+export type Mostly = Inferred<typeof mostlySchema>;
+/**
+ * What the command had of the computer, beside `tookMs`. **`processorMs` is its own,** of a process that runs several one after another, as `cmd` does: what the process had had as it
+ * began is taken off. Every thread's is in it, so it can be more than the time taken; **a program's isn't,** and `inProgramsMs` is the time at least one was going. The two others are the whole process's.
+ */
+export const workedSchema = z.strictObject({
+  mostly: mostlySchema,
+  processorMs: durationMsSchema,
+  inProgramsMs: durationMsSchema,
+  mostMemoryMb: counted("the most memory a process has held, in MB", z.int().nonnegative()),
+  waitsForMemory: counted(
+    "times a process waited for memory to be read from disk, its own code's among them",
+    z.int().nonnegative(),
+  ),
+});
+export type Worked = Inferred<typeof workedSchema>;
+
+/**
  * A report: `trouble/<when>-<process>.json` in dalbo's own folder for this repo, beside the store and never in it, since the store may be what's stuck. **None of the command's words are
  * in it,** nor any message's text: its name alone. `outside` are its steps in no hold. Written once no lock is held, but by a timer.
  *
@@ -159,6 +181,8 @@ export const reportSchema = z.strictObject({
   outside: z.array(stepSchema),
   outsideInNoStepMs: durationMsSchema,
   computer: computerSchema,
+  /** Whether it was at work or waiting. Left out by an older dalbo alone. */
+  worked: workedSchema.optional(),
   /** What its catalog entry allows it, beside what it took. Left out by an older dalbo alone. */
   allowed: longestSchema.optional(),
   /** `InWords`, for whoever opens the file. Left out by an older dalbo alone. */
@@ -182,7 +206,7 @@ export type Kept =
   | { readonly is: "day-full" }
   | { readonly is: "not-written"; readonly why: Inferred<typeof shownWordsSchema> };
 
-/** What each report says on stderr, always begun `dalbo: trouble:`, once, whatever its troubles: what's wrong in a few words, and the file. **For a store's fault those words are its stores' names and its `message`.** What the command prints, and how it ends, are as they'd have been. */
+/** What each report says on stderr, always begun `dalbo: trouble:`, once, whatever its troubles: what's wrong in a few words, and the file. **For a store's fault those words are its stores' names and its `message`; where it's for its time, `held-too-long` or `too-slow`, they end with whether it was at work or waiting.** What the command prints, and how it ends, are as they'd have been. */
 export type ReportLine = (report: Report, kept: Kept) => Inferred<typeof shownWordsSchema>;
 /**
  * The report in a sentence or two, dalbo's own words: what it took and what it's allowed, each lock's hold and what that's allowed, and **"it hadn't ended when this was written"** where that's so. For a store's fault, where it
