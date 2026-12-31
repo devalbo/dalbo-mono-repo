@@ -60,13 +60,15 @@ export const afterAKill = async (
   const write = await run(adding("third"));
   const then = await heldIn(folder, world.set);
   const afterWrite = rowsAmong(then, its);
+  const own = new Set([...idsBeyond(then, was)].filter((id) => !its.has(id)));
+  const nextWrite = rowsAmong(then, own);
   const after = judgeAfterKill(afterRunsSchema.parse({ ...next, write }));
   const { slices, copied } = next;
   return {
     ran: [killed, slices, ...(copied === null ? [] : [copied.copy, copied.slices]), write],
     faults: [
       ...judgeWasKilled(killed),
-      ...judgeKilled(killedTriedSchema.parse({ after, whole, afterRead, afterWrite })),
+      ...judgeKilled(killedTriedSchema.parse({ after, whole, afterRead, afterWrite, nextWrite })),
     ],
   };
 };
