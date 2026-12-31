@@ -22,9 +22,9 @@
   ],
   "measuredApprovedBy": {
     "approver": "devalbo",
-    "at": "2026-12-27T12:00:00.000Z",
-    "asked": "slice-023k: four counts fall by 1,063 with nothing put right, as those are for later",
-    "words": "don't turn the rules off, just put them into a different bucket for later analysis"
+    "at": "2026-12-31T03:30:00.877Z",
+    "asked": "Should the lint allow `factStoreContract` and `kindsContract` by name, in 057o? (cl-rv1's ask 11)",
+    "words": "yes"
   },
   "measured": {
     "designRules": {
@@ -383,7 +383,11 @@
       "vitest/require-awaited-expect-poll": null,
       "vitest/require-hook": [
         {
-          "options": [],
+          "options": [
+            {
+              "allowedFunctionCalls": ["factStoreContract", "kindsContract"]
+            }
+          ],
           "files": ["**/tests/**", "**/e2e/**", "**/*.test.ts", "**/*.spec.ts"],
           "excludeFiles": [],
           "on": true
@@ -1376,12 +1380,6 @@
     },
     {
       "rule": "unwritable/no-throw",
-      "package": "packages/lint",
-      "part": "src",
-      "most": 1
-    },
-    {
-      "rule": "unwritable/no-throw",
       "package": "packages/shared-dalbo-folder",
       "part": "src",
       "most": 11
@@ -1496,39 +1494,9 @@
     },
     {
       "rule": "vitest/require-hook",
-      "package": "packages/facts",
-      "part": "tests",
-      "most": 2
-    },
-    {
-      "rule": "vitest/require-hook",
       "package": "packages/shared-dalbo-folder",
       "part": "tests",
       "most": 5
-    },
-    {
-      "rule": "vitest/require-hook",
-      "package": "packages/store-evolu",
-      "part": "tests",
-      "most": 2
-    },
-    {
-      "rule": "vitest/require-hook",
-      "package": "packages/store-json",
-      "part": "tests",
-      "most": 2
-    },
-    {
-      "rule": "vitest/require-hook",
-      "package": "packages/store-sqlite",
-      "part": "tests",
-      "most": 2
-    },
-    {
-      "rule": "vitest/require-hook",
-      "package": "packages/store-tests",
-      "part": "tests",
-      "most": 8
     },
     {
       "rule": "vitest/require-mock-type-parameters",

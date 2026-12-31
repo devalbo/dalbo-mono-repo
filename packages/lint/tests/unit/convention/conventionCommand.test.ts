@@ -5,7 +5,6 @@ import { configConventionsRun, USAGE } from "#src/convention/conventionCommand.t
 import { repoOf } from "#tests/helpers/repoOf.ts";
 import {
   ALIKE,
-  at,
   conventionsOver,
   LIST,
   listed,
@@ -46,17 +45,14 @@ describe("config-by-convention, passing what's approved", () => {
         { kind: "task", folder: "apps/one", task: "types", runs: null },
       ),
     };
-    const runner = runnerOf(
+    const most = runnerOf(
       [
         runs("tools/file", "types", "check ."),
         runs("tools/saw", "slow", "check ."),
         runs("tools/saw", "types", "check src"),
         runs(".", "types", "check ."),
+        runs("tools/more", "types", "check ."),
       ],
-      "here",
-    );
-    const most = runnerOf(
-      [...runner.tasksIn(at(".")), runs("tools/more", "types", "check .")],
       "here",
     );
 

@@ -1,4 +1,4 @@
-import { defaultBranded, type Inferred, nonEmptyFreeText } from "dalbo-brands";
+import { defaultBranded, type Inferred, nonEmptyFreeText, type ShownWords } from "dalbo-brands";
 import { type FilePath, filePathSchema } from "dalbo-facts";
 import { z } from "zod";
 
@@ -100,6 +100,11 @@ export const packageTaskSchema = z.strictObject({
 });
 export type PackageTask = Inferred<typeof packageTaskSchema>;
 
+/** What a runner says when it's asked: each package's tasks, or why it couldn't say, in words to print. */
+export type TasksAnswer =
+  | { readonly kind: "answered"; readonly tasks: readonly PackageTask[] }
+  | { readonly kind: "unanswered"; readonly why: ShownWords };
+
 /**
  * What starts a repo's checks (devalbo, 2026-12-24: "this is what interfaces are for"; "make sure interface doesn't overfit to moon or
  * turbo or other stuff"). **It gives facts and judges nothing:** which package runs what. Whether two packages differ is worked out
@@ -110,9 +115,10 @@ export interface TaskRunner {
   readonly isIn: (root: FilePath) => boolean;
   /**
    * Every task each package runs, and the root's. One that only waits for others isn't in it, and nor is one a package hasn't, or leaves
-   * out: the two look alike in most runners. It runs none of them. One that can't be asked is a throw, never an empty list.
+   * out: the two look alike in most runners. It runs none of them. One that can't be asked, or whose answer can't be
+   * read, says why, and never gives an empty list (slice-057o; devalbo, 2026-12-31T03:26:17.503Z: "yes").
    */
-  readonly tasksIn: (root: FilePath) => readonly PackageTask[];
+  readonly tasksIn: (root: FilePath) => TasksAnswer;
 }
 
 /**

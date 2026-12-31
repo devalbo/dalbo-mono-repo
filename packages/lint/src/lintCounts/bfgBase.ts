@@ -37,7 +37,8 @@ export const BFG_NAMED = {
   "import/extensions": ["always", { ignorePackages: true }],
   "import/no-unassigned-import": [],
   // In tests alone, there and here.
-  "vitest/require-hook": [],
+  // The names are ours, as bfg's has its own two: the calls that run the tests every store shares (slice-057o; devalbo, 2026-12-31T03:30:00.877Z: "yes").
+  "vitest/require-hook": [{ allowedFunctionCalls: ["factStoreContract", "kindsContract"] }],
   // limitRules.ts's, at the numbers of its limits package.
   "import/max-dependencies": [{ max: 10 }],
   "vitest/max-expects": [{ max: 5 }],

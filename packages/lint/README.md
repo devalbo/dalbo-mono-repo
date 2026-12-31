@@ -170,7 +170,8 @@ when git or moon couldn't be asked.
 - **With no `config-conventions.json`** packages are held to the `tsconfig.base.json` at the root, and the run says that tasks and
   tests weren't judged.
 - **What each package runs is moon's to say,** by `moon query projects`: it runs none of them. Another runner is one more
-  `TaskRunner`, held to the cases in `tests/unit/convention/taskRunners.test.ts`. A repo whose tasks are listed and that has
+  `TaskRunner`, held to the cases in `tests/unit/convention/taskRunners.test.ts`. One that can't be asked says why, and
+  nothing is judged. A repo whose tasks are listed and that has
   no runner it reads is a stop.
 - **Whatever changes whether a failure counts is in the line compared:** moon's `allowFailure`, `expectFailure`, `retryCount` and
   `runInCI`, and what the task sets in its environment. **Its `envFile` and `runFromWorkspaceRoot` aren't,** though either changes how
