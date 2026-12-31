@@ -129,7 +129,7 @@ const byHand = (repo: Repo, folder: () => Texts, head: () => Texts): GitByHand =
 
 /** On `records`, nothing committed yet, nothing staged. */
 export const memoryCheckpoints = (
-  also: AlsoThere = () => new Map(),
+  also: AlsoThere,
 ): { readonly checkpoints: Checkpoints; readonly git: GitByHand } => {
   const repo: Repo = {
     branch: RECORDS,

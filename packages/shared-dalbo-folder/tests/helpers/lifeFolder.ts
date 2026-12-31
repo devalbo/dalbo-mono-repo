@@ -18,11 +18,11 @@ export interface LifeFolder {
 
 export const newId = (): SuiteId => suiteIdSchema.parse(randomUUID());
 const CELL = new Int32Array(new SharedArrayBuffer(4));
-const waits = (wait: Wait) => {
+export const waits: SharedFolderNeeds["pause"] = (wait: Wait) => {
   Atomics.wait(CELL, 0, 0, wait);
 };
 
-export const aFolder = (pause: SharedFolderNeeds["pause"] = waits): LifeFolder => {
+export const aFolder = (pause: SharedFolderNeeds["pause"]): LifeFolder => {
   const home = aHome();
   const places = placesIn(home);
   const id = newId();

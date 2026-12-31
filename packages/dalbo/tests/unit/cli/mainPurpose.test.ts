@@ -13,7 +13,7 @@ describe("dalbo's command line: a purpose subslice", () => {
   it("adds one named from its parent, and starts it on its parent's branch with no plan, saying what it writes", async () => {
     // Arrange
     const fake = workspace({
-      files: workspaceFiles(),
+      files: workspaceFiles("dalbo-mono-repo"),
       code: {
         branches: {
           main: commitSchema.parse("a".repeat(40)),

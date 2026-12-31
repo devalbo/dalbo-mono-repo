@@ -204,7 +204,7 @@ export const lintListToday: LintListToday = (sites, measured, list) => {
   const measuredOtherwise = list === null ? [] : measuredLines(list.measured, measured);
   if (list === null || wouldRise.length + measuredOtherwise.length > 0)
     return { lowered: null, wouldRise, measuredOtherwise };
-  const rows = rowsToday(FINDS, { today, rows: list.rows });
+  const rows = rowsToday(FINDS, { today, rows: list.rows }, null);
   return { lowered: { ...list, rows: [...rows] }, wouldRise, measuredOtherwise };
 };
 

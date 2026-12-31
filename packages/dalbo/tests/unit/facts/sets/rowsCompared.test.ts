@@ -24,7 +24,7 @@ import { storeOf } from "#tests/helpers/realDalbo.ts";
 import { evoluAlone, sqliteAs } from "#tests/helpers/sets/parityStores.ts";
 import { differencesSaid, rowsCompared } from "#tests/helpers/sets/rowsCompared.ts";
 import type { RowsCompared } from "#tests/helpers/sets/sets.contract.ts";
-import { configOf, type Held } from "#tests/helpers/storeConfigs.ts";
+import { configOf, type Held, newest } from "#tests/helpers/storeConfigs.ts";
 
 /** Every row compared across the three stores (slice-031d, ROWS-1 and ROWS-2), on real ones, each written alone. */
 
@@ -49,7 +49,7 @@ const rowOf = async (name: Named) => {
 };
 
 const configuredAs = async (workspace: FilePath, held: Held, version: Migration | undefined) => {
-  const config = configOf(held, null, version);
+  const config = configOf(held, null, version ?? newest);
   const stores = config.stores.map((entry) =>
     entry.type === JSONL_FS
       ? { ...entry, config: { root: jsonRootSchema.parse(rootOf(workspace)) } }

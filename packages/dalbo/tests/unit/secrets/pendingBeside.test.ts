@@ -14,7 +14,7 @@ const readingsSchema = counted("readings that find a file gone", z.number().int(
 /** Files by path; `gone` says how many of a path's readings find it gone though it was listed. */
 const over = (
   files: Readonly<Record<Path, z.input<typeof fileTextSchema> | null>>,
-  gone: Readonly<Record<Path, Inferred<typeof readingsSchema>>> = {},
+  gone: Readonly<Record<Path, Inferred<typeof readingsSchema>>>,
 ) => {
   const goneFor = new Map(Object.entries(gone));
   const listed: FilePath[] = [];
@@ -44,13 +44,16 @@ const over = (
 describe("the pending files the secrets check reads", () => {
   it("are the one named and each beside it named from it, once though named twice, another's not", async () => {
     // Arrange
-    const { ports } = over({
-      "/p/a.jsonl": "1",
-      "/p/a.jsonl.waiting-1-x": "2",
-      "/p/a.jsonl.writing-2-y": "3",
-      "/p/a.jsonls": "no",
-      "/p/b.jsonl": "no",
-    });
+    const { ports } = over(
+      {
+        "/p/a.jsonl": "1",
+        "/p/a.jsonl.waiting-1-x": "2",
+        "/p/a.jsonl.writing-2-y": "3",
+        "/p/a.jsonls": "no",
+        "/p/b.jsonl": "no",
+      },
+      {},
+    );
 
     // Act
     const given = await pendingGiven(ports, [at("/p/a.jsonl"), at("/p/a.jsonl.waiting-1-x")]);
@@ -65,7 +68,7 @@ describe("the pending files the secrets check reads", () => {
 
   it("are those beside it when it isn't there itself, and in the folder it's run from", async () => {
     // Arrange
-    const { ports } = over({ "a.jsonl.waiting-1-x": "2" });
+    const { ports } = over({ "a.jsonl.waiting-1-x": "2" }, {});
 
     // Act
     const given = await pendingGiven(ports, [at("a.jsonl")]);
@@ -78,7 +81,7 @@ describe("the pending files the secrets check reads", () => {
 describe("a pending file that can't be read", () => {
   it("can't be read when none is there, or one that is can't be", async () => {
     // Arrange
-    const { ports } = over({ "/p/b.jsonl": null });
+    const { ports } = over({ "/p/b.jsonl": null }, {});
 
     // Act
     const given = await pendingGiven(ports, [at("/p/a.jsonl"), at("/p/b.jsonl")]);

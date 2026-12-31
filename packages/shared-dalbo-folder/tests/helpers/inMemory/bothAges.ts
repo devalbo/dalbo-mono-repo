@@ -12,7 +12,7 @@ import { runOf, suiteOf } from "#shared-test/rows.ts";
  * need fewer, in one queue (slice-031h4). A step is half a minute, and each that waits looks at each.
  */
 
-const RUN = runOf();
+const RUN = runOf({});
 const IN_ALL = workersSchema.parse(13);
 const MOST = workersSchema.parse(9);
 const STEP_MS: WaitedSoFar["waitedMs"] = 30_000;

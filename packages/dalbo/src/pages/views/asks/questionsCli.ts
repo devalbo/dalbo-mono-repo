@@ -31,21 +31,26 @@ const asksUnder = async (
   files: Context["files"],
   folder: FilePath,
 ): Promise<readonly AsksFile[]> => {
+  const rows = await files.list(folder);
   const found = await Promise.all(
-    (await files.list(folder)).flatMap((path) =>
-      agentIn(path, /^for-(?<agent>.+)$/u).map(async (askedOf) =>
-        (await files.list(path)).flatMap((at) =>
+    rows.flatMap((path) =>
+      agentIn(path, /^for-(?<agent>.+)$/u).map(async (askedOf) => {
+        const list = await files.list(path);
+        return list.flatMap((at) =>
           agentIn(at, /^from-(?<agent>.+)\.md$/u).map((askedBy) => ({ askedOf, askedBy, at })),
-        ),
-      ),
+        );
+      }),
     ),
   );
   return Promise.all(
-    found.flat().map(async ({ askedOf, askedBy, at }) => ({
-      askedOf,
-      askedBy,
-      text: await files.readText(at),
-    })),
+    found.flat().map(async ({ askedOf, askedBy, at }) => {
+      const text = await files.readText(at);
+      return {
+        askedOf,
+        askedBy,
+        text,
+      };
+    }),
   );
 };
 
@@ -62,7 +67,8 @@ const asksHere = async (
     );
   }
   const folder = filePathSchema.parse(`${place.data.root}/${ASKS_FOLDER}`);
-  return succeeded(await asksUnder(ctx.files, folder));
+  const asks = await asksUnder(ctx.files, folder);
+  return succeeded(asks);
 };
 
 export const VIEW_QUESTIONS = recorded(
@@ -89,7 +95,7 @@ export const VIEW_QUESTIONS = recorded(
     if (whole === null) {
       return refuse(ctx, {
         code: "ASK_NOT_FOUND",
-        message: message`no ask ${value(ask)} in ${value(ASKS_FOLDER)}${lineBreak()}${commandLine(suggested(VIEW))} lists those there are`,
+        message: message`no ask ${value(ask)} in ${value(ASKS_FOLDER)}${lineBreak()}${commandLine(suggested(VIEW, [], ""))} lists those there are`,
       });
     }
     ctx.print(shownWords(whole));

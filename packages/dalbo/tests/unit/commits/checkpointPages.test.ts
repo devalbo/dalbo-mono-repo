@@ -21,7 +21,7 @@ import { type ChangedFile, changedFileSchema } from "dalbo-version-control";
 
 const ME = agentSchema.parse("devalbo");
 const TOP = filePathSchema.parse("/records");
-const FACT = sliceAddedFact();
+const FACT = sliceAddedFact({});
 const RECORDS = JSON_ROOT.slice(TOP.length + 1);
 const EVERY = changedFileSchema.parse(`${RECORDS}/slices.md`);
 const LOG = changedFileSchema.parse(`${RECORDS}/store/slices/slice-001/slice.log.jsonl`);
@@ -43,7 +43,7 @@ const committed = async (git: Git): Promise<Commits[number]["files"]> => {
 
 /** The records, their store made, and git over the same files. */
 const records = async () => {
-  const fake = fakeContext({ files: workspaceFiles(), author: ME, seen: NOTHING });
+  const fake = fakeContext({ files: workspaceFiles("dalbo-mono-repo"), author: ME, seen: NOTHING });
   const { checkpoints, git } = memoryCheckpoints(() => {
     const named = [...fake.json.files].map(([path, text]): readonly [ChangedFile, FileText] => [
       inGit(path),

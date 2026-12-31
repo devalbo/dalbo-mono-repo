@@ -15,8 +15,14 @@ import type { Files } from "#src/adapters/filesPort.ts";
 
 /** Files as dalbo reads and writes them, on Node. */
 export const nodeFiles: Files = {
-  readText: async (path) => fileTextSchema.parse(await readFile(path, "utf8")),
-  readBytes: async (path) => new Uint8Array(await readFile(path)),
+  readText: async (path) => {
+    const contents = await readFile(path, "utf8");
+    return fileTextSchema.parse(contents);
+  },
+  readBytes: async (path) => {
+    const contents = await readFile(path);
+    return new Uint8Array(contents);
+  },
   exists: (path) =>
     access(path).then(
       () => true,

@@ -6,7 +6,7 @@ import { readConfig } from "#src/facts/layout/configRead.ts";
 import type { StoreSeen } from "#src/facts/layout/version.ts";
 import { JSONL_FS } from "dalbo-facts";
 
-const newest = VERSION_1.at(-1);
+export const newest = VERSION_1.at(-1);
 
 const sqlite = {
   id: "sqlite",
@@ -26,17 +26,16 @@ const trio = { ...parity, config: { stores: ["sqlite", "evolu", JSONL_FS] } };
 /** The stores a test's config holds: one, the pair, or the trio (slice-003a3, Design 5). */
 export type Held = "sqlite" | "evolu" | typeof JSONL_FS | "parity" | "trio";
 
-const THIS_REPO = { id: "a5e9d7879587", name: "dalbo-mono-repo" };
+export const THIS_REPO = { id: "a5e9d7879587", name: "dalbo-mono-repo" };
 
 /**
- * A config as `init` would write it, for the stores given; this repo's, unless `repo` says. At
- * version 1's newest migration, which the fakes know as theirs, unless `version` says: the real
- * dalbo's is `VERSION_4`'s.
+ * A config as `init` would write it, for the stores given, in `repo` and at `version`: `newest`, version
+ * 1's newest migration, is the one the fakes know as theirs; the real dalbo's is `VERSION_4`'s.
  */
 export const configOf = (
   stores: Held,
-  repo: z.input<typeof storeConfigSchema>["repo"] = THIS_REPO,
-  version: Migration | undefined = newest,
+  repo: z.input<typeof storeConfigSchema>["repo"],
+  version: Migration | undefined,
 ): StoreConfig =>
   storeConfigSchema.parse({
     format: 1,
@@ -66,7 +65,7 @@ const isRecord = (value: unknown): value is Record<PropertyKey, unknown> =>
 
 /** The same, as plain data, to break a field of for a test. */
 export const rawConfigOf = (stores: Held): Record<PropertyKey, unknown> => {
-  const raw: unknown = JSON.parse(JSON.stringify(configOf(stores)));
+  const raw: unknown = JSON.parse(JSON.stringify(configOf(stores, THIS_REPO, newest)));
   if (!isRecord(raw)) throw new Error("a config is an object");
   return raw;
 };
@@ -113,7 +112,7 @@ export const UNREADABLE = listFoundSchema.parse({
 
 /** The pair, set up at version 1 for the fake repo: what most commands' tests run on. */
 export const SET_UP: StoreSeen = {
-  config: readConfig(JSON.stringify(configOf("parity", FAKE_REPO))),
+  config: readConfig(JSON.stringify(configOf("parity", FAKE_REPO, newest))),
   sqlite: "there",
   evolu: "there",
   [JSONL_FS]: "absent",

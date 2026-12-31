@@ -12,14 +12,15 @@ import {
   type MachineInMemory,
   machineInMemory,
   processOn,
+  ALL_FOR_ONE,
 } from "#tests/helpers/inMemory/machine.ts";
 
 /** cl-rp1's cases 33, 55, 57 and 59 to 61 of slice-031h2, those marked M: how far a suite has got, and what's kept of it. */
 
 /** A suite that's started, by itself, on a computer of its own. */
-const started = (more: Parameters<typeof asks>[0] = {}) => {
-  const machine = machineInMemory();
-  const its = opened(machine, 1);
+const started = (more: Parameters<typeof asks>[0]) => {
+  const machine = machineInMemory(14, ALL_FOR_ONE);
+  const its = opened(machine, 1, {});
   its.suiteStarting(asks(more));
   return { machine, its };
 };
@@ -40,7 +41,7 @@ const fileWrites = (machine: MachineInMemory) => {
 describe("55: no part done", () => {
   it("fails in two minutes, nobody waiting, and names the tests it was on", () => {
     // Arrange
-    const { machine, its } = started();
+    const { machine, its } = started({});
     its.progressed(progress(1, "tests/unit/slow.test.ts"));
     machine.seconds.pass(119);
 
@@ -55,7 +56,7 @@ describe("55: no part done", () => {
 
   it("doesn't, where a part is done each time before that", () => {
     // Arrange
-    const { machine, its } = started();
+    const { machine, its } = started({});
     const parts = [1, 2, 3, 4, 5];
 
     // Act
@@ -95,7 +96,7 @@ describe("57: a run left open whose test hangs", () => {
 describe("59: waiting for a person", () => {
   it("is a throw from a suite nobody has open", () => {
     // Arrange
-    const { its } = started();
+    const { its } = started({});
 
     // Act
     const waits = () => {
@@ -112,7 +113,7 @@ describe("60 and 61: told of as it goes", () => {
     // Arrange
     const { machine, its } = started({ most: 4 });
     machine.seconds.pass(30);
-    const stopped = opened(machine, 2);
+    const stopped = opened(machine, 2, {});
     stopped.suiteStarting(asks(OPEN));
     machine.stopsInChange(suiteOf(machine, "site").id);
 
@@ -127,10 +128,10 @@ describe("60 and 61: told of as it goes", () => {
 
   it("writes the test file it's on once a second at the most", () => {
     // Arrange
-    const machine = machineInMemory();
+    const machine = machineInMemory(14, ALL_FOR_ONE);
     const { record, wrote } = fileWrites(machine);
     const its = opened(machine, 1, { record });
-    its.suiteStarting(asks());
+    its.suiteStarting(asks({}));
 
     // Act
     for (const second of [1, 2, 3]) {
@@ -149,10 +150,10 @@ describe("60 and 61: told of as it goes", () => {
 describe("33: what has ended", () => {
   it("is still there, with when and how, and the run with its command's exit code", () => {
     // Arrange
-    const machine = machineInMemory();
-    const command = opened(machine, 1);
+    const machine = machineInMemory(14, ALL_FOR_ONE);
+    const command = opened(machine, 1, {});
     const run = command.checkRunStarting(CHECK);
-    opened(machine, 2).suiteStarting(asks({ run }));
+    opened(machine, 2, {}).suiteStarting(asks({ run }));
     machine.seconds.pass(5);
     machine.seconds.ends(pidOf(2));
 

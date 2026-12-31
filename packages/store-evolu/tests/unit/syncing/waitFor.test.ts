@@ -46,7 +46,7 @@ describe("waitFor", () => {
     const { store, listeners } = watched(1);
 
     // Act, Assert
-    await expect(waitFor(store, doneAt(1), { waitMs: LONG, clock: steppedClock() })).resolves.toBe(
+    await expect(waitFor(store, doneAt(1), { waitMs: LONG, clock: steppedClock(0) })).resolves.toBe(
       "done",
     );
     expect(listeners.size).toBe(0);
@@ -58,7 +58,7 @@ describe("waitFor", () => {
     const done = vi.fn<() => void>();
 
     // Act
-    const waiting = waitFor(store, doneAt(2), { waitMs: LONG, clock: steppedClock() }).then(
+    const waiting = waitFor(store, doneAt(2), { waitMs: LONG, clock: steppedClock(0) }).then(
       (how) => {
         done();
         return how;
@@ -83,7 +83,7 @@ describe("waitFor, never done", () => {
   it("gives up after the wait, saying it timed out (slice-022a, A17)", async () => {
     // Arrange
     const { store, listeners } = watched(0);
-    const clock = steppedClock();
+    const clock = steppedClock(0);
 
     // Act
     const waiting = waitFor(store, NEVER, { waitMs: SHORT, clock });

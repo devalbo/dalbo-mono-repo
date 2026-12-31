@@ -27,7 +27,7 @@ const rowsFor = (folders: 1 | 2 | 3, pages: 1 | 2 | 3 | 5 | 40): readonly PageRo
 
 /** The rows' own logs in memory, and each page they make as `state` has it. */
 const storeOf = (rows: readonly PageRow[], state: "none" | "right"): MemoryFileOps => {
-  const memory = memoryFileOps();
+  const memory = memoryFileOps(new Map(), new Set());
   logged(memory.files, rows);
   if (state === "right")
     for (const { page, text } of pagesMade(rows)) memory.files.set(at(page), text);

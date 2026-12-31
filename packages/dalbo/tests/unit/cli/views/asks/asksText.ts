@@ -20,5 +20,5 @@ export const fileOf = (...parts: readonly FileText[]): AsksFile => ({
   text: fileTextSchema.parse(["# asks", "", ...parts].join("\n")),
 });
 /** cl-rp1's ask 1, its heading's words and its body as given. */
-export const askOf = (heading: FileText, body: FileText = BODY): AsksFile =>
+export const askOf = (heading: FileText, body: FileText): AsksFile =>
   fileOf(fileTextSchema.parse(`### cl-rp1 ask 1: ${heading}`), body);

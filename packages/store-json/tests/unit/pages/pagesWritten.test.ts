@@ -49,7 +49,7 @@ const refusing = (
   refused: "writeWhole" | "remove",
   path: JsonPath,
 ): FileOps => {
-  const { ops } = memoryFileOps(files);
+  const { ops } = memoryFileOps(files, new Set());
   const fails = (name: typeof refused, at: JsonPath) => name === refused && at === path;
   return {
     ...ops,
@@ -66,7 +66,7 @@ describe("a write's pages (Design 7)", () => {
 
     // Act
     const opened = await storage.open(AUTHOR);
-    await opened.write([sliceAddedFact(), stateSetFact()]);
+    await opened.write([sliceAddedFact({}), stateSetFact({})]);
 
     // Assert
     expect(storage.files.get(where(SLICE_001))).toContain("sliceStateSet ");
@@ -81,7 +81,7 @@ describe("a write's pages (Design 7)", () => {
     const store = await storage.open(AUTHOR);
 
     // Act
-    await store.write([sliceAddedFact(), sliceAddedFact({ sliceId: "slice-002" })]);
+    await store.write([sliceAddedFact({}), sliceAddedFact({ sliceId: "slice-002" })]);
 
     // Assert
     expect([
@@ -107,7 +107,7 @@ describe("a write's pages (Design 7)", () => {
 describe("a page that can't be written", () => {
   it("is said, the facts kept, and named stale; the next write writes it and the name goes", async () => {
     // Arrange
-    const { files } = memoryFileOps();
+    const { files } = memoryFileOps(new Map(), new Set());
     const said: Message[] = [];
     const say = (words: Message) => {
       said.push(words);
@@ -126,7 +126,7 @@ describe("a page that can't be written", () => {
     ]);
 
     // Arrange
-    const { ops } = memoryFileOps(files);
+    const { ops } = memoryFileOps(files, new Set());
 
     // Act
     const next = await pagesOwed(pagePortsOver(ops), FILES, NONE);
@@ -153,7 +153,7 @@ const failingAtOne: PagesOfRows["of"] = (rows) => {
 describe("a page that can't be named stale, or worked out", () => {
   it("is thrown where it can't be named stale either, so what asked for it is still there for the next write", async () => {
     // Arrange
-    const { files } = memoryFileOps();
+    const { files } = memoryFileOps(new Map(), new Set());
     files.set(FILES.pagesStale, `{"page":"${SLICE_001}"}\n`);
     const failing = pagePortsOver(refusing(files, "remove", FILES.pagesStale));
 
@@ -166,7 +166,7 @@ describe("a page that can't be named stale, or worked out", () => {
 
   it("is said and named stale where it can't be worked out, every other page written", async () => {
     // Arrange
-    const { ops, files } = memoryFileOps();
+    const { ops, files } = memoryFileOps(new Map(), new Set());
     const said: Message[] = [];
     const ports = pagePortsOver(ops, (words) => {
       said.push(words);
@@ -200,9 +200,9 @@ describe("the stale list", () => {
 
   it("writes a named page that isn't one, as roadmap.md, never, and drops its name", async () => {
     // Arrange
-    const { files } = memoryFileOps();
+    const { files } = memoryFileOps(new Map(), new Set());
     files.set(FILES.pagesStale, '{"page":"roadmap.md"}\n');
-    const { ops } = memoryFileOps(files);
+    const { ops } = memoryFileOps(files, new Set());
     const pages = await pagesOwed(pagePortsOver(ops), FILES, NONE);
 
     // Act, Assert
@@ -217,10 +217,10 @@ const HAND_KEPT = "🐠 cl-vk7 → cl-rv1 @ Dec 20 10:00:00 UTC [msg 1]: kept by
 describe("the write check (slice-012c, Design 2)", () => {
   it("leaves a file at a page's path with no generated line as it is, says so, and names it stale", async () => {
     // Arrange
-    const { files } = memoryFileOps();
+    const { files } = memoryFileOps(new Map(), new Set());
     files.set(where(MESSAGE_1), HAND_KEPT);
     const said: Message[] = [];
-    const { ops } = memoryFileOps(files);
+    const { ops } = memoryFileOps(files, new Set());
     const ports = pagePortsOver(ops, (words) => {
       said.push(words);
     });

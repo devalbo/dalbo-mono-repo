@@ -23,7 +23,7 @@ const howSchema = suiteSchema.shape.ended.unwrap();
 const GONE = howSchema.parse("gone");
 const ABANDONED = howSchema.parse("abandoned");
 
-const ends = (ids: readonly LivingId[], how = GONE): RecordChanges["ended"] =>
+const ends = (ids: readonly LivingId[], how: typeof GONE): RecordChanges["ended"] =>
   ids.map((id) => ({ id, how, exitCode: null }));
 
 /** `byWatch` are those this process ended itself: they're said as abandoned, though somebody else's change got there first. */
@@ -38,9 +38,11 @@ export const tidiedNow = (
   }));
   const stays = ({ run, suites }: RunAndSuites) => suites.length > 0 || there.has(run.id);
   const here = parted.map((each) => each.here);
+  const left = here.filter((each) => !stays(each));
   const gone = parted.flatMap((each) => tidiedOf(each.gone));
   const abandoned = [...byWatch.values()].filter((each) => each !== null);
   const others = gone.filter(({ suite }) => !byWatch.has(suite.id));
+  const ended = [...others.map(({ suite }) => suite.id), ...left.map(({ run }) => run.id)];
   return {
     left: here.filter((each) => stays(each)),
     tidied: [...abandoned, ...others],
@@ -49,8 +51,7 @@ export const tidiedNow = (
         abandoned.map(({ suite }) => suite.id),
         ABANDONED,
       ),
-      ...ends(others.map(({ suite }) => suite.id)),
-      ...ends(here.filter((each) => !stays(each)).map(({ run }) => run.id)),
+      ...ends(ended, GONE),
     ],
   };
 };

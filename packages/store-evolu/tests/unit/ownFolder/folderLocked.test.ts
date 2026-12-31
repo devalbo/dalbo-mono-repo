@@ -29,7 +29,7 @@ const lockedUnder = (held: LockHold | null, lock: MemoryLock) => {
     folder: FOLDER,
     held,
     lock: lock.port,
-    timing: timedBy(steppedClock()),
+    timing: timedBy(steppedClock(0)),
     lockWait: waitOf(40),
   };
   return { store: folderLocked(inner, by), lock };
@@ -46,7 +46,7 @@ describe("Evolu alone, its folder's lock", () => {
       const { store, lock } = locked();
 
       // Act
-      await store.write([sliceAddedFact()]);
+      await store.write([sliceAddedFact({})]);
       const afterWrite = lock.tries();
       await store.keep([]);
       const afterKeep = lock.tries();
@@ -77,7 +77,7 @@ describe("Evolu alone, its folder's lock held", () => {
       const release = await lock.port.tryTake(FOLDER);
 
       // Act, Assert
-      await expect(store.write([sliceAddedFact()])).rejects.toThrow(StoreLocked);
+      await expect(store.write([sliceAddedFact({})])).rejects.toThrow(StoreLocked);
       await expect(store.exclusive(() => Promise.resolve())).rejects.toThrow(StoreLocked);
       await expect(store.list("sliceAdded")).resolves.toStrictEqual([]);
 
@@ -85,7 +85,7 @@ describe("Evolu alone, its folder's lock held", () => {
       await release?.();
 
       // Act, Assert
-      await expect(store.write([sliceAddedFact()])).resolves.toMatchObject({ written: 1 });
+      await expect(store.write([sliceAddedFact({})])).resolves.toMatchObject({ written: 1 });
     },
   );
 
@@ -98,10 +98,15 @@ describe("Evolu alone, its folder's lock held", () => {
 
       // Act, Assert
       await holdLock(
-        { lock: lock.port, timing: timedBy(steppedClock()), folder: FOLDER, lockWait: TEN_SECONDS },
+        {
+          lock: lock.port,
+          timing: timedBy(steppedClock(0)),
+          folder: FOLDER,
+          lockWait: TEN_SECONDS,
+        },
         async (hold) => {
           const { store } = lockedUnder(hold, lock);
-          await store.exclusive(() => store.write([sliceAddedFact()]));
+          await store.exclusive(() => store.write([sliceAddedFact({})]));
           expect(lock.tries()).toBe(1);
         },
       );

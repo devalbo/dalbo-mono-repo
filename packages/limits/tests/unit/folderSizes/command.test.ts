@@ -4,6 +4,7 @@ import type { Entries } from "#src/folderSizes/sizes.ts";
 import type { FolderPath } from "#src/report.ts";
 import { fakePorts, fakePortsAt } from "#tests/helpers/fakePorts.ts";
 import type { Words } from "#tests/helpers/written.ts";
+import { keptNowhere } from "#tests/helpers/written.ts";
 
 /** folder-sizes over a repo, git and the files stood in (src/folderSizes/command.ts; slice-017). */
 
@@ -27,7 +28,10 @@ describe("folderSizesRun, reading", () => {
     const asked: FolderPath[] = [];
 
     // Act
-    const report = await folderSizesRun(["/a/repo"], fakePortsAt(fakePorts(REPO), asked));
+    const report = await folderSizesRun(
+      ["/a/repo"],
+      fakePortsAt(fakePorts(REPO, "git lists them"), asked),
+    );
 
     // Assert
     expect({ report, asked }).toStrictEqual({
@@ -45,12 +49,14 @@ describe("folderSizesRun, reading", () => {
     const asked: FolderPath[] = [];
 
     // Act
-    await folderSizesRun([], fakePortsAt(fakePorts(REPO), asked));
+    await folderSizesRun([], fakePortsAt(fakePorts(REPO, "git lists them"), asked));
 
     // Assert
     expect(asked).toStrictEqual(["."]);
   });
+});
 
+describe("folderSizesRun, by a package's own limit", () => {
   it("judges a package by its own folder limit, from its package.json", async () => {
     // Arrange
     const own = JSON.stringify({ limits: { folderEntries: { most: 3, why: "kept small" } } });
@@ -58,7 +64,10 @@ describe("folderSizesRun, reading", () => {
     // Act
     const report = await folderSizesRun(
       [],
-      fakePortsAt(fakePorts({ ...REPO, ...filesIn(2), "p/package.json": own })),
+      fakePortsAt(
+        fakePorts({ ...REPO, ...filesIn(2), "p/package.json": own }, "git lists them"),
+        keptNowhere(),
+      ),
     );
 
     // Assert
@@ -71,7 +80,9 @@ describe("folderSizesRun, reading", () => {
 describe("folderSizesRun, refusing its arguments", () => {
   it("says its usage when given more than a root", async () => {
     // Act, Assert
-    await expect(folderSizesRun(["a", "b"], fakePortsAt(fakePorts(REPO)))).resolves.toStrictEqual({
+    await expect(
+      folderSizesRun(["a", "b"], fakePortsAt(fakePorts(REPO, "git lists them"), keptNowhere())),
+    ).resolves.toStrictEqual({
       exit: 2,
       counts: [],
       lines: [USAGE],
@@ -81,7 +92,7 @@ describe("folderSizesRun, refusing its arguments", () => {
   it("says when git can't list the files", async () => {
     // Act, Assert
     await expect(
-      folderSizesRun([], fakePortsAt(fakePorts(REPO, "git can't"))),
+      folderSizesRun([], fakePortsAt(fakePorts(REPO, "git can't"), keptNowhere())),
     ).resolves.toStrictEqual({
       exit: 2,
       counts: [],
@@ -129,7 +140,10 @@ describe("folderSizesRun, refusing its list", () => {
     const repo = repoWith(list);
 
     // Act
-    const report = await folderSizesRun([], fakePortsAt(fakePorts(repo)));
+    const report = await folderSizesRun(
+      [],
+      fakePortsAt(fakePorts(repo, "git lists them"), keptNowhere()),
+    );
 
     // Assert
     expect({ exit: report.exit, says: report.lines[0]?.startsWith(says) }).toStrictEqual({
@@ -148,7 +162,10 @@ describe("folderSizesRun, refusing a package.json", () => {
       const repo = { ...REPO, "p/package.json": text };
 
       // Act
-      const report = await folderSizesRun([], fakePortsAt(fakePorts(repo)));
+      const report = await folderSizesRun(
+        [],
+        fakePortsAt(fakePorts(repo, "git lists them"), keptNowhere()),
+      );
 
       // Assert
       expect(report).toMatchObject({
@@ -162,7 +179,7 @@ describe("folderSizesRun, refusing a package.json", () => {
     // Act
     const { lines } = await folderSizesRun(
       [],
-      fakePortsAt(fakePorts({ ...REPO, "p/package.json": "{" })),
+      fakePortsAt(fakePorts({ ...REPO, "p/package.json": "{" }, "git lists them"), keptNowhere()),
     );
 
     // Assert
@@ -174,7 +191,10 @@ describe("folderSizesRun, refusing a package.json", () => {
     const odd = JSON.stringify({ limits: { folderEntries: { most: 3 } } });
 
     // Act
-    const measured = folderSizesRun([], fakePortsAt(fakePorts({ ...REPO, "p/package.json": odd })));
+    const measured = folderSizesRun(
+      [],
+      fakePortsAt(fakePorts({ ...REPO, "p/package.json": odd }, "git lists them"), keptNowhere()),
+    );
 
     // Assert
     await expect(measured).rejects.toThrow("why");

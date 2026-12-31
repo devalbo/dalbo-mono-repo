@@ -45,7 +45,7 @@ const notes = (page: MessagePage, request: boolean): ShownWords =>
 
 /** An agent it's to, its line (answers 4 and 17): seen or not, its response, what answered it. */
 const agentLine = (line: MessagePage["agents"][number]): ShownWords => {
-  const seen = line.seen === null ? "not seen" : `seen ${timeSaid(line.seen)} UTC`;
+  const seen = line.seen === null ? "not seen" : `seen ${timeSaid(line.seen, true)} UTC`;
   const answers =
     line.answeredBy.length === 0
       ? ""
@@ -56,7 +56,7 @@ const agentLine = (line: MessagePage["agents"][number]): ShownWords => {
 /** A message: its header line, then a line for each agent it's to, in the header's order. */
 const messageSaid = ({ page, request }: Listed[number]): ShownWords => {
   const to = page.to.length === 0 ? "nobody" : page.to.map(({ agent }) => agent).join(", ");
-  const header = `  ${named({ writer: page.writer.agent, number: page.number })} → ${to} @ ${timeSaid(page.at)} UTC: ${page.firstLine}${notes(page, request)}`;
+  const header = `  ${named({ writer: page.writer.agent, number: page.number })} → ${to} @ ${timeSaid(page.at, true)} UTC: ${page.firstLine}${notes(page, request)}`;
   return shownWords([header, ...page.agents.map((line) => agentLine(line))].join("\n"));
 };
 

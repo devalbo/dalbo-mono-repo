@@ -125,7 +125,7 @@ export const renderSlices = (
   views: readonly SliceView[],
   paint: Paint,
   say: Say,
-  asMe: ShownWords = shownWords(""),
+  asMe: ShownWords,
 ): ShownWords =>
   shownWords(
     views.length === 0

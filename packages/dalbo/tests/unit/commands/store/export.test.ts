@@ -39,7 +39,7 @@ const linesOf = (
 describe("facts export", () => {
   it("writes a CSV a kind, all 36, its columns id and author first, then its fields", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
 
     // Act
     const done = await cli(fake, "facts", "export", "facts.zip");
@@ -82,9 +82,9 @@ const countOf = (type: FactType<DalboFacts>) =>
 describe("facts export's rows", () => {
   it("writes every row, in time order then by id, each with its author", async () => {
     // Arrange
-    const fake = workspace();
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    const fake = workspace({});
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
     await assignSlice(fake.ctx, IN_REPO, WRITE, {
       slice: id("slice-001"),
       agent: CLANKER,
@@ -124,9 +124,9 @@ const sameTime = () => {
 describe("facts export's order", () => {
   it("orders by time, not by the order a store lists, and by id within a millisecond", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
     const later = sliceAddedFact({ sliceId: "slice-002", atTime: "2026-12-06T00:00:01.000Z" });
-    for (const fact of [later, sliceAddedFact(), ...sameTime()]) {
+    for (const fact of [later, sliceAddedFact({}), ...sameTime()]) {
       seedBoth(fake.rows, fact, CLANKER);
     }
 
@@ -152,7 +152,7 @@ const STORES: readonly ("sqlite" | "evolu" | "parity")[] = ["sqlite", "evolu", "
 describe("facts export, refused or alike", () => {
   it("is refused, EXPORT_EXISTS, over a file there, writing nothing", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
     fake.files.set(ZIP, "mine");
 
     // Act
@@ -173,7 +173,7 @@ describe("facts export, refused or alike", () => {
     // Act
     for (const store of STORES) {
       const fake = workspace({ store });
-      for (const fact of [sliceAddedFact(), stateSetFact()]) {
+      for (const fact of [sliceAddedFact({}), stateSetFact({})]) {
         seedBoth(fake.rows, fact, CLANKER);
       }
       await exportFacts(fake.ctx, IN_REPO, READ, path(ZIP));

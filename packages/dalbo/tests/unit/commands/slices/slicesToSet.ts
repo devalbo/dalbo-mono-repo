@@ -7,8 +7,8 @@ const SLICE = id("slice-001");
 
 /** A workspace with slice-001 and its subslice slice-001a added. */
 const withSlices = async (): Promise<ReturnType<typeof workspace>> => {
-  const fake = workspace();
-  await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+  const fake = workspace({});
+  await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
   await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: SLICE }));
   return fake;
 };

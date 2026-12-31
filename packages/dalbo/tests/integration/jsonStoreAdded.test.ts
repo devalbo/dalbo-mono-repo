@@ -22,7 +22,8 @@ const run = (workspace: FilePath, author: Agent, ...args: Parameters<typeof dalb
 const addJson = async (workspace: FilePath): Promise<FilePath> => {
   const root = filePathSchema.parse(join(workspace, "records"));
   const file = join(storeOf(workspace), "dalbo-store.json");
-  const config = storeConfigSchema.parse(JSON.parse(await readFile(file, "utf8")));
+  const contents = await readFile(file, "utf8");
+  const config = storeConfigSchema.parse(JSON.parse(contents));
   const version = config.stores.flatMap((each) =>
     each.type === "parity" ? [] : [each.version],
   )[0];
@@ -40,11 +41,12 @@ describe("a JSON store added by hand, on real files", () => {
   it(
     "is missing until facts copy fills it, each fact as its author's, then takes every write",
     async () => {
-      const workspace = await setUpWorkspace();
+      const workspace = await setUpWorkspace("parity");
       await run(workspace, DEVALBO, "slice", "add", "--name", "first");
       await run(workspace, CL_B, "slice", "assign", "slice-001", "cl-b");
       const root = await addJson(workspace);
-      expect((await run(workspace, DEVALBO, "slices")).stdout).toBe(
+      const ran = await run(workspace, DEVALBO, "slices");
+      expect(ran.stdout).toBe(
         `dalbo: STORE_MISSING: store isn't in ${root}, and dalbo-store.json says it was made\n  fill it from the others: pnpm dalbo facts copy\n`,
       );
       const copied = await run(workspace, DEVALBO, "facts", "copy");
@@ -53,13 +55,14 @@ describe("a JSON store added by hand, on real files", () => {
       const log = await readFile(join(root, "store/slices/slice-001/slice.log.jsonl"), "utf8");
       expect(log).toMatch(/"author":"devalbo".*"type":"sliceAdded"/u);
       expect(log).toMatch(/"author":"cl-b".*"type":"sliceOwnerSet"/u);
-      expect(await readFile(join(root, "slices/slice-001/slice.md"), "utf8")).toContain(
+      await expect(readFile(join(root, "slices/slice-001/slice.md"), "utf8")).resolves.toContain(
         "- **Owner:** cl-b\n",
       );
       const added = await run(workspace, DEVALBO, "slice", "add", "--name", "second");
       expect(added.stdout).toMatch(/to sqlite, evolu and jsonl-fs/u);
-      expect((await run(workspace, DEVALBO, "slices")).stdout).toMatch(/slice-002/u);
-      expect(await readdir(join(root, "store"))).not.toContain("journal.jsonl");
+      const listed = await run(workspace, DEVALBO, "slices");
+      expect(listed.stdout).toMatch(/slice-002/u);
+      await expect(readdir(join(root, "store"))).resolves.not.toContain("journal.jsonl");
     },
     SPAWNS_MS,
   );

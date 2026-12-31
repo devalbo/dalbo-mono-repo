@@ -28,7 +28,7 @@ const refusingFor = (top: FilePath, store: RealStore): SharedStorage["refusing"]
   const folder = storeFolderIn(top);
   if (store === "sqlite") {
     return (type) => {
-      const lift = refusingIn(sqliteIn(folder), type);
+      const lift = refusingIn(sqliteIn(folder), type, "ABORT");
       return Promise.resolve(() => {
         lift();
         return Promise.resolve();

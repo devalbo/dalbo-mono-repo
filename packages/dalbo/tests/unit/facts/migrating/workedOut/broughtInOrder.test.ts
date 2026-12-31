@@ -17,7 +17,7 @@ const SLICE: OldRow = {
   type: "sliceAdded",
   id: oldIdOf("S"),
   author: VK7,
-  fields: rawRowOf("sliceAdded"),
+  fields: rawRowOf("sliceAdded", {}),
 };
 
 type Rows = ReadonlyMap<FactId, OldRow>;

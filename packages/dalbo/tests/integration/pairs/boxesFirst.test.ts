@@ -44,9 +44,8 @@ type Around = (at: At, look: () => Promise<void>) => Promise<void>;
 
 /** cl-rv1's `n`th message: its row in every store, then its file, as a send leaves them. */
 const send = async (fake: Fake, n: Nth): Promise<void> => {
-  expect(
-    (await tx(fake, `message ${String(n)}`, "--to", "cl-vk7", "--author", "cl-rv1")).code,
-  ).toBe(0);
+  const told = await tx(fake, `message ${String(n)}`, "--to", "cl-vk7", "--author", "cl-rv1");
+  expect(told.code).toBe(0);
   fake.files.set(`${BOXES}/by-cl-rv1/msg-${String(n)}.md`, `message ${String(n)}`);
 };
 
@@ -56,7 +55,8 @@ const looking = (fake: Fake, around: Around): Fake => {
   const through = async <R>(at: At, list: () => Promise<R>): Promise<R> => {
     const found: R[] = [];
     await around(at, async () => {
-      found.push(await list());
+      const rows = await list();
+      found.push(rows);
     });
     const [first] = found;
     if (first === undefined) throw new Error("the look wasn't run");
@@ -97,11 +97,13 @@ const sentWorld = async (): Promise<Fake> => {
 /** The looks `words` makes, in order, with nothing sent. */
 const looksOf = async (words: Words): Promise<readonly At[]> => {
   const looks: At[] = [];
-  const fake = looking(await sentWorld(), (at, look) => {
+  const world = await sentWorld();
+  const fake = looking(world, (at, look) => {
     looks.push(at);
     return look();
   });
-  expect((await cli(fake, ...words)).code).toBe(0);
+  const told = await cli(fake, ...words);
+  expect(told.code).toBe(0);
   return looks;
 };
 
@@ -146,7 +148,7 @@ const sentAt = (words: Words, moment: Moment) => sentBeside(words, moment, null)
 /** Just before and just after each look `words` makes, both kinds of look among them. */
 const everyMoment = async (words: Words) => {
   const looks = await looksOf(words);
-  expect(new Set(looks), "it looks at both").toEqual(new Set<At>(["files", "rows"]));
+  expect(new Set(looks), "it looks at both").toStrictEqual(new Set<At>(["files", "rows"]));
   return looks.flatMap((at, nth) =>
     WHENS.map((when) => ({
       nth: nthSchema.parse(nth),
@@ -162,14 +164,17 @@ describe(
   () => {
     it.each(READS)("B1: %s, at every moment: taken", async (_name, words) => {
       // Act, Assert
-      for (const moment of await everyMoment(words)) {
-        expect(await sentAt(words, moment), moment.name).toMatchObject({ code: 0 });
+      const moments = await everyMoment(words);
+      for (const moment of moments) {
+        const sent = await sentAt(words, moment);
+        expect(sent, moment.name).toMatchObject({ code: 0 });
       }
     });
 
     it.each(READS)("B2: %s, a file truly with no row: still refused", async (_name, words) => {
       // Act, Assert
-      for (const moment of await everyMoment(words)) {
+      const moments = await everyMoment(words);
+      for (const moment of moments) {
         const { code, printed } = await sentBeside(words, moment, shownWords("msg-9.md"));
         expect(code, moment.name).toBe(2);
         expect(printed.join("\n"), moment.name).toContain(

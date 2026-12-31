@@ -28,7 +28,7 @@ describe("two runs in the record", () => {
   it("have each its own suites, and not the other's", () => {
     // Arrange
     const places = homeWithOne();
-    const other = having(runOf(), [3]);
+    const other = having(runOf({}), [3], {});
     const [its] = other.suites;
 
     // Act
@@ -43,11 +43,11 @@ describe("two runs in the record", () => {
   it("have each its own that ended, first to last", () => {
     // Arrange
     const places = aHome();
-    const run = runOf();
+    const run = runOf({});
     const all = [
       having(run, [1], { asked: 2 }),
       having(run, [2], { asked: 1 }),
-      having(runOf(), [3]),
+      having(runOf({}), [3], {}),
     ];
     for (const each of all) {
       const [its] = each.suites;
@@ -92,7 +92,7 @@ describe("a change on this computer", () => {
     const { record } = needsOnNode({ home, checked: CHECKED });
 
     // Act
-    record.atOnce(() => ({ changes: { run: runOf(), ended: [] }, answer: null }));
+    record.atOnce(() => ({ changes: { run: runOf({}), ended: [] }, answer: null }));
 
     // Assert
     const asked = shownWords(`select "limit" from changes where what = 'run-started'`);

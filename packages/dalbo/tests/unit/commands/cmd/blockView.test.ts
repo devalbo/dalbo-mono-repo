@@ -43,7 +43,7 @@ describe("a block's lines, by dalbo usage --block", () => {
   // Each line's time from its stages, the fake clock a second a reading.
   it("names each line, passed, failed or not run, from the block's last run", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
     await cli(fake, "cmd", "blk-1", "echo one");
     await cli(
       fake,
@@ -72,7 +72,7 @@ describe("a block's lines, by dalbo usage --block", () => {
 describe("a block that hasn't run, by dalbo usage --block", () => {
   it("is refused for a block that hasn't run, a run written by hand not taken for one", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
     const devalbo = agentSchema.parse("devalbo");
     for (const fact of [
       run(null, "command-block", "0123456789ab"),

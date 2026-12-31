@@ -61,15 +61,21 @@ const reading = (files: Files) => {
   const read = async () => {
     const text = logsText(files);
     if (text !== seen) {
-      const all = await readingAll(memoryFileOps(files).ops, FILES, FACTS, () => {})();
+      const all = await readingAll(memoryFileOps(files, new Set()).ops, FILES, FACTS, () => {})();
       rows = all.rows.map(({ type, stored }) => ({ type, ...stored }));
       [seen, made] = [text, madeAlone(rows)];
     }
     return { rows, made };
   };
   return {
-    rows: async () => (await read()).rows,
-    made: async () => (await read()).made,
+    rows: async () => {
+      const text = await read();
+      return text.rows;
+    },
+    made: async () => {
+      const text = await read();
+      return text.made;
+    },
   };
 };
 
@@ -102,7 +108,8 @@ export const recordsBySeed = async (
   await store.keep(kept);
   const { rows, made } = reading(files);
   const states = new Map<PagePath, PageState>();
-  for (const { page } of await made()) {
+  const everyPage = await made();
+  for (const { page } of everyPage) {
     const state = STATES_BY_CHANCE[random.below(STATES_BY_CHANCE.length)] ?? "right";
     states.set(page, state);
     put(files, page, state);

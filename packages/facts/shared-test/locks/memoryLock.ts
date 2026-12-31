@@ -71,7 +71,7 @@ class Stepped {
 }
 
 /** A clock from `start`, moved only by its own `sleep`, which runs each `later` come due; `onSleep` at each, as time passing. */
-export const steppedClock = (start = 0, onSleep?: () => void): SteppedClock => {
+export const steppedClock = (start: Ms, onSleep?: () => void): SteppedClock => {
   const time = new Stepped(start);
   const slept: Ms[] = [];
   const due = new Map<() => void, Ms>();

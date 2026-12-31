@@ -101,7 +101,7 @@ describe("a folder's store, written, copied and written again", () => {
       // Arrange
       const [kept, copy] = [keptIn(emptyFolder()), emptyFolder()];
       await kept.madeFor(BUILDER);
-      const fact = sliceAddedFact();
+      const fact = sliceAddedFact({});
       await using store = await kept.opened(BUILDER);
       const { ids } = await store.write([fact]);
       const [id] = ids;
@@ -128,9 +128,9 @@ describe("a folder's store, its old rows written again", () => {
       const kept = keptIn(emptyFolder());
       await kept.madeFor(BUILDER);
       await using store = await kept.opened(BUILDER);
-      const { ids } = await store.write([sliceAddedFact()]);
+      const { ids } = await store.write([sliceAddedFact({})]);
       const gone = [...ids];
-      const label = factOf("rowLabelled");
+      const label = factOf("rowLabelled", {});
       const author = agentSchema.parse("cl-vk7");
 
       // Act

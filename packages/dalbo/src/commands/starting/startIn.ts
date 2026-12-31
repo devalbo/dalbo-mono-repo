@@ -152,7 +152,8 @@ const stepsRun = async (
       began: kept.began,
     }),
   );
-  return { done, rows: await kept.rows(writer, done) };
+  const all = await kept.rows(writer, done);
+  return { done, rows: all };
 };
 
 /** Git's reason for its lock on the folder while it's being started: how a later try knows it. */

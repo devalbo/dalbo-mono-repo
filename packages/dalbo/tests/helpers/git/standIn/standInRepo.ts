@@ -119,7 +119,8 @@ const drivenAt = (folder: FilePath, top: FilePath): GitByHand => {
 
 /** The stand-in over `folder` as its repo's top: on `records`, nothing committed, so every file there is a new one. */
 export const standInRepo = async (folder: FilePath): Promise<StandInRepo> => {
-  const top = filePathSchema.parse(await realpath(folder));
+  const real = await realpath(folder);
+  const top = filePathSchema.parse(real);
   const path = filePathSchema.parse(tempFolder("dalbo-stand-in-git-"));
   writeState(path, { ...START, top, index: {}, commits: [] });
   const git = join(path, "git");

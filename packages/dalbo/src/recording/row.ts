@@ -128,7 +128,7 @@ export const commandRow = (
   times: Times,
   repoId: RepoId,
   conditions: Conditions,
-  output: KeptOutput | null = null,
+  output: KeptOutput | null,
 ): FactOf<DalboFacts, "commandRan"> => ({
   type: "commandRan",
   repoId,

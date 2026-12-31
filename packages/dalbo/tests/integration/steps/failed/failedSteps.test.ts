@@ -107,7 +107,7 @@ it(
       ["Context", "dalbo is run besides"],
       ["Outcome", "it exits 7"],
     ]);
-    expect(said.match(/^ran: DALBO_STORE=sqlite dalbo \w+/gmu)).toEqual([
+    expect(said.match(/^ran: DALBO_STORE=sqlite dalbo \w+/gmu)).toStrictEqual([
       "ran: DALBO_STORE=sqlite dalbo help",
       "ran: DALBO_STORE=sqlite dalbo slices",
     ]);

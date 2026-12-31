@@ -41,11 +41,11 @@ const MOST_MS = heldSchema.parse(8000);
 export const judgeHolds = (runs: readonly TimedRun[]): readonly TryFault[] => {
   const held = runs.flatMap(({ heldMs }) => (heldMs === null ? [] : [heldMs]));
   if (held.length < runs.length)
-    return [fault("nothing-looked-at", "a command that said no timings")];
+    return [fault("nothing-looked-at", "a command that said no timings", null)];
   const all = held.reduce((sum, ms) => sum + ms, 0);
   return all < MOST_MS
     ? []
-    : [fault("held-too-long", `${Math.round(all)} ms in all, and ${MOST_MS} is the most`)];
+    : [fault("held-too-long", `${Math.round(all)} ms in all, and ${MOST_MS} is the most`, null)];
 };
 
 /** What `usage --locks` printed, the pages' lines left out: the store's locks alone. */
@@ -61,5 +61,5 @@ export const storesLocks = (usage: Ran): Ran =>
 /** Every page as the rows make it, by `pages render --check`, which exits 1 naming one that isn't. */
 export const judgePages = (checked: Ran): readonly TryFault[] => {
   const wrong = wrongWith(checked);
-  return wrong === null ? [] : [fault("pages-differ", `${wrong.what}: ${checked.stdout}`)];
+  return wrong === null ? [] : [fault("pages-differ", `${wrong.what}: ${checked.stdout}`, null)];
 };

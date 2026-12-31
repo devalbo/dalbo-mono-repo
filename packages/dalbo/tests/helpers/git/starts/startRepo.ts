@@ -101,8 +101,10 @@ export interface InGit extends Pick<StartRepo, "main" | "kept" | "state" | "chan
 
 /** `folder` in git, on `main`, with what it holds committed. */
 export const inGit = async (folder: FilePath): Promise<InGit> => {
-  const main = filePathSchema.parse(await realpath(folder));
-  const kept = filePathSchema.parse(await realpath(tempFolder("dalbo-start-git-")));
+  const real = await realpath(folder);
+  const main = filePathSchema.parse(real);
+  const keptIn = await realpath(tempFolder("dalbo-start-git-"));
+  const kept = filePathSchema.parse(keptIn);
   await programsAt(kept);
   writeState(kept, begun(main));
   const path = envValueSchema.parse(`${kept}${delimiter}${process.env["PATH"] ?? ""}`);
@@ -137,10 +139,12 @@ export const startRepo = async (world: Scenario): Promise<StartRepo> => {
     return dalboAt(BIN, at, [...args, ...relay], { ...more, ...vars });
   };
   const store = world.initStore().replace(rootOf(world.folder), rootOf(main));
-  passed(await dalbo(main, commandSchema.parse(`pnpm dalbo init ${store} --author devalbo`)));
+  const ran = await dalbo(main, commandSchema.parse(`pnpm dalbo init ${store} --author devalbo`));
+  passed(ran);
+  const startIn = await realpath(tempFolder("dalbo-start-in-"));
   return {
     ...git,
-    folder: filePathSchema.parse(join(await realpath(tempFolder("dalbo-start-in-")), "folder")),
+    folder: filePathSchema.parse(join(startIn, "folder")),
     dalbo,
     typed: typedIn(envIn(main, more)),
   };

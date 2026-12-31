@@ -8,6 +8,8 @@ import {
   type Held,
   LEFT_OUT,
   rawConfigOf,
+  THIS_REPO,
+  newest,
 } from "#tests/helpers/storeConfigs.ts";
 import { JSONL_FS } from "dalbo-facts";
 import type { z } from "zod";
@@ -70,7 +72,10 @@ const MISTAKES: readonly (readonly [Given, z.input<typeof configLineSchema>])[] 
   [changed("trio", ["stores", 3, "config", "stores"], ["sqlite"]), PARITY_NAMES],
   [changed("trio", ["stores", 3, "config", "stores"], ["sqlite", "parity"]), PARITY_NAMES],
   [
-    changed("sqlite", ["stores", 1], { ...configOf("sqlite").stores[0], id: "again" }),
+    changed("sqlite", ["stores", 1], {
+      ...configOf("sqlite", THIS_REPO, newest).stores[0],
+      id: "again",
+    }),
     "stores: one entry of each type at most: sqlite",
   ],
   [changed("parity", ["stores", 2, "config", "stores"], ["sqlite", "nowhere"]), PARITY_NAMES],
@@ -82,13 +87,13 @@ describe("a store's config, read (slice-003a2c, Design 1)", () => {
   it("takes the design's example, one store of each kind, and a repo of null", () => {
     // Act, Assert
     for (const stores of EVERY_HELD) {
-      expect(read(configOf(stores))).toStrictEqual({
+      expect(read(configOf(stores, THIS_REPO, newest))).toStrictEqual({
         is: "read",
-        config: configOf(stores),
+        config: configOf(stores, THIS_REPO, newest),
         repoId: "a5e9d7879587",
       });
     }
-    expect(read(configOf("sqlite", null))).toMatchObject({ is: "read", repoId: null });
+    expect(read(configOf("sqlite", null, newest))).toMatchObject({ is: "read", repoId: null });
   });
 
   it("says when there's none, and what isn't a config", () => {
@@ -107,7 +112,7 @@ describe("a store's config, read (slice-003a2c, Design 1)", () => {
 
   it("refuses two stores with no parity entry (cl-rp1's M)", () => {
     // Arrange
-    const pair = configOf("parity");
+    const pair = configOf("parity", THIS_REPO, newest);
 
     // Act, Assert
     expect(linesOf({ ...pair, stores: pair.stores.slice(0, 2) })).toStrictEqual([
@@ -117,7 +122,7 @@ describe("a store's config, read (slice-003a2c, Design 1)", () => {
 
   it("is what the schema parses: a config written reads back the same", () => {
     // Arrange
-    const config = configOf("parity");
+    const config = configOf("parity", THIS_REPO, newest);
     const text = JSON.stringify(config);
 
     // Act, Assert
@@ -128,7 +133,7 @@ describe("a store's config, read (slice-003a2c, Design 1)", () => {
 describe("the trio's config (slice-003a3, Design 5)", () => {
   it("refuses three stores with no parity entry (slice-003a3, Design 5)", () => {
     // Arrange
-    const trio = configOf("trio");
+    const trio = configOf("trio", THIS_REPO, newest);
 
     // Act, Assert
     expect(linesOf({ ...trio, stores: trio.stores.slice(0, 3) })).toStrictEqual([
@@ -138,7 +143,7 @@ describe("the trio's config (slice-003a3, Design 5)", () => {
 
   it("takes a parity entry over any two of the three, the third not there (slice-003a3, cl-rp1's 3)", () => {
     // Arrange
-    const trio = configOf("trio");
+    const trio = configOf("trio", THIS_REPO, newest);
 
     // Act, Assert
     for (const two of [
@@ -212,17 +217,19 @@ describe("a mistake the schema can't make, in general words", () => {
   });
 });
 
-const JSON_ENTRY = storeEntrySchema.parse(configOf(JSONL_FS).stores[0]);
+const JSON_ENTRY = storeEntrySchema.parse(configOf(JSONL_FS, THIS_REPO, newest).stores[0]);
 
 describe("a store added to a config (slice-003a3, Design 6 and 11)", () => {
   it("adds the JSON store to the pair, its id into the parity entry's list", () => {
     // Act, Assert
-    expect(withStoreAdded(configOf("parity"), JSON_ENTRY)).toStrictEqual(configOf("trio"));
+    expect(withStoreAdded(configOf("parity", THIS_REPO, newest), JSON_ENTRY)).toStrictEqual(
+      configOf("trio", THIS_REPO, newest),
+    );
   });
 
   it("makes a parity entry over a store alone and the one added", () => {
     // Act
-    const added = withStoreAdded(configOf("sqlite"), JSON_ENTRY);
+    const added = withStoreAdded(configOf("sqlite", THIS_REPO, newest), JSON_ENTRY);
 
     // Assert
     expect(added.stores.map(({ id }) => id)).toStrictEqual(["sqlite", JSONL_FS, "parity"]);
@@ -235,7 +242,7 @@ describe("a store added to a config (slice-003a3, Design 6 and 11)", () => {
 
   it("is refused by the schema, as a person's edit is, when the store is there already", () => {
     // Act, Assert
-    expect(() => withStoreAdded(configOf("trio"), JSON_ENTRY)).toThrow(
+    expect(() => withStoreAdded(configOf("trio", THIS_REPO, newest), JSON_ENTRY)).toThrow(
       /an id is given once: jsonl-fs/u,
     );
   });
@@ -255,7 +262,7 @@ describe("the JSON store's old type, json (slice-022b, B3)", () => {
 
   it("says each entry of it, and only those", () => {
     // Arrange
-    const both = JSON.stringify(configOf("trio"))
+    const both = JSON.stringify(configOf("trio", THIS_REPO, newest))
       .replace('"type":"sqlite"', '"type":"json"')
       .replace('"type":"jsonl-fs"', '"type":"json"');
 

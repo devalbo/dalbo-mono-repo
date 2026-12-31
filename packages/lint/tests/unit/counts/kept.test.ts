@@ -11,7 +11,7 @@ const NAMED = shownWords("lint-dailies.json");
 describe("a kept result", () => {
   it.each([
     { what: "none", counts: [] },
-    { what: "two", counts: [count("let", "a.ts", 2), count("let", "b.ts", 1)] },
+    { what: "two", counts: [count("let", "a.ts", 2, true), count("let", "b.ts", 1, true)] },
   ])("is read back as it was with $what counted, a line each", ({ counts }) => {
     // Arrange
     const result = resultWith({ counts });
@@ -33,22 +33,22 @@ describe("one that isn't of its shape", () => {
   it.each([
     {
       what: "without a field",
-      written: { ...resultWith(), commit: undefined },
+      written: { ...resultWith({}), commit: undefined },
       why: "isn't a check's result: commit is missing",
     },
     {
       what: "of another format",
-      written: { ...resultWith(), format: 2 },
+      written: { ...resultWith({}), format: 2 },
       why: "is format 2, and this reads format 1",
     },
     {
       what: "that says no format",
-      written: { ...resultWith(), format: undefined },
+      written: { ...resultWith({}), format: undefined },
       why: "isn't a check's result: format",
     },
     {
       what: "with a field that isn't the shape's",
-      written: { ...resultWith(), more: 1 },
+      written: { ...resultWith({}), more: 1 },
       why: "isn't a check's result: Unrecognized key: \"more\"",
     },
   ])("is named, with what's wrong, $what", ({ written, why }) => {

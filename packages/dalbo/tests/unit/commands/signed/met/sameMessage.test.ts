@@ -42,7 +42,7 @@ const WAYS: Readonly<Record<PropertyKey, readonly Words[]>> = {
 
 /** Two slices, two messages to answer, and two of cl-vk7's own to supersede. */
 const world = async () => {
-  const fake = await txWorld();
+  const fake = await txWorld("sqlite");
   await cli(fake, "slice", "add", "--name", "first");
   await cli(fake, "slice", "add", "--name", "second");
   await tx(fake, "one", "--to", "cl-vk7", "--author", "cl-rv1");

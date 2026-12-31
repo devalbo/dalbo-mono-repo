@@ -68,7 +68,7 @@ describe("stores with no gap", () => {
     const ended = vi.fn<typeof noting.notes.ended>().mockResolvedValue([]);
     const told = { ...combining(), noting: { ...noting, notes: { ...noting.notes, ended } } };
     const { parity } = togetherBy({}, TRIO, told);
-    await parity.write([sliceAddedFact()]);
+    await parity.write([sliceAddedFact({})]);
 
     // Act
     const listed = await parity.list("sliceAdded");
@@ -95,7 +95,7 @@ describe("two kinds of one stopped write", () => {
     const notes = notesInMemory({});
     const told = { ...combining(), noting: notes.noting };
     const { parts, alone } = togetherBy({}, TRIO, told);
-    const facts = [sliceAddedFact(), stateSetFact()];
+    const facts = [sliceAddedFact({}), stateSetFact({})];
     await alone[JSONL_FS].write(facts);
     const rows = facts.map((fact) => ({
       type: factTypeNameSchema.parse(fact.type),

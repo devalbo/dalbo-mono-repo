@@ -35,7 +35,7 @@ const doneWith = (body: () => Promise<void>) => {
     who: () => Promise.resolve(null),
   };
   const naming = { notesIn: () => notes, me: () => holderAt(1) };
-  const timing = { clock: steppedClock(), times: UNTOLD, naming };
+  const timing = { clock: steppedClock(0), times: UNTOLD, naming };
   const holding = holdLock({ lock: told, timing, folder: FOLDER, lockWait: TEN_SECONDS }, body);
   return { done, holding };
 };
@@ -44,7 +44,7 @@ const doneWith = (body: () => Promise<void>) => {
 const waited = async (ms: Parameters<typeof waitOf>[0], answers: readonly (NoteFound | null)[]) => {
   const lock = memoryLock();
   await lock.port.tryTake(FOLDER);
-  const clock = steppedClock();
+  const clock = steppedClock(0);
   const looks: (typeof ms)[] = [];
   const notes: HolderNotes = {
     had: vi.fn<HolderNotes["had"]>(),

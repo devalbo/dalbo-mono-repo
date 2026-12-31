@@ -6,7 +6,7 @@ import { combining, ME, togetherBy, trio } from "#tests/helpers/together.ts";
 
 /** What the combined store says has been added since a command read (slice-033c, Design 11; combinedStore.contract.ts). */
 
-const [ONE, TWO] = [sliceAddedFact(), sliceAddedFact({ sliceId: "slice-002" })];
+const [ONE, TWO] = [sliceAddedFact({}), sliceAddedFact({ sliceId: "slice-002" })];
 const NONE = new Set<FactId>();
 
 describe("what's been added, in the combined store", () => {

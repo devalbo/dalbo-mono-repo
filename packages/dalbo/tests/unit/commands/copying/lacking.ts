@@ -16,12 +16,17 @@ import { TRIO_SEEN } from "#tests/helpers/sets/trio.ts";
 /** Three stores that each lack something, for `facts copy` to be stopped at (slice-033d2, Design 2). */
 
 export const ME = agentSchema.parse("cl-vk7");
-export const IN_JSON = sliceAddedFact();
+export const IN_JSON = sliceAddedFact({});
 const IN_PAIR = sliceAddedFact({ sliceId: "slice-002" });
 
 /** Every store lacks one of two facts: SQLite and Evolu the first, the JSON store the second. */
 export const eachLacking = async (options: FakeOptions): Promise<Fake> => {
-  const fake = fakeContext({ files: workspaceFiles(), author: ME, seen: TRIO_SEEN, ...options });
+  const fake = fakeContext({
+    files: workspaceFiles("dalbo-mono-repo"),
+    author: ME,
+    seen: TRIO_SEEN,
+    ...options,
+  });
   const json = await fake.json.open(ME);
   await json.keep([{ id: idOf(IN_JSON, ME), author: ME, fact: IN_JSON }]);
   for (const rows of [fake.rows.sqlite, fake.rows.evolu]) {

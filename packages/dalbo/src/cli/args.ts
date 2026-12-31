@@ -165,7 +165,7 @@ export const option = <T>(
   name: OptionName,
   parser: ValueParser<"sync", T>,
   description: Message,
-  hidden: HiddenVisibility = false,
+  hidden: HiddenVisibility,
 ) =>
   optiqueOption(name, parser, {
     description,
@@ -174,7 +174,7 @@ export const option = <T>(
   });
 
 /** An argument, dalbo's: a value it refuses is said whole, in dalbo's words (Design 3). */
-export const argument = <T>(parser: ValueParser<"sync", T>, options: ArgumentOptions = {}) =>
+export const argument = <T>(parser: ValueParser<"sync", T>, options: ArgumentOptions) =>
   optiqueArgument(parser, {
     ...options,
     errors: { invalidValue: refusal(message`${metavarTerm(parser.metavar)}`) },
@@ -221,7 +221,7 @@ export const unread = (
   cwd: FilePath,
   { words, usage }: Call,
   say: (ctx: Context) => Exit,
-  named: Named | null = null,
+  named: Named | null,
 ): Promise<Exit> =>
   runRecorded(
     ctx,

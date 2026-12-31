@@ -66,7 +66,7 @@ describe("22: what Vitest settles on, told by a way the preset doesn't read", ()
     const [home, { made }] = [aHome(), madeUpRepo()];
 
     // Act
-    const its = suiteIn(home, made, ["run", "one", "--max-workers=9"]);
+    const its = suiteIn(home, made, ["run", "one", "--max-workers=9"], {});
     const exit = await its.ended;
 
     // Assert
@@ -81,7 +81,7 @@ describe("22: what Vitest settles on, told by a way the preset doesn't read", ()
     const [home, { made }] = [aHome(), madeUpRepo()];
 
     // Act
-    const exit = await suiteIn(home, made, ["run", "one", "--max-workers=1"]).ended;
+    const exit = await suiteIn(home, made, ["run", "one", "--max-workers=1"], {}).ended;
 
     // Assert
     const [row] = madeRows(home);
@@ -96,7 +96,7 @@ describe("23: a Vitest that a test starts", () => {
     const [home, { made }] = [aHome(), madeUpRepo()];
 
     // Act
-    const its = suiteIn(home, made, ["run", "starts", "--maxWorkers=2"]);
+    const its = suiteIn(home, made, ["run", "starts", "--maxWorkers=2"], {});
     const exit = await its.ended;
 
     // Assert
@@ -112,7 +112,7 @@ describe("24: a watching run", () => {
   it("has 1, still has it once its tests have ended, and gives it back as it's closed", async () => {
     // Arrange
     const [home, { made }] = [aHome(), madeUpRepo()];
-    const its = suiteIn(home, made, ["watch", "one"]);
+    const its = suiteIn(home, made, ["watch", "one"], {});
     await vi.waitFor(
       () => {
         expect(its.wrote()).toContain("Waiting for file changes");

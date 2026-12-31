@@ -54,18 +54,21 @@ const telling = (
 ): OnceASecond => {
   const doing = new Map<"now", readonly Doing[]>();
   const none = workers.map((worker) => ({ worker, doing: null, doingSince: null }));
-  return onceASecond(() => {
-    const { done, of, files } = said();
-    const progressAt = needs.now();
-    const now = doingNow(doing.get("now") ?? none, files, progressAt);
-    const changes: RecordChanges = {
-      ended: [],
-      progress: { id: suite.id, done, of, progressAt },
-      doing: now,
-    };
-    if (needs.record.atOnce(() => ({ changes, answer: null })).is === "busy") return;
-    doing.set("now", now);
-  });
+  return onceASecond(
+    () => {
+      const { done, of, files } = said();
+      const progressAt = needs.now();
+      const now = doingNow(doing.get("now") ?? none, files, progressAt);
+      const changes: RecordChanges = {
+        ended: [],
+        progress: { id: suite.id, done, of, progressAt },
+        doing: now,
+      };
+      if (needs.record.atOnce(() => ({ changes, answer: null })).is === "busy") return;
+      doing.set("now", now);
+    },
+    () => false,
+  );
 };
 
 interface Quietness extends Pick<Progress, "waitsForPerson" | "second"> {

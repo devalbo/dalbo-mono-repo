@@ -13,8 +13,8 @@ const UNIT = { place: "packages/dalbo", type: "unit" };
 describe("two lists compared", () => {
   it("have nothing to say where they're the same, in whatever order they're given", () => {
     // Arrange
-    const was = [inFile(A, kept("one"), kept("two")), inFile(B, kept("one"))];
-    const now = [inFile(B, kept("one")), inFile(A, kept("two"), kept("one"))];
+    const was = [inFile(A, kept("one", {}), kept("two", {})), inFile(B, kept("one", {}))];
+    const now = [inFile(B, kept("one", {})), inFile(A, kept("two", {}), kept("one", {}))];
 
     // Act
     const compared = compare(was, now);
@@ -27,7 +27,7 @@ describe("two lists compared", () => {
     // Arrange
     const PROPERTY = "packages/dalbo/tests/property/p.test.ts";
     const five = ["p1", "p2", "p3", "p4", "p5"].map((name) => kept(name, { type: "property" }));
-    const ten = Array.from({ length: 10 }, (_, at) => kept(`u${at}`));
+    const ten = Array.from({ length: 10 }, (_, at) => kept(`u${at}`, {}));
 
     // Act
     const compared = compare([inFile(PROPERTY, ...five)], [inFile(A, ...ten)]);
@@ -45,8 +45,8 @@ describe("two lists compared", () => {
 describe("a place with fewer", () => {
   it("count each place by itself: more in one doesn't hide fewer in another", () => {
     // Arrange
-    const was = [inFile(A, kept("one"))];
-    const now = [inFile(ELSEWHERE, kept("two"), kept("three"))];
+    const was = [inFile(A, kept("one", {}))];
+    const now = [inFile(ELSEWHERE, kept("two", {}), kept("three", {}))];
 
     // Act
     const compared = compare(was, now);
@@ -58,36 +58,36 @@ describe("a place with fewer", () => {
 
   it("name one that's reworded, and don't call it fewer", () => {
     // Arrange
-    const was = [inFile(A, kept("one"), kept("two"))];
-    const now = [inFile(A, kept("one"), kept("two, said better"))];
+    const was = [inFile(A, kept("one", {}), kept("two", {}))];
+    const now = [inFile(A, kept("one", {}), kept("two, said better", {}))];
 
     // Act
     const compared = compare(was, now);
 
     // Assert
-    expect(compared).toStrictEqual({ ...NOTHING, gone: [inFile(A, kept("two"))], added: 1 });
+    expect(compared).toStrictEqual({ ...NOTHING, gone: [inFile(A, kept("two", {}))], added: 1 });
   });
 });
 
 describe("a test gone from a file", () => {
   it("find one of two that have one name in a file gone", () => {
     // Arrange
-    const was = [inFile(A, kept("one"), kept("one"))];
+    const was = [inFile(A, kept("one", {}), kept("one", {}))];
 
     // Act
-    const compared = compare(was, [inFile(A, kept("one"))]);
+    const compared = compare(was, [inFile(A, kept("one", {}))]);
 
     // Assert
     expect(compared).toStrictEqual({
       ...NOTHING,
-      gone: [inFile(A, kept("one"))],
+      gone: [inFile(A, kept("one", {}))],
       fewer: [{ ...UNIT, by: 1 }],
     });
   });
 
   it("find every test of a file gone, where the file is", () => {
     // Arrange
-    const file = inFile(A, kept("one"), kept("two"));
+    const file = inFile(A, kept("one", {}), kept("two", {}));
 
     // Act
     const compared = compare([file], []);
@@ -103,8 +103,8 @@ describe("a test in another file", () => {
     { where: "of another's", to: ELSEWHERE },
   ])("$where, and no more in its own, has moved: neither gone nor added", ({ to }) => {
     // Arrange
-    const was = [inFile(A, kept("one"), kept("two"))];
-    const now = [inFile(A, kept("one")), inFile(to, kept("two"))];
+    const was = [inFile(A, kept("one", {}), kept("two", {}))];
+    const now = [inFile(A, kept("one", {})), inFile(to, kept("two", {}))];
 
     // Act
     const compared = compare(was, now);
@@ -115,25 +115,25 @@ describe("a test in another file", () => {
 
   it("that had one of its name already hasn't taken it in: it's gone", () => {
     // Arrange
-    const was = [inFile(A, kept("one")), inFile(B, kept("one"))];
+    const was = [inFile(A, kept("one", {})), inFile(B, kept("one", {}))];
 
     // Act
-    const compared = compare(was, [inFile(B, kept("one"))]);
+    const compared = compare(was, [inFile(B, kept("one", {}))]);
 
     // Assert
     expect(compared).toStrictEqual({
       ...NOTHING,
-      gone: [inFile(A, kept("one"))],
+      gone: [inFile(A, kept("one", {}))],
       fewer: [{ ...UNIT, by: 1 }],
     });
   });
 
   it("that had one already, and has one more of it, has taken it in", () => {
     // Arrange
-    const was = [inFile(A, kept("one")), inFile(B, kept("one"))];
+    const was = [inFile(A, kept("one", {})), inFile(B, kept("one", {}))];
 
     // Act
-    const compared = compare(was, [inFile(B, kept("one"), kept("one"))]);
+    const compared = compare(was, [inFile(B, kept("one", {}), kept("one", {}))]);
 
     // Assert
     expect(compared).toStrictEqual({ ...NOTHING, moved: 1 });
@@ -147,7 +147,7 @@ const madeUp = (random: Random): readonly TestsOfFile[] =>
   FILES.map((file) =>
     inFile(
       file,
-      ...Array.from({ length: random.below(5) }, () => kept(NAMES[random.below(3)] ?? "one")),
+      ...Array.from({ length: random.below(5) }, () => kept(NAMES[random.below(3)] ?? "one", {})),
     ),
   );
 const many = (files: readonly TestsOfFile[]) => files.flatMap(({ tests }) => tests).length;

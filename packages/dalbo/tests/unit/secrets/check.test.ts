@@ -19,7 +19,7 @@ const SECRET = wsAt(joined("someone", ":a-secret@localhost:9/"));
 type Fields = Parameters<typeof rawRowOf>[1];
 
 /** A row of `kind`, `fields` over the fixture's, as `ME`'s. */
-const kept = (kind: Parameters<typeof rawRowOf>[0], fields: Fields = {}) => ({
+const kept = (kind: Parameters<typeof rawRowOf>[0], fields: Fields) => ({
   fact: ANY_FACT.parse({ type: kind, ...rawRowOf(kind, fields) }),
   author: ME,
 });
@@ -40,7 +40,7 @@ const file = (
 });
 
 /** A pending file's line, as dalbo writes one. */
-const pendingLine = (fields: Fields, missing: readonly HeldStore[] | null = null) =>
+const pendingLine = (fields: Fields, missing: readonly HeldStore[] | null) =>
   JSON.stringify({ ...ran(fields), missing });
 
 describe("the check over an export (Design 4)", () => {
@@ -73,7 +73,7 @@ describe("the check over an export (Design 4)", () => {
       kept("runStarted", { targetsTyped: 'blk-2 -- "dalbo slices"' }),
       kept("runEnded", { errorMessage: `refused ${SECRET}` }),
       kept("runEnded", { errorMessage: null }),
-      kept("repoNamed"),
+      kept("repoNamed", {}),
     ]);
 
     // Act
@@ -96,7 +96,7 @@ describe("an export the check refuses (Design 4; C3)", () => {
     // Arrange
     const none = await exportedOf([]);
     const exported = await exportOf();
-    const strange = await zipWith({ ...textsOf(exported), "other.csv": "x\r\n" });
+    const strange = await zipWith({ ...textsOf(exported), "other.csv": "x\r\n" }, {});
 
     // Act
     const empty = checkOf(none, [], [file("/m/msg-1.md", "a line")]);
@@ -122,7 +122,7 @@ describe("the check over pending files (Design 4; C3)", () => {
     const pending = file(
       "/p/0123.jsonl",
       [
-        pendingLine({ commandTyped: "dalbo slices" }),
+        pendingLine({ commandTyped: "dalbo slices" }, null),
         "torn {",
         "",
         pendingLine({ commandTyped: `dalbo slices --relay ${SECRET}` }, ["evolu"]),

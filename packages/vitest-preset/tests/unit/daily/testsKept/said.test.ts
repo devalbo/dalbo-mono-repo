@@ -52,7 +52,7 @@ describe("what's said", () => {
 
   it("names each gone, and its file, though there are no fewer", () => {
     // Arrange
-    const gone = [inFile(FILE, kept("a > one"), kept("a > two"))];
+    const gone = [inFile(FILE, kept("a > one", {}), kept("a > two", {}))];
 
     // Act
     const { text } = said({ gone, added: 2 });
@@ -69,7 +69,7 @@ describe("what's said of a place with fewer, or a weaker test", () => {
 
     // Act
     const { text } = said({
-      gone: [inFile(FILE, kept("a > one"))],
+      gone: [inFile(FILE, kept("a > one", {}))],
       fewer: [{ place, type: "property", by: 7 }],
     });
 
@@ -96,7 +96,7 @@ describe("what's said of a place with fewer, or a weaker test", () => {
 describe("what's said of one test, or several of its name", () => {
   it("names several of one name once, with how many", () => {
     // Arrange
-    const gone = [inFile(FILE, kept("one"), kept("one"), kept("one"))];
+    const gone = [inFile(FILE, kept("one", {}), kept("one", {}), kept("one", {}))];
 
     // Act
     const { text } = said({ gone });
@@ -108,8 +108,8 @@ describe("what's said of one test, or several of its name", () => {
 
   it("names both files of one that's moved and weaker", () => {
     // Arrange
-    const was = { file: fileAt(FILE), test: kept("one") };
-    const now = { file: fileAt("packages/dalbo/tests/stress/b.test.ts"), test: kept("one") };
+    const was = { file: fileAt(FILE), test: kept("one", {}) };
+    const now = { file: fileAt("packages/dalbo/tests/stress/b.test.ts"), test: kept("one", {}) };
 
     // Act
     const { text } = said({ moved: 1, weaker: [{ was, now }] });
@@ -140,7 +140,7 @@ describe("what's said at a landing", () => {
 
     // Act
     const { lines } = testsKeptSaid(
-      { ...NOTHING, gone: [inFile(FILE, kept("one"))] },
+      { ...NOTHING, gone: [inFile(FILE, kept("one", {}))] },
       landings,
       null,
     );
@@ -172,7 +172,7 @@ describe("what's said of the counts", () => {
 
     // Act
     const { lines } = testsKeptSaid(
-      { ...NOTHING, gone: [inFile(FILE, kept("one"))] },
+      { ...NOTHING, gone: [inFile(FILE, kept("one", {}))] },
       new Map(),
       counts,
     );

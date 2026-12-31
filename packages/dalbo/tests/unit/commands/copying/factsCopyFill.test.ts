@@ -5,13 +5,19 @@ import type { StoreSeen } from "#src/facts/layout/version.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { type FakeOptions, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { FAKE_REPO, SET_UP } from "#tests/helpers/fakeLayout.ts";
-import { configOf, type FolderSeen, listOf, UNREADABLE } from "#tests/helpers/storeConfigs.ts";
+import {
+  configOf,
+  type FolderSeen,
+  listOf,
+  UNREADABLE,
+  newest,
+} from "#tests/helpers/storeConfigs.ts";
 
 const FOLDER = "/home/me/.local/share/dalbo/0123456789ab";
 const setUpAs = (stores: "sqlite" | "evolu" | "parity"): StoreSeen["config"] =>
-  readConfig(JSON.stringify(configOf(stores, FAKE_REPO)));
+  readConfig(JSON.stringify(configOf(stores, FAKE_REPO, newest)));
 const storeOf = (seen: FolderSeen, more: FakeOptions) =>
-  fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen, ...more });
+  fakeContext({ files: workspaceFiles("dalbo-mono-repo"), author: "cl-vk7", seen, ...more });
 const saidBy = async (
   fake: ReturnType<typeof fakeContext>,
   ...command: readonly Parameters<typeof cli>[1][]

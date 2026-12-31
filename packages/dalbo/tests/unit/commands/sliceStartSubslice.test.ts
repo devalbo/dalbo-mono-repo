@@ -17,7 +17,7 @@ describe("slice start: a subslice", () => {
     const fake = starting({
       branches: { main: MAIN_HEAD, "slice-001-plan-the-start": commitSchema.parse("b".repeat(40)) },
     });
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
     const parentStart = sliceStartedOnBranchFact({ sliceBranchName: "slice-001-plan-the-start" });
     seedBoth(fake.rows, parentStart, DEVALBO);
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }));
@@ -53,7 +53,7 @@ describe("slice start: a parent with two starts recorded", () => {
     const fake = starting({
       branches: { main: MAIN_HEAD, "slice-001-first": commitSchema.parse("d".repeat(40)) },
     });
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
     const later = sliceStartedOnBranchFact({
       sliceBranchName: "slice-001-later",
       atTime: "2026-12-06T09:00:00.000Z",
@@ -78,7 +78,7 @@ describe("slice start: a subslice whose parent was started by hand", () => {
     const fake = starting({
       branches: { main: MAIN_HEAD, "slice-001-by-hand": commitSchema.parse("c".repeat(40)) },
     });
-    await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+    await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
     await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }));
 
     // Act, Assert
@@ -116,7 +116,7 @@ const warned = async (state: "building" | "dropped" | "landed-on-main") => {
   const fake = starting({
     branches: { main: MAIN_HEAD, "slice-001-plan-the-start": commitSchema.parse("b".repeat(40)) },
   });
-  await defineSlice(fake.ctx, IN_REPO, WRITE, asked());
+  await defineSlice(fake.ctx, IN_REPO, WRITE, asked({}));
   await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001") }));
   const facts = [
     sliceStartedOnBranchFact({ sliceBranchName: "slice-001-plan-the-start" }),

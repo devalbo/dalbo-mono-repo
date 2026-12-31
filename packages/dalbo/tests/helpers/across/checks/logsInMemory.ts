@@ -26,5 +26,5 @@ export const logsInMemory = ({ full }: Disk): CheckLogs => {
     files.set(log, [...lines, text].join(""));
     return Promise.resolve();
   };
-  return checkLogsIn(FOLDER, adds, filesOver(files));
+  return checkLogsIn(FOLDER, adds, filesOver(files, [], {}, new Map()));
 };

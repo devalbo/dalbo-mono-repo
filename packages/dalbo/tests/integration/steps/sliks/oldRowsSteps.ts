@@ -56,7 +56,7 @@ const OLD: readonly (readonly [Raw, Raw, Raw, NonNullable<Fields>])[] = [
     "G",
     "cl-albo1",
     {
-      ...rawRowOf("rowLabelled"),
+      ...rawRowOf("rowLabelled", {}),
       atTime: at(5),
       aboutKind: "slikWritten",
       aboutId: idOf("B"),
@@ -99,7 +99,7 @@ Given(
       author: agentSchema.parse(author),
       fields,
     }));
-    const bytes = await zipWith(olderTexts(rows), {
+    const bytes = await zipWith(olderTexts(rows, {}), {
       repo: { id: null, name: "dalbo-mono-repo" },
       version,
     });
@@ -116,7 +116,8 @@ Given("the JSON store holds a row of a kind no dalbo had", async (world: Scenari
 const zipped = async (
   file: Parameters<typeof readFile>[0],
 ): Promise<readonly Readonly<Record<PropertyKey, unknown>>[]> => {
-  const read = filesOf(await readFile(file));
+  const contents = await readFile(file);
+  const read = filesOf(contents);
   if (read.is === "refused") throw new Error(read.why);
   return read.files.flatMap(({ name, bytes }) => {
     const type = FACT_TYPES.find((each) => `${each}.csv` === name);
@@ -128,10 +129,11 @@ const zipped = async (
 };
 
 /** The rows the step reads: a zip's, named, or the JSON store's logs'. */
-const factsOf = async (world: Scenario, zip: Said | undefined) =>
-  (zip ?? "") === ""
-    ? (await loggedIn(world.folder)).map(({ fact }) => fact)
-    : zipped(world.path(zip ?? ""));
+const factsOf = async (world: Scenario, zip: Said | undefined) => {
+  if ((zip ?? "") !== "") return zipped(world.path(zip ?? ""));
+  const logged = await loggedIn(world.folder);
+  return logged.map(({ fact }) => fact);
+};
 
 Then(
   /^(?:in (\S+\.zip), )?the old (\w+) (\w) is now a (\w+)(?: of relation (\w+))?, labelled migrated by devalbo$/u,
@@ -169,7 +171,7 @@ Then(/^every id a row in (\S+\.zip) names is a row there$/u, async (world: Scena
     [...NAMING].flatMap((name) => (typeof fact[name] === "string" ? [fact[name]] : [])),
   );
   expect(named.length).toBeGreaterThan(0);
-  expect(named.filter((id) => !held.has(id))).toEqual([]);
+  expect(named.filter((id) => !held.has(id))).toStrictEqual([]);
 });
 
 // slice-012c, part 9: a message for `label` to label, brought in by `facts import` as no command

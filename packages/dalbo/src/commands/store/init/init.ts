@@ -174,7 +174,8 @@ const namedUnderLock = (
   ctx.facts.holdingLock(folder, async (hold) => {
     const said = await setUp();
     if (!said.success) return said;
-    return succeeded({ ...said.data, named: await nameRepo(ctx, from, { ...args, held: hold }) });
+    const named = await nameRepo(ctx, from, { ...args, held: hold });
+    return succeeded({ ...said.data, named });
   });
 
 export const init = async (

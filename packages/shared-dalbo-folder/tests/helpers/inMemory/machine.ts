@@ -35,12 +35,11 @@ export interface MachineInMemory {
 }
 
 /** One suite may have every worker, so one alone can hold them all; what it may have unset is slice-031h4's own cases'. */
-const ALL_FOR_ONE: MachineSettings = { pool: { coresPercent: 95, maxWorkersPerSuite: 1000 } };
+export const ALL_FOR_ONE: MachineSettings = {
+  pool: { coresPercent: 95, maxWorkersPerSuite: 1000 },
+};
 
-export const machineInMemory = (
-  cores: Workers = 14,
-  settings: MachineSettings = ALL_FOR_ONE,
-): MachineInMemory => {
+export const machineInMemory = (cores: Workers, settings: MachineSettings): MachineInMemory => {
   const life = lifeInMemory();
   const lines: ShownWords[] = [];
   const ended: LivingId[] = [];
@@ -124,7 +123,7 @@ export const processOn = (machine: MachineInMemory, pid: Living["pid"]): SharedF
     suite: () => suiteIdSchema.parse(randomUUID()),
   },
   from: () => {
-    const { who, folder } = runOf();
+    const { who, folder } = runOf({});
     return { who, folder, branch: null, commit: null, uncommitted: null };
   },
   pid: () => pid,

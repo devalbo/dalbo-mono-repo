@@ -81,7 +81,8 @@ export const bothLockTimes: BothLockTimes = (one, other) => ({
 });
 
 export const measuredRows: MeasuredRows = async (run, author, measures) => {
-  const aboutId = rowIdSchema.parse(await factId(run, author));
+  const id = await factId(run, author);
+  const aboutId = rowIdSchema.parse(id);
   return measures.map((measure) => ({
     type: "measured",
     repoId: run.repoId,

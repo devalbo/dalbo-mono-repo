@@ -37,9 +37,12 @@ describe.each(WORLDS)(
       await git.beforeCommit(() => git.stage(name("theirs.md")));
 
       // Act, Assert
-      expect(await checkpoints.commit(top, subject(), tree)).toEqual({ is: "changed" });
-      expect(await git.staged()).toEqual(names("mine.md", "theirs.md"));
-      expect(await git.commits()).toEqual([]);
+      await expect(checkpoints.commit(top, subject(), tree)).resolves.toStrictEqual({
+        is: "changed",
+      });
+      const staged = await git.staged();
+      expect(staged).toStrictEqual(names("mine.md", "theirs.md"));
+      await expect(git.commits()).resolves.toStrictEqual([]);
     });
 
     it("commit: a file changed in the folder since it was staged: committed as it was staged", async () => {
@@ -51,11 +54,13 @@ describe.each(WORLDS)(
       await git.beforeCommit(() => git.file(name("mine.md"), text("written since\n")));
 
       // Act, Assert
-      expect(await checkpoints.commit(top, subject(), tree)).toMatchObject({ is: "committed" });
-      expect((await git.commits()).at(-1)?.files.get(name("mine.md"))).toContain(
-        "as first written",
-      );
-      expect(await checkpoints.changed(top, paths("mine.md"))).toEqual(paths("mine.md"));
+      await expect(checkpoints.commit(top, subject(), tree)).resolves.toMatchObject({
+        is: "committed",
+      });
+      const commits = await git.commits();
+      expect(commits.at(-1)?.files.get(name("mine.md"))).toContain("as first written");
+      const changed = await checkpoints.changed(top, paths("mine.md"));
+      expect(changed).toStrictEqual(paths("mine.md"));
     });
   },
 );
@@ -79,13 +84,15 @@ describe.each(WORLDS)(
 
       // Assert
       expect(refusalOf(refused)).toBe(words);
-      expect(await git.staged()).toEqual(names("mine.md"));
+      const staged = await git.staged();
+      expect(staged).toStrictEqual(names("mine.md"));
 
       // Act, Assert
-      expect(await checkpoints.unstage(top)).toBe("unstaged");
-      expect(await git.staged()).toEqual([]);
-      expect(await lastFiles(git)).toEqual(names("kept.md"));
-      expect(await checkpoints.changed(top, paths("mine.md", "kept.md"))).toEqual(paths("mine.md"));
+      await expect(checkpoints.unstage(top)).resolves.toBe("unstaged");
+      await expect(git.staged()).resolves.toStrictEqual([]);
+      await expect(lastFiles(git)).resolves.toStrictEqual(names("kept.md"));
+      const changed = await checkpoints.changed(top, paths("mine.md", "kept.md"));
+      expect(changed).toStrictEqual(paths("mine.md"));
     });
   },
 );
@@ -102,13 +109,14 @@ describe.each(WORLDS)(
       await git.busy(true);
 
       // Act, Assert
-      expect(await checkpoints.stage(top, paths("mine.md"), anyFile)).toEqual({
+      await expect(checkpoints.stage(top, paths("mine.md"), anyFile)).resolves.toStrictEqual({
         is: "busy",
         stillStaged: false,
       });
-      expect(await git.staged()).toEqual([]);
+      await expect(git.staged()).resolves.toStrictEqual([]);
       // Looking takes no lock of git's.
-      expect(await checkpoints.changed(top, paths("mine.md"))).toEqual(paths("mine.md"));
+      const changed = await checkpoints.changed(top, paths("mine.md"));
+      expect(changed).toStrictEqual(paths("mine.md"));
 
       // Arrange
       await git.busy(false);
@@ -116,15 +124,18 @@ describe.each(WORLDS)(
       await git.busy(true);
 
       // Act, Assert
-      expect(await checkpoints.commit(top, subject(), tree)).toEqual({ is: "busy" });
-      expect(await checkpoints.unstage(top)).toBe("busy");
-      expect(await git.staged()).toEqual(names("mine.md"));
+      await expect(checkpoints.commit(top, subject(), tree)).resolves.toStrictEqual({ is: "busy" });
+      await expect(checkpoints.unstage(top)).resolves.toBe("busy");
+      const staged = await git.staged();
+      expect(staged).toStrictEqual(names("mine.md"));
 
       // Arrange
       await git.busy(false);
 
       // Act, Assert
-      expect(await checkpoints.commit(top, subject(), tree)).toMatchObject({ is: "committed" });
+      await expect(checkpoints.commit(top, subject(), tree)).resolves.toMatchObject({
+        is: "committed",
+      });
     });
   },
 );

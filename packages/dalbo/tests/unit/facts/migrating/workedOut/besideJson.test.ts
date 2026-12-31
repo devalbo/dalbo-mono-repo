@@ -24,7 +24,10 @@ const EVOLU_LIMIT_MS = durationMsSchema.parse(60_000);
 /** Every message, each in its author's database, made by a process of its own. */
 const evoluHolding = async (folder: StoreFolder): Promise<void> => {
   const evolu = evoluFolderSchema.parse(`${folder}/dalbo-db-evolu`);
-  await Promise.all([evoluOldAuthorMade(evolu, VK7), evoluOldAuthorMade(evolu, ALBO1)]);
+  await Promise.all([
+    evoluOldAuthorMade(evolu, VK7, "old"),
+    evoluOldAuthorMade(evolu, ALBO1, "old"),
+  ]);
 };
 
 type Both = ReturnType<typeof bothIn>[number];

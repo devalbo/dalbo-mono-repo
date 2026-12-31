@@ -24,7 +24,7 @@ const link = (over: Partial<Link>): Link => ({
 const run = async (links: readonly Link[], files: Files) => {
   const asked: Words[] = [];
   const report = await docLinksRun([], {
-    portsAt: repoOf(files),
+    portsAt: repoOf(files, "lists"),
     linksAt: (_root, words) => {
       asked.push(...words);
       return linksPrintedSchema.parse(JSON.stringify({ links }));
@@ -70,11 +70,11 @@ describe("closed-sets-spelled-once, what's a set and what's source", () => {
     // Act
     const alone = await spelledOnceRun(
       [],
-      repoOf({ "packages/a/src/a.ts": one, "packages/b/src/b.ts": one }),
+      repoOf({ "packages/a/src/a.ts": one, "packages/b/src/b.ts": one }, "lists"),
     );
     const twice = await spelledOnceRun(
       [],
-      repoOf({ "packages/a/src/a.mts": sides, "packages/b/src/b.cts": sides }),
+      repoOf({ "packages/a/src/a.mts": sides, "packages/b/src/b.cts": sides }, "lists"),
     );
 
     // Assert

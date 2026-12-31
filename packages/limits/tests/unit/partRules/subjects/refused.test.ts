@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { subjectUsesRun, USAGE } from "#src/partRules/subjects/command.ts";
 import { holdsSchema } from "#src/partRules/subjects/subjects.contract.ts";
 import { fakePorts, fakePortsAt } from "#tests/helpers/fakePorts.ts";
-import type { Words } from "#tests/helpers/written.ts";
+import { keptNowhere, type Words } from "#tests/helpers/written.ts";
 import {
   checked,
   fileOf,
@@ -131,7 +131,7 @@ describe("what it reads", () => {
   it("is refused where the files can't be listed", async () => {
     // Act
     const { exit, lines } = await subjectUsesRun([], {
-      portsAt: fakePortsAt(fakePorts({}, "git can't")),
+      portsAt: fakePortsAt(fakePorts({}, "git can't"), keptNowhere()),
       lintAt: () => {
         throw new Error("the lint was asked");
       },

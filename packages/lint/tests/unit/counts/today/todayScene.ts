@@ -26,8 +26,8 @@ const counted = (checker: Words, counts: readonly CountSaid[]): Ran => ({
   stderr: NOTHING,
 });
 export const RAN = {
-  "naked-types": counted("naked-types", [count("string", "a.ts", 2)]),
-  "folder-sizes": counted("folder-sizes", [count("entries", "src", 14)]),
+  "naked-types": counted("naked-types", [count("string", "a.ts", 2, true)]),
+  "folder-sizes": counted("folder-sizes", [count("entries", "src", 14, true)]),
   "coverage-exclusions-approved": counted("coverage-exclusions-approved", []),
 };
 

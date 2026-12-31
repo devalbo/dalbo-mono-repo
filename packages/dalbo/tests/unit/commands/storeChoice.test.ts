@@ -6,7 +6,8 @@ import { type FakeOptions, fakeContext, workspaceFiles } from "#tests/helpers/fa
 import { plainResult } from "#tests/helpers/plainError.ts";
 
 const ME = agentSchema.parse("clanker-d-albo-1");
-const inWorkspace = (options: FakeOptions) => fakeContext({ files: workspaceFiles(), ...options });
+const inWorkspace = (options: FakeOptions) =>
+  fakeContext({ files: workspaceFiles("dalbo-mono-repo"), ...options });
 
 describe("the author (slice-002a2, Design 2)", () => {
   it("is --author, over DALBO_AUTHOR, or DALBO_AUTHOR alone", () => {

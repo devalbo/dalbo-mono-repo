@@ -58,7 +58,7 @@ const COMMANDS = new Set([
 const judged = (testFiles: readonly TestFile[]): JudgedReport => {
   const files = new Map(testFiles.map((file) => [file, read(file)]));
   const faults = [...tagFaults(files, COMMANDS, RETIRED), ...guaranteeFaults(files, GUARANTEES)];
-  const { lines, exit, read: given } = tagsReport(files, faults);
+  const { lines, exit, read: given } = tagsReport(files, faults, RETIRED);
   // Each command has one scenario `pnpm quick` runs (slice-031g): said here, as one with none has no file or line for a fault.
   const notOnce = notOnceQuick(files, new Set(CATALOGUED));
   const notOnceLines = notOnce.map(({ command, at }) => {

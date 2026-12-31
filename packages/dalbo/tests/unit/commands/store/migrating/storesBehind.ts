@@ -4,7 +4,7 @@ import { readConfig } from "#src/facts/layout/configRead.ts";
 import type { StoreSeen } from "#src/facts/layout/version.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { type FakeOptions, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
-import { configOf, FAKE_REPO, type FolderSeen } from "#tests/helpers/storeConfigs.ts";
+import { configOf, FAKE_REPO, type FolderSeen, newest } from "#tests/helpers/storeConfigs.ts";
 import { type HeldStore, JSONL_FS, repoIdSchema, repoSchema, storeFolderSchema } from "dalbo-facts";
 import { shownWords } from "dalbo-brands";
 import type { Under } from "#src/commands/store/migrating/under.ts";
@@ -25,7 +25,7 @@ const behind = (config: StoreConfig, older: readonly HeldStore[]): StoreConfig =
 
 /** The pair's, so. */
 const pairWith = (older: readonly HeldStore[]): StoreConfig =>
-  behind(configOf("parity", FAKE_REPO), older);
+  behind(configOf("parity", FAKE_REPO, newest), older);
 
 const seenWith = (older: readonly HeldStore[]): StoreSeen => ({
   config: readConfig(JSON.stringify(pairWith(older))),
@@ -52,7 +52,12 @@ interface Ran {
 const joined = ({ printed }: Awaited<ReturnType<typeof cli>>) => printed.join("\n");
 
 const migrated = async (seen: FolderSeen, more: FakeOptions): Promise<Ran> => {
-  const fake = fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen, ...more });
+  const fake = fakeContext({
+    files: workspaceFiles("dalbo-mono-repo"),
+    author: "cl-vk7",
+    seen,
+    ...more,
+  });
   const done = await cli(fake, "facts", "migrate");
   return { fake, code: done.code, words: joined(done) };
 };
@@ -61,7 +66,7 @@ const SQLITE_OLDER = seenWith(["sqlite"]);
 
 const EVOLU_OLDER = seenWith(["evolu"]);
 
-const TRIO = behind(configOf("trio", FAKE_REPO), [JSONL_FS]);
+const TRIO = behind(configOf("trio", FAKE_REPO, newest), [JSONL_FS]);
 /** The three stores, the JSON store alone behind. */
 const JSON_OLDER: StoreSeen = {
   config: readConfig(JSON.stringify(TRIO)),

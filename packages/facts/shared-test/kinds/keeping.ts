@@ -84,10 +84,10 @@ export const keepingEvery = (fresh: FreshKinds): void => {
 
 /** Rows each refused by its schema (V2): a field it hasn't got, a value off its enum, a kind wrong. */
 const REFUSED = [
-  brokenBy(factOf("sliceAdded"), { stray: "x" }),
-  brokenBy(factOf("runEnded"), { runOutcome: "won" }),
-  brokenBy(factOf("runEnded"), { durationMs: "ten" }),
-  brokenBy(factOf("runStarted"), { cacheIgnored: 1 }),
+  brokenBy(factOf("sliceAdded", {}), { stray: "x" }),
+  brokenBy(factOf("runEnded", {}), { runOutcome: "won" }),
+  brokenBy(factOf("runEnded", {}), { durationMs: "ten" }),
+  brokenBy(factOf("runStarted", {}), { cacheIgnored: 1 }),
 ].map((bad, at) => ({ at, bad }));
 
 export const refusingEach = (fresh: FreshKinds): void => {
@@ -98,10 +98,10 @@ export const refusingEach = (fresh: FreshKinds): void => {
       // Arrange
       const open = await fresh();
       await using store = await open(AGENT, LISTS);
-      await store.write([factOf("agentAdded")]);
+      await store.write([factOf("agentAdded", {})]);
 
       // Act
-      const write = store.write([factOf("repoNamed"), bad]);
+      const write = store.write([factOf("repoNamed", {}), bad]);
 
       // Assert
       await expect(write).rejects.toThrow(Error);

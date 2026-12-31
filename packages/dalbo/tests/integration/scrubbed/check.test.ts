@@ -48,7 +48,7 @@ describe("slice-012a, V8: bin/scrubCheck.ts (Design 4)", () => {
     "rows with secrets: counted by kind and file, each named, none shown; exit 1. Clean: exit 0",
     async () => {
       const { folder, zip, pending, rowId } = await written();
-      const dirty = await fileIn(folder, "dirty.zip", zipWith(zip, IN_EXPORT, TOKEN_WORD));
+      const dirty = await fileIn(folder, "dirty.zip", zipWith(zip, IN_EXPORT, TOKEN_WORD, null));
       const pendingFile = await fileIn(
         folder,
         "pending.jsonl",
@@ -91,10 +91,12 @@ describe("slice-012a, V8: bin/scrubCheck.ts, empty reads (Design 4)", () => {
       const message = await fileIn(folder, "msg-1.md", CLEAN_MESSAGE);
       const blank = await fileIn(folder, "msg-blank.md", "");
 
-      expect((await scrubCheck([rowless])).code).toBe(2);
-      expect((await scrubCheck([rowless, "--text", message])).code).toBe(2);
-      expect((await scrubCheck([`${folder}/not-there.zip`])).code).toBe(2);
-      expect((await scrubCheck([clean, "--pending", `${folder}/not-there.jsonl`])).code).toBe(2);
+      await expect(scrubCheck([rowless])).resolves.toHaveProperty("code", 2);
+      await expect(scrubCheck([rowless, "--text", message])).resolves.toHaveProperty("code", 2);
+      const noZip = scrubCheck([`${folder}/not-there.zip`]);
+      await expect(noZip).resolves.toHaveProperty("code", 2);
+      const noPending = scrubCheck([clean, "--pending", `${folder}/not-there.jsonl`]);
+      await expect(noPending).resolves.toHaveProperty("code", 2);
       const blankText = await scrubCheck([clean, "--text", blank]);
       expect(blankText.code, blankText.said).toBe(2);
       expect(blankText.said).toContain("msg-blank.md");
@@ -161,7 +163,7 @@ describe("bin/scrubCheck.ts, the files a run waits in (slice-033a, case 19)", ()
         pending.replaceAll(IN_PENDING, NAMED_WORD),
       );
       const twice = await scrubCheck([clean, "--pending", asked, "--pending", waiting]);
-      expect(twice, "as with it named once, and no other store's beside it").toEqual(once);
+      expect(twice, "as with it named once, and no other store's beside it").toStrictEqual(once);
     },
     SPAWNS_MS,
   );

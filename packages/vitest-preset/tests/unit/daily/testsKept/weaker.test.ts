@@ -77,7 +77,7 @@ describe("a test that's there still", () => {
   });
 });
 
-const [check, daily] = [kept("one"), kept("one", { runs: "daily+" })];
+const [check, daily] = [kept("one", {}), kept("one", { runs: "daily+" })];
 
 describe("two tests of one name", () => {
   it.each([

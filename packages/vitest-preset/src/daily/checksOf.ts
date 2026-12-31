@@ -53,7 +53,7 @@ export const DAILY_CHECKS = DAILY_RUNS.flatMap((kind) =>
  * The kinds of test that no check runs, so nothing in a check would load them (slice-047c, Design 3): each whose check in the daily
  * `check:all` hasn't. `check` has the scenarios by another check, and `check:all` by the daily's.
  */
-export const kindsNoCheckRuns = (rows: CheckRows = CHECK_ROWS): readonly KindName[] => {
+export const kindsNoCheckRuns = (rows: CheckRows): readonly KindName[] => {
   const run = new Set(rowsRunBy(rows, "check:all"));
   return DAILY_RUNS.filter((kind) => !rowsOfKind(rows, kind).some((row) => run.has(row))).map(
     (kind) => kindNameSchema.parse(kind),

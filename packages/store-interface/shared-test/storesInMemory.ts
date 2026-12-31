@@ -53,7 +53,7 @@ export const holdsOpen = (
   author: Agent,
   failing: () => boolean,
 ): MemoryStore<DalboFacts> & WriteHoldingStore<DalboFacts> =>
-  saidInMemory("sqlite", heldOver(memoryStore({ facts: FACTS, rows }, author), rows, failing));
+  saidInMemory("sqlite", heldOver(memoryStore({ facts: FACTS, rows }, author, {}), rows, failing));
 
 /** Takes its author's rows alone, as Evolu does. */
 export const ownRowsOnly = (rows: RowsInMemory, author: Agent): MemoryStore<DalboFacts> & Said =>
@@ -76,7 +76,7 @@ export interface LockedInMemory extends Locked {
 /** One nobody else has, by the one rule for whatever takes its folder's lock itself. */
 export const lockedInMemory = (): LockedInMemory => {
   const lock = memoryLock();
-  const timing = timedBy(steppedClock());
+  const timing = timedBy(steppedClock(0));
   const by = { folder: TAKES_BACK_FOLDER, held: null, lock: lock.port, timing };
   return { lock, ...lockedOver({ ...by, lockWait: waitOf(40) }) };
 };
@@ -87,7 +87,7 @@ export const takesBack = (
   author: Agent,
   undoing: () => Promise<void>,
 ): TakesBack => {
-  const inner = memoryStore({ facts: FACTS, rows }, author);
+  const inner = memoryStore({ facts: FACTS, rows }, author, {});
   const { lock, locking, exclusive } = lockedInMemory();
   const undoable = (written: Written): UndoableWrite => ({
     ...written,

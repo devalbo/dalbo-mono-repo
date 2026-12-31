@@ -21,10 +21,10 @@ import { factOf, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 
 const AUTHOR = agentSchema.parse("cl-vk7");
 const JOURNAL = jsonPathSchema.parse(`${JSON_ROOT}/store/journal.jsonl`);
-const BEFORE = sliceAddedFact();
+const BEFORE = sliceAddedFact({});
 /** The next write, on a page of its own. */
 const NEXT = sliceAddedFact({ sliceId: "slice-002" });
-const WRITE = [stateSetFact(), factOf("repoNamed"), factOf("agentAdded")];
+const WRITE = [stateSetFact({}), factOf("repoNamed", {}), factOf("agentAdded", {})];
 
 const countSchema = counted("file operations, or facts held", z.int().nonnegative());
 type Count = Inferred<typeof countSchema>;
@@ -212,7 +212,7 @@ describe("every page rendered over a write stopped with its journal left (slice-
   it("replays the journal first, so the pages show the stopped write's facts", async () => {
     // Arrange
     const storage = await journalLeftFrom(1);
-    const { ops } = memoryFileOps(storage.files);
+    const { ops } = memoryFileOps(storage.files, new Set());
 
     // Act
     const { pages } = await everyPageOver(ops, false);

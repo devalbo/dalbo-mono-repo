@@ -28,7 +28,8 @@ describe.each(OVERS)(
       const lists = Promise.all(KINDS.map((kind) => parity.list(kind)));
 
       // Assert
-      expect((await endsWithin(TURNS, lists)).map((rows) => rows.length)).toEqual([1, 1, 1]);
+      const listed = await endsWithin(TURNS, lists);
+      expect(listed.map((rows) => rows.length)).toStrictEqual([1, 1, 1]);
     });
 
     it("P14: two at once, one truly missing a row: that one says so, the other is given", async () => {
@@ -76,8 +77,8 @@ describe.each(OVERS)(
       });
 
       // Assert
-      expect(await endsWithin(TURNS, body)).toEqual({ inside: 0, endedInside: [] });
-      expect(await endsWithin(TURNS, list)).toHaveLength(1);
+      await expect(endsWithin(TURNS, body)).resolves.toStrictEqual({ inside: 0, endedInside: [] });
+      await expect(endsWithin(TURNS, list)).resolves.toHaveLength(1);
     });
   },
 );
@@ -121,7 +122,7 @@ describe.each(OVERS)(
         const looked = await lookOutlived(over, next);
 
         // Assert
-        expect(looked).toEqual({ rows: 1, taken });
+        expect(looked).toStrictEqual({ rows: 1, taken });
       },
     );
   },

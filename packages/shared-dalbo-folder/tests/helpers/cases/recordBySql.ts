@@ -32,12 +32,18 @@ export const isHeld = (home: FolderPath): boolean => {
     database.close();
   }
 };
-/** What a person does to the record by hand, with SQLite's own rules on, or off. */
-export const byHand = (home: FolderPath, sql: Sql, enableForeignKeyConstraints = true): void => {
-  const database = new DatabaseSync(placesIn(home).record, { enableForeignKeyConstraints });
+const doneTo = (database: Readonly<Pick<DatabaseSync, "exec" | "close">>, sql: Sql): void => {
   try {
     database.exec(sqlSchema.parse(sql));
   } finally {
     database.close();
   }
+};
+/** What a person does to the record by hand, held to SQLite's own rules. */
+export const byHand = (home: FolderPath, sql: Sql): void => {
+  doneTo(new DatabaseSync(placesIn(home).record), sql);
+};
+/** The same, held to none of them: a row may be left with nothing it belongs to. */
+export const byHandUnheld = (home: FolderPath, sql: Sql): void => {
+  doneTo(new DatabaseSync(placesIn(home).record, { enableForeignKeyConstraints: false }), sql);
 };

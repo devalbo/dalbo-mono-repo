@@ -11,7 +11,7 @@ const MARKED = `// distinct set: seats in a room, not sides of a game\n${SIDES}`
 
 /** A repo whose packages `ids` and `room` have these sources. */
 const repoWith = (ids: Words | null, room: Words) =>
-  repoOf({ "packages/ids/src/sides.ts": ids, "packages/room/src/deep/seats.ts": room });
+  repoOf({ "packages/ids/src/sides.ts": ids, "packages/room/src/deep/seats.ts": room }, "lists");
 
 describe("closed-sets-spelled-once", () => {
   it("passes when each set is spelled out once, counting them", async () => {
@@ -53,13 +53,16 @@ describe("closed-sets-spelled-once", () => {
 describe("closed-sets-spelled-once, what it reads", () => {
   it("reads source alone: a test, a declaration file and the archive may write a set again", async () => {
     // Arrange
-    const repo = repoOf({
-      "packages/ids/src/sides.ts": SIDES,
-      "packages/ids/src/sides.d.ts": SIDES,
-      "packages/ids/tests/unit/sides.test.ts": SIDES,
-      "archive/packages/ids/src/sides.ts": SIDES,
-      "packages/ids/src/notes.md": SIDES,
-    });
+    const repo = repoOf(
+      {
+        "packages/ids/src/sides.ts": SIDES,
+        "packages/ids/src/sides.d.ts": SIDES,
+        "packages/ids/tests/unit/sides.test.ts": SIDES,
+        "archive/packages/ids/src/sides.ts": SIDES,
+        "packages/ids/src/notes.md": SIDES,
+      },
+      "lists",
+    );
 
     // Act
     const { exit } = await spelledOnceRun([], repo);
@@ -92,7 +95,7 @@ describe("closed-sets-spelled-once, tracking distinct sets", () => {
 describe("closed-sets-spelled-once, refusing to judge", () => {
   it.each([
     ["git can't list the files", repoOf({}, "can't"), "✗ git couldn't list the root's files"],
-    ["there's no source", repoOf({}), "✗ no package has any source: not judged"],
+    ["there's no source", repoOf({}, "lists"), "✗ no package has any source: not judged"],
     [
       "a file doesn't parse",
       repoWith(SIDES, "const = ;"),
@@ -113,7 +116,7 @@ describe("closed-sets-spelled-once, refusing to judge", () => {
 
   it("gives its usage for more than one root", async () => {
     // Act
-    const report = await spelledOnceRun([".", "more"], repoOf({}));
+    const report = await spelledOnceRun([".", "more"], repoOf({}, "lists"));
 
     // Assert
     expect(report).toStrictEqual({ exit: 2, counts: [], lines: [SPELLED_ONCE_USAGE] });

@@ -61,10 +61,10 @@ export interface PartsInMemory {
   readonly strand: (fact: Fact) => Promise<FactId>;
 }
 
-const heldWrite = async (written: Promise<Written>): ReturnType<PagesStore["writeHeld"]> => ({
-  ...(await written),
-  undo: () => Promise.resolve(),
-});
+const heldWrite = async (written: Promise<Written>): ReturnType<PagesStore["writeHeld"]> => {
+  const done = await written;
+  return { ...done, undo: () => Promise.resolve() };
+};
 const never = (): Promise<never> => Promise.reject(new Error("no check here asks for it"));
 
 const jsonOver = (store: MemoryStore<DalboFacts>, lock: Gate["run"]): PagesStore => {
@@ -110,7 +110,10 @@ const partsOf = (
   asked: Gate["run"],
 ): Parts => ({
   sqlite: {
-    ...saidAs("sqlite", heldOver(storeOf("sqlite"), sqliteRows)),
+    ...saidAs(
+      "sqlite",
+      heldOver(storeOf("sqlite"), sqliteRows, () => false),
+    ),
     stillItsList: () => Promise.resolve(),
     exclusive: over === "trio" ? (body) => body() : asked,
   },
@@ -141,7 +144,7 @@ const listingCounted = (
 
 export const partsInMemory = (
   over: "pair" | "trio",
-  { pause = () => Promise.resolve(), refusing = () => null }: PartsOptions = {},
+  { pause = () => Promise.resolve(), refusing = () => null }: PartsOptions,
 ): PartsInMemory => {
   const rows: Record<HeldStore, Rows> = {
     sqlite: new Map(),
@@ -152,7 +155,7 @@ export const partsInMemory = (
   const lock = gate();
   let landings = 0;
   const countedOf = (name: HeldStore): MemoryStore<DalboFacts> =>
-    listingCounted(memoryStore({ facts: FACTS, rows: rows[name] }, AUTHOR), {
+    listingCounted(memoryStore({ facts: FACTS, rows: rows[name] }, AUTHOR, {}), {
       name,
       listed,
       pause,
@@ -170,12 +173,12 @@ export const partsInMemory = (
     parity: devParityStore(partsBy(parts), combining()),
     taken: () => times.parse(lock.asked() - landings),
     listed,
-    land: (fact, between = () => Promise.resolve()) => {
+    land: (fact, between) => {
       landings += 1;
       return lock.run(async () => {
         for (const name of names) {
           put(fact, name);
-          await between();
+          await between?.();
         }
       });
     },
@@ -190,7 +193,7 @@ export const partsInMemory = (
  */
 export const landingBetween = (
   land: (type: FactType<DalboFacts>) => Promise<void>,
-  landed: (type: FactType<DalboFacts>) => Promise<void> = () => Promise.resolve(),
+  landed: (type: FactType<DalboFacts>) => Promise<void>,
 ): NonNullable<PartsOptions["pause"]> => {
   const firsts = new Map<
     FactType<DalboFacts>,

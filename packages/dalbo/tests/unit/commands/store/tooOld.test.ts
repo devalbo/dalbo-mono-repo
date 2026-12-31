@@ -6,7 +6,7 @@ import { cli } from "#tests/helpers/cli.ts";
 import { fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { migrating } from "#tests/helpers/fakeFolder/migrateRuns.ts";
 import { FAKE_REPO } from "#tests/helpers/fakeLayout.ts";
-import { configOf, type FolderSeen, listOf } from "#tests/helpers/storeConfigs.ts";
+import { configOf, type FolderSeen, listOf, newest } from "#tests/helpers/storeConfigs.ts";
 
 /** A store from before 2026-12-14, met by a dalbo that can't bring one up (slice-062h, Design 7). */
 
@@ -21,7 +21,7 @@ const NOW = VERSION_4.at(-1);
 
 /** The trio at version 1, its config's word for all three, and SQLite's own list the same. */
 const trioThen: FolderSeen = {
-  config: readConfig(JSON.stringify(configOf("trio", FAKE_REPO))),
+  config: readConfig(JSON.stringify(configOf("trio", FAKE_REPO, newest))),
   sqlite: "there",
   evolu: "there",
   [JSONL_FS]: "there",
@@ -29,13 +29,18 @@ const trioThen: FolderSeen = {
 };
 
 /** The pair, SQLite brought up already and Evolu not. */
-const halfUp = configOf("parity", FAKE_REPO).stores.map((entry) =>
+const halfUp = configOf("parity", FAKE_REPO, newest).stores.map((entry) =>
   entry.type === "sqlite" && NOW !== undefined ? { ...entry, version: NOW } : entry,
 );
 
 /** This dalbo's own fake, on a folder as it's seen. */
 const on = (seen: FolderSeen) =>
-  fakeContext({ files: workspaceFiles(), author: "cl-rv1", known: VERSION_4, seen });
+  fakeContext({
+    files: workspaceFiles("dalbo-mono-repo"),
+    author: "cl-rv1",
+    known: VERSION_4,
+    seen,
+  });
 
 describe("a store from before 2026-12-14, to any command", () => {
   it("is refused with the way on, and nothing is changed", async () => {
@@ -52,7 +57,9 @@ describe("a store from before 2026-12-14, to any command", () => {
 
   it("is that, and not a lost store, where an older dalbo stopped as it moved one", async () => {
     // Arrange
-    const config = readConfig(JSON.stringify({ ...configOf("parity", FAKE_REPO), stores: halfUp }));
+    const config = readConfig(
+      JSON.stringify({ ...configOf("parity", FAKE_REPO, newest), stores: halfUp }),
+    );
     const fake = on({ ...trioThen, config, evolu: "absent", [JSONL_FS]: "absent" });
 
     // Act

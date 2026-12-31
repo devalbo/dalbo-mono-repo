@@ -96,7 +96,7 @@ describe("10: nobody is passed over for good", () => {
     const mine = { asked: 99, least: LIMIT, most: LIMIT, typed: true };
 
     // Act
-    const got = decided(workersFor, mine, []);
+    const got = decided(workersFor, mine, [], 13);
 
     // Assert
     expect(got).toHaveLength(LIMIT);

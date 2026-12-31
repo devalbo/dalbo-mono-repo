@@ -4,7 +4,8 @@ import { builtKindOf } from "#src/commands/store/init/builtKind.ts";
 import { type FakeOptions, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { plainResult } from "#tests/helpers/plainError.ts";
 
-const inWorkspace = (options: FakeOptions) => fakeContext({ files: workspaceFiles(), ...options });
+const inWorkspace = (options: FakeOptions) =>
+  fakeContext({ files: workspaceFiles("dalbo-mono-repo"), ...options });
 
 describe("the store import builds (slice-002a2, Design 1; slice-003a3, part 4)", () => {
   it("is parity unless DALBO_STORE says sqlite or evolu", () => {

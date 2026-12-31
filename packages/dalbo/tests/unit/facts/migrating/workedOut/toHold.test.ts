@@ -32,7 +32,7 @@ const SLICE: OldRow = {
   type: "sliceAdded",
   id: oldIdOf("S"),
   author: VK7,
-  fields: rawRowOf("sliceAdded"),
+  fields: rawRowOf("sliceAdded", {}),
 };
 
 const sorted = (rows: readonly Pick<OldRow, "id">[]): readonly FactId[] =>

@@ -48,7 +48,7 @@ const storeFolder = () => storeFolderSchema.parse(scratchFolder().folder);
 const evoluIn = (folder: StoreFolder) => evoluFolderSchema.parse(join(folder, "dalbo-db-evolu"));
 
 /** Evolu's store with a kind more than version 1 had. */
-const withInvented = evoluUnsynced(INVENTED_EVOLU, factsGiven());
+const withInvented = evoluUnsynced(INVENTED_EVOLU, factsGiven({}));
 
 /** The file of the author's database in `folder`. */
 const fileIn = async (folder: EvoluFolder) => {
@@ -75,7 +75,7 @@ describe("SQLite brought up (Design 2, its 4; Design 3)", () => {
     const file = sqliteIn(folder);
     makeSqliteStore(sqliteUpTo(4), file, TEN_SECONDS, NODE_TIMING);
     const older = openSqliteStore(sqliteUpTo(4), file, AUTHOR, TEN_SECONDS, NODE_TIMING);
-    await older.write([v1SliceFact()]);
+    await older.write([v1SliceFact({})]);
     await older[Symbol.asyncDispose]();
     const before = await slicesIn(file, sqliteUpTo(4));
 
@@ -94,7 +94,7 @@ describe("SQLite brought up (Design 2, its 4; Design 3)", () => {
     const file = sqliteIn(folder);
     makeSqliteStore(v1Sqlite(), file, TEN_SECONDS, NODE_TIMING);
     const current = openSqliteStore(v1Sqlite(), file, AUTHOR, TEN_SECONDS, NODE_TIMING);
-    await current.write([v1SliceFact()]);
+    await current.write([v1SliceFact({})]);
     await current[Symbol.asyncDispose]();
     const invented = inventedSqlite();
 
@@ -168,10 +168,10 @@ describe("the seventh migration, slikRelatesTo in place of slikAnswers (slice-01
       stages: [stageNameSchema.parse("build")],
       measures: [measureNameSchema.parse("check-time")],
     };
-    const sixth = { ...DALBO_SQLITE, migrations: migrationsUpTo(6), lists };
+    const sixth = { ...DALBO_SQLITE, migrations: migrationsUpTo(6, false), lists };
     makeSqliteStore(sixth, file, TEN_SECONDS, NODE_TIMING);
     const older = openSqliteStore(sixth, file, AUTHOR, TEN_SECONDS, NODE_TIMING);
-    await older.write(REBUILT.map((kind) => factOf(kind)));
+    await older.write(REBUILT.map((kind) => factOf(kind, {})));
     await older[Symbol.asyncDispose]();
 
     // Act, Assert
@@ -193,7 +193,7 @@ describe("the seventh migration, slikRelatesTo in place of slikAnswers (slice-01
       rowLabelled: 2,
     });
     expect(listOnceIn(file)).toStrictEqual({ is: "list", migrations: VERSION_4 });
-    await now.write([factOf("slikRelatesTo")]);
+    await now.write([factOf("slikRelatesTo", {})]);
     await expect(now.list("slikRelatesTo")).resolves.toHaveLength(1);
     await now[Symbol.asyncDispose]();
   });

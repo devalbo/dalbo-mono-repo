@@ -31,7 +31,7 @@ describe("the landings since the last daily", () => {
 
   it("starts at the first after the one that brought the list, where none was read before", async () => {
     // Act
-    const { landings, since } = await dailyOver([{ list: null }, START, START]);
+    const { landings, since } = await dailyOver([{ list: null }, START, START], null);
 
     // Assert
     expect(since).toBeNull();
@@ -40,7 +40,7 @@ describe("the landings since the last daily", () => {
 
   it("goes back to the first commit there is, where the list was always there", async () => {
     // Act
-    const { landings } = await dailyOver([START, START]);
+    const { landings } = await dailyOver([START, START], null);
 
     // Assert
     expect(landings.map(({ commit }) => commit)).toStrictEqual([commitAt(1)]);
@@ -48,7 +48,7 @@ describe("the landings since the last daily", () => {
 
   it("leaves out a commit that changes nothing counted, as the records' archive", async () => {
     // Act
-    const { landings } = await dailyOver([START, { ...START, changed: ["docs/dalbo/a.md"] }]);
+    const { landings } = await dailyOver([START, { ...START, changed: ["docs/dalbo/a.md"] }], null);
 
     // Assert
     expect(landings).toStrictEqual([]);
@@ -58,7 +58,7 @@ describe("the landings since the last daily", () => {
 describe("what a landing did", () => {
   it("adds up what rose and what fell apart, a row gone and a row new among them", async () => {
     // Act
-    const { landings } = await dailyOver([START, { list: listOf(["cast", 3], ["let", 7]) }]);
+    const { landings } = await dailyOver([START, { list: listOf(["cast", 3], ["let", 7]) }], null);
 
     // Assert
     expect(landings).toStrictEqual([{ commit: commitAt(1), kind: "code", added: 5, removed: 2 }]);
@@ -66,7 +66,10 @@ describe("what a landing did", () => {
 
   it("names each row raised, with what it was, its commit and who approved it", async () => {
     // Act
-    const { raised } = await dailyOver([START, { list: listOf(["any", 2], ["let", 6, APPROVAL]) }]);
+    const { raised } = await dailyOver(
+      [START, { list: listOf(["any", 2], ["let", 6, APPROVAL]) }],
+      null,
+    );
 
     // Assert
     expect(raised).toStrictEqual([
@@ -89,10 +92,10 @@ describe("a landing's kind", () => {
     ["packages/version-control-git/src/folder/workingFolder.ts"],
   ])("is classification where it changed %s, its tests with it", async (path) => {
     // Act
-    const { landings } = await dailyOver([
-      START,
-      { list: listOf(["let", 9]), changed: [path, "packages/lint/tests/unit/a.test.ts"] },
-    ]);
+    const { landings } = await dailyOver(
+      [START, { list: listOf(["let", 9]), changed: [path, "packages/lint/tests/unit/a.test.ts"] }],
+      null,
+    );
 
     // Assert
     expect(landings).toMatchObject([{ kind: "classification", added: 4, removed: 2 }]);
@@ -106,7 +109,7 @@ describe("a landing's kind", () => {
     ["package.json"],
   ])("is code where it changed %s, which decides no count", async (path) => {
     // Act
-    const { landings } = await dailyOver([START, { ...START, changed: [path] }]);
+    const { landings } = await dailyOver([START, { ...START, changed: [path] }], null);
 
     // Assert
     expect(landings).toMatchObject([{ kind: "code" }]);
@@ -114,7 +117,10 @@ describe("a landing's kind", () => {
 
   it.each([["1.99.0"], [null]])("is classification where oxlint went to %j", async (oxlint) => {
     // Act
-    const { landings } = await dailyOver([START, { ...START, changed: ["package.json"], oxlint }]);
+    const { landings } = await dailyOver(
+      [START, { ...START, changed: ["package.json"], oxlint }],
+      null,
+    );
 
     // Assert
     expect(landings).toMatchObject([{ kind: "classification" }]);
@@ -131,10 +137,13 @@ describe("a landing's kind, by a package's own limits", () => {
     [{ fileLines: { most: 400, why: WHY } }, {}],
   ])("is classification where they went from %j to %j, as the caps go by them", async (was, is) => {
     // Act
-    const { landings } = await dailyOver([
-      { ...START, limits: was },
-      { ...START, ...LANDED, list: listOf(["any", 2], ["let", 4]), limits: is },
-    ]);
+    const { landings } = await dailyOver(
+      [
+        { ...START, limits: was },
+        { ...START, ...LANDED, list: listOf(["any", 2], ["let", 4]), limits: is },
+      ],
+      null,
+    );
 
     // Assert
     expect(landings).toMatchObject([{ kind: "classification" }]);
@@ -154,10 +163,13 @@ describe("a landing's kind, by a package's own limits", () => {
     ],
   ])("is code where %s", async (_where, was, is) => {
     // Act
-    const { landings } = await dailyOver([
-      { ...START, limits: was },
-      { ...START, ...LANDED, list: listOf(["any", 2], ["let", 4]), limits: is },
-    ]);
+    const { landings } = await dailyOver(
+      [
+        { ...START, limits: was },
+        { ...START, ...LANDED, list: listOf(["any", 2], ["let", 4]), limits: is },
+      ],
+      null,
+    );
 
     // Assert
     expect(landings).toMatchObject([{ kind: "code" }]);
@@ -175,7 +187,7 @@ describe("a landing's kind, neither the code's nor the rules' alone", () => {
         { list: listOf(["any", 2], ["let", 4]), changed: both },
         { list: listOf(["any", 2], ["let", 5], ["cast", 1]), changed: both },
         { list: listOf(["any", 2], ["let", 4]), changed: [RULE, "packages/q/src/a.ts", "root.ts"] },
-      ].map((land) => dailyOver([START, land])),
+      ].map((land) => dailyOver([START, land], null)),
     );
 
     // Assert
@@ -188,7 +200,7 @@ describe("a landing's kind, neither the code's nor the rules' alone", () => {
 
   it("is unreadable where its list, or the one before it, can't be read, and the rest is given", async () => {
     // Act
-    const { landings } = await dailyOver([START, { list: "{" }, START, START]);
+    const { landings } = await dailyOver([START, { list: "{" }, START, START], null);
 
     // Assert
     expect(landings).toStrictEqual([

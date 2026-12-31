@@ -24,7 +24,7 @@ const opened = () => {
     folder: storeFolderSchema.parse("/stores/a"),
     held: null,
     lock: memoryLock().port,
-    timing: timedBy(steppedClock()),
+    timing: timedBy(steppedClock(0)),
     lockWait: waitOf(40),
   });
   return { store, other };
@@ -45,7 +45,7 @@ describe("Evolu, with another author's database beside", () => {
   it("has another author's rows among what's read, and among what's added", async () => {
     // Arrange
     const { store, other } = opened();
-    await other.write([sliceAddedFact()]);
+    await other.write([sliceAddedFact({})]);
 
     // Act
     const read = await store.readTogether(["sliceAdded"]);
@@ -62,9 +62,9 @@ describe("Evolu's rows looked at again by id", () => {
     // Arrange
     const [own, other] = [databaseInMemory(ME), databaseInMemory(OTHER)];
     const store = everyEvoluStore(own, othersOf([other]));
-    await other.write([sliceAddedFact()]);
+    await other.write([sliceAddedFact({})]);
     const theirs = await other.list("sliceAdded");
-    await own.keep(theirs.map(({ id }) => ({ id, author: OTHER, fact: sliceAddedFact() })));
+    await own.keep(theirs.map(({ id }) => ({ id, author: OTHER, fact: sliceAddedFact({}) })));
 
     // Act
     const found = await store.everyRowOf("sliceAdded", new Set(theirs.map(({ id }) => id)));
@@ -91,7 +91,7 @@ describe("Evolu, written to at every look", () => {
       folder: storeFolderSchema.parse("/stores/a"),
       held: null,
       lock: lock.port,
-      timing: timedBy(steppedClock()),
+      timing: timedBy(steppedClock(0)),
       lockWait: waitOf(40),
     });
 

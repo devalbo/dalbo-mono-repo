@@ -1,4 +1,4 @@
-import { sharedDalboFolder } from "dalbo-shared-dalbo-folder";
+import { sharedDalboFolderFor } from "dalbo-shared-dalbo-folder";
 import { filePathSchema } from "dalbo-facts";
 import { runPassingStops } from "#bin/passingStops.ts";
 import { versions } from "#bin/versions.ts";
@@ -12,7 +12,7 @@ const ended = await checkRun(process.argv.slice(2), {
   workspace: () => checkWorkersIn(process.cwd()).workspace,
   cwd: filePathSchema.parse(process.cwd()),
   folder: versions.folder,
-  shared: sharedDalboFolder,
+  shared: sharedDalboFolderFor,
   run: runPassingStops,
   say: (line) => {
     process.stderr.write(`${line}\n`);

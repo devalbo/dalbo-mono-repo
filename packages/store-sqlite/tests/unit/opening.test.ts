@@ -77,7 +77,7 @@ describe("a SQLite store open, then its file held", () => {
     holder.exec("BEGIN IMMEDIATE");
 
     // Act
-    const { thrown } = await refusedIn(() => store.write([sliceAddedFact()]));
+    const { thrown } = await refusedIn(() => store.write([sliceAddedFact({})]));
 
     // Assert
     expect(thrown).toBeInstanceOf(StoreLocked);
@@ -87,7 +87,7 @@ describe("a SQLite store open, then its file held", () => {
     holder.close();
 
     // Act, Assert
-    await expect(store.write([sliceAddedFact()])).resolves.toMatchObject({ written: 1 });
+    await expect(store.write([sliceAddedFact({})])).resolves.toMatchObject({ written: 1 });
     await store[Symbol.asyncDispose]();
   });
 });

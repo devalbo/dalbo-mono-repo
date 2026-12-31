@@ -50,7 +50,8 @@ const idsIn = async (
 ): Promise<ReadonlyMap<string, ReadonlySet<FactId>>> => {
   const ids = new Map<string, ReadonlySet<FactId>>();
   for (const type of FACT_TYPES) {
-    ids.set(type, new Set((await store.list(type)).map((row) => row.id)));
+    const rows = await store.list(type);
+    ids.set(type, new Set(rows.map((row) => row.id)));
   }
   return ids;
 };
@@ -60,8 +61,10 @@ const idsIn = async (
  * left so, since opening one makes it. Evolu is every author whose secret is in the store, each
  * fact once, by its id.
  */
-export const storeCounts = async (store: FilePath): Promise<Counts> =>
-  (await configuredIn(store)).current ? factCounts(store) : filesIn(store);
+export const storeCounts = async (store: FilePath): Promise<Counts> => {
+  const configured = await configuredIn(store);
+  return configured.current ? factCounts(store) : filesIn(store);
+};
 
 const factCounts = async (store: FilePath): Promise<Counts> => {
   const sqlite = await ofSqlite(store, idsIn);

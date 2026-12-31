@@ -12,7 +12,7 @@ import { joined, wsAt } from "dalbo-facts/shared-test";
 describe("a value over its maximum (slice-003a2a, Design 3)", () => {
   it("is refused, never cut, by its length and the most, the value not repeated", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
     const name = "n".repeat(1000);
 
     // Act
@@ -32,7 +32,7 @@ describe("a value over its maximum (slice-003a2a, Design 3)", () => {
 describe("a value dalbo can't read", () => {
   it("names the values it takes, for an option that takes a list of them", async () => {
     // Act, Assert
-    await expect(cli(workspace(), "slices", "--state", "nonsense")).resolves.toStrictEqual({
+    await expect(cli(workspace({}), "slices", "--state", "nonsense")).resolves.toStrictEqual({
       code: 2,
       printed: [
         "dalbo: VALUE_INVALID: --state: nonsense can't be read as STATE\n  give planned, backlog, building, landed-on-parent, landed-on-main, or dropped",
@@ -42,16 +42,24 @@ describe("a value dalbo can't read", () => {
 
   it("says what a value is, for an option or an argument that isn't a list", async () => {
     // Act, Assert
-    const told = await cli(workspace(), "slice", "add", "--name", "x", "--author", "Not An Agent");
+    const told = await cli(
+      workspace({}),
+      "slice",
+      "add",
+      "--name",
+      "x",
+      "--author",
+      "Not An Agent",
+    );
     expect(told.printed).toStrictEqual([
       "dalbo: VALUE_INVALID: --author: Not An Agent can't be read as AGENT\n  an agent is lowercase letters, digits and dashes",
     ]);
-    const port = await cli(workspace(), "relay", "--port", "0");
+    const port = await cli(workspace({}), "relay", "--port", "0");
     expect(port.printed).toStrictEqual([
       "dalbo: VALUE_INVALID: --port: 0 can't be read as PORT\n  a port is a whole number from 1 to 65535",
     ]);
     const slice = await cli(
-      workspace(),
+      workspace({}),
       "slice",
       "set",
       "slice-1",
@@ -64,10 +72,12 @@ describe("a value dalbo can't read", () => {
       /^dalbo: VALUE_INVALID: SLICE: slice-1 can't be read as SLICE\n {2}\S/u,
     );
   });
+});
 
+describe("what Optique refuses by itself", () => {
   it("leaves Optique's own refusals as they were: its words, then the usage", async () => {
     // Act
-    const unknown = await cli(workspace(), "slices", "--frob");
+    const unknown = await cli(workspace({}), "slices", "--frob");
 
     // Assert
     expect(unknown.code).toBe(2);
@@ -86,7 +96,7 @@ describe("relay's port read as digits, with no leading zero (slice-012b, Design 
     "refuses %j in dalbo's words",
     async (port) => {
       // Act, Assert
-      const told = await cli(workspace(), "relay", "--port", port);
+      const told = await cli(workspace({}), "relay", "--port", port);
       expect(told.printed).toStrictEqual([
         `dalbo: VALUE_INVALID: --port: ${port} can't be read as PORT\n  a port is a whole number from 1 to 65535`,
       ]);
@@ -103,7 +113,7 @@ describe("relay's port read as digits, with no leading zero (slice-012b, Design 
 
 /** What `slices` says of a relay's address it refuses. */
 const refused = async (address: Word) => {
-  const told = await cli(workspace(), "slices", "--author", "devalbo", "--relay", address);
+  const told = await cli(workspace({}), "slices", "--author", "devalbo", "--relay", address);
   return told.printed;
 };
 

@@ -55,7 +55,7 @@ export const portsOver = (
   files: Parameters<typeof repoOf>[0],
   given: Partial<ByNamePorts>,
 ): ByNamePorts => ({
-  ...repoOf(files)(folderPathSchema.parse(".")),
+  ...repoOf(files, "lists")(folderPathSchema.parse(".")),
   writeText: vi.fn<ByNamePorts["writeText"]>(),
   format: vi.fn<ByNamePorts["format"]>(() => null),
   formatText: (_file, text) => textOf(`${text.trim()}\n`),

@@ -86,7 +86,7 @@ describe("facts migrate, between its steps (Design 2)", () => {
     const before = bytesIn(evolu);
 
     // Act
-    const keeping = evoluUnsynced(INVENTED_EVOLU, factsGiven());
+    const keeping = evoluUnsynced(INVENTED_EVOLU, factsGiven({}));
     await keeping(storeFolderSchema.parse(place.folder)).broughtUp();
 
     // Assert

@@ -66,7 +66,8 @@ const answerTo = (
 const matchesAt = async (read: ReadFile, { file, line }: Place) => {
   const found = await read(file);
   if (found.is !== "read") return null;
-  return (await matchesIn(file, found.text)).filter((match) => match.line === line);
+  const matches = await matchesIn(file, found.text);
+  return matches.filter((match) => match.line === line);
 };
 
 /** The rows for `place`, read against the list at `list`. */

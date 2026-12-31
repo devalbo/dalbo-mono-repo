@@ -14,6 +14,7 @@ import {
   NOTHING,
   SET_UP,
   UNREADABLE,
+  newest,
 } from "#tests/helpers/storeConfigs.ts";
 import {
   FOLDER,
@@ -60,7 +61,7 @@ describe("dalbo init on a folder set up (V46; S16; V9)", () => {
     // Arrange
     const fake = fakeWith(NOTHING, {
       underLock: (layout) => {
-        layout.seen = { ...layout.seen, config: configRead(configOf("evolu", REPO)) };
+        layout.seen = { ...layout.seen, config: configRead(configOf("evolu", REPO, newest)) };
       },
     });
 
@@ -145,7 +146,10 @@ const REFUSED: readonly (readonly [Parameters<typeof shownWords>[0], FolderSeen,
   ],
   [
     "another repo's config",
-    { ...SET_UP, config: configRead(configOf("sqlite", { id: "ffffffffffff", name: "other" })) },
+    {
+      ...SET_UP,
+      config: configRead(configOf("sqlite", { id: "ffffffffffff", name: "other" }, newest)),
+    },
     /STORE_WRONG_REPO: the store at .* is other's \(ffffffffffff\), and this repo's id is 0123456789ab/u,
   ],
   [
@@ -210,7 +214,7 @@ describe("dalbo init's refusals, as any command's (V46)", () => {
 
   it("is refused AUTHOR_REQUIRED with no author", async () => {
     // Arrange
-    const fake = fakeContext({ files: workspaceFiles(), seen: NOTHING });
+    const fake = fakeContext({ files: workspaceFiles("dalbo-mono-repo"), seen: NOTHING });
 
     // Act, Assert
     const told = await cli(fake, "init", "--store", "sqlite");

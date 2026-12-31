@@ -88,8 +88,9 @@ const isOf = (of: BackupOf, name: BackupName): boolean =>
 const bytesIn = async (path: FilePath): Promise<BackupBytes> => {
   const at = await stat(path);
   if (!at.isDirectory()) return at.size;
+  const names = await readdir(path);
   const sizes = await Promise.all(
-    (await readdir(path)).map((name) => bytesIn(filePathSchema.parse(join(path, name)))),
+    names.map((name) => bytesIn(filePathSchema.parse(join(path, name)))),
   );
   return backupBytesSchema.parse(sizes.reduce((sum, size) => sum + size, 0));
 };
@@ -114,19 +115,22 @@ export const backupsOf = async (folder: StoreFolder, of: BackupOf): Promise<Back
         .filter((name) => isOf(of, name))
     : [];
   const whole = names.filter((name) => !name.endsWith(PARTIAL)).toSorted();
+  const all = await Promise.all(
+    whole.map(async (name) => {
+      const path = backupPathSchema.parse(join(at, name));
+      const bytes = await bytesIn(filePathSchema.parse(path));
+      const version = await versionIn(path, of.store);
+      return {
+        path,
+        time: backupTimeSchema.parse(name.slice(-"2026-12-13T05-30-12Z".length)),
+        bytes,
+        version,
+      };
+    }),
+  );
   return {
     at,
-    whole: await Promise.all(
-      whole.map(async (name) => {
-        const path = backupPathSchema.parse(join(at, name));
-        return {
-          path,
-          time: backupTimeSchema.parse(name.slice(-"2026-12-13T05-30-12Z".length)),
-          bytes: await bytesIn(filePathSchema.parse(path)),
-          version: await versionIn(path, of.store),
-        };
-      }),
-    ),
+    whole: all,
     partial: names
       .filter((name) => name.endsWith(PARTIAL))
       .map((name) => backupPathSchema.parse(join(at, name))),

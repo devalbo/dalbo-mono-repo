@@ -93,7 +93,7 @@ describe("dalbo config, asked for what isn't there", () => {
 
   it("has what's shipped where there's no JSON store, needing no author, and says there's nowhere to set one", async () => {
     // Arrange
-    const fake = fakeContext({ files: workspaceFiles() });
+    const fake = fakeContext({ files: workspaceFiles("dalbo-mono-repo") });
 
     // Act
     const { code, printed } = await cli(fake, "config");
@@ -109,10 +109,13 @@ describe("dalbo config, asked for what isn't there", () => {
 describe("dalbo config, where there's nothing to read it from", () => {
   it("is as shipped where no store's set up, and refused where the store's own config isn't right", async () => {
     // Act, Assert
-    const none = await cli(fakeContext({ files: workspaceFiles(), seen: seen(null) }), "config");
+    const none = await cli(
+      fakeContext({ files: workspaceFiles("dalbo-mono-repo"), seen: seen(null) }),
+      "config",
+    );
     expect([none.code, none.printed.length]).toStrictEqual([0, 2]);
     const { code, printed } = await cli(
-      fakeContext({ files: workspaceFiles(), seen: seen("{}") }),
+      fakeContext({ files: workspaceFiles("dalbo-mono-repo"), seen: seen("{}") }),
       "config",
     );
     expect([code, printed[0]?.startsWith("dalbo: STORE_CONFIG_INVALID: ")]).toStrictEqual([
@@ -123,7 +126,7 @@ describe("dalbo config, where there's nothing to read it from", () => {
 
   it("is refused outside a repo", async () => {
     // Act
-    const { code, printed } = await cli(fakeContext(), "config");
+    const { code, printed } = await cli(fakeContext({}), "config");
 
     // Assert
     expect([code, printed[0]?.startsWith("dalbo: ROOT_NOT_FOUND: ")]).toStrictEqual([2, true]);

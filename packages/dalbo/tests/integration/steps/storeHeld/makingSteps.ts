@@ -76,7 +76,7 @@ Given(
 
 Then("the making folder is as it was", (world: Scenario) => {
   const { at, was } = makingOf(world);
-  expect(snapshot(at)).toEqual(was);
+  expect(snapshot(at)).toStrictEqual(was);
 });
 
 Then("the making folder is gone", (world: Scenario) => {
@@ -91,8 +91,9 @@ Then(
     const databases = await databasesOf(folder, author);
     expect(databases).toHaveLength(count);
     if (count === 1) {
-      const left = (await readdir(folder)).filter((name) => name.startsWith("making-"));
-      expect(left).toEqual([]);
+      const names = await readdir(folder);
+      const left = names.filter((name) => name.startsWith("making-"));
+      expect(left).toStrictEqual([]);
     }
   }),
 );
@@ -141,12 +142,13 @@ Then(
   reading(authorSchema, async (world, author) => {
     const at = join(storeOf(world.folder), "..", "backups");
     const [backup, ...more] = await readdir(at);
-    expect(more).toEqual([]);
+    expect(more).toStrictEqual([]);
     const evolu = filePathSchema.parse(join(at, backup ?? "", STORE_FILES.evolu));
     const databases = await databasesOf(evolu, author);
     expect(databases).toHaveLength(1);
-    const left = (await readdir(evolu)).filter((name) => name.startsWith("making-"));
-    expect(left).toEqual([]);
+    const names = await readdir(evolu);
+    const left = names.filter((name) => name.startsWith("making-"));
+    expect(left).toStrictEqual([]);
   }),
 );
 
@@ -167,7 +169,7 @@ const sent = (
   world: Scenario,
   author: Agent,
   text: Said,
-  vars: Parameters<typeof dalbo>[2] = {},
+  vars: Parameters<typeof dalbo>[2],
 ): Promise<RealRun> =>
   dalbo(world.folder, ["sliks", "tx", text, "--to", "cl-reader"], {
     DALBO_STORE: setStoreId(),
@@ -190,7 +192,7 @@ When(
         TEST_PAUSED_GO: go,
       });
       const paused = await thereBefore(at, held);
-      const second = await sent(world, author, secondText);
+      const second = await sent(world, author, secondText, {});
       await writeFile(go, "");
       const first = await held;
       expect(paused, `nothing was held as ${author}'s secret was written`).toBe(true);

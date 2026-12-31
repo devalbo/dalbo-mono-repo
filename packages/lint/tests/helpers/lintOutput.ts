@@ -29,8 +29,8 @@ export const found = (smell: Smell, ...at: At): Warned => warned(`code-smells(${
 /** The whole of it: `said` as it is, or what was found, in as many files and by as many rules. */
 export const printed = (
   said: Words | readonly (Warned | Json)[],
-  files: Count = 3,
-  rules: Count = 22,
+  files: Count,
+  rules: Count,
 ): LintOutput =>
   lintOutputSchema.parse(
     typeof said === "string"

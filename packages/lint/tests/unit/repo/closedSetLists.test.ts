@@ -10,11 +10,11 @@ import type { Words } from "#tests/helpers/written.ts";
  * distinct set.
  */
 
-const listsIn = (text: Words, path: Words = "a.ts") =>
+const listsIn = (text: Words, path: Words) =>
   closedSetListsIn({ path: repoPathSchema.parse(path), text: fileTextSchema.parse(text) });
 
 /** The members of each list in `text`. */
-const membersIn = (text: Words) => listsIn(text)?.map(({ members }) => members);
+const membersIn = (text: Words) => listsIn(text, "a.ts")?.map(({ members }) => members);
 
 /** Every list in files `a.ts`, `b.ts` and on, each with its text. */
 const listsAcross = (...texts: readonly Words[]) =>
@@ -101,7 +101,7 @@ describe("a closed set spelled out as a z.union (cl-rp1/553)", () => {
 describe("a source that isn't TypeScript", () => {
   it("is told as that, and not as one with no sets", () => {
     // Act
-    const lists = listsIn("const = ;");
+    const lists = listsIn("const = ;", "a.ts");
 
     // Assert
     expect(lists).toBeNull();
@@ -123,7 +123,7 @@ describe("a list's place", () => {
     ].join("\n");
 
     // Act
-    const lists = listsIn(text);
+    const lists = listsIn(text, "a.ts");
 
     // Assert
     expect(lists?.map(({ line, distinct }) => ({ line, distinct }))).toStrictEqual([

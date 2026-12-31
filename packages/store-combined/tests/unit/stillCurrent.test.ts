@@ -12,7 +12,7 @@ import { combining, ME, togetherBy, TRIO } from "#tests/helpers/together.ts";
 
 /** Stores that were opened, and then moved aside by another, as a migration does, while a write waited for the lock (cl-rp1/1009#1). */
 
-const FACT = sliceAddedFact();
+const FACT = sliceAddedFact({});
 const ROW = { id: idOf(FACT, ME), author: ME, fact: FACT };
 const SECOND = sliceAddedFact({ sliceId: "slice-002" });
 

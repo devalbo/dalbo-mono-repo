@@ -30,7 +30,7 @@ describe("the landings of a list that had a smell since gone", () => {
     const lands = [keptWith(7), keptWith(9), TODAY, TODAY].map((list) => ({ list }));
 
     // Act
-    const { landings, raised } = await dailyOver(lands);
+    const { landings, raised } = await dailyOver(lands, null);
 
     // Assert
     expect(landings).toStrictEqual([
@@ -48,7 +48,7 @@ describe("a list kept at an earlier commit", () => {
     const list = { approvedBy, rows };
 
     // Act
-    const { landings } = await dailyOver([{ list }, { list }]);
+    const { landings } = await dailyOver([{ list }, { list }], null);
 
     // Assert
     expect(landings).toStrictEqual([{ commit: commitAt(1), kind: "code", added: 0, removed: 0 }]);
@@ -62,7 +62,7 @@ describe("a list kept at an earlier commit", () => {
     });
 
     // Act
-    const { landings, raised } = await dailyOver([kept(7), kept(9), { list: listOf() }]);
+    const { landings, raised } = await dailyOver([kept(7), kept(9), { list: listOf() }], null);
 
     // Assert
     expect(landings).toStrictEqual([
@@ -77,7 +77,7 @@ describe("a list kept at an earlier commit", () => {
     const list = { approvedBy, rows: [{ ...ANY, smell: "folder-stretch" }] };
 
     // Act
-    const { landings } = await dailyOver([{ list: TODAY }, { list }, { list: TODAY }]);
+    const { landings } = await dailyOver([{ list: TODAY }, { list }, { list: TODAY }], null);
 
     // Assert
     expect(landings.map(({ kind }) => kind)).toStrictEqual(["unreadable", "unreadable"]);

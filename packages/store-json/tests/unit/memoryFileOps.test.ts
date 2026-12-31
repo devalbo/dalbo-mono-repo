@@ -31,7 +31,7 @@ const STOPS = [
 describe("file operations in memory (Design 11)", () => {
   it("records each operation, in order", async () => {
     // Arrange
-    const memory = memoryFileOps();
+    const memory = memoryFileOps(new Map(), new Set());
 
     // Act
     await write(memory.ops);
@@ -51,11 +51,11 @@ describe("file operations in memory (Design 11)", () => {
   it("stops after each operation, the files as they were then, and reopens on them", async () => {
     // Act, Assert
     for (const { count, left } of STOPS) {
-      const memory = memoryFileOps();
+      const memory = memoryFileOps(new Map(), new Set());
       memory.stopAfter(count);
       await expect(write(memory.ops)).rejects.toThrow(StoppedError);
       expect(memory.done).toHaveLength(count);
-      const reopened = memoryFileOps(memory.files);
+      const reopened = memoryFileOps(memory.files, new Set());
       await expect(reopened.ops.read(journal)).resolves.toBe(left);
     }
   });
@@ -64,7 +64,7 @@ describe("file operations in memory (Design 11)", () => {
 describe("file operations in memory, one by one (Design 11)", () => {
   it("reads, cuts by bytes, and lists under a folder", async () => {
     // Arrange
-    const memory = memoryFileOps();
+    const memory = memoryFileOps(new Map(), new Set());
 
     // Act, Assert
     await expect(memory.ops.read(log)).resolves.toBeNull();

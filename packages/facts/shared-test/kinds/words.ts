@@ -31,7 +31,7 @@ const wordsTaken = (fresh: FreshKinds): void => {
       const taken = await store.write(listed);
       const refusals = await refusalsOf(
         store,
-        UNLISTED.map((bad) => [factOf("agentAdded"), bad]),
+        UNLISTED.map((bad) => [factOf("agentAdded", {}), bad]),
       );
       const beside = await store.list("agentAdded");
 
@@ -108,7 +108,7 @@ const labelsTaken = (fresh: FreshKinds): void => {
       const taken = await store.write(TAKEN);
       const refusals = await refusalsOf(
         store,
-        REFUSED.map(({ bad }) => [factOf("agentAdded"), bad]),
+        REFUSED.map(({ bad }) => [factOf("agentAdded", {}), bad]),
       );
       const beside = await store.list("agentAdded");
 

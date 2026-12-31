@@ -7,7 +7,7 @@ import { sizeOf } from "#src/cli/migrateCli.ts";
 import { cli } from "#tests/helpers/cli.ts";
 import { type FakeOptions, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
 import { FAKE_REPO } from "#tests/helpers/fakeLayout.ts";
-import { configOf } from "#tests/helpers/storeConfigs.ts";
+import { configOf, newest } from "#tests/helpers/storeConfigs.ts";
 import { TEN_SECONDS, JSONL_FS, storeFolderSchema } from "dalbo-facts";
 import { lockedBySomebody } from "dalbo-facts/shared-test";
 import {
@@ -23,7 +23,7 @@ describe("facts migrate, a lock held past its wait at a step (slice-033, C7)", (
   it("is refused, STORE_LOCKED, naming no backup", async () => {
     // Arrange
     const fake = fakeContext({
-      files: workspaceFiles(),
+      files: workspaceFiles("dalbo-mono-repo"),
       author: "cl-vk7",
       seen: SQLITE_OLDER,
       store: "sqlite",
@@ -190,7 +190,7 @@ describe("facts migrate refused before it brings anything up (Design 1, as every
 
     // Arrange
     const sqliteOnly: StoreSeen = {
-      config: readConfig(JSON.stringify(configOf("sqlite", FAKE_REPO))),
+      config: readConfig(JSON.stringify(configOf("sqlite", FAKE_REPO, newest))),
       sqlite: "there",
       evolu: "absent",
       [JSONL_FS]: "absent",
@@ -203,14 +203,20 @@ describe("facts migrate refused before it brings anything up (Design 1, as every
     expect(unknown.words).toMatch(/^dalbo: VALUE_INVALID: DALBO_STORE: evolu isn't a store /u);
 
     // Arrange
-    const fake = fakeContext({ files: workspaceFiles(), seen: SQLITE_OLDER, store: "sqlite" });
+    const fake = fakeContext({
+      files: workspaceFiles("dalbo-mono-repo"),
+      seen: SQLITE_OLDER,
+      store: "sqlite",
+    });
 
     // Act, Assert
     const told = await cli(fake, "facts", "migrate");
     expect(told.printed.join("\n")).toMatch(/^dalbo: AUTHOR_REQUIRED: /u);
     expect([unread, unknown].map((each) => each.fake.layout.migrated)).toStrictEqual([[], []]);
   });
+});
 
+describe("a backup's size", () => {
   it("gives a size as a person reads it", () => {
     // Act, Assert
     expect([sizeOf(1_300_000), sizeOf(12_400), sizeOf(512)]).toStrictEqual([

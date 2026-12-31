@@ -31,7 +31,7 @@ const refusedByItsKind = (fresh: Fresh): void => {
       });
 
       // Act
-      const refused = await refusalOf(store.write([sliceAddedFact(), bad]));
+      const refused = await refusalOf(store.write([sliceAddedFact({}), bad]));
       const listed = await store.list("sliceAdded");
 
       // Assert
@@ -52,7 +52,7 @@ const refusedByTheLists = (fresh: Fresh): void => {
       const unlisted = stateSetFact({ sliceState: "frobbed" });
 
       // Act
-      const refused = await refusalOf(store.write([sliceAddedFact(), unlisted]));
+      const refused = await refusalOf(store.write([sliceAddedFact({}), unlisted]));
       const slices = await store.list("sliceAdded");
       const states = await store.list("sliceStateSet");
 
@@ -142,7 +142,7 @@ const refusedWithinABody = (kind: SharedStore, fresh: Fresh): void => {
       const refused = await store.exclusive(async () => {
         await store.write([slice("first")]);
         const lift = await refusedFrom("inside it", kind, refusing);
-        const refusal = await refusalOf(store.write([slice("refused"), stateSetFact()]));
+        const refusal = await refusalOf(store.write([slice("refused"), stateSetFact({})]));
         await lift();
         await store.write([slice("last")]);
         return refusal;

@@ -29,7 +29,7 @@ const receiptSaid = (line: Receipts[number]) => {
   const head =
     seen === null
       ? `  ${reader} hasn't seen your ${String(number)}`
-      : `  ${reader} saw your ${String(number)} at ${timeSaid(seen)} UTC`;
+      : `  ${reader} saw your ${String(number)} at ${timeSaid(seen, true)} UTC`;
   const answers = answeredBy.map((one) => `msg ${String(one.number)}`).join(", ");
   return `${head}${responseSaid(response)}${answers === "" ? "" : `; answered by ${answers}`}`;
 };
@@ -45,7 +45,10 @@ export const receiptsShown = (lines: Receipts): ShownWords =>
 export const receiptsWords = merge(object({ who: whoWords("sliks receipts"), author, relay }), WHY);
 
 /** Its looks (Design 6, answer 29): its own runs, and `poll`'s, never a `--check`. */
-export const RECEIPTS_LOOKS = anyOf(lookedForBy("sliks receipts", receiptsWords), POLL_LOOKS);
+export const RECEIPTS_LOOKS = anyOf(
+  lookedForBy("sliks receipts", receiptsWords, () => false),
+  POLL_LOOKS,
+);
 
 /** `dalbo sliks receipts <agent>|--self`: `--self` said back first, then what's new. */
 export const RECEIPTS = recorded(
@@ -61,10 +64,14 @@ export const RECEIPTS = recorded(
       if (mismatch !== null) return mismatch;
       const { rows, first } = await store.readOnly({
         begins: "after-the-write-under-way",
-        first: async () => ({
-          files: await boxFiles(ctx, root),
-          waiting: await runsWaiting(ctx, repoId),
-        }),
+        first: async () => {
+          const files = await boxFiles(ctx, root);
+          const waiting = await runsWaiting(ctx, repoId);
+          return {
+            files,
+            waiting,
+          };
+        },
         kinds: [...SLIK_KINDS, "commandRan"],
       });
       const imported = importedOf(rows, first.files);

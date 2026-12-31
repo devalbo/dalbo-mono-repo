@@ -8,13 +8,18 @@ import {
   KEPT,
   packageAt,
   settings,
+  runnerOf,
+  TASKS,
 } from "./conventionWorkspaces.ts";
 
 /** Each way a package's TypeScript settings go their own way (src/convention/conventionTsconfig.ts, conventionReading.ts). */
 
 /** What's said of `tools/saw`, its tsconfig.json `tsconfig`, beside `files`. */
-const saidOf = async (tsconfig: Json, files: Parameters<typeof conventionsOver>[0] = {}) => {
-  const over = conventionsOver({ ...ALIKE, ...packageAt("tools/saw", tsconfig), ...files });
+const saidOf = async (tsconfig: Json, files: Parameters<typeof conventionsOver>[0]) => {
+  const over = conventionsOver(
+    { ...ALIKE, ...packageAt("tools/saw", tsconfig), ...files },
+    runnerOf(TASKS, "here"),
+  );
   const { lines } = await over.run();
   return lines.slice(0, -1);
 };
@@ -83,7 +88,7 @@ const REFUSED = [
 describe("a package's tsconfig.json", () => {
   it.each(REFUSED)("is refused for $what", async ({ tsconfig, says }) => {
     // Act
-    const said = await saidOf(tsconfig);
+    const said = await saidOf(tsconfig, {});
 
     // Assert
     expect(said).toStrictEqual(about(...says));
@@ -217,7 +222,10 @@ describe("a tsconfig in a folder of a package's", () => {
       };
 
       // Act
-      const { lines } = await conventionsOver({ ...ALIKE, ...file(path, tsconfig) }).run();
+      const { lines } = await conventionsOver(
+        { ...ALIKE, ...file(path, tsconfig) },
+        runnerOf(TASKS, "here"),
+      ).run();
 
       // Assert
       expect(lines.filter((line) => line.includes(path))).toHaveLength(said);
@@ -247,7 +255,10 @@ describe("the shared files, not as they should be", () => {
     },
   ])("stop it, said once, where one $what", async ({ files, line }) => {
     // Act
-    const { exit, lines } = await conventionsOver({ ...ALIKE, ...files }).run();
+    const { exit, lines } = await conventionsOver(
+      { ...ALIKE, ...files },
+      runnerOf(TASKS, "here"),
+    ).run();
 
     // Assert
     expect({ exit, lines }).toStrictEqual({

@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { configOf } from "#tests/helpers/storeConfigs.ts";
+import { configOf, newest } from "#tests/helpers/storeConfigs.ts";
 import { factsOver } from "#src/adapters/facts.ts";
 import {
   agentSchema,
@@ -19,7 +19,7 @@ import { builtApart, moved } from "#src/adapters/opening/make.ts";
 import type { Importing } from "#src/facts/layout/made.ts";
 
 const AUTHOR = agentSchema.parse("cl-vk7");
-const facts = factsOver(factsGiven());
+const facts = factsOver(factsGiven({}));
 
 /** A store folder of a test's own, empty. */
 const storeFolder = () => storeFolderSchema.parse(scratchFolder().folder);
@@ -30,7 +30,7 @@ describe("a store built apart by facts import (slice-003a2d, Designs 3 and 5)", 
     const folder = storeFolder();
 
     // Act
-    const importing = await facts.importing(folder, configOf("parity", null));
+    const importing = await facts.importing(folder, configOf("parity", null, newest));
 
     // Assert
     expect(importing.store.folder).toBe(join(folder, STORE_FILES.importing));
@@ -49,7 +49,7 @@ describe("a store built apart by facts import (slice-003a2d, Designs 3 and 5)", 
   it("moves only what was built", async () => {
     // Arrange
     const folder = storeFolder();
-    const importing = await facts.importing(folder, configOf("parity", null));
+    const importing = await facts.importing(folder, configOf("parity", null, newest));
     await facts.make(importing.store.folder, "sqlite", AUTHOR);
 
     // Act
@@ -69,7 +69,7 @@ describe("a store built apart by facts import, dropped (slice-003a2d, Designs 3 
     writeFileSync(join(left, "stale"), "");
 
     // Act
-    const importing = await facts.importing(folder, configOf("parity", null));
+    const importing = await facts.importing(folder, configOf("parity", null, newest));
 
     // Assert
     expect(existsSync(join(left, "stale"))).toBe(false);
@@ -88,13 +88,13 @@ describe("a store built apart by facts import, dropped (slice-003a2d, Designs 3 
 /** The root a JSON store built apart in `folder` goes to, and the config that names it. */
 const json = (folder: StoreFolder) => {
   const root = jsonRootSchema.parse(join(folder, "records"));
-  return { root, config: builtApart(configOf(JSONL_FS, null), root) };
+  return { root, config: builtApart(configOf(JSONL_FS, null, newest), root) };
 };
 
 /** A slice's row kept in the JSON store being built. */
 const kept = async (importing: Importing) => {
   const store = await facts.openJson(importing.store, { author: AUTHOR, ...UNHELD });
-  const fact = sliceAddedFact();
+  const fact = sliceAddedFact({});
   const id = await factId(fact, AUTHOR);
   await store.keep([{ id, author: AUTHOR, fact }]);
 };

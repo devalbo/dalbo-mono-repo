@@ -14,16 +14,12 @@ import type { Words } from "#tests/helpers/written.ts";
 
 const LIST = "code-smells.approved.json";
 const LET = { of: "let", in: "packages/p/src/a.ts", many: 1, needsApproval: true };
-const ONE_LET = printed([found("let", "packages/p/src/a.ts", 1)], 2);
+const ONE_LET = printed([found("let", "packages/p/src/a.ts", 1)], 2, 22);
 
 /** A repo of one package and a file at its root, its list `list` where it has one, and what's asked and written of it. */
 type List = ReturnType<typeof listOf> | DeepReadonly<ReturnType<typeof later>>;
 type Linted = Parameters<Parameters<typeof codeSmellsRun>[1]["lintAt"]>;
-const repoWith = (
-  list: List | Words | null,
-  output = ONE_LET,
-  git: "lists" | "can't" = "lists",
-) => {
+const repoWith = (list: List | Words | null, output: typeof ONE_LET, git: "lists" | "can't") => {
   const files = new Map<Words, Words>([
     ["packages/p/package.json", "{}"],
     ["packages/p/src/a.ts", "let a = 1;\n"],
@@ -52,7 +48,7 @@ const repoWith = (
 describe("codeSmellsRun, judging", () => {
   it("lints each package's TypeScript and the root's, the archive's left out, and passes a count at its row", async () => {
     // Arrange
-    const { run, linted } = repoWith(listOf(["let", 1]));
+    const { run, linted } = repoWith(listOf(["let", 1]), ONE_LET, "lists");
 
     // Act
     const { exit } = await run("/repo");
@@ -64,7 +60,7 @@ describe("codeSmellsRun, judging", () => {
 
   it("exits 1 for a count past its row", async () => {
     // Arrange
-    const { run } = repoWith(listOf());
+    const { run } = repoWith(listOf(), ONE_LET, "lists");
 
     // Act
     const { exit } = await run();
@@ -78,7 +74,7 @@ describe("codeSmellsRun, judging", () => {
     ["{", `✗ ${LIST}: not JSON`],
   ])("exits 2, not judged, where the list is %j", async (list, line) => {
     // Act
-    const answer = await repoWith(list).run();
+    const answer = await repoWith(list, ONE_LET, "lists").run();
 
     // Assert
     expect(answer).toStrictEqual({ exit: 2, counts: [], lines: [line] });
@@ -109,7 +105,7 @@ const LATER = { ...LET, of: "for-later/let", needsApproval: false };
 describe("codeSmellsRun, with a smell for later (slice-023k)", () => {
   it("fails nothing for it, counts it by a name of its own, and says how many on the last line", async () => {
     // Act
-    const { exit, counts, lines } = await repoWith(later("no rows")).run();
+    const { exit, counts, lines } = await repoWith(later("no rows"), ONE_LET, "lists").run();
 
     // Assert
     expect({ exit, counts }).toStrictEqual({ exit: 0, counts: [LATER] });
@@ -118,7 +114,7 @@ describe("codeSmellsRun, with a smell for later (slice-023k)", () => {
 
   it("says it on the last line alone, where a row is to come down", async () => {
     // Act
-    const { exit, lines } = await repoWith(later("a row for any")).run();
+    const { exit, lines } = await repoWith(later("a row for any"), ONE_LET, "lists").run();
 
     // Assert
     expect(exit).toBe(1);
@@ -128,7 +124,7 @@ describe("codeSmellsRun, with a smell for later (slice-023k)", () => {
 
   it("has its row taken off by codeSmellsToday, and leaves it for later", async () => {
     // Arrange
-    const { brought, written } = repoWith(later("a row for let"));
+    const { brought, written } = repoWith(later("a row for let"), ONE_LET, "lists");
 
     // Act
     const { exit, lines } = await brought(null);
@@ -157,11 +153,11 @@ describe("codeSmellsRun, where it can't", () => {
 
   it("exits 2 where oxlint didn't run, or said something else, neither judged", async () => {
     // Arrange
-    const other = printed([{ message: "a slip", labels: [] }], 2);
+    const other = printed([{ message: "a slip", labels: [] }], 2, 22);
 
     // Act
     const answers = await Promise.all(
-      [printed(""), other].map((output) => repoWith(listOf(), output).run()),
+      [printed("", 3, 22), other].map((output) => repoWith(listOf(), output, "lists").run()),
     );
 
     // Assert
@@ -175,7 +171,7 @@ describe("codeSmellsRun, where it can't", () => {
     "says how it's run, given %j",
     async (argv) => {
       // Act
-      const answer = await repoWith(listOf()).run(...argv);
+      const answer = await repoWith(listOf(), ONE_LET, "lists").run(...argv);
 
       // Assert
       expect(answer).toStrictEqual({ exit: 2, counts: [], lines: [USAGE] });
@@ -186,7 +182,7 @@ describe("codeSmellsRun, where it can't", () => {
 describe("codeSmellsToday", () => {
   it("lowers the list, unasked", async () => {
     // Arrange
-    const { brought, written } = repoWith(listOf(["any", 1], ["let", 3]));
+    const { brought, written } = repoWith(listOf(["any", 1], ["let", 3]), ONE_LET, "lists");
 
     // Act
     const answer = await brought(null);
@@ -202,7 +198,7 @@ describe("codeSmellsToday", () => {
 
   it("raises no row unasked: it names it, writes nothing, and exits 1", async () => {
     // Arrange
-    const { brought, written } = repoWith(listOf(["any", 1]));
+    const { brought, written } = repoWith(listOf(["any", 1]), ONE_LET, "lists");
 
     // Act
     const { exit, counts, lines } = await brought(null);
@@ -217,7 +213,7 @@ describe("codeSmellsToday", () => {
 
   it("raises one with an approval, and puts it on the row", async () => {
     // Arrange
-    const { brought, written } = repoWith(listOf());
+    const { brought, written } = repoWith(listOf(), ONE_LET, "lists");
 
     // Act
     const { exit } = await brought(APPROVAL);
@@ -233,7 +229,7 @@ describe("codeSmellsToday", () => {
 describe("codeSmellsToday, making the list and refusing one", () => {
   it("makes the list where there's none, by an approval alone", async () => {
     // Arrange
-    const { brought, written } = repoWith(null);
+    const { brought, written } = repoWith(null, ONE_LET, "lists");
 
     // Act
     const without = await brought(null);
@@ -247,8 +243,8 @@ describe("codeSmellsToday, making the list and refusing one", () => {
 
   it("won't write over a list that has a row twice, or one that can't be read", async () => {
     // Arrange
-    const twice = repoWith(listOf(["let", 1], ["let", 1]));
-    const unread = repoWith("{");
+    const twice = repoWith(listOf(["let", 1], ["let", 1]), ONE_LET, "lists");
+    const unread = repoWith("{", ONE_LET, "lists");
 
     // Act
     const answers = await Promise.all([twice.brought(null), unread.brought(null)]);

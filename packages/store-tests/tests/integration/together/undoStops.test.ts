@@ -7,7 +7,7 @@ import { JOURNAL, undoing, type Undoing } from "#tests/helpers/readThenWrite/und
 /** A write that Evolu refuses once the JSON store has it, and the JSON store's undo stopped at each place (slice-003a3, chosen 1). */
 
 /** Of two slices, so in two logs: an undo stopped between them would leave half. */
-const WRITE = [sliceAddedFact(), stateSetFact({ sliceId: "slice-002" })];
+const WRITE = [sliceAddedFact({}), stateSetFact({ sliceId: "slice-002" })];
 const FULL = new Error("disk full");
 type Place = Parameters<Undoing["files"]["stopAfter"]>[0];
 

@@ -13,9 +13,9 @@ const READ = Object.keys(FILES)
   .filter((file) => file.endsWith(".md"))
   .map((file) => ({ url: encodeURI(file), status: 200, state: "OK" }));
 
-const run = (url: Words, parent = "README.md") =>
+const run = (url: Words, parent: Words) =>
   docLinksRun([], {
-    portsAt: repoOf(FILES),
+    portsAt: repoOf(FILES, "lists"),
     linksAt: () =>
       linksPrintedSchema.parse(
         JSON.stringify({
@@ -29,7 +29,7 @@ describe("doc-links, a link linkinator found on this disk", () => {
     "is refused where git has no such name: %s",
     async (url) => {
       // Act
-      const { exit, lines } = await run(url);
+      const { exit, lines } = await run(url, "README.md");
 
       // Assert
       expect(exit).toBe(1);
@@ -60,7 +60,7 @@ describe("doc-links, a link linkinator found on this disk", () => {
     ["./"],
   ])("passes where git lists it, or a file in it: %j", async (url) => {
     // Act
-    const { exit } = await run(url);
+    const { exit } = await run(url, "README.md");
 
     // Assert
     expect(exit).toBe(0);

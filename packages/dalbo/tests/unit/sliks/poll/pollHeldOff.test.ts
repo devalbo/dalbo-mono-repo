@@ -14,7 +14,7 @@ const POLLING = { agent: VK7, check: false };
 
 /** cl-vk7's world, with messages from cl-rv1 it hasn't seen. */
 const unseen = async (...texts: readonly ("one" | "two")[]) => {
-  const world = await txWorld();
+  const world = await txWorld("sqlite");
   for (const text of texts) await tx(world, text, "--to", "cl-vk7", "--author", "cl-rv1");
   return world;
 };

@@ -15,10 +15,12 @@ export const exportedRows = async (
   workspace: FilePath,
   kind: FactType<DalboFacts>,
 ): Promise<readonly RanRow[]> => {
-  const zip = join(await freshFolder(), "rows.zip");
+  const folder = await freshFolder();
+  const zip = join(folder, "rows.zip");
   const exported = await dalbo(workspace, ["facts", "export", zip], { DALBO_AUTHOR: "devalbo" });
   expect(exported.code, exported.stdout + exported.stderr).toBe(0);
-  const read = filesOf(new Uint8Array(await readFile(zip)));
+  const contents = await readFile(zip);
+  const read = filesOf(new Uint8Array(contents));
   if (read.is === "refused") throw new Error(`the export can't be read: ${read.why}`);
   const file = read.files.find(({ name }) => name === `${kind}.csv`);
   if (file === undefined) throw new Error(`the export has no ${kind}.csv`);

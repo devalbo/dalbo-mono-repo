@@ -47,7 +47,7 @@ type Dalbo = ReturnType<typeof twoDalbos>["mine"];
 const toldWho = async ({ open, as }: Dalbo): Promise<ShownWords> => {
   await using store = open();
   try {
-    await as(() => store.write([sliceAddedFact()]));
+    await as(() => store.write([sliceAddedFact({})]));
   } catch (error) {
     if (error instanceof StoreLocked) return heldBy(error.wait);
     throw error;

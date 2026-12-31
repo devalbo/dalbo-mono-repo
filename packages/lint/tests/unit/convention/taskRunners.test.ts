@@ -13,9 +13,9 @@ interface Made extends PackageTask {
 }
 const MADE: readonly Made[] = [
   runs(".", "other", "tidy ."),
-  runs("tools/saw", "types"),
-  { ...runs("tools/file", "types"), letBy: true },
-  { ...runs("tools/file", "other"), waits: true },
+  runs("tools/saw", "types", "check ."),
+  { ...runs("tools/file", "types", "check ."), letBy: true },
+  { ...runs("tools/file", "other", "check ."), waits: true },
 ];
 
 const SETTLED = { allowFailure: false, expectFailure: false, retryCount: 0, runInCI: true };
@@ -45,9 +45,9 @@ const RUNNERS: readonly {
 }[] = [
   {
     name: "moon",
-    runner: (made, is = "here") =>
+    runner: (made, is) =>
       moonRunner({
-        isIn: () => is === "here",
+        isIn: () => is !== "elsewhere",
         projects: () => {
           if (made === null) throw new Error("planted: no moon");
           return printed(made);
@@ -66,7 +66,7 @@ const RUNNERS: readonly {
                 ...runs(folder, "other", letBy === true ? `${line} (its failure is let by)` : line),
                 task,
               })),
-        is,
+        is ?? "here",
       ),
   },
 ];

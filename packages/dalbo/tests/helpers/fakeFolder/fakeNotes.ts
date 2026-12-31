@@ -8,5 +8,8 @@ import { factsGiven } from "#shared-test/opening.ts";
 /** The notes of a fake folder's writes, in files in memory, each by `command` where a test says which it runs (slice-062g). */
 export const fakeNotes = (command: CommandName | undefined): FolderPorts["writeNotesIn"] => {
   const me = () => ({ ...UNNAMED.me(), ...(command === undefined ? {} : { command }) });
-  return writeNotesBy(factsGiven({ naming: { ...UNNAMED, me } }), memoryFileOps().ops);
+  return writeNotesBy(
+    factsGiven({ naming: { ...UNNAMED, me } }),
+    memoryFileOps(new Map(), new Set()).ops,
+  );
 };

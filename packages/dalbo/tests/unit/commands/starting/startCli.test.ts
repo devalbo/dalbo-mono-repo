@@ -20,7 +20,7 @@ const PLAN = ["--plan-from", "/drafts/new.md"];
 describe("slice start --in, typed", () => {
   it("makes the folder, the branch and its commit, and says what comes first", async () => {
     // Arrange
-    const at = await world();
+    const at = await world({});
 
     // Act
     const { code, printed } = await typed(at, "slice-001", ...PLAN, "--in", FOLDER);
@@ -34,7 +34,7 @@ describe("slice start --in, typed", () => {
 
   it("writes nothing in the main checkout, its plan's file least of all", async () => {
     // Arrange
-    const at = await world();
+    const at = await world({});
     const inMain = () => [...at.files].filter(([file]) => file.startsWith("/repo/"));
     const before = inMain();
 
@@ -48,7 +48,7 @@ describe("slice start --in, typed", () => {
 
   it("takes a folder from where it's typed", async () => {
     // Arrange
-    const at = await world();
+    const at = await world({});
 
     // Act
     const { code } = await typed(at, "slice-001", ...PLAN, "--in", "../../../w/dalbo-044");
@@ -89,7 +89,7 @@ describe("slice start --in, typed wrong", () => {
 
   it("refuses a slice given neither a plan nor a title, with nothing made", async () => {
     // Arrange
-    const at = await world();
+    const at = await world({});
 
     // Act
     const { code, printed } = await typed(at, "slice-001", "--in", FOLDER);

@@ -40,8 +40,10 @@ type Config = z.infer<typeof configSchema>;
 
 export const configAt = (workspace: FilePath): FilePath =>
   filePathSchema.parse(join(storeOf(workspace), "dalbo-store.json"));
-export const configOf = async (workspace: FilePath): Promise<Config> =>
-  configSchema.parse(JSON.parse(await readFile(configAt(workspace), "utf8")));
+export const configOf = async (workspace: FilePath): Promise<Config> => {
+  const contents = await readFile(configAt(workspace), "utf8");
+  return configSchema.parse(JSON.parse(contents));
+};
 export const changed = async (
   workspace: FilePath,
   change: (config: Config) => void,
@@ -57,7 +59,7 @@ export const init = (workspace: FilePath, kind: Kind) =>
 /** A store set up by `init`, two authors' slices in it. */
 export const setUp = async (kind: Kind): Promise<FilePath> => {
   const workspace = await freshWorkspace();
-  expect(await init(workspace, kind)).toMatchObject({ code: 0 });
+  await expect(init(workspace, kind)).resolves.toMatchObject({ code: 0 });
   for (const author of ["devalbo", "cl-x"]) {
     const added = await dalbo(workspace, ["slice", "add", "--name", `${author}'s`], {
       DALBO_AUTHOR: author,

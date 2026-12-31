@@ -50,17 +50,20 @@ Given(
 );
 
 Given("another dalbo holds SQLite's file", async (world: Scenario) => {
-  heldBy(world, await sqliteHeld(sqliteOf(world), "file"));
+  const holder = await sqliteHeld(sqliteOf(world), "file");
+  heldBy(world, holder);
 });
 
 Given("another dalbo has SQLite's file open, holding no lock", async (world: Scenario) => {
-  heldBy(world, await sqliteHeld(sqliteOf(world), "open"));
+  const holder = await sqliteHeld(sqliteOf(world), "open");
+  heldBy(world, holder);
   // An empty `-wal` is looked at another way, which wouldn't show the fault this is for.
   expect(statSync(`${sqliteOf(world)}-wal`).size).toBeGreaterThan(0);
 });
 
 Given("another dalbo is writing to SQLite", async (world: Scenario) => {
-  heldBy(world, await sqliteHeld(sqliteOf(world), "writing"));
+  const holder = await sqliteHeld(sqliteOf(world), "writing");
+  heldBy(world, holder);
 });
 
 Given("another dalbo holds the store's folder", async (world: Scenario) => {
@@ -71,7 +74,7 @@ Given("another dalbo holds the store's folder", async (world: Scenario) => {
 Given("a dalbo was killed with SQLite open", async (world: Scenario) => {
   const file = sqliteOf(world);
   await killedWithOpen(file);
-  expect({ wal: existsSync(`${file}-wal`), shm: existsSync(`${file}-shm`) }).toEqual({
+  expect({ wal: existsSync(`${file}-wal`), shm: existsSync(`${file}-shm`) }).toStrictEqual({
     wal: true,
     shm: true,
   });
@@ -90,7 +93,8 @@ Given(
     await mkdir(folder, { recursive: true });
     const older = world.path("older-migrations");
     await cp(DALBO_SQLITE.migrations, older, { recursive: true });
-    const last = (await readdir(older)).filter((name) => /^\d{14}_/u.test(name)).toSorted();
+    const names = await readdir(older);
+    const last = names.filter((name) => /^\d{14}_/u.test(name)).toSorted();
     await rm(join(older, last.at(-1) ?? ""), { recursive: true });
     const schema = { ...DALBO_SQLITE, migrations: migrationsFolderSchema.parse(older) };
     const file = sqliteIn(folder);

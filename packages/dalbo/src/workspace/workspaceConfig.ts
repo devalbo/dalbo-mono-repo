@@ -45,16 +45,22 @@ const copyOf = (at: ConfigCopy["at"], backup: ConfigFileFound): ConfigCopy | nul
     ? { at, writtenAt: backup.writtenAt }
     : null;
 
+/** The file and dalbo's copy of it; both not there where the store has no root. */
+const foundAt = (
+  files: ConfigFiles,
+  at: Readonly<ReturnType<typeof configFilesAt>> | null,
+): Promise<readonly [file: ConfigFileFound, backup: ConfigFileFound]> =>
+  at === null
+    ? Promise.resolve([ABSENT, ABSENT])
+    : Promise.all([files.found(at.file), files.found(at.backup)]);
+
 /** The config at a place, through its files: read again each time it's asked, so an edit is in force at once. */
 export const configOver =
   (files: ConfigFiles, said: ConfigSaid): ConfigAt =>
   (place) => {
     const at = place === null ? null : configFilesAt(place);
     const look = async () => {
-      const [file, backup] =
-        at === null
-          ? [ABSENT, ABSENT]
-          : await Promise.all([files.found(at.file), files.found(at.backup)]);
+      const [file, backup] = await foundAt(files, at);
       const judging = judge(SECTIONS, file, backup);
       if (at !== null && judging.keep !== null) {
         try {
@@ -73,7 +79,10 @@ export const configOver =
       return { judged, file };
     };
     return {
-      judged: async () => (await look()).judged,
+      judged: async () => {
+        const { judged } = await look();
+        return judged;
+      },
       read: async (section) => {
         const { judged, file } = await look();
         if (judged.inForce === "nothing") throw new ConfigInvalid(configInvalidError(judged));

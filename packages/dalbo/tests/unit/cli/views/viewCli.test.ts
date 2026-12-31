@@ -87,7 +87,7 @@ describe("what doesn't go together", () => {
 
   it("plan isn't built, and says what brings it", async () => {
     // Act, Assert
-    await expect(cli(workspace(), "view", "roadmap", "plan")).resolves.toStrictEqual({
+    await expect(cli(workspace({}), "view", "roadmap", "plan")).resolves.toStrictEqual({
       code: 2,
       printed: ["dalbo: NOT_BUILT: view roadmap plan isn't built yet: no slice yet: item 101"],
     });

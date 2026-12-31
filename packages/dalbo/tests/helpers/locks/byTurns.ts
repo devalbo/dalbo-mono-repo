@@ -111,7 +111,8 @@ const changesOver = (
     if (about(path)) {
       await operation(() => under.writeText(path, torn(text)));
       await operation(async () => {
-        if (await under.exists(path)) await under.writeText(path, text);
+        const exists = await under.exists(path);
+        if (exists) await under.writeText(path, text);
       });
     } else await under.writeText(path, text);
   },
@@ -119,10 +120,10 @@ const changesOver = (
 
 const turnOf = (going: Going, random: Random): Turn => {
   const stop = Promise.withResolvers<void>();
-  const when: Turn["when"] = (run, free = () => true) => {
+  const when: Turn["when"] = (run, free) => {
     if (going.over) return NEVER_BACK();
     const { promise, resolve } = Promise.withResolvers<void>();
-    going.asks.push({ free, go: resolve });
+    going.asks.push({ free: free ?? (() => true), go: resolve });
     going.bell.tell();
     return promise.then(run);
   };
@@ -165,8 +166,8 @@ export const byTurns = (random: Random, firstPid: Pid): Turns => {
   const failed: unknown[] = [];
   const going = () => runs.filter(({ over }) => !over);
   return {
-    add: (run, stopAfter, sameProcessAs = null) => {
-      const earlier = sameProcessAs === null ? undefined : runs[sameProcessAs];
+    add: (run, stopAfter, sameProcessAs) => {
+      const earlier = runs[sameProcessAs ?? -1];
       const mine: Going = {
         pid: earlier?.pid ?? pidSchema.parse(firstPid + runs.length),
         asks: [],

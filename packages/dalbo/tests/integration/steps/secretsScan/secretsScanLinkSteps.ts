@@ -29,7 +29,8 @@ Given(
 Given(
   /^the repo tracks (\S+), a link to a file outside it holding (.+)$/u,
   reading(wordsOf([filePathSchema, saidSchema]), async (world, file, holds) => {
-    const target = filePathSchema.parse(join(await freshFolder(), "held.md"));
+    const folder = await freshFolder();
+    const target = filePathSchema.parse(join(folder, "held.md"));
     await writeFile(target, `${filled(holds)}\n`);
     await linked(world, file, target);
   }),

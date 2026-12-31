@@ -5,7 +5,7 @@ import { JSONL_FS, storeFolderSchema } from "dalbo-facts";
 import { cli } from "#tests/helpers/cli.ts";
 import { jsonPathSchema } from "dalbo-store-json";
 import { FAKE_REPO, SET_UP } from "#tests/helpers/fakeLayout.ts";
-import { configOf } from "#tests/helpers/storeConfigs.ts";
+import { configOf, newest } from "#tests/helpers/storeConfigs.ts";
 import { FOLDER, fakeOn, setUpAs, saidWith, said } from "#tests/unit/commands/store/judged/said.ts";
 
 const TRIO: StoreSeen = { ...SET_UP, config: setUpAs("trio"), [JSONL_FS]: "there" };
@@ -56,7 +56,7 @@ describe("DALBO_STORE naming the JSON store, or any id (slice-003a3, part 4; V20
 
   it("opens a store by an id that isn't its type, and refuses a type that's no id there", async () => {
     // Arrange
-    const raw = configOf("parity", FAKE_REPO);
+    const raw = configOf("parity", FAKE_REPO, newest);
     const renamed = JSON.stringify(raw).replaceAll('"sqlite","type"', '"main","type"');
     const ids = readConfig(renamed.replace('"stores":["sqlite"', '"stores":["main"'));
 

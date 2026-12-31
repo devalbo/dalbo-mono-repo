@@ -14,14 +14,14 @@ const byPath = (a: Pick<PageMade, "page">, b: Pick<PageMade, "page">) => (a.page
 describe("every page made at once", () => {
   it("is each page the rows touch with a text, by path, the text the same as made alone", () => {
     // Arrange
-    const alone = pagesTouched(EVERY_ROW)
+    const alone = pagesTouched(EVERY_ROW, EVERY_ROW)
       .map((page) => ({ page, text: PAGES.of(EVERY_ROW).textOf(page) }))
       .filter(({ text }) => text !== null)
       .toSorted(byPath);
 
     // Act, Assert
     expect(PAGES.of(EVERY_ROW).made()).toStrictEqual(alone);
-    expect(alone.length).toBeLessThan(pagesTouched(EVERY_ROW).length);
+    expect(alone.length).toBeLessThan(pagesTouched(EVERY_ROW, EVERY_ROW).length);
   });
 
   it("is none for no rows", () => {

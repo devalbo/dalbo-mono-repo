@@ -142,10 +142,9 @@ const preparePurpose = async (
   }
   const branch = purposeBranch(asked.slice);
   const given = { branch, onto: onto.data, plan: null, planBlob: null, from: null };
-  const again =
-    can.data === null
-      ? succeeded(null)
-      : await againOf(ctx, root, { facts, held: can.data, me }, given);
+  const again = await (can.data === null
+    ? succeeded(null)
+    : againOf(ctx, root, { facts, held: can.data, me }, given));
   if (!again.success) {
     return again;
   }
@@ -153,7 +152,8 @@ const preparePurpose = async (
   if (!ontoCommit.success) {
     return ontoCommit;
   }
-  const made = (await ctx.history.headOf(root, branch)) !== null;
+  const head = await ctx.history.headOf(root, branch);
+  const made = head !== null;
   return succeeded({
     branch,
     onto: onto.data,

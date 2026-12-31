@@ -8,6 +8,7 @@ import {
   otherOn,
   SHORT,
   slice,
+  AGENT_B,
 } from "#shared-test/shared-store/cases.ts";
 import {
   errorNameSchema,
@@ -40,7 +41,7 @@ const holdingOthersOff = (fresh: Fresh): void => {
       // Arrange
       const storage = await fresh();
       await using store = await storage.open(AGENT_A, TEN_SECONDS);
-      await using other = await otherOn(storage, SHORT);
+      await using other = await otherOn(storage, SHORT, AGENT_B);
 
       // Act
       const how = await store.exclusive(async () => {
@@ -64,7 +65,7 @@ const lettingItInAfter = (fresh: Fresh): void => {
       // Arrange
       const storage = await fresh();
       await using store = await storage.open(AGENT_A, TEN_SECONDS);
-      await using other = await otherOn(storage);
+      await using other = await otherOn(storage, TEN_SECONDS, AGENT_B);
 
       // Act
       const { inBody, ended } = await store.exclusive(async () => {
@@ -92,7 +93,7 @@ const seeingOthers = (fresh: Fresh): void => {
       const storage = await fresh();
       await using store = await storage.open(AGENT_A, TEN_SECONDS);
       await using same = await otherApartOn(storage, AGENT_A);
-      await using another = await otherApartOn(storage);
+      await using another = await otherApartOn(storage, AGENT_B);
       const before = await store.list("sliceAdded");
       expect(before).toStrictEqual([]);
 
@@ -118,7 +119,7 @@ const seeingAFirst = (fresh: Fresh): void => {
       const storage = await fresh();
       await using store = await storage.open(AGENT_A, TEN_SECONDS);
       const before = await store.list("sliceAdded");
-      await using other = await otherApartOn(storage);
+      await using other = await otherApartOn(storage, AGENT_B);
 
       // Act
       const how = await wroteIn(other);
@@ -141,7 +142,7 @@ const lookingFirst = (fresh: Fresh): void => {
     async () => {
       // Arrange
       const storage = await fresh();
-      await using other = await otherOn(storage);
+      await using other = await otherOn(storage, TEN_SECONDS, AGENT_B);
       const how = await wroteIn(other);
 
       // Act
@@ -164,7 +165,7 @@ const lettingAListIn = (fresh: Fresh): void => {
       // Arrange
       const storage = await fresh();
       await using store = await storage.open(AGENT_A, TEN_SECONDS);
-      await using other = await otherOn(storage);
+      await using other = await otherOn(storage, TEN_SECONDS, AGENT_B);
 
       // Act
       const how = await store.exclusive(async () => {
@@ -187,7 +188,7 @@ const listWaits = (fresh: Fresh): void => {
       // Arrange
       const storage = await fresh();
       await using store = await storage.open(AGENT_A, TEN_SECONDS);
-      await using other = await otherOn(storage, SHORT);
+      await using other = await otherOn(storage, SHORT, AGENT_B);
 
       // Act
       const how = await store.exclusive(async () => {
@@ -210,7 +211,7 @@ const listHasItWhole = (fresh: Fresh): void => {
       // Arrange
       const storage = await fresh();
       await using store = await storage.open(AGENT_A, TEN_SECONDS);
-      await using other = await otherOn(storage);
+      await using other = await otherOn(storage, TEN_SECONDS, AGENT_B);
 
       // Act
       const { ended } = await store.exclusive(async () => {

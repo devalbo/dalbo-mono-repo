@@ -5,7 +5,13 @@ import { backupTimeSchema } from "#src/facts/layout/backup.ts";
 import { readConfig } from "#src/facts/layout/configRead.ts";
 import { backupOf, MADE_AT } from "#tests/helpers/fakeFolder/fakeBackups.ts";
 import { FAKE_REPO } from "#tests/helpers/fakeLayout.ts";
-import { configOf, type FolderSeen, listOf, UNREADABLE } from "#tests/helpers/storeConfigs.ts";
+import {
+  configOf,
+  type FolderSeen,
+  listOf,
+  UNREADABLE,
+  newest,
+} from "#tests/helpers/storeConfigs.ts";
 import {
   behind,
   migrated,
@@ -18,7 +24,7 @@ const AT_FOURTH = listOf(VERSION_1.slice(0, 4));
 const AT_LAST = listOf(VERSION_1);
 const LAST = versionOnes("last");
 const PAST: FolderSeen = { ...SQLITE_OLDER, list: AT_LAST };
-const ONE_CONFIG = behind(configOf("sqlite", FAKE_REPO), ["sqlite"]);
+const ONE_CONFIG = behind(configOf("sqlite", FAKE_REPO, newest), ["sqlite"]);
 /** SQLite alone, its config at the fourth migration. */
 const ONE: FolderSeen = {
   ...PAST,
@@ -29,7 +35,7 @@ const ONE: FolderSeen = {
 /** An old file put back under a config that's ahead of it. */
 const PUT_BACK: FolderSeen = {
   ...SQLITE_OLDER,
-  config: readConfig(JSON.stringify(configOf("parity", FAKE_REPO))),
+  config: readConfig(JSON.stringify(configOf("parity", FAKE_REPO, newest))),
   list: AT_FOURTH,
 };
 
@@ -126,7 +132,7 @@ describe("facts migrate on a file that's no store", () => {
 /** SQLite alone, its config at the third migration and its file at the fourth, as an older dalbo that was stopped leaves it: the last is still to come. */
 const PART_WAY: FolderSeen = {
   ...ONE,
-  config: readConfig(JSON.stringify(configOf("sqlite", FAKE_REPO, VERSION_1[2]))),
+  config: readConfig(JSON.stringify(configOf("sqlite", FAKE_REPO, VERSION_1[2] ?? newest))),
   list: AT_FOURTH,
 };
 

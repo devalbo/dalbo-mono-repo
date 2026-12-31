@@ -24,7 +24,7 @@ interface Over {
 const listed = (
   kind: z.input<typeof kindNameSchema>,
   files: Readonly<Record<Name, readonly Name[]>>,
-  over: Over = {},
+  over: Over,
 ): Listed => ({
   kind: kindNameSchema.parse(kind),
   report: listedReportSchema.parse({
@@ -44,9 +44,9 @@ describe("the list of every test", () => {
     // Act
     const lines = listingLines(
       [
-        listed("unit", { "/repo/b.test.ts": ["b one"] }),
-        listed("stress", { "/repo/s.feature": ["s one"] }),
-        listed("unit", { "/repo/a.test.ts": ["a one", "a two"] }),
+        listed("unit", { "/repo/b.test.ts": ["b one"] }, {}),
+        listed("stress", { "/repo/s.feature": ["s one"] }, {}),
+        listed("unit", { "/repo/a.test.ts": ["a one", "a two"] }, {}),
       ],
       listedFromSchema.parse("/repo"),
     );
@@ -66,10 +66,10 @@ describe("the list of every test", () => {
 
   it("says how many there are apart, where a file is listed once for each project that has it", () => {
     // Arrange
-    const both = ["/r/a", "/r/b"].map((file) => listed("scenarios", { [file]: ["x", "y"] }));
+    const both = ["/r/a", "/r/b"].map((file) => listed("scenarios", { [file]: ["x", "y"] }, {}));
 
     // Act
-    const lines = listingLines([...both, listed("scenarios", { "/r/a": ["x", "y"] })], FROM);
+    const lines = listingLines([...both, listed("scenarios", { "/r/a": ["x", "y"] }, {})], FROM);
 
     // Assert
     expect(lines).toContain(
@@ -82,12 +82,12 @@ describe("the list of every test", () => {
 describe("the list of every test, its files given in any order", () => {
   it("keeps the files in order, whichever came first", () => {
     // Act
-    const one = listingLines([listed("unit", { "/r/a": ["x"], "/r/b": ["y"] })], FROM);
+    const one = listingLines([listed("unit", { "/r/a": ["x"], "/r/b": ["y"] }, {})], FROM);
 
     // Act, Assert
-    expect(listingLines([listed("unit", { "/r/b": ["y"], "/r/a": ["x"] })], FROM)).toStrictEqual(
-      one,
-    );
+    expect(
+      listingLines([listed("unit", { "/r/b": ["y"], "/r/a": ["x"] }, {})], FROM),
+    ).toStrictEqual(one);
   });
 });
 
@@ -112,7 +112,7 @@ describe("a list that isn't whole", () => {
 
     // Act, Assert
     expect(listingFaults([ran, failed])).toStrictEqual(["unit: x was run", "unit: y was run"]);
-    expect(listingFaults([listed("unit", { "/r/a": ["x"] })])).toStrictEqual([]);
+    expect(listingFaults([listed("unit", { "/r/a": ["x"] }, {})])).toStrictEqual([]);
   });
 });
 
@@ -121,7 +121,7 @@ describe("the kinds that are only loaded", () => {
 
   it("are said with how many tests each has", () => {
     // Act
-    const said = loadedSaid(STRESS, [listed("stress", { "/r/a": ["x", "y"], "/r/b": ["z"] })]);
+    const said = loadedSaid(STRESS, [listed("stress", { "/r/a": ["x", "y"], "/r/b": ["z"] }, {})]);
 
     // Assert
     expect(said).toStrictEqual({ passed: true, lines: ["tests-load ✓: stress, 3 tests"] });
@@ -133,7 +133,7 @@ describe("the kinds that are only loaded", () => {
 
     // Act
     const said = loadedSaid(STRESS, [
-      listed("stress", { "/r/a": ["x"] }),
+      listed("stress", { "/r/a": ["x"] }, {}),
       listed("stress", { "/r/b": [] }, over),
     ]);
 

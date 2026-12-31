@@ -52,7 +52,7 @@ describe("sliks rx, new messages shown then marked (RX-01, RX-02)", () => {
 
   it("marks each shown seen, by id, as the agent: none of another's", async () => {
     // Arrange
-    const fake = await sent();
+    const fake = await sent("sqlite");
 
     // Act
     await rx(fake, "cl-vk7");
@@ -82,7 +82,7 @@ describe("sliks rx, new messages shown then marked (RX-01, RX-02)", () => {
 describe("sliks rx, nothing new (RX-04)", () => {
   it("run again: pong: nothing new, nothing more marked", async () => {
     // Arrange
-    const fake = await sent();
+    const fake = await sent("sqlite");
     await rx(fake, "cl-vk7");
     const before = countOf(fake);
 
@@ -96,7 +96,7 @@ describe("sliks rx, nothing new (RX-04)", () => {
 
   it("a request answered before it's seen: shown, with no respond: line", async () => {
     // Arrange
-    const fake = await sent();
+    const fake = await sent("sqlite");
     await tx(fake, "done already", "--to", "cl-rv1", "--re", "cl-rv1/1");
 
     // Act

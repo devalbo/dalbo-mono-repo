@@ -19,7 +19,7 @@ const MET: readonly Met[] = ["look", "open"];
 
 /** A workspace whose stores throw `error` as `at` says: the look, or the open. */
 const throwing = (at: Met, error: Error) => {
-  const fake = workspace();
+  const fake = workspace({});
   const facts = { ...fake.ctx.facts, [at]: () => Promise.reject(error) };
   return { ...fake, ctx: { ...fake.ctx, facts } };
 };
@@ -63,7 +63,7 @@ describe("a lock held past its wait", () => {
 describe("a lock held past its wait, met once the store is open", () => {
   it("at a write, is that refusal, never STORE_WRITE_FAILED", async () => {
     // Arrange
-    const fake = workspace();
+    const fake = workspace({});
     const facts: typeof fake.ctx.facts = {
       ...fake.ctx.facts,
       open: async (judged, choice) => {

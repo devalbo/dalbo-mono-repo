@@ -15,7 +15,7 @@ export const fakeJsonIn =
   ): FolderPorts["jsonIn"] =>
   (folder, root, held) => {
     const at = { root, lockFolder: folder };
-    const store = keepingOver(memoryFileOps(storage.files), DALBOS, { held, at });
+    const store = keepingOver(memoryFileOps(storage.files, new Set()), DALBOS, { held, at });
     return {
       ...store,
       rowsAsWritten: (kinds) => {

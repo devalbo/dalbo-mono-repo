@@ -13,7 +13,7 @@ const CLOSED = "dalbo: closing the store failed too: Error: the close's own";
 
 /** A workspace whose store's close always fails, `more` put over what else it does. */
 const closeFailing = (more: Partial<FactStore<DalboFacts>>) => {
-  const fake = workspace();
+  const fake = workspace({});
   const open: Facts["open"] = async (judged, choice) => {
     const opened = await fake.ctx.facts.open(judged, choice);
     return {

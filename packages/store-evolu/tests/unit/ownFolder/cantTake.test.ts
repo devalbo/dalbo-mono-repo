@@ -19,7 +19,7 @@ const LARGE = NOTED.parse({ type: "noted", text: "x".repeat(1_000_000) });
 
 const keptIn = evoluUnsynced(
   { facts: FACTS, tables: { noted: evoluTableOf(FACTS.noted) } },
-  { clock: steppedClock(), running, lockWait: TEN_SECONDS },
+  { clock: steppedClock(0), running, lockWait: TEN_SECONDS },
 );
 /** Evolu's store in a new folder, with a database for each of `authors`. */
 const withAuthors = async (authors: readonly Agent[]) => {

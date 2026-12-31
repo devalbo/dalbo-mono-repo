@@ -18,7 +18,7 @@ const seen = (letter: Parameters<typeof oldIdOf>[0]): OldRow => ({
   type: "slikSeen",
   id: oldIdOf(letter),
   author: VK7,
-  fields: rawRowOf("slikSeen"),
+  fields: rawRowOf("slikSeen", {}),
 });
 
 describe("the rows a store lacked", () => {

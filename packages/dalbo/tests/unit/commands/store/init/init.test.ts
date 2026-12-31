@@ -2,7 +2,7 @@ import { VERSION_1 } from "dalbo-store-sqlite/shared-test";
 import { describe, expect, it } from "vitest";
 import { cli } from "#tests/helpers/cli.ts";
 import { NOTHING } from "#tests/helpers/fakeLayout.ts";
-import { configOf, type FolderSeen, listOf } from "#tests/helpers/storeConfigs.ts";
+import { configOf, type FolderSeen, listOf, newest } from "#tests/helpers/storeConfigs.ts";
 import {
   FOLDER,
   REPO,
@@ -39,7 +39,7 @@ describe("dalbo init on nothing (V46)", () => {
     // Assert
     expect(ran.code).toBe(0);
     expect(fake.layout.made).toStrictEqual(over);
-    expect(fake.layout.written).toStrictEqual([configOf(store, REPO)]);
+    expect(fake.layout.written).toStrictEqual([configOf(store, REPO, newest)]);
     expect([ran.printed[0], ran.printed.at(-2)]).toStrictEqual([
       `dalbo: ${FOLDER} holds no store yet`,
       `dalbo: wrote ${FOLDER}/dalbo-store.json: ${WROTE[store]}`,
@@ -66,7 +66,7 @@ describe("dalbo init on nothing (V46)", () => {
         ],
       },
     ]);
-    expect(fake.layout.written).toStrictEqual([configOf("evolu", REPO)]);
+    expect(fake.layout.written).toStrictEqual([configOf("evolu", REPO, newest)]);
   });
 });
 
@@ -94,7 +94,7 @@ describe("dalbo init on nothing, in a test's folder or after a making stopped (V
     await cli(fake, "init", "--store", "sqlite");
 
     // Assert
-    expect(fake.layout.written).toStrictEqual([configOf("sqlite", null)]);
+    expect(fake.layout.written).toStrictEqual([configOf("sqlite", null, newest)]);
   });
 
   it("makes again a SQLite file whose making was stopped, with no list", async () => {
@@ -161,7 +161,7 @@ describe("dalbo init on a store it isn't told to keep (V46; S15)", () => {
     const ran = await cli(fake, "init", "--store", "sqlite");
 
     // Assert
-    expect(fake.layout.written).toStrictEqual([configOf("sqlite", REPO)]);
+    expect(fake.layout.written).toStrictEqual([configOf("sqlite", REPO, newest)]);
     expect(ran.printed).toContain(
       `dalbo: left evolu as it is: the config doesn't name it, so commands refuse it until it's moved out of ${FOLDER}`,
     );

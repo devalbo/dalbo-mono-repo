@@ -5,7 +5,6 @@ import { placeOf } from "./places.ts";
 import {
   countSchema,
   reportLineSchema,
-  RETIRED,
   type RetiredTag,
   TAG_GROUPS,
   type TagFault,
@@ -126,7 +125,7 @@ const readLines = ({ features, tests, "shared-test": shared }: Given) => {
 export const tagsReport = (
   files: Parameters<TagsReport>[0],
   faults: Parameters<TagsReport>[1],
-  retired: readonly RetiredTag[] = RETIRED,
+  retired: readonly RetiredTag[],
 ): ReturnType<TagsReport> => {
   const given: Given = {
     features: givenBy(files, "features"),

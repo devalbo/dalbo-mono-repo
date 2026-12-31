@@ -3,6 +3,7 @@ import { packageRulesRun } from "#src/packageRules/command.ts";
 import type { PackageRule } from "#src/packageRules/rules.ts";
 import { type FakeFiles, fakePorts, fakePortsAt } from "#tests/helpers/fakePorts.ts";
 import { rule } from "#tests/helpers/packageRule.ts";
+import { keptNowhere } from "#tests/helpers/written.ts";
 
 /** What faults planted in slice-023e's three lines of package-rules got by, at de893f73 (cl-rv1). */
 
@@ -10,7 +11,10 @@ const HERE = "workspace:*";
 const linesOf = async (files: FakeFiles, rules: readonly PackageRule[]) => {
   const { lines } = await packageRulesRun(
     [],
-    fakePortsAt(fakePorts({ "package.json": '{ "name": "root" }', ...files })),
+    fakePortsAt(
+      fakePorts({ "package.json": '{ "name": "root" }', ...files }, "git lists them"),
+      keptNowhere(),
+    ),
     rules,
   );
   return lines;

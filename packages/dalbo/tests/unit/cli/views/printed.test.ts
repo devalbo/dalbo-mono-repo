@@ -47,7 +47,7 @@ describe("the roadmap as a table", () => {
     );
 
     // Act, Assert
-    expect(roadmapPrinted(roadmapAnswer(facts, askedOf(), []), "full", "table", null)).toBe(
+    expect(roadmapPrinted(roadmapAnswer(facts, askedOf({}), []), "full", "table", null)).toBe(
       "SLICE      STATE  OWNER   PARTS      NAME\nslice-001  -      cl-rv1  all ended  -",
     );
   });
@@ -55,11 +55,11 @@ describe("the roadmap as a table", () => {
   it("says nothing under it once every column is built and none's left out", () => {
     // Act, Assert
     expect(
-      roadmapPrinted(roadmapAnswer(FACTS, askedOf(), []), "full", "table", null),
+      roadmapPrinted(roadmapAnswer(FACTS, askedOf({}), []), "full", "table", null),
     ).not.toContain("not built");
 
     // Arrange
-    const all = roadmapAnswer(factsOf({ slice: "slice-001", state: "building" }), askedOf(), []);
+    const all = roadmapAnswer(factsOf({ slice: "slice-001", state: "building" }), askedOf({}), []);
 
     // Act, Assert
     expect(roadmapPrinted(all, "short", "table", null)).toBe(

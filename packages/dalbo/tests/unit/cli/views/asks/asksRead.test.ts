@@ -114,7 +114,7 @@ describe("which are shown", () => {
 
   it("is one agent's alone, asked for", () => {
     // Arrange
-    const files = [file, { ...file, askedOf: ASKER, text: askOf(text("mine")).text }];
+    const files = [file, { ...file, askedOf: ASKER, text: askOf(text("mine"), BODY).text }];
 
     // Act
     const { open } = asksStandingOf(files, ASKER);

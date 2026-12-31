@@ -10,7 +10,7 @@ import { out } from "#tests/helpers/git/scriptedGit.ts";
 describe("a program started for version control", () => {
   it("is asked to speak English, since some of git's answers are told by its words", async () => {
     // Arrange
-    const run = vi.fn<Processes["run"]>().mockResolvedValue(out("said"));
+    const run = vi.fn<Processes["run"]>().mockResolvedValue(out("said", 0, ""));
     const words = ["git", "status"].map((word) => programWordSchema.parse(word));
 
     // Act

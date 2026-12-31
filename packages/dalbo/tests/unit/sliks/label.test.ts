@@ -40,7 +40,7 @@ const MESSAGE_ID = idOf(MESSAGE, VK7);
 
 /** cl-vk7's msg 181, to cl-rv1; `devalbo` runs the commands, so is no addressee unless `to` says. */
 const messageTo = (to: readonly Agent[]) => {
-  const fake = workspace();
+  const fake = workspace({});
   seedBoth(fake.rows, MESSAGE, VK7);
   for (const agent of to) {
     const address = { type: "slikAddressedTo", atTime: AT, slikId: MESSAGE_ID, toAgent: agent };

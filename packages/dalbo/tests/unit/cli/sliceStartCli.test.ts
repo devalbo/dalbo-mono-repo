@@ -26,7 +26,7 @@ const TEMPLATE = readFileSync(
 const startedOne = async () => {
   const fake = workspace({
     files: {
-      ...workspaceFiles(),
+      ...workspaceFiles("dalbo-mono-repo"),
       "/repo/docs/dalbo/plans/TEMPLATE.md": TEMPLATE,
       "/repo/plans/new.md": TEMPLATE.replace("<title>", "Start it here"),
     },
@@ -113,7 +113,10 @@ describe("dalbo's command line: slice start --title", () => {
   it("drafts the plan from the template, with no --plan-from", async () => {
     // Arrange
     const fake = workspace({
-      files: { ...workspaceFiles(), "/repo/docs/dalbo/plans/TEMPLATE.md": TEMPLATE },
+      files: {
+        ...workspaceFiles("dalbo-mono-repo"),
+        "/repo/docs/dalbo/plans/TEMPLATE.md": TEMPLATE,
+      },
       code: { branches: { main: commitSchema.parse("a".repeat(40)) } },
     });
     await cli(fake, ...ADD);

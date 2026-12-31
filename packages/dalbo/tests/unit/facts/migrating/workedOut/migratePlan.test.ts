@@ -17,7 +17,7 @@ const SLICE: OldRow = {
   type: "sliceAdded",
   id: oldIdOf("S"),
   author: VK7,
-  fields: rawRowOf("sliceAdded"),
+  fields: rawRowOf("sliceAdded", {}),
 };
 const LATER: OldRow = { ...SLICE, id: oldIdOf("L") };
 const isLabels = (author: OldRow["author"]): boolean => author === REWRITER.runner;

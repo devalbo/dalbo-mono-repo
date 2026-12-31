@@ -16,8 +16,8 @@ describe("taskDifferences", () => {
   it("names the one that runs it otherwise than most, and one that hasn't it", () => {
     // Arrange
     const tasks = [
-      runs("apps/one", "types"),
-      runs("tools/file", "types"),
+      runs("apps/one", "types", "check ."),
+      runs("tools/file", "types", "check ."),
       runs("tools/saw", "types", "check src"),
     ];
 
@@ -34,9 +34,9 @@ describe("taskDifferences", () => {
   it("names each where no way is most packages', the root's no part of it", () => {
     // Arrange
     const tasks = [
-      runs("tools/file", "types"),
+      runs("tools/file", "types", "check ."),
       runs("tools/saw", "types", "b"),
-      runs(".", "types"),
+      runs(".", "types", "check ."),
     ];
 
     // Act
@@ -53,7 +53,7 @@ describe("taskDifferences", () => {
     // Act
     const words = wordsOf(FOLDERS, SLOW, [
       runs("tools/saw", "slow", "slow ."),
-      runs("tools/saw", "other"),
+      runs("tools/saw", "other", "check ."),
     ]);
 
     // Assert
@@ -62,7 +62,7 @@ describe("taskDifferences", () => {
 });
 
 const TESTS = {
-  tests: [{ folder: at("tests/slow"), by: runs(".", "slow").task }],
+  tests: [{ folder: at("tests/slow"), by: runs(".", "slow", "check .").task }],
   testFilesEnd: ".test.ts",
 };
 const saidOf = (...paths: readonly Parameters<typeof at>[0][]) =>
@@ -72,7 +72,7 @@ const saidOf = (...paths: readonly Parameters<typeof at>[0][]) =>
       testFilesEnd: testFilesEndSchema.parse(TESTS.testFilesEnd),
     },
     { folders: [at("tools"), at("tools/saw")], paths: paths.map((path) => at(path)) },
-    [runs("tools/saw", "slow")],
+    [runs("tools/saw", "slow", "check .")],
   ).map(({ words }) => words);
 
 describe("testsNotRun", () => {

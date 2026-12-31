@@ -23,7 +23,7 @@ export const refusingInMemory = async (): Promise<Refusing> => {
   const sqlite = new Map<FactId, Row<DalboFacts>>();
   const evolu = new Map<FactId, Row<DalboFacts>>();
   const looking = vi.fn<() => Promise<void>>();
-  const evolus = saidAs("evolu", memoryStore({ facts: FACTS, rows: evolu }, AGENT_A));
+  const evolus = saidAs("evolu", memoryStore({ facts: FACTS, rows: evolu }, AGENT_A, {}));
   const written = await storage.open(AGENT_A);
   const refused = devParityStore(
     partsBy({
@@ -46,7 +46,7 @@ export const refusingInMemory = async (): Promise<Refusing> => {
     combining(),
   );
   const read = await storage.open(AGENT_B);
-  const others = saidAs("evolu", memoryStore({ facts: FACTS, rows: evolu }, AGENT_B));
+  const others = saidAs("evolu", memoryStore({ facts: FACTS, rows: evolu }, AGENT_B, {}));
   const looks = devParityStore(
     partsBy({ sqlite: sqliteInMemory(sqlite, AGENT_B), evolu: others, json: read }),
     combining(),

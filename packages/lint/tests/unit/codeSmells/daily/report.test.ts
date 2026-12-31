@@ -19,7 +19,7 @@ const mostOf = (index: Count, at: Count) => (index === 0 ? 7 : index + at);
 describe("where the smells stand", () => {
   it("gives today's rows and their total", async () => {
     // Act
-    const { rows, total } = await dailyOver([START]);
+    const { rows, total } = await dailyOver([START], null);
 
     // Assert
     expect({ rows, total }).toStrictEqual({ rows: START.list.rows, total: 1502 });
@@ -38,9 +38,10 @@ describe("where the smells stand", () => {
     );
 
     // Act
-    const { opportunities } = await dailyOver([
-      { list: codeSmellsListSchema.parse({ approvedBy: [APPROVAL], rows }) },
-    ]);
+    const { opportunities } = await dailyOver(
+      [{ list: codeSmellsListSchema.parse({ approvedBy: [APPROVAL], rows }) }],
+      null,
+    );
 
     // Assert
     expect(opportunities.nearlyGone.map(({ most }) => most)).toStrictEqual([1, 2, 2]);
@@ -59,11 +60,14 @@ describe("where the smells stand", () => {
 describe("the one line", () => {
   it("tells what the code did from what the rules did, neither netted", async () => {
     // Act
-    const { line } = await dailyOver([
-      START,
-      { list: listOf(["any", 3], ["let", 1400]) },
-      { list: listOf(["any", 3], ["let", 1390]), changed: [RULE] },
-    ]);
+    const { line } = await dailyOver(
+      [
+        START,
+        { list: listOf(["any", 3], ["let", 1400]) },
+        { list: listOf(["any", 3], ["let", 1390]), changed: [RULE] },
+      ],
+      null,
+    );
 
     // Assert
     expect(line).toBe(
@@ -73,12 +77,15 @@ describe("the one line", () => {
 
   it("flags a mixed landing and an unreadable one, neither in the two figures", async () => {
     // Act
-    const { line } = await dailyOver([
-      { list: listOf(["let", 5]) },
-      { list: listOf(["let", 2]), changed: [RULE, "packages/p/src/a.ts"] },
-      { list: "{" },
-      { list: listOf(["let", 2]) },
-    ]);
+    const { line } = await dailyOver(
+      [
+        { list: listOf(["let", 5]) },
+        { list: listOf(["let", 2]), changed: [RULE, "packages/p/src/a.ts"] },
+        { list: "{" },
+        { list: listOf(["let", 2]) },
+      ],
+      null,
+    );
 
     // Assert
     expect(line).toBe(
@@ -100,7 +107,7 @@ const BROKEN: AsksDaily = { at: unread, steps: unread, textsAt: unread };
 describe("the part's exits", () => {
   it("is 0 with the object, a row raised or not", async () => {
     // Act
-    const { exit } = await reportOver([START, { list: listOf(["let", 1600]) }]);
+    const { exit } = await reportOver([START, { list: listOf(["let", 1600]) }], null);
 
     // Assert
     expect(exit).toBe(0);
@@ -108,7 +115,7 @@ describe("the part's exits", () => {
 
   it("is 2 where today's list can't be read", async () => {
     // Act
-    const answer = await reportOver([START, { list: "{" }]);
+    const answer = await reportOver([START, { list: "{" }], null);
 
     // Assert
     expect(answer).toStrictEqual({ exit: 2, lines: ["✗ code-smells.approved.json: not JSON"] });

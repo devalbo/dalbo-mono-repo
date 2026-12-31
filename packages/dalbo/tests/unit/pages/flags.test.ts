@@ -33,7 +33,7 @@ const touchedBy = (rows: typeof SLIK_ROWS) => ({ touching: rows, rows });
 
 /** Memory files holding the config's text of that name, or no file. */
 const holding = (flags: Flags) => {
-  const memory = memoryFileOps();
+  const memory = memoryFileOps(new Map(), new Set());
   if (flags !== "none") memory.files.set(FILE, TEXTS[flags]);
   return memory;
 };

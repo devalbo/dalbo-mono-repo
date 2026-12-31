@@ -5,7 +5,7 @@ import { needsOnNode } from "#src/node/onNode.ts";
 import { placesIn } from "#src/node/places.ts";
 import { SHARED_TABLES } from "#src/sharedRecord.contract.ts";
 import { acting } from "#tests/helpers/cases/acting.ts";
-import { byHand, rowsOf } from "#tests/helpers/cases/recordBySql.ts";
+import { byHand, byHandUnheld, rowsOf } from "#tests/helpers/cases/recordBySql.ts";
 import { CHECKED } from "#tests/helpers/cases/actingSchema.ts";
 import { aHome } from "#tests/helpers/underHome.ts";
 
@@ -17,17 +17,22 @@ const looked = (home: ReturnType<typeof aHome>) => needsOnNode({ home, checked: 
 /** A home where one suite has its 13 workers, and stays. */
 const withOne = async () => {
   const home = aHome();
-  const its = acting(home, [{ does: "asks" }, { does: "stays" }]);
+  const its = acting(home, [{ does: "asks" }, { does: "stays" }], null, 14);
   await its.had("stays");
   return { home, its };
 };
 
 /** Another suite, once it has its row and waits. */
 const waitingIn = async (home: ReturnType<typeof aHome>) => {
-  const waits = acting(home, [
-    { does: "asks", asked: { package: "next" } },
-    { does: "waits", ms: 500 },
-  ]);
+  const waits = acting(
+    home,
+    [
+      { does: "asks", asked: { package: "next" } },
+      { does: "waits", ms: 500 },
+    ],
+    null,
+    14,
+  );
   await vi.waitFor(
     () => {
       expect(rowsOf(home, "select * from suites")).toHaveLength(2);
@@ -69,7 +74,7 @@ describe("29: a record that allows no format under 2", () => {
     const before = rowsOf(home, "select * from changes");
 
     // Act
-    const refused = acting(home, [{ does: "asks" }]).had("asks");
+    const refused = acting(home, [{ does: "asks" }], null, 14).had("asks");
 
     // Assert
     await expect(refused).rejects.toThrow(process.cwd());
@@ -99,10 +104,10 @@ describe("30 and 31: workers that aren't anybody's", () => {
     const { home, its } = await withOne();
     its.child.kill("SIGKILL");
     await its.ended;
-    byHand(home, sql, false);
+    byHandUnheld(home, sql);
 
     // Act
-    const had = await acting(home, [{ does: "asks" }], 20).had("asks");
+    const had = await acting(home, [{ does: "asks" }], 20, 14).had("asks");
 
     // Assert
     expect(had).toBe(13);
@@ -182,7 +187,7 @@ describe("21 and 36: the settings and the view, as files", () => {
       settings,
       JSON.stringify({ pool: { coresPercent: 50, maxWorkersPerSuite: 7, fromLater: 1 } }),
     );
-    const its = acting(home, [{ does: "asks" }]);
+    const its = acting(home, [{ does: "asks" }], null, 14);
 
     // Act
     const had = await its.had("asks");
@@ -197,9 +202,9 @@ describe("21 and 36: the settings and the view, as files", () => {
     // Arrange
     const home = aHome();
     const { view } = placesIn(home);
-    await acting(home, [{ does: "runs" }]).ended;
+    await acting(home, [{ does: "runs" }], null, 14).ended;
     const older = readFileSync(view, "utf8");
-    await acting(home, [{ does: "asks" }]).ended;
+    await acting(home, [{ does: "asks" }], null, 14).ended;
     const { lastChange, viewShows } = looked(home);
 
     // Act

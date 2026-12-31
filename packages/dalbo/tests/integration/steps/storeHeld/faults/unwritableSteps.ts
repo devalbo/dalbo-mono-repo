@@ -38,7 +38,8 @@ Given("the store's folder is read-only, its files not", async (world: Scenario) 
 
 // The lock's file is made as it's first taken, which a set with SQLite alone hasn't done.
 Given("another dalbo has held the store's folder, and let it go", async (world: Scenario) => {
-  await (await lockHolder(storeFolderSchema.parse(storeOf(world.folder)))).release();
+  const lock = await lockHolder(storeFolderSchema.parse(storeOf(world.folder)));
+  await lock.release();
 });
 
 When(
@@ -65,7 +66,7 @@ Given("the store is made writable again", async (world: Scenario) => {
 
 Then("SQLite has left nothing beside its file", (world: Scenario) => {
   const file = sqliteIn(storeOf(world.folder));
-  expect({ wal: existsSync(`${file}-wal`), shm: existsSync(`${file}-shm`) }).toEqual({
+  expect({ wal: existsSync(`${file}-wal`), shm: existsSync(`${file}-shm`) }).toStrictEqual({
     wal: false,
     shm: false,
   });

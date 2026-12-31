@@ -45,7 +45,7 @@ const FAILS: readonly (readonly [
 ])[] = [
   [
     shownWords("Evolu, the JSON store's undone"),
-    new StoreWriteError("evolu", FULL),
+    new StoreWriteError("evolu", FULL, []),
     ["evolu"],
     NONE,
     AGAIN,
@@ -92,7 +92,7 @@ describe("a write through the stores together that failed", () => {
 
   it.each(TRIO)("is where the store that refused says it was: %s", (store) => {
     // Act
-    const { where } = failed(new StoreWriteError(store, FULL));
+    const { where } = failed(new StoreWriteError(store, FULL, []));
 
     // Assert
     expect(where).toStrictEqual(WHERE[store]);

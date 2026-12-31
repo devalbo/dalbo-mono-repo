@@ -5,7 +5,7 @@ import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { describe, expect, it, vi } from "vitest";
 import { toolInputSchema } from "#src/adapters/ports.ts";
 import { commandTimesSchema } from "#src/recording/usage/commandTimes.contract.ts";
-import { dalboAt, freshFolder } from "#tests/helpers/realDalbo.ts";
+import { dalboFed, freshFolder } from "#tests/helpers/realDalbo.ts";
 
 /** Each of dalbo's programs says where its own time went, as it ends, and in a test's store alone (slice-031i, Design 1). None of these runs git. */
 
@@ -31,7 +31,7 @@ const ran = async ({ program, args }: Program, store: NodeJS.ProcessEnv) => {
   const bin = filePathSchema.parse(join(BINS, program));
   const vars = { HOME: folder, TEST_DALBO_TIMES_FILE: times, ...store };
   const input = toolInputSchema.parse("not Claude Code's");
-  const { code } = await dalboAt(bin, folder, args, vars, input);
+  const { code } = await dalboFed(bin, folder, args, vars, input);
   return { code, times };
 };
 

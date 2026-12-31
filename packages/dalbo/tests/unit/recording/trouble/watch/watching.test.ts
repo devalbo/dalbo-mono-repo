@@ -22,7 +22,7 @@ const failing = (thrown: Error | typeof SECRET) =>
 describe("what's watched (slice-033d)", () => {
   it("gives what it gave, with nothing to watch by, and is given its own context", async () => {
     // Arrange
-    const { ctx } = fakeContext();
+    const { ctx } = fakeContext({});
 
     // Act
     const gave = await watching(ctx, RUN, (inner) => Promise.resolve(inner));

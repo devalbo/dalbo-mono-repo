@@ -30,7 +30,7 @@ import {
   measureValueSchema,
 } from "dalbo-facts";
 import { FAKE_REPO } from "#tests/helpers/fakeLayout.ts";
-import { configOf } from "#tests/helpers/storeConfigs.ts";
+import { configOf, newest } from "#tests/helpers/storeConfigs.ts";
 
 // Its tests start programs (slice-031h).
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
@@ -225,9 +225,15 @@ describe("a store's backup: its version, from its config (Design 2, V32)", () =>
     // Arrange
     const folder = storeFolder();
     sqliteWith(folder, measureValueSchema.parse(1));
-    writeFileSync(join(folder, STORE_FILES.config), JSON.stringify(configOf("sqlite", FAKE_REPO)));
+    writeFileSync(
+      join(folder, STORE_FILES.config),
+      JSON.stringify(configOf("sqlite", FAKE_REPO, newest)),
+    );
     await backUp(folder, SQLITE, NOON, COPYING);
-    writeFileSync(join(folder, STORE_FILES.config), JSON.stringify(configOf("evolu", FAKE_REPO)));
+    writeFileSync(
+      join(folder, STORE_FILES.config),
+      JSON.stringify(configOf("evolu", FAKE_REPO, newest)),
+    );
     await backUp(folder, SQLITE, NOON + 1000, COPYING);
 
     // Act
