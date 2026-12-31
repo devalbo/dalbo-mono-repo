@@ -42,6 +42,8 @@ export interface Story {
   readonly said: () => FileText;
   readonly forgets: () => void;
   readonly mainGoesOn: () => Promise<void>;
+  /** My project's dalbo, as GitHub would send it. */
+  readonly isSent: () => Promise<void>;
   /** The newest commit of main, and the one that was as I installed dalbo. */
   readonly newest: () => Commit;
   readonly installed: () => Commit;
@@ -144,6 +146,11 @@ export const newStory = (saysMore: SaysMore): Story => {
     mainGoesOn: () => {
       installed.set(newest());
       return origin.get().goesOn();
+    },
+    isSent: () => {
+      const desk = desks.get("I");
+      if (desk === undefined) throw new Error("I have no computer yet");
+      return origin.get().isSentTo(desk.project);
     },
     newest,
     installed: installed.get,

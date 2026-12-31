@@ -70,6 +70,13 @@ Given(
     await follows(headingSchema.parse(third));
   },
 );
+Given(
+  /^I've done all that the page says under "(?<only>[^"]+)"$/u,
+  ({ story }: Told, only: Copied) => story.deskOf("I").follows(headingSchema.parse(only)),
+);
+Given("dalbo is sent to me as GitHub sends it, an archive with no git in it", ({ story }: Told) =>
+  story.isSent(),
+);
 Given("main has a commit since the one I installed", ({ story }: Told) => story.mainGoesOn());
 Given(
   "another computer, Bob's, with a clone of my project and nothing else of mine",
