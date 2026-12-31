@@ -124,6 +124,8 @@ describe("a refusal's words", () => {
     const said = refused({ refused: "asked-wrongly", because: "one at a time" });
 
     // Assert
-    expect(said.join("\n")).toMatch(/^codemod: one at a time\nusage: pnpm codemod /u);
+    expect(said.join("\n")).toMatch(
+      /^codemod: one at a time\nusage: pnpm codemod expect-resolves\|strict-equal\|/u,
+    );
   });
 });

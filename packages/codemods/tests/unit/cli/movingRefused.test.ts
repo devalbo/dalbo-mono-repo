@@ -27,10 +27,11 @@ const REFUSALS = [
         { file: ONE, line: 1, reaches: "packages/a/src/x.ts" },
         { file: ONE, line: 1, reaches: "packages/a/src/y.ts" },
         { file: ONE, line: 3, reaches: "packages/a/src/x.ts" },
+        { file: TWO, line: 1, reaches: "packages/a/src/x.ts" },
       ],
     },
     says: [
-      "2 imports in 1 file reach back",
+      "3 imports in 2 files reach back",
       `${ONE}:1  packages/a/src/y.ts`,
       "move those files too",
     ],
@@ -44,6 +45,7 @@ const REFUSALS = [
       ],
     },
     says: [
+      "codemod: nothing's changed, since a file is there already",
       `  ${ONE}\n`,
       `  ${TWO}: git doesn't have it, so a run that was stopped may have left it`,
     ],
@@ -57,7 +59,13 @@ const REFUSALS = [
         why,
       })),
     },
-    says: ["by * as or import()", "a default", "its effect alone", "from tests/ or bin/"],
+    says: [
+      "codemod: nothing's changed, since these are imported from outside",
+      "by * as or import()",
+      "a default",
+      "its effect alone",
+      "from tests/ or bin/",
+    ],
   },
   {
     refusal: { refused: "another-is-running", note: "node_modules/x", running: true },

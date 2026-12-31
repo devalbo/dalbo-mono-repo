@@ -101,6 +101,16 @@ describe("a move's report of packages", () => {
   });
 });
 
+describe("a move's report of a package that depends on nothing new", () => {
+  it("says nothing of an install", () => {
+    // Act
+    const said = movedPrints({ packages: [{ ...PACKAGE, dependsOn: [] }] });
+
+    // Assert
+    expect(said).not.toContain("pnpm install");
+  });
+});
+
 describe("a move's report of lists and rules", () => {
   it("says each row that went, and each rule once with all that leave it", () => {
     // Arrange
