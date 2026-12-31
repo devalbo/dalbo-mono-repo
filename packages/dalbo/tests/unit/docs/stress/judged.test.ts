@@ -213,21 +213,61 @@ describe("what comes after a kill", () => {
   });
 });
 
+const TO_FINISH = ranAs("slices", {
+  stderr:
+    "dalbo: cl-b's slice add, stopped at 14:40, isn't in every store yet: the next write finishes it\n",
+});
+const DONE = ranAs("slice add", {
+  stderr: "dalbo: your slice add of 14:40 is in every store: sliceAdded slice-002 eHJlhrNL\n",
+});
+
+describe("what comes after a kill between two stores", () => {
+  it("is finished by the next write where the read said so and the write did", () => {
+    // Act, Assert
+    expect(after(TO_FINISH, null, DONE)).toStrictEqual({ is: "finished-by-the-next-write" });
+  });
+
+  it("worked where the write alone says so, killed with only its note left", () => {
+    // Act, Assert
+    expect(after(OK, null, DONE)).toStrictEqual({ is: "worked" });
+  });
+
+  it.each([
+    ["the write says nothing of what the read said it finishes", TO_FINISH, OK],
+    ["the write is refused", TO_FINISH, LOCKED],
+    [
+      "the read says more beside it",
+      ranAs("slices", { stderr: `${TO_FINISH.stderr}Warning\n` }),
+      DONE,
+    ],
+    ["the read says it and is refused", ranAs("slices", { ...TO_FINISH, exit: 1 }), DONE],
+    ["the write says it and is refused", TO_FINISH, ranAs("slice add", { ...DONE, exit: 1 })],
+    ["each says the other's line", ranAs("slices", DONE), ranAs("slice add", TO_FINISH)],
+  ])("is broken where %s", (_name, slices, write) => {
+    // Act, Assert
+    expect(after(slices, null, write)).toMatchObject({ is: "broken" });
+  });
+});
+
 type KilledAfter = z.input<typeof killedTriedSchema>["after"];
 const WORKED: KilledAfter = { is: "worked" };
-type KilledHeld = z.input<typeof killedTriedSchema>["held"][number];
-const killedThen = (
-  how: KilledAfter,
-  held: Readonly<Partial<Record<KilledHeld["store"], KilledHeld["rows"]>>>,
-) =>
+type KilledHeld = z.input<typeof killedTriedSchema>["afterRead"][number];
+type RowsIn = Readonly<Partial<Record<KilledHeld["store"], KilledHeld["rows"]>>>;
+const rowsIn = (held: RowsIn) => Object.entries(held).map(([store, rows]) => ({ store, rows }));
+/** `held` after the read, and `then` after the write. */
+const killedTwice = (how: KilledAfter, held: RowsIn, then: RowsIn) =>
   judgeKilled(
     killedTriedSchema.parse({
       after: how,
       whole: 3,
-      held: Object.entries(held).map(([store, rows]) => ({ store, rows })),
+      afterRead: rowsIn(held),
+      afterWrite: rowsIn(then),
     }),
   ).map(({ is, store }) => (store === null ? is : `${is} in ${store}`));
-const killed = (held: Parameters<typeof killedThen>[1]) => killedThen(WORKED, held);
+/** The same at both looks. */
+const killedThen = (how: KilledAfter, held: RowsIn) => killedTwice(how, held, held);
+const killed = (held: RowsIn) => killedThen(WORKED, held);
+const FINISHED: KilledAfter = { is: "finished-by-the-next-write" };
 
 describe("a killed writer's try", () => {
   it("is right with its write whole, or not there, in every store", () => {
@@ -259,5 +299,45 @@ describe("a killed writer's try", () => {
       "broken",
     ]);
     expect(killed({})).toStrictEqual(["nothing-looked-at"]);
+  });
+});
+
+describe("a killed writer's try, finished by the next write", () => {
+  it("is right with the stores apart after the read, and the write whole in each after the next", () => {
+    // Act, Assert
+    expect(killedTwice(FINISHED, { sqlite: 0, evolu: 3 }, { sqlite: 3, evolu: 3 })).toStrictEqual(
+      [],
+    );
+  });
+
+  it("fails where the read said nothing of it, though the next write put it right", () => {
+    // Act, Assert
+    expect(killedTwice(WORKED, { sqlite: 0, evolu: 3 }, { sqlite: 3, evolu: 3 })).toStrictEqual([
+      "stores-differ",
+    ]);
+  });
+
+  it("fails where the next write left the stores apart, or the write half there", () => {
+    // Act, Assert
+    expect(killedTwice(WORKED, { sqlite: 3, evolu: 3 }, { sqlite: 0, evolu: 3 })).toStrictEqual([
+      "stores-differ",
+    ]);
+    expect(killedTwice(FINISHED, { sqlite: 0, evolu: 3 }, { sqlite: 2, evolu: 3 })).toStrictEqual([
+      "half-there in sqlite",
+    ]);
+  });
+
+  it("fails on a store half written at the read, whatever the read said", () => {
+    // Act, Assert
+    expect(killedTwice(FINISHED, { sqlite: 1, evolu: 3 }, { sqlite: 3, evolu: 3 })).toStrictEqual([
+      "half-there in sqlite",
+    ]);
+  });
+
+  it("fails where what was to be finished is gone from every store", () => {
+    // Act, Assert
+    expect(killedTwice(FINISHED, { sqlite: 0, evolu: 3 }, { sqlite: 0, evolu: 0 })).toStrictEqual([
+      "lost",
+    ]);
   });
 });

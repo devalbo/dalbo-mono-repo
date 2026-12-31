@@ -93,28 +93,51 @@ const printedBy = ({ typed, exit, stdout, stderr }: Ran): Words =>
 const saysParity = (run: Ran): boolean =>
   !run.pastItsBound && run.exit !== 0 && /\bSTORE_PARITY\b/u.test(run.stdout + run.stderr);
 
+/** The one line a read may say of a stopped write, and the one the write after it may (slice-062g): nothing else beside them. */
+const TO_FINISH = /^dalbo: .+ isn't in every store yet: the next write finishes it\n$/u;
+const FINISHED = /^dalbo: your .+ is in every store: .+\n$/u;
+const saysOnly = (run: Ran, line: RegExp): boolean =>
+  !run.pastItsBound && run.exit === 0 && line.test(run.stderr);
+
 export const judgeAfterKill: JudgeAfterKill = ({ slices, copied, write }) => {
   const byAdvice = saysParity(slices) && copied !== null;
-  const failed = [...(byAdvice ? [copied.copy, copied.slices] : [slices]), write].find(
-    (run) => !worked(run),
-  );
-  if (failed !== undefined) {
-    return afterKillSchema.parse({ is: "broken", printed: printedBy(failed) });
+  const toFinish = saysOnly(slices, TO_FINISH);
+  const reads = byAdvice ? [copied.copy, copied.slices] : [slices];
+  const finished = saysOnly(write, FINISHED);
+  // A write that says nothing is right too, but where the read had said that it would finish one.
+  const wrote = finished || (worked(write) && !toFinish);
+  const failed = toFinish ? undefined : reads.find((run) => !worked(run));
+  if (failed !== undefined || !wrote) {
+    return afterKillSchema.parse({ is: "broken", printed: printedBy(failed ?? write) });
   }
+  if (toFinish) return { is: "finished-by-the-next-write" };
   return byAdvice ? { is: "worked-by-its-advice", code: "STORE_PARITY" } : { is: "worked" };
 };
 
-export const judgeKilled: JudgeKilled = ({ after, whole, held }) => {
+type Killed = Parameters<JudgeKilled>[0];
+/** What's wrong in the stores at one look: a write half there in one, or there in some alone. */
+const wrongAt = (held: Killed["afterRead"], whole: Killed["whole"]): readonly TryFault[] => {
   const rowsOf = ({ rows }: (typeof held)[number]) => `${rows} of its ${whole} rows`;
   const half = held.filter(({ rows }) => Number(rows) !== 0 && Number(rows) !== Number(whole));
   const differ = half.length === 0 && new Set(held.map(({ rows }) => rows)).size > 1;
   return [
-    ...(after.is === "broken" ? [fault("broken", after.printed, null)] : []),
     ...(held.length === 0 ? [fault("nothing-looked-at", "no store", null)] : []),
     ...half.map((one) => fault("half-there", rowsOf(one), one.store)),
     ...(differ
       ? [fault("stores-differ", held.map((one) => `${one.store}: ${rowsOf(one)}`).join(", "), null)]
       : []),
+  ];
+};
+
+export const judgeKilled: JudgeKilled = ({ after, whole, afterRead, afterWrite }) => {
+  const toFinish = after.is === "finished-by-the-next-write";
+  const read = wrongAt(afterRead, whole).filter(({ is }) => !(toFinish && is === "stores-differ"));
+  const gone = toFinish && afterWrite.some(({ rows }) => Number(rows) === 0);
+  return [
+    ...(after.is === "broken" ? [fault("broken", after.printed, null)] : []),
+    // The first look that's wrong is the one told: the second would say the same again.
+    ...(read.length > 0 ? read : wrongAt(afterWrite, whole)),
+    ...(gone ? [fault("lost", "a write the next one was to finish", null)] : []),
   ];
 };
 

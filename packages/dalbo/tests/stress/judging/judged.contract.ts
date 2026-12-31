@@ -76,16 +76,23 @@ export type JudgeAfterKill = (
   runs: Inferred<typeof afterRunsSchema>,
 ) => Inferred<typeof afterKillSchema>;
 
-/** STRESS-04, whole: how it went on, and how many of the killed write's rows each store has, of how many a whole one makes. */
+/** How many of the killed write's rows each store has. */
+const rowsHeldSchema = z.array(
+  z.strictObject({
+    store: storeNameSchema,
+    rows: defaultBranded("RowsHeld", z.int().nonnegative()).schema(),
+  }),
+);
+/**
+ * STRESS-04, whole: how it went on, how many rows a whole write makes, and what each store has of the killed one's, looked
+ * at twice. After the read the stores may differ, where it said that the next write finishes it (slice-062g); after that
+ * write they never may.
+ */
 export const killedTriedSchema = z.strictObject({
   after: afterKillSchema,
   whole: defaultBranded("RowsOfAWrite", z.int().positive()).schema(),
-  held: z.array(
-    z.strictObject({
-      store: storeNameSchema,
-      rows: defaultBranded("RowsHeld", z.int().nonnegative()).schema(),
-    }),
-  ),
+  afterRead: rowsHeldSchema,
+  afterWrite: rowsHeldSchema,
 });
 export type JudgeKilled = (tried: Inferred<typeof killedTriedSchema>) => readonly TryFault[];
 
