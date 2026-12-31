@@ -21,6 +21,7 @@ Three packages have 20 of the lint's finds or fewer. At 0, a package can't quiet
 - devalbo, 2026-12-31T01:35:06.490Z, to cl-ops1, asked "Can 057o also fix one weak test in `store-tests`?": "2 - ok".
 - devalbo, 2026-12-31T03:26:17.503Z, to cl-ops1, of cl-rv1's ask 10, leaving the six throws in `version-control-git` for a slice of their own: "no". Of ask 12, `TaskRunner` giving back why it couldn't be asked: "yes". Of ask 11, the two shared calls let by: "are there other ways to do this?"
 - devalbo, 2026-12-31T03:30:00.877Z, to cl-ops1, asked again with seven other ways tried: "yes"; and "i thought we were getting low lint count packages down to 0".
+- devalbo, 2026-12-31T03:48:58.795Z, to cl-ops1, asked "Do you approve the contract as in (a), for cl-rv1 to build in 057o?", where (a) is that dalbo's own commands still end by one throw, in one place, till dalbo itself is cleaned up: "yes". The contract is `answers.contract.ts`, and what it changes `answers.md`, in `slices/slice-057o/` on `records`.
 
 ## Goal
 
@@ -28,7 +29,7 @@ These three packages have nothing the lint's design rules flag, and the code is 
 
 ## Done when
 
-- [ ] **`lint-counts.approved.json` has no row for the three,** or one that devalbo has said may stay, with their words and why. Today's:
+- [x] **`lint-counts.approved.json` has no row for the three,** or one that devalbo has said may stay, with their words and why. Today's:
 
   | The package           | The rule                                                   | Finds |
   | --------------------- | ---------------------------------------------------------- | ----- |
@@ -104,7 +105,14 @@ None asked.
 
 ## What went differently from the plan, and why
 
-- **6 finds are left, of 32:** the throws in `version-control-git`. devalbo said no to leaving them for later, so they go in this slice, once cl-albo1's contract for giving a failure back is approved.
+- **The last 6, `version-control-git`'s throws, changed slice-066's contract:** each question to version control gives `answered`, `failed` or `commit-unknown` back (`answers.contract.ts`), and the two error classes are gone from `version-control`. devalbo said no to leaving them for later, and yes to the contract.
+- **dalbo's commands still end by a throw, the one in `adapters/git/values.ts`,** with the two errors it's printed by beside it, so what's printed keeps their names. `committedFiles.ts`'s went, so dalbo's count is still 32.
+- **What's printed changes in the two ways devalbo was shown:** a checker's `--json` has git's words without the error's name before them; and `pnpm quick`, `tests-kept` and the codemods, which caught nothing, print git's words and end 2, with no stack.
+- **Two more, small, that `answers.md` doesn't name:** where git can't be started at all, a dalbo command's stack no longer has the first error printed under it (its message is in the words above, as it was); and `lists-held` and `code-smells`' daily part, asked of a commit that isn't here, say `no commit … here` where they ended with a stack.
+- **The codemods have a refusal more, `cant-ask`,** and `imports:by-name`'s `Settle` gives an answer: both are contracts of cl-albo1's.
+- **The contract's `ValueIn` is written with `infer`,** not `Extract` over `unknown`, which `code-smells` counts. It gives the same types.
+- **`whyNot`, in `version-control`,** is the one place that says why there's no answer in words. `answers`, `failsBy`, `valueOf` and `failureOf`, for tests, are in its `shared-test/`.
+- **Tests:** `errors.test.ts` went with the two classes. Titles that said "is a throw" say "fails". The rest that asserted a rejection assert the answer. No scenario changed.
 - **`TaskRunner.tasksIn` gives an answer now,** each package's tasks or why it couldn't say, and its caller has no `catch`. An answer that isn't moon's as it's known is one that couldn't say, too. What's printed is as it was.
 - **`factStoreContract` and `kindsContract` are the rule's own setting** (`bfgBase.ts`), and not among the finds for later, which wait for a style to be settled. Names let by for later took the place of a rule's own; they're added to them now. `facts`, `store-json`, `store-sqlite` and `store-evolu` lose their rows for this rule too.
 - **A `fails loudly` comment clears no throw,** though the leads say so: `throw-fails-loudly` is held at none, so one that has it fails there.
@@ -124,4 +132,6 @@ None asked.
 - **2026-12-30T22:29:28.781Z:** approved by devalbo, and given to cl-ops1's build queue.
 - **2026-12-31:** its build started, by cl-rv1; C-KEEPING-04 added by devalbo, 01:35:06.490Z (cl-ops1/1695).
 - **2026-12-31:** handed off to cl-vk7 at `fbf246910`; then slice-057n's reviewed head and the candidate merged in, and asks 11 and 12 built.
-- **Next:** cl-vk7's review, and cl-albo1's contract for the six throws.
+- **2026-12-31:** its second part handed off at `f2e09eb19`; cl-vk7's finds came back (1051, 1053), and are put right.
+- **2026-12-31T03:48:58.795Z:** the answers contract approved by devalbo (cl-ops1/1703), and built.
+- **Next:** cl-vk7's review of the whole.

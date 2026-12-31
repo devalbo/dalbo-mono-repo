@@ -17,7 +17,7 @@ export const valueOf = async <Value>(
   asked: Promise<AnswerAt<Value>>,
 ): Promise<Answered<Value>["answer"]> => {
   const came = await asked;
-  assert(came.is === "answered", `it has no answer: ${JSON.stringify(came)}`);
+  assert.ok(came.is === "answered", `it has no answer: ${JSON.stringify(came)}`);
   return came.answer;
 };
 
