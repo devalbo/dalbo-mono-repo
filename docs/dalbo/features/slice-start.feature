@@ -5,8 +5,7 @@ Feature: dalbo slice start
   dalbo slice start <slice> (--plan-from <file> | --title "<title>") [--short <name>] [--onto <branch>] [--author <agent>]
   ```
 
-  **On `main`: designed, not built.** slice-002a builds it; until slice-002 lands, `main` has no
-  `slice start` ([where they stand](README.md#where-they-stand)).
+  Built by slice-002a, and `--in` by slice-044 ([its own scenarios](slice-start-in.feature)).
 
   Run once, by the maintainer, for a slice that's added and has no state yet or is `planned`; run
   again, the same start by the same author, it finishes what's missing (Finished, run again). It
@@ -28,16 +27,16 @@ Feature: dalbo slice start
 
   Rule: Started
 
-    A repo in git, on `main`, with a commit: item 436 runs these, on a git that stands in, and defines the steps
-    that make their branches. The plan is drafted from a short template, or read against it.
+    The git here is a stand-in, first on the `PATH`: no real git is run. The plan is drafted from a short template, or read against it.
 
     Background:
       Given docs/dalbo/plans/TEMPLATE.md holds:
         """
         {{short-template}}
         """
+      And the repo is in git, on main, with a commit
 
-    @slice:002a @test-id:START-01 @blocked-by:item-436
+    @slice:002a @test-id:START-01 @test-phase:quick+
     Scenario: drafted from the template
       Given these slices have been added:
         | slice     | name     |
@@ -52,7 +51,7 @@ Feature: dalbo slice start
         """
       And it exits 0
 
-    @slice:002a @test-id:START-02 @blocked-by:item-436
+    @slice:002a @test-id:START-02
     Scenario: the plan it wrote
       Given these slices have been added:
         | slice     | name     |
@@ -66,7 +65,7 @@ Feature: dalbo slice start
         {{plan-written-slice-001}}
         """
 
-    @slice:002a @test-id:START-03 @blocked-by:item-436
+    @slice:002a @test-id:START-03
     Scenario: from a plan's file
       Given these slices have been added:
         | slice     | name     |
@@ -95,7 +94,7 @@ Feature: dalbo slice start
         {{plan-written-slice-001}}
         """
 
-    @slice:002a @test-id:START-04 @blocked-by:item-436
+    @slice:002a @test-id:START-04
     Scenario: a slice planned already
       Given these slices have been added:
         | slice     | name     |
@@ -110,10 +109,12 @@ Feature: dalbo slice start
         {{git-slice-001}}
         dalbo: slice-001 sliceStartedOnBranch … to {{store}}
         dalbo: slice-001 starts on slice-001-validate-slice-start, from main, with docs/dalbo/plans/slice-001-validate-slice-start.md
+        dalbo: it's in …, on branch slice-001-validate-slice-start, from main at …
+          before the first line of code: git merge main
         """
       And it exits 0
 
-    @slice:002a @test-id:START-05 @blocked-by:item-436
+    @slice:002a @test-id:START-05
     Scenario: a part, its parent started
       Given these slices have been added:
         | slice     | name     |
@@ -133,10 +134,12 @@ Feature: dalbo slice start
         dalbo: slice-001a sliceStartedOnBranch … to {{store}}
         dalbo: slice-001a sliceStateSet … to {{store}}
         dalbo: slice-001a starts on slice-001a-a-part, from slice-001-validate-slice-start, with docs/dalbo/plans/slice-001a-a-part.md
+        dalbo: it's in …, on branch slice-001a-a-part, from slice-001-validate-slice-start at …
+          before the first line of code: git merge slice-001-validate-slice-start
         """
       And it exits 0
 
-    @slice:002a @test-id:START-06 @blocked-by:item-436
+    @slice:002a @test-id:START-06
     Scenario: a part whose parent has no start, with --onto
       Given these slices have been added:
         | slice      | name   | parent    |
@@ -153,10 +156,12 @@ Feature: dalbo slice start
         dalbo: slice-001a sliceStartedOnBranch … to {{store}}
         dalbo: slice-001a sliceStateSet … to {{store}}
         dalbo: slice-001a starts on slice-001a-a-part, from by-hand, with docs/dalbo/plans/slice-001a-a-part.md
+        dalbo: it's in …, on branch slice-001a-a-part, from by-hand at …
+          before the first line of code: git merge by-hand
         """
       And it exits 0
 
-    @slice:002a @test-id:START-07 @blocked-by:item-436
+    @slice:002a @test-id:START-07
     Scenario: a part whose parent is dropped, or landed
       Given these slices have been added:
         | slice     | name     |
@@ -183,6 +188,8 @@ Feature: dalbo slice start
         dalbo: slice-001b starts on slice-001b-another-part, from slice-001-validate-slice-start, with docs/dalbo/plans/slice-001b-another-part.md
         dalbo: slice-001, which slice-001b is part of, is dropped
           started all the same; if its work isn't over: pnpm dalbo slice set slice-001 --state planned --author devalbo
+        dalbo: it's in …, on branch slice-001b-another-part, from slice-001-validate-slice-start at …
+          before the first line of code: git merge slice-001-validate-slice-start
         """
       And it exits 0
 
@@ -190,6 +197,9 @@ Feature: dalbo slice start
 
     Everything is checked before anything is written, so a refusal leaves the stores and the working
     copy as they were. A plan read against the template is read against the short one.
+
+    Background:
+      Given the repo is in git, on main, with a commit
 
     Scenario Outline: refused: <case>
       Given these slices have been added:
@@ -226,7 +236,7 @@ Feature: dalbo slice start
       And it exits 2
       And nothing was written
 
-    @slice:002a @test-id:START-11 @blocked-by:item-436
+    @slice:002a @test-id:START-11
     Scenario: a slice started already
       Given these slices have been added:
         | slice     | name     |
@@ -246,8 +256,7 @@ Feature: dalbo slice start
       And nothing was written
       And the stores hold 1 sliceStartedOnBranch facts
 
-    # For `pnpm quick`, a refusal: every start that goes through needs git, so it's blocked by item 436.
-    @slice:002a @test-id:START-12 @test-phase:quick+
+    @slice:002a @test-id:START-12
     Scenario: a slice past planned
       Given these slices have been added:
         | slice     | name   |
@@ -288,7 +297,7 @@ Feature: dalbo slice start
       And it exits 2
       And nothing was written
 
-    @slice:002a @test-id:START-14 @blocked-by:item-436
+    @slice:002a @test-id:START-14
     Scenario: --onto other than the parent's recorded branch
       Given these slices have been added:
         | slice     | name     |
@@ -310,7 +319,7 @@ Feature: dalbo slice start
       And nothing was written
       And the stores hold 1 sliceStartedOnBranch facts
 
-    @slice:002a @test-id:START-15 @blocked-by:item-436
+    @slice:002a @test-id:START-15
     Scenario: --onto a branch that isn't there
       Given these slices have been added:
         | slice      | name   | parent    |
@@ -328,7 +337,7 @@ Feature: dalbo slice start
       And it exits 2
       And nothing was written
 
-    @slice:002a @test-id:START-16 @blocked-by:item-436
+    @slice:002a @test-id:START-16
     Scenario: the branch there already
       Given these slices have been added:
         | slice     | name   |
@@ -347,7 +356,7 @@ Feature: dalbo slice start
       And it exits 2
       And nothing was written
 
-    @slice:002a @test-id:START-17 @blocked-by:item-436
+    @slice:002a @test-id:START-17
     Scenario: a file at the plan's path already
       Given these slices have been added:
         | slice     | name  |
@@ -576,8 +585,9 @@ Feature: dalbo slice start
         """
         {{short-template}}
         """
+      And the repo is in git, on main, with a commit
 
-    @slice:002a @test-id:START-30 @blocked-by:item-436
+    @slice:002a @test-id:START-30
     Scenario: the plans folder not writable
       Given these slices have been added:
         | slice     | name   |
@@ -618,16 +628,16 @@ Feature: dalbo slice start
     start on, plan's path, plan's hash and plan's source; its facts are remade at the held start's
     time, so they're the same facts, and what's missing is written: a fact, the plan file, or both.
     Anything else, or a start with nothing missing, is `SLICE_STARTED`, saying why (START-11). In
-    each set: the set's store is SQLite's file in the SQLite set, the Evolu folder otherwise. Slice-002e's
-    tier runs these, and defines their steps.
+    each set: the set's store is SQLite's file in the SQLite set, the Evolu folder otherwise.
 
     Background:
       Given docs/dalbo/plans/TEMPLATE.md holds:
         """
         {{short-template}}
         """
+      And the repo is in git, on main, with a commit
 
-    @test-id:START-31a @blocked-by:item-436
+    @test-id:START-31a
     Scenario: refused, the store read-only, nothing written
       Given these slices have been added:
         | slice     | name     |
@@ -643,10 +653,13 @@ Feature: dalbo slice start
           …
         """
       And it exits 2
-      And nothing was written
+      And docs/dalbo/plans holds only TEMPLATE.md
+      Given the store is made writable again
+      Then the stores hold 0 sliceStartedOnBranch facts
+      And the stores hold 0 sliceStateSet facts
 
     # START-31a's advice, followed (the Gherkin guide's rule 11).
-    @test-id:START-31b @blocked-by:item-436
+    @test-id:START-31b
     Scenario: run again, the store made writable, and it finishes
       Given these slices have been added:
         | slice     | name     |
@@ -669,7 +682,7 @@ Feature: dalbo slice start
 
     # START-30's advice, followed (the Gherkin guide's rule 11): the facts there already, the plan
     # written, git's commands given.
-    @test-id:START-32 @blocked-by:item-436
+    @test-id:START-32
     Scenario: run again, the plans folder made writable, and the plan's written
       Given these slices have been added:
         | slice     | name     |
@@ -685,6 +698,8 @@ Feature: dalbo slice start
         dalbo: slice-001 sliceStartedOnBranch … to {{store}} (already there)
         dalbo: slice-001 sliceStateSet … to {{store}} (already there)
         dalbo: slice-001 starts on slice-001-validate-slice-start, from main, with docs/dalbo/plans/slice-001-validate-slice-start.md
+        dalbo: it's in …, on branch slice-001-validate-slice-start, from main at …
+          before the first line of code: git merge main
         """
       And it exits 0
       And the stores hold 1 sliceStartedOnBranch facts
@@ -699,55 +714,62 @@ Feature: dalbo slice start
     branch, from its parent's, and no plan; the branch's command printed, with no commit (cl-rv1's
     verification of slice-003a2a, V21; built at its part 6).
 
-    @slice:003a2 @test-id:START-33 @blocked-by:item-436
+    Background:
+      Given the repo is in git, on main, with a commit
+
+    @slice:003a2 @test-id:START-33
     Scenario: started, its branch from its parent's
       Given these slices have been added:
-        | slice       | name       |
-        | slice-003a1 | own stores |
-      And slice-003a1 has been started with the title "Own stores"
-      And slice-003a1's branch has been made with its plan committed
+        | slice     | name       |
+        | slice-001 | own stores |
+      And slice-001 has been started with the title "Own stores"
+      And slice-001's branch has been made with its plan committed
       And these slices have been added:
-        | slice                    | name                     | parent      |
-        | slice-003a1.verification | verification: own stores | slice-003a1 |
+        | slice                  | name                     | parent    |
+        | slice-001.verification | verification: own stores | slice-001 |
       When I run:
         """
-        pnpm dalbo slice start slice-003a1.verification --author devalbo
+        pnpm dalbo slice start slice-001.verification --author devalbo
         """
       Then it prints:
         """
         For the maintainer, git (from Code's by-hand implementer):
-          git switch -c slice-003a1.verification …
-        dalbo: slice-003a1.verification sliceStartedOnBranch … to {{store}}
-        dalbo: slice-003a1.verification sliceStateSet … to {{store}}
-        dalbo: slice-003a1.verification starts on slice-003a1.verification, from slice-003a1-own-stores, with no plan: it writes verification.md there
+          git switch -c slice-001.verification …
+        dalbo: slice-001.verification sliceStartedOnBranch … to {{store}}
+        dalbo: slice-001.verification sliceStateSet … to {{store}}
+        dalbo: slice-001.verification starts on slice-001.verification, from slice-001-own-stores, with no plan: it writes verification.md there
+        dalbo: it's in …, on branch slice-001.verification, from slice-001-own-stores at …
+          before the first line of code: git merge slice-001-own-stores
         """
       And it exits 0
 
     # Made by hand already, as clankers make their purpose branches (AGENTS.md, 2026-12-14): its
     # branch is its id, with no --short to name another, so it's switched to, not refused
     # (cl-vk7's choice, agreed by cl-albo1, msg 217).
-    @slice:003a2 @test-id:START-38 @blocked-by:item-436
+    @slice:003a2 @test-id:START-38
     Scenario: started, its branch there already, switched to
       Given these slices have been added:
-        | slice       | name       |
-        | slice-003a1 | own stores |
-      And slice-003a1 has been started with the title "Own stores"
-      And slice-003a1's branch has been made with its plan committed
+        | slice     | name       |
+        | slice-001 | own stores |
+      And slice-001 has been started with the title "Own stores"
+      And slice-001's branch has been made with its plan committed
       And these slices have been added:
-        | slice                    | name                     | parent      |
-        | slice-003a1.verification | verification: own stores | slice-003a1 |
-      And branch slice-003a1.verification has been made from slice-003a1-own-stores
+        | slice                  | name                     | parent    |
+        | slice-001.verification | verification: own stores | slice-001 |
+      And branch slice-001.verification has been made from slice-001-own-stores
       When I run:
         """
-        pnpm dalbo slice start slice-003a1.verification --author devalbo
+        pnpm dalbo slice start slice-001.verification --author devalbo
         """
       Then it prints:
         """
         For the maintainer, git (from Code's by-hand implementer):
-          git switch slice-003a1.verification
-        dalbo: slice-003a1.verification sliceStartedOnBranch … to {{store}}
-        dalbo: slice-003a1.verification sliceStateSet … to {{store}}
-        dalbo: slice-003a1.verification starts on slice-003a1.verification, from slice-003a1-own-stores, with no plan: it writes verification.md there
+          git switch slice-001.verification
+        dalbo: slice-001.verification sliceStartedOnBranch … to {{store}}
+        dalbo: slice-001.verification sliceStateSet … to {{store}}
+        dalbo: slice-001.verification starts on slice-001.verification, from slice-001-own-stores, with no plan: it writes verification.md there
+        dalbo: it's in …, on branch slice-001.verification, from slice-001-own-stores at …
+          before the first line of code: git merge slice-001-own-stores
         """
       And it exits 0
 

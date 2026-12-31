@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CommitFailed } from "#src/stores/commitFailed.ts";
-import { StoreWriteError, whyOf } from "#src/stores/storeWriteError.ts";
+import { StoreWriteError, thrownSchema, whyOf } from "dalbo-facts";
 
 /** A write a store didn't take: which store, why, and who holds the facts all the same. */
 
@@ -12,6 +12,17 @@ describe("why something failed", () => {
       "stopped",
       "7",
     ]);
+  });
+});
+
+describe("what was thrown", () => {
+  it("is itself where it's an error, and the cause of one where it isn't", () => {
+    // Arrange
+    const thrown = new Error("disk full");
+
+    // Act, Assert
+    expect(thrownSchema.parse(thrown)).toBe(thrown);
+    expect(thrownSchema.parse(7)).toMatchObject({ message: "7", cause: 7 });
   });
 });
 

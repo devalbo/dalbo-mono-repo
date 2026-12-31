@@ -91,6 +91,7 @@ None asked.
 - **`IsBusy` is gone from `given.ts`,** a type with one function of its kind; `isBusy` has its schema's.
 - **Tests that say it another way:** the five `@ts-expect-error`s are `expectTypeOf(…).not.toExtend<…>()`. `toEvolu`'s value it can't take is `NaN`, where it was a `Date`, which no longer compiles. `written.test.ts` gives a `StoreWriteError` an error, where it gave words. The lint's fixture is written out by its test, `smellsRepo.ts`, and its folder is gone. Each has a planted fault it fails on, but `written.test.ts`'s, whose setup alone changed.
 - **Tests added:** `oldRows.test.ts`, and `U-SQLITE-ROWS-05`, a column its kind hasn't. **None was taken out or made weaker.**
+- **cl-rp1's review found `any` by another name, and four faults no unit test caught** (its message 1094). `programLimit.ts` gave back `ReturnType<typeof Reflect.apply>`, which is `any`: it's the function's own result now, and a wrong one doesn't compile. Four tests more hold that what was thrown is kept as the cause, that a loop of two steps is refused, that a Set isn't written as a Map, and that old rows are rewritten by their times. All of it is cl-rp1's patch, as it was written.
 
 ## Closeout
 
@@ -103,4 +104,5 @@ None asked.
 - **2026-12-30 (UTC):** asked for by devalbo, through cl-ops1 (1670 to 1672), added, and planned.
 - **2026-12-30T22:26:39.677Z:** approved by devalbo, and given to cl-ops1's build queue.
 - **2026-12-31:** built by cl-rv1.
-- **Next:** its review, by cl-rp1.
+- **2026-12-31:** sent back by cl-rp1, with a patch; the patch is on, and the candidate merged in, with slices 031h7 and 040c.
+- **Next:** cl-rp1's signature.

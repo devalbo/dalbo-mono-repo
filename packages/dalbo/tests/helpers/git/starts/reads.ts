@@ -8,7 +8,15 @@ import {
   fileTextSchema,
 } from "dalbo-facts";
 import type { ToolArg, ToolInput } from "#src/adapters/ports.ts";
-import { blobOf, differing, filesAt, type Folder, lineOf, type State } from "./repoState.ts";
+import {
+  blobOf,
+  differing,
+  everyOf,
+  filesAt,
+  type Folder,
+  lineOf,
+  type State,
+} from "./repoState.ts";
 
 /** What the starts' stand-in answers to a question, as git would (slice-044). None of these changes anything. */
 
@@ -85,28 +93,32 @@ const revList = (asked: Asked): Answer => {
   const from = names.filter((name) => !name.startsWith("^") && name !== "1");
   const start = commitNamed(asked, from[0]);
   if (start === null) return said(128, shownWords(`fatal: bad revision '${String(from[0])}'`));
-  const line = lineOf(asked.state, start);
-  if (flags.has("--max-parents=0")) return lines(line.slice(-1).map((id) => shownWords(id)));
+  const line = (flags.has("--first-parent") ? lineOf : everyOf)(asked.state, start);
+  if (flags.has("--max-parents=0")) {
+    const roots = line.filter((id) => asked.state.commits[id]?.parent === null);
+    return lines(roots.map((id) => shownWords(id)));
+  }
   const left = names
     .filter((name) => name.startsWith("^"))
     .map((name) => commitNamed(asked, shownWords(name.slice(1))))
-    .flatMap((commit): readonly Commit[] => (commit === null ? [] : lineOf(asked.state, commit)));
+    .flatMap((commit): readonly Commit[] => (commit === null ? [] : everyOf(asked.state, commit)));
   const own = line.filter((commit) => !left.includes(commit));
   return lines((flags.has("--reverse") ? own.toReversed() : own).map((id) => shownWords(id)));
 };
 
+/** The newest commit that two have: of those both have, the one no other of them has. */
 const mergeBase = (asked: Asked): Answer => {
   const { flags, names } = flagsAndNames(asked.words);
   const [one, other] = names.map((name) => commitNamed(asked, name));
   if (one === undefined || other === undefined || one === null || other === null)
     return said(128, shownWords("fatal: Not a valid commit name"));
-  if (flags.has("--is-ancestor")) return { code: lineOf(asked.state, other).includes(one) ? 0 : 1 };
-  return lines(
-    lineOf(asked.state, one)
-      .filter((each) => lineOf(asked.state, other).includes(each))
-      .slice(0, 1)
-      .map((id) => shownWords(id)),
-  );
+  const { state } = asked;
+  const ofOther = everyOf(state, other);
+  if (flags.has("--is-ancestor")) return { code: ofOther.includes(one) ? 0 : 1 };
+  const both = everyOf(state, one).filter((each) => ofOther.includes(each));
+  const older = new Set(both.flatMap((each) => everyOf(state, each).slice(1)));
+  const newest = both.filter((each) => !older.has(each)).slice(0, 1);
+  return lines(newest.map((id) => shownWords(id)));
 };
 
 const diffTree = (asked: Asked): Answer => {

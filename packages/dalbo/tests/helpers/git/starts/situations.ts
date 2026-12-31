@@ -63,12 +63,13 @@ export const committedOn = async (
   await writeFile(join(repo.main, file), text);
 };
 
-const branched =
-  (branch: BranchName, from: BranchName): Made =>
-  (repo) => {
+export const branched =
+  (branch: BranchName, from: BranchName) =>
+  (repo: Pick<StartRepo, "change">): Promise<void> => {
     repo.change((state) => {
       const at = state.branches[from];
-      return at === undefined ? state : { ...state, branches: { ...state.branches, [branch]: at } };
+      if (at === undefined) throw new Error(`no ${from}`);
+      return { ...state, branches: { ...state.branches, [branch]: at } };
     });
     return Promise.resolve();
   };
