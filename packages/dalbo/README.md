@@ -99,7 +99,8 @@ From the repo's root: `pnpm dalbo <command>`.
   (slice-044).
 - **A slice starts once, from a plan** (`slice start`, slice-002a). The plan is a file written from
   [the template](../../docs/dalbo/plans/TEMPLATE.md), its title filled in (`--plan-from`), or
-  drafted from the template by dalbo with `--title` (slice-002a1; the template's how-to left out,
+  drafted from the template by dalbo with `--title` (slice-002a1; where the repo has no template at that path, dalbo's own is
+  read, `defaults/plan-template.md`, and a refusal names the one it read, slice-078; the template's how-to left out,
   `<date>` filled with the day), one of the two: its `##` headings the
   template's, in order (`## Done when` after `## Goal`, `## Retro` after `## Closeout`,
   slice-002a2), each bare or ending in one
@@ -750,6 +751,10 @@ From the repo's root: `pnpm dalbo <command>`.
     git would answer for the repo it's installed in. With `build.json` gone it says it can't tell.
   - **On a store others share, a build has to be of what landed:** its commit on `main`, and nothing uncommitted in dalbo's
     folders or the lockfile as it was built. Any other is `DALBO_UNRELEASED`, and so is a source in no checkout.
+  - **A build can be of an archive** (slice-078), which is how GitHub sends dalbo to whoever installs it: git writes the commit in
+    `archived.txt` as it makes one, there being no git in it to ask, and `--version` says "as an archive of it". Whether that commit
+    is on `main` it can't tell, so it counts as released in any repo but dalbo's own, where it's `DALBO_UNRELEASED`. In a checkout a
+    commit in that file is refused, and nothing is built.
   - **A build writes nothing in its own folder as it runs:** its compile cache is in `node_modules/.cache/dalbo` in dalbo's
     package, the checkout's or the one installed. One with no `package.json` above it keeps it in its own folder.
 - **The build in use, and who runs it** (slice-045d). It's switched off until somebody is put on, and then nothing's changed:
