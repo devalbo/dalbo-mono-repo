@@ -93,6 +93,8 @@ export const killedTriedSchema = z.strictObject({
   whole: defaultBranded("RowsOfAWrite", z.int().positive()).schema(),
   afterRead: rowsHeldSchema,
   afterWrite: rowsHeldSchema,
+  /** What's new after that write and wasn't at the read: its own rows, whole in every store, or a row that turned up late. */
+  nextWrite: rowsHeldSchema,
 });
 export type JudgeKilled = (tried: Inferred<typeof killedTriedSchema>) => readonly TryFault[];
 
