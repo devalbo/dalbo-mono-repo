@@ -6,13 +6,14 @@ import { checkCommandSchema, checksOf } from "dalbo-vitest-preset";
 import { z } from "zod";
 
 /**
- * DAILY-04b (slice-031e): no task `pnpm check` runs reaches a stress case. Each Vitest config a task of it names is
- * loaded, and asked whether it would take a file in `features/stress/`.
+ * DAILY-04b (slice-031e): no task `pnpm check` runs reaches a stress case, nor one of `e2e/`'s, which installs dalbo in
+ * another repo (slice-078). Each Vitest config a task of it names is loaded, and asked whether it would take a file in those folders.
  */
 
 const ROOT = join(import.meta.dirname, "..", "..", "..", "..", "..", "..");
 const FEATURES = join(ROOT, "docs", "dalbo", "features");
 const CASE = filePathSchema.parse(join(FEATURES, "stress", "planted.feature"));
+const INSTALLED = filePathSchema.parse(join(FEATURES, "e2e", "planted.feature"));
 const ORDINARY = filePathSchema.parse(join(FEATURES, "slices.feature"));
 
 const globsSchema = z.object({
@@ -71,7 +72,10 @@ const taking = async (file: FilePath) => {
   });
 };
 
-describe("a stress case", () => {
+describe.each([
+  ["e2e", "end-to-end", INSTALLED],
+  ["stress", "stress", CASE],
+])("a case of %s", (kind, itsCheck, itsCase) => {
   // Every real config loaded, Vite with it: 1.5 s alone, and past 15 s once, as a whole check began (slice-031e).
   it(
     "is taken by no config of pnpm check's, which take the other features",
@@ -80,14 +84,14 @@ describe("a stress case", () => {
       // Act, Assert
       const taken = await taking(ORDINARY);
       expect(taken).toStrictEqual([join("packages", "dalbo", "vitest.scenarios.config.ts")]);
-      await expect(taking(CASE)).resolves.toStrictEqual([]);
+      await expect(taking(itsCase)).resolves.toStrictEqual([]);
     },
   );
 
   it("is run by no task of pnpm check's", () => {
     // Assert
     expect(CHECKED).toContain("scenarios");
-    expect([...CHECKED].filter((name) => name.startsWith("stress"))).toStrictEqual([]);
-    expect([...NAMED].filter((name) => name.includes("stress"))).toStrictEqual([]);
+    expect([...CHECKED].filter((name) => name.startsWith(itsCheck))).toStrictEqual([]);
+    expect([...NAMED].filter((name) => name.includes(kind))).toStrictEqual([]);
   });
 });

@@ -47,6 +47,9 @@ runs with`, `scrubCheck is run with`). They open no store, so they run once, in 
 **Many dalbos at once** are in [`stress/`](stress/README.md) (slice-031e): not a command's contract, but cases tried many
 times over, by `pnpm stress` and each daily.
 
+**dalbo in another repo** is in [`e2e/`](e2e/README.md) (slice-078): not one command but what a person wants of several, installed by
+its page from a git address, by `pnpm e2e` and each daily.
+
 ## How a contract is kept
 
 - **A contract is a Gherkin feature, and each entry a scenario,** tagged with its id

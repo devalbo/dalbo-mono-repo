@@ -8,8 +8,8 @@ const TEST_OF_ITS_KIND = new RegExp(
   String.raw`^packages/[^/]+/tests/(?:${kindWithFolderSchema.exclude(["unit"]).options.join("|")})/.*\.test\.ts$`,
   "u",
 );
-/** Those under `stress/` are tried many times over, by `pnpm stress` alone. */
-const FEATURE = /^docs\/dalbo\/features\/(?!stress\/).*\.feature$/u;
+/** Those under `stress/` and `e2e/` have commands of their own, `pnpm stress` and `pnpm e2e`. */
+const FEATURE = /^docs\/dalbo\/features\/(?!(?:e2e|stress)\/).*\.feature$/u;
 const DOCUMENT = /^docs\/(?!dalbo\/features\/)|(?:^|\/)README\.md$/u;
 
 /** `named`: whether a package has the file in its unit tests' inputs, as dalbo has the plan's template. */

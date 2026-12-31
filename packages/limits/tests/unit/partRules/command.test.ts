@@ -24,6 +24,7 @@ const REPO = {
   "packages/dalbo/src/commands/README.md": "",
   "packages/dalbo/vitest.config.ts": "",
   "packages/dalbo/vitest.stress.config.ts": "",
+  "packages/dalbo/vitest.e2e.config.ts": "",
   "packages/dalbo/tests/unit/a.test.ts": "",
   "packages/dalbo/shared-test/index.ts": "",
   "packages/dalbo-other/src/a.ts": "",

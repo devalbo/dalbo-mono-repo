@@ -215,6 +215,13 @@ export const CHECK_LIST = listOf([
     runs: EVERY,
   },
   {
+    name: "end-to-end",
+    for: "dalbo installs in another repo by its page, and works there",
+    underReview: "running-program",
+    heldTo: "fixed-rule",
+    runs: [{ daily: "e2e" }, "e2e"],
+  },
+  {
     name: "stress",
     for: "many dalbos at once lose nothing",
     underReview: "running-program",

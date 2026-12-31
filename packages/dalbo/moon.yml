@@ -42,6 +42,9 @@ tasks:
         "@group(written)",
         # How each command's scenarios are set up, for the test that says which commands need a store (slice-062d).
         "@group(features)",
+        # What a person installs dalbo by, each block held to the features that run it (slice-078).
+        "INSTALLING.md",
+        "skills/dalbo-init/SKILL.md",
         # What the stress cases' tests read (slice-031e): the cases and their table; every task and config, none of
         # `pnpm check`'s to take a case; and each package's own code, for the steps a killed writer has.
         "/packages/vitest-preset/src/daily/check*.ts",
@@ -58,6 +61,9 @@ tasks:
         "@group(written)",
         # How each command's scenarios are set up, for the test that says which commands need a store (slice-062d).
         "@group(features)",
+        # What a person installs dalbo by, each block held to the features that run it (slice-078).
+        "INSTALLING.md",
+        "skills/dalbo-init/SKILL.md",
         # What the stress cases' tests read, as above.
         "/packages/vitest-preset/src/daily/check*.ts",
         "/.moon/tasks/*.yml",
@@ -185,6 +191,13 @@ tasks:
     # Its config refuses to run it as an ordinary check.
     env:
       DALBO_SCENARIOS: "whole"
+    options:
+      cache: false
+  # Dalbo installed in another repo by its page, and used (slice-078): `pnpm e2e`, and each daily; never `pnpm check`. Never from
+  # the cache: it installs this folder's commit, which no file says.
+  end-to-end:
+    command: "node"
+    args: ["tests/e2e/e2e.ts"]
     options:
       cache: false
   # Many dalbos at once, each case tried many times over (slice-031e): `pnpm stress`, and each daily; never `pnpm check`,

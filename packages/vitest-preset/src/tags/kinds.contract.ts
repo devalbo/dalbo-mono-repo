@@ -6,7 +6,7 @@ import { z } from "zod";
  * the steps `quick` takes that aren't checks (`quickStepSchema`, beside slice-047a's words; `ContractText`, in `quick`'s contract). By cl-albo1, 2026-12-26.
  */
 
-/** Every kind of test, once. In place of `main`'s `testTypeSchema`, which has `seams` too. No test is `e2e` yet. */
+/** Every kind of test, once. In place of `main`'s `testTypeSchema`, which has `seams` too. `e2e` is dalbo installed in another repo, and used (slice-078). */
 export const testTypeSchema = defaultBranded(
   "TestType",
   z.enum(["unit", "property", "integration", "e2e", "stress"]),
@@ -23,16 +23,17 @@ export const kindWithFolderSchema = testTypeSchema.exclude(["e2e", "stress"]);
  */
 export const vitestRunSchema = defaultBranded(
   "VitestRun",
-  z.enum(["unit", "property", "integration", "scenarios", "stress"]),
+  z.enum(["unit", "property", "integration", "scenarios", "e2e", "stress"]),
 ).schema();
 export type VitestRunWord = z.input<typeof vitestRunSchema>;
 
-/** Which kind each run's tests are, where no tag of a test's own says otherwise. A run left out doesn't compile. `e2e` has no run yet. */
+/** Which kind each run's tests are, where no tag of a test's own says otherwise. A run left out doesn't compile. */
 export const KIND_OF_RUN: Readonly<Record<VitestRunWord, TestTypeWord>> = {
   unit: "unit",
   property: "property",
   integration: "integration",
   scenarios: "integration",
+  e2e: "e2e",
   stress: "stress",
 };
 

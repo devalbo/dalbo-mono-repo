@@ -51,6 +51,7 @@ describe("a config's kind", () => {
     ["vitest.config.ts", "unit"],
     ["packages/dalbo/vitest.config.ts", "unit"],
     ["packages/dalbo/vitest.stress.config.ts", "stress"],
+    ["packages/dalbo/vitest.e2e.config.ts", "e2e"],
     ["packages/a/vitest.two-words.config.ts", "two-words"],
   ])("of %s is %s", (file, kind) => {
     // Act, Assert

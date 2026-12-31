@@ -4,6 +4,7 @@ import {
   type DevCheckProblem,
   type DevCheckProblems,
   listedCommandSchema,
+  ownTaskCommandSchema,
   scriptTextSchema,
 } from "#src/daily/devCheck.contract.ts";
 import { placesOf } from "#src/daily/devChecks.ts";
@@ -56,22 +57,26 @@ const wrongRows = ({ rows }: Names): readonly DevCheckProblem[] => {
   ];
 };
 
-const wrongScripts = ({ rows, scripts, stress }: Names): readonly DevCheckProblem[] => {
-  const named = new Set(stress.map(String));
-  const said = namesRunBy(rows, "stress");
-  const listed = new Set(said.map(String));
-  return [
-    ...listedCommandSchema.options
-      .filter((command) => scripts[command] !== COMMANDS[command])
-      .map((command): DevCheckProblem => ({ is: "not-its-command", command })),
-    ...stress
-      .filter((found) => !listed.has(found))
-      .map((found): DevCheckProblem => ({ is: "stress-names-another", found })),
-    ...said
-      .filter((check) => !named.has(check))
-      .map((check): DevCheckProblem => ({ is: "never-run", check })),
-  ];
-};
+/** The scripts that name their own tasks, each beside the rows that say it runs them. */
+const wrongOwnTasks = ({ rows, ownTasks }: Names): readonly DevCheckProblem[] =>
+  ownTaskCommandSchema.options.flatMap((command) => {
+    const named = new Set(ownTasks[command].map(String));
+    const said = namesRunBy(rows, command);
+    const listed = new Set(said.map(String));
+    return [
+      ...ownTasks[command]
+        .filter((found) => !listed.has(found))
+        .map((found): DevCheckProblem => ({ is: "names-another", command, found })),
+      ...said
+        .filter((check) => !named.has(check))
+        .map((check): DevCheckProblem => ({ is: "never-run", command, check })),
+    ];
+  });
+
+const wrongScripts = ({ scripts }: Names): readonly DevCheckProblem[] =>
+  listedCommandSchema.options
+    .filter((command) => scripts[command] !== COMMANDS[command])
+    .map((command) => ({ is: "not-its-command", command }));
 
 /** A check that runs nowhere is said by where each runs and not by its name, as a moon file may still have that. */
 const wrongTasks = ({ rows, tasks, placesNow }: Names): readonly DevCheckProblem[] => {
@@ -127,6 +132,7 @@ const moved = ({ rows, placesNow, placesKept }: Names): readonly DevCheckProblem
 export const devCheckProblems: DevCheckProblems = (names) => [
   ...wrongRows(names),
   ...wrongScripts(names),
+  ...wrongOwnTasks(names),
   ...wrongTasks(names),
   ...apart(names),
   ...moved(names),

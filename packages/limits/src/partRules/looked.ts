@@ -14,7 +14,7 @@ import { storesNamedIn } from "#src/partRules/storeNamed/found.ts";
 const MANIFEST = /^packages\/[^/]+\/package\.json$/u;
 /** A package's file, beside its folders too: but for its tests, what they share, and the configs that vitest is run by. */
 const SOURCE =
-  /^(?<own>packages\/[^/]+)\/(?!tests\/|shared-test\/|vitest(?:\.[a-z]+)?\.config\.ts$).+\.[cm]?[jt]sx?$/u;
+  /^(?<own>packages\/[^/]+)\/(?!tests\/|shared-test\/|vitest(?:\.[a-z0-9]+)?\.config\.ts$).+\.[cm]?[jt]sx?$/u;
 
 /** What `store-named` holds, and nothing else: a store's own package has to say its name (slice-062e). */
 const NAMES_NO_STORE = /^packages\/dalbo\/(?:src|bin)\//u;
