@@ -1,0 +1,146 @@
+       ✓ Scenario: one killed on SQLite alone, which had no write between stores (@slice:062g @test-id:TROUBLE-34 @store-setup:sqlite-only) 1374ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |scenarios-on-evolu-store| ../../docs/dalbo/features/slice-add.feature > Feature: dalbo slice add > Rule: Refused, nothing written > Scenario: under a slice with every child id taken (@command:slice-add @slice:002a @test-id:ADD-05)
+Error: slice-001 has every child id taken (#131)
+Step timed out after 60000ms
+
+ran: DALBO_STORE=evolu dalbo slice add --name "part a" --parent slice-001 --author devalbo --relay <withheld: a relay address>
+exit: 0
+stdout:
+dalbo: slice-001a added dLhdcHg6 to evolu
+stderr: nothing
+
+ran: DALBO_STORE=evolu dalbo slice add --name "part b" --parent slice-001 --author devalbo --relay <withheld: a relay address>
+exit: 0
+stdout:
+dalbo: slice-001b added FJw585jx to evolu
+stderr: nothing
+
+ran: DALBO_STORE=evolu dalbo slice add --name "part c" --parent slice-001 --author devalbo --relay <withheld: a relay address>
+exit: 0
+stdout:
+dalbo: slice-001c added wbq_HUnX to evolu
+stderr: nothing
+
+ran: DALBO_STORE=evolu dalbo slice add --name "part d" --parent slice-001 --author devalbo --relay <withheld: a relay address>
+exit: 0
+stdout:
+dalbo: slice-001d added YzLaz4sH to evolu
+stderr: nothing
+
+ran: DALBO_STORE=evolu dalbo slice add --name "part e" --parent slice-001 --author devalbo --relay <withheld: a relay address>
+exit: 0
+stdout:
+dalbo: slice-001e added dhCPk8kK to evolu
+stderr: nothing
+
+ran: DALBO_STORE=evolu dalbo slice add --name "part f" --parent slice-001 --author devalbo --relay <withheld: a relay address>
+exit: 0
+stdout:
+dalbo: slice-001f added _LIHcbUF to evolu
+stderr: nothing
+
+ran: DALBO_STORE=evolu dalbo slice add --name "part g" --parent slice-001 --author devalbo --relay <withheld: a relay address>
+exit: 0
+stdout:
+dalbo: slice-001g added R-9mhyOf to evolu
+stderr: nothing
+
+ran: DALBO_STORE=evolu dalbo slice add --name "part h" --parent slice-001 --author devalbo --relay <withheld: a relay address>
+exit: 0
+stdout:
+dalbo: slice-001h added IM8oEI1l to evolu
+stderr: nothing
+
+ran: DALBO_STORE=evolu dalbo slice add --name "part i" --parent slice-001 --author devalbo --relay <withheld: a relay address>
+exit: 0
+stdout:
+dalbo: slice-001i added HIjbTuW3 to evolu
+stderr: nothing
+
+ran: DALBO_STORE=evolu dalbo slice add --name "part j" --parent slice-001 --author devalbo --relay <withheld: a relay address>
+exit: 0
+stdout:
+dalbo: slice-001j added gOntEaY9 to evolu
+stderr: nothing
+
+ran: DALBO_STORE=evolu dalbo slice add --name "part k" --parent slice-001 --author devalbo --relay <withheld: a relay address>
+exit: 0
+stdout:
+dalbo: slice-001k added k5DvxuNd to evolu
+stderr: nothing
+
+ran: DALBO_STORE=evolu dalbo slice add --name "part l" --parent slice-001 --author devalbo --relay <withheld: a relay address>
+exit: 0
+stdout:
+dalbo: slice-001l added RNlle43W to evolu
+stderr: nothing
+
+ran: DALBO_STORE=evolu dalbo slice add --name "part m" --parent slice-001 --author devalbo --relay <withheld: a relay address>
+exit: 0
+stdout:
+dalbo: slice-001m added FuxTfhXx to evolu
+stderr: nothing
+
+ran: DALBO_STORE=evolu dalbo slice add --name "part n" --parent slice-001 --author devalbo --relay <withheld: a relay address>
+exit: 0
+stdout:
+dalbo: slice-001n added dlc-0RAp to evolu
+stderr: nothing
+
+ran: DALBO_STORE=evolu dalbo slice add --name "part o" --parent slice-001 --author devalbo --relay <withheld: a relay address>
+exit: 0
+stdout:
+dalbo: slice-001o added TTvOHv2s to evolu
+stderr: nothing
+
+ran: DALBO_STORE=evolu dalbo slice add --name "part p" --parent slice-001 --author devalbo --relay <withheld: a relay address>
+exit: 0
+stdout:
+dalbo: slice-001p added 85W02hGe to evolu
+stderr: nothing
+
+ran: DALBO_STORE=evolu dalbo slice add --name "part q" --parent slice-001 --author devalbo --relay <withheld: a relay address>
+exit: 0
+stdout:
+dalbo: slice-001q added 1ioWj8Kq to evolu
+stderr: nothing
+
+ran: DALBO_STORE=evolu dalbo slice add --name "part r" --parent slice-001 --author devalbo --relay <withheld: a relay address>
+exit: 0
+stdout:
+dalbo: slice-001r added YtIZLM0l to evolu
+stderr: nothing
+
+ran: DALBO_STORE=evolu dalbo slice add --name "part s" --parent slice-001 --author devalbo --relay <withheld: a relay address>
+exit: 0
+stdout:
+dalbo: slice-001s added TjOMCHFs to evolu
+stderr: nothing
+
+ran: DALBO_STORE=evolu dalbo slice add --name "part t" --parent slice-001 --author devalbo --relay <withheld: a relay address>
+exit: still running
+stdout: nothing
+stderr: nothing
+
+ Test Files  1 failed | 191 passed (192)
+      Tests  1 failed | 2653 passed | 1434 skipped (4088)
+   Start at  15:05:13
+   Duration  1894.14s (tests 98%, setup 1%)
+
+ ❯ Timeout._onTimeout ../../node_modules/.pnpm/quickpickle@1.12.0_vite@8.4.1_@types+node@26.6.12_jiti@2.7.0_yaml@2.9.1__vitest@5.1.2/node_modules/quickpickle/src/index.ts:79:39
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+not for this run: 1434 by store-setup
+JSON report written to /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo/.check/numbers/scenarios-whole-tests.json
+▮▮▮▮ dalbo:scenarios-whole (33m 46s 235ms, 26370128)
+
+Tasks: 23 completed, 1 failed
+ Time: 34m 1s 664ms
+
+check:all: static: passed
+check:all: tests: failed: dalbo:scenarios-whole
+[ELIFECYCLE] Command failed with exit code 1.

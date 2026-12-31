@@ -150,6 +150,8 @@ A design found wrong as it's built comes back in at `drafting`.
 
 **A plan names the areas of code it will change, and what those reach** (devalbo, 2026-12-24: "yes, step 1 with next plans"), a few lines under its design: **Changes,** each package, and within `dalbo` each folder of `src/`; **Reaches,** what uses those and could be changed by it, or "nothing outside"; **Crosses,** each slice under way that names the same area. The review holds the change to them.
 
+**A plan that changes what a command leaves behind, or says, names the stress cases that expect it, and they're run once before its hand-off.** No landing runs them: slice-062g ended what STRESS-04 expected, and the daily found it a landing later (cl-ops1/1746).
+
 **What a plan leaves for later has its slice's name, or says that it has none.** A clean-up left 16 throws to "another design", and there was no such design (slice-057f's retro, cl-rp1/1106).
 
 **A plan that clears a lint rule says first which places need a contract changed,** since those are questions for devalbo. slice-057o's was left for the build, and held the landing (its retro, cl-rp1/1105).

@@ -858,7 +858,7 @@ node ../dalbo-mono-repo-records/docs/dalbo/system-of-record/contract-check/check
 ### The kinds of test, and coverage
 
 There are five kinds of test (slice-047g), each a folder of its own (slice-014, from bfg-mono-repo): **unit**, `tests/unit/`, the only kind counted toward **coverage**; **integration**, `tests/integration/`, the
-real binary, two things that must agree, in its `pairs/`, and the **scenarios**, the commands' contracts in Gherkin, a set for each store; **property**, `tests/property/`, laws over generated cases; **stress**, `tests/stress/`, many real dalbos at once; and **e2e**, in `docs/dalbo/features/e2e/` (none yet), several commands to an
+real binary, two things that must agree, in its `pairs/`, and the **scenarios**, the commands' contracts in Gherkin, a set for each store; **property**, `tests/property/`, laws over generated cases; **stress**, `tests/stress/`, many real dalbos at once; and **e2e**, in `docs/dalbo/features/e2e/` (the first are slice-078's), several commands to an
 objective, slice-002e's. **Apart from the kinds are Vitest's runs,** five of them: the scenarios are a run of their own, and integration tests. A package's **coverage minimum** is in its package.json, 100 here. A file it leaves out of coverage is an **exclusion**, and needs the user's approval, with why
 (`coverage-exclusions.approved.json`). **On a branch:** slice-014.
 

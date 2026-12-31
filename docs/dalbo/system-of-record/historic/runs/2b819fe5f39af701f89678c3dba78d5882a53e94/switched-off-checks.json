@@ -1,0 +1,7 @@
+{"format":1,"checker":"switched-off-checks","countedAt":"2026-12-31T20:58:57Z","commit":"2b819fe5f39af701f89678c3dba78d5882a53e94","readFrom":{"kind":"commit"},"measuredBy":["vite 8.4.1"],"passed":true,"counts":[
+{"of":"@ts-expect-error in tests","in":"packages/dalbo/tests/unit/catalog/parsers.test.ts","many":2,"needsApproval":false},
+{"of":"@ts-expect-error in tests","in":"packages/dalbo/tests/unit/catalog/said.test.ts","many":3,"needsApproval":false},
+{"of":"lint-rule-off typescript/consistent-return","in":"oxlint.config.ts","many":1,"needsApproval":true},
+{"of":"lint-rule-off typescript/no-restricted-types","in":"oxlint.config.ts","many":12,"needsApproval":true},
+{"of":"lint-rule-off typescript/prefer-readonly-parameter-types","in":"oxlint.config.ts","many":30,"needsApproval":true}
+]}

@@ -1247,3 +1247,21 @@ Written together at 16:15, from the messages and git's own times, and not one by
 - **Asked:** devalbo, 2026-12-31T15:14:15.633Z: "1 - yes; 2 - yes;", to the backup and to removing the 40 finished folders. Both had been put to them with what would be run.
 - **The backup:** the records scanned, 261 files with nothing found; `pnpm dalbo records checkpoint` with each changed document by its path; then `git push origin records`.
 - **The folders:** 39 of the 40, by `git worktree remove` with each full path, none forced, every branch kept. 069a is left till cl-vk7 has said whether its two untracked results may go.
+- **Outcome:** the checkpoint was refused once, `COMMAND_TOO_LONG`, with 174 paths, and nothing was run; given by folder it's `ff3db7402a61d5a6bc310d199febefb2ada130a2`, 261 files, and `origin/records` is the same. 39 folders gone by 15:25:44Z, no line failing; 325 branches before and after, 49 worktrees left.
+
+## 120. 2026-12-31 (UTC), 20:06: slice-062k started, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-31T20:05:33.170Z: "yes", to starting slice-062k for cl-vk7 with two commands they had been shown, and to cl-rp1 building slice-050a.
+- **The commands,** in the main checkout: `git fetch . main:slice-062-good-store`, a fast-forward from `97476177c369680ff5aaffb57f4db38bb0a2c10d` to `d7c4090ebf060a411f3b00ddad870cf367920db8`; then `pnpm dalbo slice start slice-062k --plan-from ../dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-062k/plan-draft.md --in ../dalbo-mono-repo-062k`.
+- **Different from what was shown:** that had `--short tests-without-repeats`, a name of cl-ops1's. dalbo refused it, `PLAN_INVALID`, and made nothing, since the plan names its branch `store-tests-repeats`. It was run again without `--short`. The branch is `slice-062k-store-tests-repeats`, at `5f8aec97afd2304ab9b46b995c8be07df746bd7f`.
+
+## 121. 2026-12-31 (UTC), 20:08: slice-050a started, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-31T20:08:13.845Z: "yes", to the command below, for cl-rp1 to build.
+- **The command,** in the main checkout: `pnpm dalbo slice start slice-050a --plan-from ../dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-050a/plan-draft.md --onto main --in ../dalbo-mono-repo-050a`. The branch is `slice-050a-questions-page`, at `82ae2685c48f8e31431a199e4b8566574163afb6`, from `main` at `d7c4090ebf060a411f3b00ddad870cf367920db8`.
+
+## 122. 2026-12-31 (UTC), 21:00: slice-078 landed, with STRESS-04's mend, by cl-ops1
+
+- **Asked:** devalbo, 2026-12-31T20:02:05.048Z: "run the landing if the checks pass". They hadn't seen the exact commands when they said it; the steps were shown to them right after, and the commands are on [the page](slices/slice-078/landing.md).
+- **The checks:** the whole check failed once, on one scenario's time limit, and passed when it was run again on the same commit. `pnpm e2e` passed.
+- **What was run:** the page's blocks 3 to 7, to the letter, but that long output was cut to its last lines. `main` went from `d7c4090ebf060a411f3b00ddad870cf367920db8` to `2b819fe5f39af701f89678c3dba78d5882a53e94` at 21:00:11Z. The records, the push and the try from GitHub come after this was written.

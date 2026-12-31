@@ -53,6 +53,10 @@ might be follow up questions or the question might be misinterpreted"). So every
 back leaves it `open`, with `Turn:` the asker's. An answer that was misread opens it again, under the same number. The `Answered` lines
 above are how today's `view questions` reads asks with no mark, until it reads the marks alone (backlog item 312).
 
+**The mark is all that's read** (slice-050a, from its landing): `open`, `later`, or one that closes it, `done`, `closed`, `answered`,
+`dropped` or `withdrawn`, with a day or a whole time after it. What the body says closes nothing. **`Blocks: nothing`** where nothing
+waits, with no more, or a full stop or a `;` and why; anything else puts it among those that hold up work.
+
 **Closed by the agent that asked,** when it sees "Done when" met (whoever's asked needn't
 edit anything): marked `done <time>` with what showed it, or `dropped <time>` with why, the time in UTC, as `Asked` is (devalbo, 2026-12-22: "we should update our retros and messaging to better capture those items"), so how long it waited can be read. An ask that's
 waited a while is raised again in the agent's next reply; one the person answers differently than

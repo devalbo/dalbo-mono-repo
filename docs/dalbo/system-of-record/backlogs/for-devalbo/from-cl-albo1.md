@@ -2880,12 +2880,46 @@
 - **Said, devalbo, 2026-12-31T15:19:56.361Z: "if a clanker is working on the shared worker code, it should first update its worktree to use a separate copy of the shared worker data, with a suitably reduced worker count in its config... if it works, the changes should be introduced upstream to do higher stress/usage testing in the shared worker data location". The second line is two now: a record of its own with fewer workers first, then tried hard on the shared record from the open candidate, before `main`. Asked again with that, since "upstream" could mean `main`.
 - **Answered:** devalbo, 2026-12-31T15:20:43.123Z, "yes", to the six lines, with "upstream" meaning the open candidate.
 
-### cl-albo1 ask 351: what done means for slice-082, what `bin/` programs decide moves to `src/`, and what holds it after - open
+### cl-albo1 ask 351: what done means for slice-082, what `bin/` programs decide moves to `src/`, and what holds it after - done 2026-12-31
 
 - **Kind:** decide
 - **Framing:** you asked for the clean-up on 2026-12-31. 107 files; how many decide anything isn't counted yet. Four lines, in `slices/slice-082/idea.md`: every program in `bin/` only starts what's in `src/`, or is named with why it can't; what moved has its tests, each seen to fail on a fault; what each command prints, and how it ends, is as it was; and `packages/dalbo/moon.yml` names `vitest-preset/bin` as one folder. (a) **Recommended:** agree the four, with reviews holding it afterwards and no new check, since "only starts" is a judgement. (b) The same, with a check. (c) Say what's to change.
 - **Waits on it:** its plan.
 - **Asked:** 2026-12-31.
+- **Answered:** devalbo, 2026-12-31T15:22:18.034Z: "yes, and i think we could add a smell counter or linter to enforce some of those without too much trouble, so maybe implementing those might be an additional item". The four, and a fifth: a rule that counts.
+- **Then, devalbo, 2026-12-31T15:26:19.012Z: "can't we use imports to limit it to what's in src/ as well as not let it invoke external stuff outside of our control (i think we did something like that with injected env somewhere else)?; the linters we develop should be fully tested as well as code moved into src/; scenarios for happy path for these make a lot of sense and help document intended behavior/usage; ok for moon.yml... and maybe we set some total complexity cap for the file rather than try to count ifs and branches ourselves?". Taken in, on the slice's page.
+
+### cl-albo1 ask 352: does a request already seen, and still owed, let every poll through the hook? - done 2026-12-31
+
+- **Kind:** decide
+- **Framing:** slice-081's first question. The hook that would stop an empty poll at no cost is on, and hardly ever does: any request still owed counts as something to do, however old. (a) **Recommended:** for the hook alone, only what's new counts, a message, an answer, or a change to a slice; what's owed is still shown whenever a poll runs. (b) As now. It changes scenario POLL-06.
+- **Waits on it:** slice-081's design.
+- **Asked:** 2026-12-31.
+- **Answered:** devalbo, 2026-12-31T15:32:31.398Z: "yes, we're relying on the clankers memory and diligence at that point", (a).
+
+### cl-albo1 ask 353: how is a clanker told to go on with what it owes, once an empty poll is stopped? - done 2026-12-31
+
+- **Kind:** decide
+- **Framing:** slice-081's second question. A poll is sometimes typed as a nudge, and one with nothing new will be stopped before the clanker sees it. (a) **Recommended:** nothing is built. Any words but a poll reach it already, as "go on with what you owe", and the line you're shown says what's owed, so you know when to. (b) `poll --self --owed`, a poll that's never stopped.
+- **Waits on it:** slice-081's design.
+- **Asked:** 2026-12-31.
+- **Answered:** devalbo, 2026-12-31T15:33:44.825Z, (a): "yes".
+
+### cl-albo1 ask 354: what done means for slice-081, a poll with nothing new costs no tokens - done 2026-12-31
+
+- **Kind:** decide
+- **Framing:** six lines, in `slices/slice-081/idea.md`: the hook answers a poll with nothing new, whatever's owed; the line you're shown says what's owed; what it can't answer goes through; `poll --check` says how many messages there are and shows none; `usage` tells the hook's looks from a clanker's polls; and the words `/dalbo` gives each time are short. (a) **Recommended:** agree the six. (b) Say what's to change.
+- **Waits on it:** its plan.
+- **Asked:** 2026-12-31.
+- **Answered:** devalbo, 2026-12-31T15:44:48.397Z, "yes", with `poll --check` giving a line for each message in place of a count, and `/dalbo`'s words as they were shown.
+
+### cl-albo1 ask 355: three changes to what done means for slice-081 - done 2026-12-31
+
+- **Kind:** decide
+- **Framing:** cl-ops1 read the plan and found three of the lines agreed in ask 354 wrong (1758). (a), recommended: an answer to what they sent is new only where it's a "declined" or a "questioned"; devalbo is also shown when the last poll was and how many messages it showed; `--check` shows first words to the agent running it alone. (b) The lines as they were: most quiet polls would still reach the model, and one that was interrupted would be lost.
+- **Waits on it:** its plan's approval.
+- **Asked:** 2026-12-31.
+- **Answered:** devalbo, 2026-12-31T20:02:53.243Z, (a): "yes".
 
 ### cl-albo1 ask 98: slice-042a, `dalbo monitor`, approved? - done 2026-12-29
 

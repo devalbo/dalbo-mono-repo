@@ -292,7 +292,7 @@ TESTS = {'DALBO_SEED': SEED, 'DALBO_TEST_RUN': 'daily', 'DALBO_CHECK_FOR': f'the
 # Each level is a part of its own, one after another, so each has its own result, time and output, and one that failed is run again
 # alone (devalbo, 2026-12-29: "maybe the dailies should run individual levels of checks bit by bit rather than try to do it all as a
 # single command"). `24` asks for all four.
-LEVELS = {'24-unit': 'coverage', '24-property': 'property', '24-integration': 'integration', '24-scenarios': 'scenarios-whole'}
+LEVELS = {'24-unit': 'coverage', '24-property': 'property', '24-integration': 'integration', '24-scenarios': 'scenarios-whole', '24-e2e': 'end-to-end'}
 
 
 def level(part, check):

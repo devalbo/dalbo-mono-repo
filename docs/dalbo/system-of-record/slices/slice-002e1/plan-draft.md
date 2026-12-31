@@ -6,7 +6,7 @@ Affects: `packages/limits`, a package rule; `packages/vitest-preset`, the list o
 
 **Not to be built as one slice, since 2026-12-30: patches are made from what somebody meets as they try it, each by what this plan says.** devalbo, 2026-12-30T14:00:15.789Z: "i think installing dalbo in another repo would be another 'make patches based on feedback' rather than do it as a dedicated clanker goal during regular slice work".
 
-**The first to try it is slice-078,** a spike (devalbo, 2026-12-30T14:04:46.895Z).
+**The first to try it is slice-078** (devalbo, 2026-12-30T14:04:46.895Z), **which lands Designs 1, 2 and 8, 5 but for its lines on updating, and 6 but for `update`.** **Design 3, `dalbo update`, and its contract aren't built:** one line allows our whole repo, once, and `pnpm update dalbo` updates (devalbo, 2026-12-31T15:13:07.380Z, "2 - a", cl-rp1's ask 66, once cl-rp1 had tried it). **Left here once slice-078 is on `main`:** `pnpm e2e --github` as a command, what goes with the package held by a test, the page held to the skill, and bfg's own trial. Each is a patch, asked for when it's met.
 
 **State: approved by devalbo,** 2026-12-27 (UTC), "yes" (ask 151), with `pnpm e2e` before each land and `--github main` after each push; the fifth version, by cl-albo1, up to date with `main` at `0cd5b774c86405ba228173cba5f607cae3e69da0`. All four readers said yes to the fourth; this has their eleven small things, and a page for people, which they haven't read. Its definition of done is agreed by devalbo, 2026-12-27. It starts once slice-045d has landed. slice-002e1, `GLWIzagi`, a subslice of slice-002e.
 

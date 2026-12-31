@@ -7,7 +7,7 @@
 # What is typed after goes to moon: the daily gives --force, for from no cache (its part 35).
 # It goes on past a check that fails, so each that would fail is named: moon stops at the first unless told (cl-vk7/779).
 NAMES=$(node -e '
-const tests = new Set(["coverage", "integration", "property", "scenarios", "scenarios-whole", "scenarios-quick", "quick-unit", "stress"]);
+const tests = new Set(["coverage", "integration", "property", "scenarios", "scenarios-whole", "scenarios-quick", "quick-unit", "stress", "end-to-end"]);
 const names = Object.keys(JSON.parse(require("fs").readFileSync("dev-checks.json", "utf8"))).filter((name) => !tests.has(name));
 if (names.length < 20) throw new Error(`only ${names.length} static checks are in dev-checks.json: read it`);
 console.log(names.map((name) => ":" + name).join(" "));

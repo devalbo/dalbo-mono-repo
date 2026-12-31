@@ -179,7 +179,7 @@
 - **Blocks:** slice-033c's candidate.
 - **Closed:** by devalbo, 2026-12-27, to cl-ops1, who asked "Do you want 33c to land now as it is, with the additions in a slice right after it?": "ok" (cl-ops1/974).
 
-### cl-rv1 ask 9: a worktree's own code for sharing workers runs on everybody's record, half-made or not: stop that? - open
+### cl-rv1 ask 9: a worktree's own code for sharing workers runs on everybody's record, half-made or not: stop that? - done 2026-12-31
 
 - **Kind:** decide.
 - **Why:** a test run in a worktree takes its workers by that worktree's own source of `packages/shared-dalbo-folder`, on the one record this
@@ -202,6 +202,8 @@
   - Runs on a record of their own that aren't counted against the computer's limit: "Accept it".
 - **Read as:** the second option for now: whoever edits that code, or plants faults in it, sets `HOME` to a new folder by hand, and those runs go uncounted. The lasting fix is one build for everybody, old copies with it.
 - **Put back to them:** the one build is of dalbo alone, slices 045d and 045e. By reading, a test run takes its workers through its own worktree's `packages/vitest-preset`, which that build doesn't replace, and slice-003a4 starts the worktree's own check program too. So does the one build have to take this in, as a slice of its own?
+- **Closed:** by devalbo, 2026-12-31, in cl-ops1's session, between 14:10 and 14:25 UTC, by choosing an option: "Yes, make it a slice" (cl-ops1/1730). cl-albo1 adds it and
+  designs it: test runs take workers by one shared copy, and not by each worktree's own.
 
 ### cl-rv1 ask 10: six throws in `version-control-git`: leave them for now, and give failures back as answers in a slice of its own? - done 2026-12-31 03:26
 
@@ -287,3 +289,37 @@
   - **No:** the question is taken out again, and the find is left with your words beside it.
 - **Blocks:** slice-057o's landing. Not its review.
 - **Answered:** 2026-12-31T06:36:16.313Z, devalbo: "yes".
+
+### cl-rv1 ask 15: two lint rules ask opposite things of dalbo's own tests: which gives way? - open
+
+- **Kind:** decide.
+- **Why:** slice-057p clears `boundaries/entry-exported-in-tests` in all nine packages. It's at none in eight. In `packages/dalbo` 63 names in 39 test files can't go:
+  the rule says to import them by `dalbo/shared-test`, since that entry gives them, and `no-restricted-imports` refuses just that: "dalbo's shared-test is for dalbo-store-tests alone;
+  dalbo's own tests take what they need by its path (slice-031b)".
+- **How:** pick one. A rule changed is yours to say, by the plan's Design 4.
+- **Outcome:** the rule or the fence is changed in slice-057p, and the last of the rule's nine rows goes.
+- **Done when:** your answer, quoted here.
+- **Asked:** 2026-12-31 UTC, in my session.
+- **Framing:** "Two lint rules ask opposite things of dalbo's own tests. Which gives way?"
+  - **The entry rule passes over `shared-test` entries (recommended):** they're made for other packages' tests, so a package's own go on using the file. A few lines in `packages/lint`,
+    and no test of dalbo's changes. A name that only a `shared-test` gives is then never found, in any package.
+  - **The fence goes:** dalbo's own tests import `dalbo/shared-test`, and the codemod does all 63. It undoes what slice-031b chose.
+  - **Neither:** the row stays at 63, and the rule can't be made an error, so new ones could come in where a row has room.
+- **Blocks:** only the end of slice-057p's Design 1. The rest goes on.
+- **Answered:** not yet.
+
+### cl-rv1 ask 16: eight lint finds in `brands` can't go by changing the code: may they be let by, by name? - open
+
+- **Kind:** decide.
+- **Why:** slice-057p brings `packages/brands` to none. 8 of its 16 finds are gone. The 8 left are where brands themselves are made, or are a throw that's the whole point.
+- **How:** say yes to each of the two, or what in its place. A rule changed is yours to say, by the plan's Design 4.
+- **Outcome:** `brands` has no row left in `lint-counts.approved.json`.
+- **Done when:** your answer, quoted here.
+- **Asked:** 2026-12-31 UTC, in my session.
+- **Framing:** "Eight finds are left in `brands`. May the lint let them by there, by name?"
+  - **1. Six finds: plain text where a brand is made.** Five schemas of plain text, and one type read straight from zod. The rules say to use a brand, and these are what a brand is made from.
+    **Recommended: yes,** the two rules pass over `packages/brands`' source, as their sister `no-bare-brand` does already, for the same reason. The cost: a careless plain string in that one package is left to review.
+  - **2. Two finds: `notBuilt`,** the stub that a contract's function throws till it's built. Nothing uses it on `main`; `planning.md` tells a contract's writer to.
+    **Recommended: keep it, let by where it's thrown, by its name alone,** and rename its class `NotBuiltError`, as the other rule asks. Or it goes, and a contract's stub is written some other way.
+- **Blocks:** only the end of slice-057p for `brands`.
+- **Answered:** not yet.

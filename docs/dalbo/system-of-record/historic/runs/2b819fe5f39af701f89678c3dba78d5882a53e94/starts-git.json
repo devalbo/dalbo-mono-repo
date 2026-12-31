@@ -1,0 +1,14 @@
+{"format":1,"checker":"starts-git","countedAt":"2026-12-31T20:58:56Z","commit":"2b819fe5f39af701f89678c3dba78d5882a53e94","readFrom":{"kind":"commit"},"measuredBy":["oxlint 1.98.0"],"passed":true,"counts":[
+{"of":"any-program","in":"packages/vitest-preset/src/inTests/programLimit.ts","many":1,"needsApproval":true},
+{"of":"any-program","in":"packages/vitest-preset/src/inTests/programLimitHeld.ts","many":1,"needsApproval":true},
+{"of":"files","in":"packages/dalbo/src/workspace/shipped/launcher/here.ts","many":5,"needsApproval":true},
+{"of":"files","in":"packages/version-control/src/checkpoints.contract.ts","many":1,"needsApproval":true},
+{"of":"name","in":"packages/dalbo/src/commands/cmd/block.ts","many":3,"needsApproval":true},
+{"of":"name","in":"packages/dalbo/src/commands/cmd/runBlock.ts","many":3,"needsApproval":true},
+{"of":"name","in":"packages/dalbo/src/recording/scrub.ts","many":1,"needsApproval":true},
+{"of":"name","in":"packages/dalbo/src/recording/typed.ts","many":2,"needsApproval":true},
+{"of":"name","in":"packages/dalbo/src/recording/usage/usage.ts","many":1,"needsApproval":true},
+{"of":"package","in":"packages/dalbo/src/workspace/shipped/ownFolders.ts","many":1,"needsApproval":true},
+{"of":"package","in":"packages/limits/src/packageRules/rules.ts","many":2,"needsApproval":true},
+{"of":"package","in":"packages/limits/src/partRules/parts.contract.ts","many":1,"needsApproval":true}
+]}

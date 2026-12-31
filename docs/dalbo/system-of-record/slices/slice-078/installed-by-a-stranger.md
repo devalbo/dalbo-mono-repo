@@ -44,6 +44,8 @@ Past 7, everything asked for works.
 
 ## The patches, smallest thing first that makes the next one useful
 
+**Since built to land,** on `slice-078-tooling-spike` at `61b453f0fa3de54bdcb5c8b81b85ce8a4e363c7b`, by devalbo's word (ask 66, 2026-12-31T15:13:07.380Z). The files here are as they were tried first; the branch is what's reviewed. It has what this table says was left, and mends three places that found our packages by `dependencies`.
+
 Each is a file in [`patches/`](patches/), against `main` as above, touching none of the others' files. The four together make the tree that was tried (`d1997667c98d301ca749248c3549242f908693f7`).
 
 | Patch                                             | What it does                                                                                                                  | How big                                    | What's left before it can land                                                                                                   |

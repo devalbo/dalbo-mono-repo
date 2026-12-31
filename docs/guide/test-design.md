@@ -42,7 +42,7 @@ From the [software principles](software-principles.md), by their numbers there:
 | **e2e**         | a person's goal, over several commands and real git                                                                                    | `docs/dalbo/features/e2e/`                                                                                                   | the verifier |
 | **stress**      | what goes wrong once in many tries: writers at once, one killed                                                                        | `docs/dalbo/features/stress/`                                                                                                | the verifier |
 
-_In use:_ the first three, and stress. _Agreed:_ e2e's folder (slice-002e).
+_In use:_ the first three, and stress; and e2e, once slice-078 has landed: dalbo installed in another repo by its page, and used.
 
 - **What every store owes is one shared test,** run on each store, below any command. _Agreed: slice-031a, slice-031d._ It's in the features of `packages/store-tests`, `every-store.feature` first, a scenario for each guarantee, run on each store through the interface. A command that leans on something it hasn't adds it there first. A fault in a command that turns out to be a store's gives it a new one. _Built: slice-062d._
 - **A lint rule's cases are ordinary tests,** by `problemWith` (`packages/lint/tests/helpers/problemWith.ts`): never `tester.run` outside one. _In use: slice-057a._
@@ -100,6 +100,7 @@ Two phases, and the daily runs everything the check does. _In use, since slice-0
 - **One goal a scenario.** That's what keeps full wording from growing without end.
 - **A stress test says what's intended and expected,** as any scenario does: how many tries, and what holds each time.
 - **Stress, how it's run:** `pnpm stress` runs every case on every store set; `pnpm stress <file>` one file's; `pnpm stress --tagsFilter test-id:STRESS-04` one case; `--project stress-on-evolu-store` one store set; `pnpm stress:list` names each case, its tries and what they rule out, and runs none. A failure prints the line that runs it again, its seed in it. **Not beside another whole check or stress run,** which may fail a case; anything else may go on.
+- **e2e, how it's run** (once slice-078 has landed): `pnpm e2e` installs this folder's commit from a git address on this computer, `pnpm e2e --tagsFilter test-id:INSTALL-02` one scenario, and `pnpm e2e --github main` the first of them from GitHub itself. Before each landing, in each daily, and from GitHub once it's pushed; never by `pnpm check`. What the test puts in for itself is in the folder's README.
 - **How hard it presses is `dalbosAtOnce`,** how many dalbos are at one store together: 6, in `packages/dalbo/tests/stress/stress.json`, or `DALBO_STRESS_AT_ONCE=10 pnpm stress` for one run. It's load at a moment that's looked for, and not time (devalbo, 2026-12-23).
 
 ```gherkin

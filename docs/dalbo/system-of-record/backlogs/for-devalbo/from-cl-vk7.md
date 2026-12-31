@@ -465,3 +465,15 @@
 - **Blocks:** slice-069a's hand-off, and so its place in this candidate.
 - **Asked:** 2026-12-30T15:39Z, in the session.
 - **Answer:** option 1: devalbo, 2026-12-30T15:41:36.469Z: "yes", in the session, asked "Do you approve one new row in `secrets-scan-allowed.approved.json`, for the single `@inquirer/password` line of `pnpm-lock.yaml`?"
+
+### cl-vk7 ask 24: slice-078, may one test's title land as it is? - done 2026-12-31
+
+- **Kind:** decide.
+- **Why:** `packages/dalbo/tests/unit/workspace/shipped/neededNode.test.ts:19` is titled "is .nvmrc's in package.json, which pnpm holds an install to". cl-rp1's trial found that pnpm only warns on an older Node, and installs all the same. The test is right; its title says too much. I found it in the last read before the landing.
+- **The options:**
+  1. **It lands as it is, and the title is put right in the next change to that folder** (recommended). Cost: a wrong word on `main` for a while.
+  2. **It's mended first.** Cost: a new head for slice-078, and its checks again, while the candidate waits.
+- **Outcome:** slice-078's `landing.md`.
+- **Blocks:** nothing: slice-078 is signed off at `3865bdac996c5765c1fb361d3451bc1b48aaca03`.
+- **Asked:** 2026-12-31T19:20Z, in the session.
+- **Answer:** devalbo, 2026-12-31T19:26:58.365Z: "no, in a future slice, we should relax the restriction to node version", in the session. Read as option 2: the title is put right before the landing, at `7a2e0c15eb12ea6d1906246fb2cd10740ff143c1`. Relaxing the version went to cl-albo1 for the backlog.

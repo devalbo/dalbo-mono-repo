@@ -222,7 +222,7 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
   - [slice-049b](slices/slice-049b/slice.md): messages has its own edge: one folder, one way in, usable from anywhere in dalbo, its refusals as data; no state; no owner
   - [slice-049c](slices/slice-049c/slice.md): what dalbo's parts use of each other is counted, and only goes down; landed-on-main; no owner
 - [slice-050](slices/slice-050/slice.md): asks and skeins: a question kept with all that was said, and where it stands (item 312); no state; no owner
-  - [slice-050a](slices/slice-050a/slice.md): dalbo view questions reads each ask's mark, and never guesses from its words; no state; no owner
+  - [slice-050a](slices/slice-050a/slice.md): dalbo view questions reads each ask's mark, and never guesses from its words; building; no owner
   - [slice-050b](slices/slice-050b/slice.md): skeins: a question's back-and-forth kept together (item 25); no state; no owner
   - [slice-050c](slices/slice-050c/slice.md): asks kept as rows, each with its skein (item 63); no state; no owner
 - [slice-051](slices/slice-051/slice.md): every import by its package's name, and none by a path of dots (item 329); landed-on-main; no owner
@@ -278,7 +278,8 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
   - [slice-062h](slices/slice-062h/slice.md): facts migrate brings every store up in one run, which can be stopped and run again, and leaves no store lacking a row another has; landed-on-main; no owner
   - [slice-062i](slices/slice-062i/slice.md): init takes the stores by their own names, in any order, in place of trio and parity; no state; no owner
   - [slice-062j](slices/slice-062j/slice.md): two dalbos making one Evolu store at once: neither fails, ever (STORE-05, seen once); backlog; no owner
-  - [slice-062k](slices/slice-062k/slice.md): the stores' joint tests lose their repeats, and two writers on SQLite are made to meet; no state; no owner
+  - [slice-062k](slices/slice-062k/slice.md): the stores' joint tests lose their repeats, and two writers on SQLite are made to meet; building; no owner
+  - [slice-062l](slices/slice-062l/slice.md): the stress case of a writer killed partway expects what a stopped write leaves now; no state; no owner
 - [slice-063](slices/slice-063/slice.md): a check holds each part of dalbo to the packages it may use; landed-on-main; no owner
 - [slice-064](slices/slice-064/slice.md): renames, moves and clean-ups across the code are made by a command; no state; no owner
   - [slice-064a](slices/slice-064a/slice.md): clean-ups across the code are made by a command; landed-on-main; no owner
@@ -303,7 +304,7 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
 - [slice-075](slices/slice-075/slice.md): spike, after slice-042d: the clankers at work watched as a game, moving between slices, workers and desks, live and replayed (item 419); no state; no owner
 - [slice-076](slices/slice-076/slice.md): spike: what dalbo decides by and what it only reasons over, told apart, and whether each wants a store of its own; no state; no owner
 - [slice-077](slices/slice-077/slice.md): the libraries are brought up to date, each version looked up again and asked for by its number (item 431); no state; no owner
-- [slice-078](slices/slice-078/slice.md): spike: what costs us most, counted, and whether a tool would take it away; building; no owner
+- [slice-078](slices/slice-078/slice.md): spike: what costs us most, counted, and whether a tool would take it away; landed-on-main; no owner
 - [slice-079](slices/slice-079/slice.md): one view of a slice: its stage, who's on it, how its tests stand and what it waits on (items 44, 353 and 438); no state; no owner
 - [slice-080](slices/slice-080/slice.md): a poll shows what's still to be done, and what's finished can be closed in one go; dropped; no owner
 - [slice-081](slices/slice-081/slice.md): a poll with nothing new costs no tokens: what could stop it before the model, investigated; no state; no owner
