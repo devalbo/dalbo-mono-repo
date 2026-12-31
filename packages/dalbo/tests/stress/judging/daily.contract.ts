@@ -37,6 +37,8 @@ export type StepFor = (steps: readonly WriterStep[], seed: Seed) => WriterStep;
 /** What a killed writer left, and how the next command went. */
 export const afterKillSchema = z.discriminatedUnion("is", [
   z.strictObject({ is: z.literal("worked") }),
+  /** The read said that the next write finishes it, and that write said it had (slice-062g). */
+  z.strictObject({ is: z.literal("finished-by-the-next-write") }),
   z.strictObject({ is: z.literal("worked-by-its-advice"), code: z.literal("STORE_PARITY") }),
   z.strictObject({
     is: z.literal("broken"),

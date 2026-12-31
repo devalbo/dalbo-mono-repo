@@ -38,4 +38,8 @@ When(
 );
 
 Then("each time the next command works, or does once its own advice is followed", noneFailed);
-Then("each time the slice is there whole, or not at all", noneFailed);
+Then("a read that finds it in some stores alone says that the next write finishes it", noneFailed);
+Then(
+  "each time the slice is there whole, or not at all, once the next write has ended",
+  noneFailed,
+);
