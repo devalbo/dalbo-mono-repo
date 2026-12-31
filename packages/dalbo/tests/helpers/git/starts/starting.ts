@@ -28,7 +28,7 @@ const asked = (
   );
 
 /** Git's lines, as `slice start` printed them for the maintainer. */
-const linesOf = ({ stdout }: RealRun): readonly FeatureCommand[] =>
+export const linesOf = ({ stdout }: RealRun): readonly FeatureCommand[] =>
   [...stdout.matchAll(/^ {2}(?<line>git .+)$/gmu)].map((match) =>
     commandSchema.parse(match.groups?.["line"]),
   );

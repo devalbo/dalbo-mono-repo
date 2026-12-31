@@ -11,7 +11,7 @@ import {
   sliceStateSchema,
   STORE_FILES,
 } from "dalbo-facts";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import {
   After,
@@ -40,8 +40,8 @@ import { withoutCommandsRan } from "#tests/helpers/scenarioOutput.ts";
  * The features' steps (docs/dalbo/features/), all of them: each is named in slice-002a3's plan, as
  * slice-002a3a's amends it, and one is added only by a plan that names it. A `Given` says the
  * situation and knows the commands that make it (the Gherkin style guide's rule 2). They run the
- * real binary, each scenario in a workspace and store of its own, and never git: the steps
- * of those that need git (`@blocked-by:item-436`) are that item's to define.
+ * real binary, each scenario in a workspace and store of its own, and never git: one that needs git
+ * has a stand-in first on its `PATH`, by a step of its own (`records/starts/branchSteps.ts`).
  */
 
 setWorldConstructor(Scenario);
@@ -216,6 +216,14 @@ Given(
     await mkdir(dirname(file), { recursive: true });
     const whole = await expanded(text, storeWords());
     await writeFile(file, `${whole}\n`);
+  }),
+);
+
+Then(
+  /^(?<folder>\S+) holds only (?<name>\S+)$/u,
+  reading(wordsOf([filePathSchema, filePathSchema]), async (world, folder, name) => {
+    const names = await readdir(world.path(folder));
+    expect(names).toStrictEqual([name]);
   }),
 );
 

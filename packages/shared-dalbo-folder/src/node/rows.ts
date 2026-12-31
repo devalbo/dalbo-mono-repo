@@ -41,15 +41,20 @@ interface Asked<Row> {
   readonly table: Table;
   readonly schema: z.ZodType<Row>;
   readonly which: ShownWords;
+  /** In place of the `?`s of `which`, where it has any. */
+  readonly values?: readonly RowValue[];
 }
 
 const rowsOf = <Row>(
   connection: Connection,
   file: FolderPath,
-  { table, schema, which }: Asked<Row>,
+  { table, schema, which, values }: Asked<Row>,
 ): readonly Row[] => {
   const columns = columnsOf(table).map((column) => quoted(column));
-  const rows = connection.all(shownWords(`select ${columns.join(", ")} from ${table} ${which}`));
+  const rows = connection.all(
+    shownWords(`select ${columns.join(", ")} from ${table} ${which}`),
+    values,
+  );
   return readFrom(file, table, () => rows.map((row) => schema.parse({ ...row })));
 };
 
@@ -106,7 +111,7 @@ export const everRunIn = (connection: Connection, file: FolderPath): ChecksNow["
   return readFrom(file, "check_runs", () => rows.map((row) => placeSchema.parse({ ...row })));
 };
 
-/** A run's suites that have ended, first to last. */
+/** A run's suites that have ended, first to last. No other run's is read, so one that's wrong there stops nobody (slice-031h7). */
 export const endedOf = (
   connection: Connection,
   file: FolderPath,
@@ -115,8 +120,9 @@ export const endedOf = (
   rowsOf(connection, file, {
     table: "suites",
     schema: SHARED_TABLES.suites,
-    which: shownWords("where endedAt is not null order by asked"),
-  }).filter((suite) => suite.run === run);
+    which: shownWords("where run = ? and endedAt is not null order by asked"),
+    values: [run],
+  });
 
 /** A row put in, or where it's there, its columns of this format written over and any other left as it was. */
 export const written = (
