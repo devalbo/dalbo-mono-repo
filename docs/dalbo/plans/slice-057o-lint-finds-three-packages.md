@@ -19,6 +19,8 @@ Three packages have 20 of the lint's finds or fewer. At 0, a package can't quiet
 - devalbo, 22:04Z, to cl-albo1: "do you need to plan all these fixes or should you let the implementer make some of the decisions?"
 
 - devalbo, 2026-12-31T01:35:06.490Z, to cl-ops1, asked "Can 057o also fix one weak test in `store-tests`?": "2 - ok".
+- devalbo, 2026-12-31T03:26:17.503Z, to cl-ops1, of cl-rv1's ask 10, leaving the six throws in `version-control-git` for a slice of their own: "no". Of ask 12, `TaskRunner` giving back why it couldn't be asked: "yes". Of ask 11, the two shared calls let by: "are there other ways to do this?"
+- devalbo, 2026-12-31T03:30:00.877Z, to cl-ops1, asked again with seven other ways tried: "yes"; and "i thought we were getting low lint count packages down to 0".
 
 ## Goal
 
@@ -98,11 +100,13 @@ None asked.
 | Step                         | Commit      | Verified by         | Came back                                                                                                                       |
 | ---------------------------- | ----------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | 1: `lint`'s 17, C-KEEPING-04 | `ba9487d71` | cl-rv1, its builder | static checks 57; `quick` 9141 units, 36 scenarios; `lint` 117 and `store-tests` 515 integration tests; 9 planted faults caught |
+| 2: asks 11 and 12            | `ff7b76f1f` | cl-rv1, its builder | static checks 57; `lint`'s 1443 unit tests at 100% and its 118 integration tests; 10 planted faults caught                      |
 
 ## What went differently from the plan, and why
 
-- **15 finds are left, of 32, each waiting for devalbo** (cl-rv1's asks 10, 11 and 12 on `records`): six throws in `version-control-git`, whose contract says they're
-  thrown; `store-tests`' eight, the calls that run every store's shared tests; and `lint`'s throw in `bin/moonPorts.ts`, whose contract says it's thrown.
+- **6 finds are left, of 32:** the throws in `version-control-git`. devalbo said no to leaving them for later, so they go in this slice, once cl-albo1's contract for giving a failure back is approved.
+- **`TaskRunner.tasksIn` gives an answer now,** each package's tasks or why it couldn't say, and its caller has no `catch`. An answer that isn't moon's as it's known is one that couldn't say, too. What's printed is as it was.
+- **`factStoreContract` and `kindsContract` are the rule's own setting** (`bfgBase.ts`), and not among the finds for later, which wait for a style to be settled. Names let by for later took the place of a rule's own; they're added to them now. `facts`, `store-json`, `store-sqlite` and `store-evolu` lose their rows for this rule too.
 - **A `fails loudly` comment clears no throw,** though the leads say so: `throw-fails-loudly` is held at none, so one that has it fails there.
 - **`lint` has a new file, `bin/programRun.ts`,** the one way its tests start a program, and `checkerRun.ts` starts its own by it.
 - **C-KEEPING-04's bad name is one character too long, not empty:** SQLite refuses an empty one by itself, so there the test would have proved nothing.
@@ -119,4 +123,5 @@ None asked.
 - **2026-12-30 (UTC):** asked for by devalbo, through cl-ops1 (1671, 1672), added, and planned.
 - **2026-12-30T22:29:28.781Z:** approved by devalbo, and given to cl-ops1's build queue.
 - **2026-12-31:** its build started, by cl-rv1; C-KEEPING-04 added by devalbo, 01:35:06.490Z (cl-ops1/1695).
-- **Next:** its hand-off to cl-vk7.
+- **2026-12-31:** handed off to cl-vk7 at `fbf246910`; then slice-057n's reviewed head and the candidate merged in, and asks 11 and 12 built.
+- **Next:** cl-vk7's review, and cl-albo1's contract for the six throws.
