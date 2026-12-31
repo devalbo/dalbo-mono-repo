@@ -68,7 +68,7 @@ describe("a comment that's told of", () => {
     // Arrange
     const files = {
       [FILE]: "export const at$one = 1;\n",
-      [USE]: "// at$one, once\n// at$ones and $at$one\nexport const two = 2;\n",
+      [USE]: "// at$one, once\n// at$ones, at$one$ and $at$one\nexport const two = 2;\n",
     };
 
     // Act
