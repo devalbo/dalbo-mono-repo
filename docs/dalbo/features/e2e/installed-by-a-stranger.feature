@@ -93,3 +93,24 @@ Feature: Installing dalbo in a project of my own
       slice-001  building  -  say hello  plan docs/dalbo/plans/slice-001-say-hello.md
       """
     And I was asked for no key and no password
+
+  @test-id:INSTALL-04
+  Scenario: dalbo is sent as an archive, the way GitHub sends it, and still says which commit it is
+
+    GitHub gives pnpm the files of one commit and nothing of git's. dalbo is built from those on my computer, and I want it
+    to say which commit I have, as it would from a clone.
+
+    Given a computer with Node, pnpm and git on it, where I'm signed in to nothing
+    And a project of mine on it: a git repo with a package.json and one commit
+    And I've done all that the page says under "Install it"
+    And dalbo is sent to me as GitHub sends it, an archive with no git in it
+    When I run:
+      """
+      pnpm install --frozen-lockfile
+      pnpm dalbo --version
+      """
+    Then dalbo has said it's built from the newest commit of main
+    And among what it says is:
+      """
+      dalbo, built … as an archive of it; …
+      """

@@ -1,8 +1,9 @@
 import { join } from "node:path";
 import type { Inferred } from "dalbo-brands";
-import { commitSchema, filePathSchema } from "dalbo-facts";
+import { commitSchema, type FilePath, filePathSchema } from "dalbo-facts";
 import { z } from "zod";
 import { type Copied, copiedSchema } from "./page.ts";
+import { comesAsArchive } from "./archive.ts";
 import type { Computer } from "./computer.ts";
 
 /** Where dalbo is installed from (slice-078): GitHub, or a copy of this repo on this computer, by an address of git's either way. */
@@ -38,6 +39,8 @@ export interface Origin {
   readonly newest: () => Commit;
   /** One commit more, with the same files in it. */
   readonly goesOn: () => Promise<void>;
+  /** The dalbo a project has, from here on, as an archive of that commit, the way GitHub sends one. */
+  readonly isSentTo: (project: FilePath) => Promise<void>;
 }
 
 /** What was typed has to have worked, for the test to go on. */
@@ -51,6 +54,8 @@ const fromGitHub = ({ branch, commit }: Inferred<typeof gitHubSchema>): Origin =
   addressed: (lines) => copiedSchema.parse(lines.replaceAll("#main&", `#${branch}&`)),
   newest: () => commit,
   goesOn: () => Promise.reject(new Error("a commit can't be added to GitHub's by a test")),
+  // GitHub has sent one already.
+  isSentTo: () => Promise.resolve(),
 });
 
 /** A copy with no files out, kept on the computer it's installed on. It borrows this repo's commits, and writes nothing here. */
@@ -79,6 +84,15 @@ ${git} update-ref refs/heads/main "$newer"
 echo "$newer"`),
       );
       at.push(commitSchema.parse(made));
+    },
+    isSentTo: async (project) => {
+      await types(
+        copiedSchema.parse(
+          `${git} archive --format=tar.gz --prefix=dalbo-mono-repo/ -o "${folder}/sent.tgz" main`,
+        ),
+      );
+      const path = copiedSchema.parse(`/devalbo/dalbo-mono-repo/tar.gz/${at.at(-1) ?? commit}`);
+      await comesAsArchive(project, filePathSchema.parse(join(folder, "sent.tgz")), path);
     },
   };
 };
