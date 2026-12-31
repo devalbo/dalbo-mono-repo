@@ -99,19 +99,28 @@ const FINISHED = /^dalbo: your .+ is in every store: .+\n$/u;
 const saysOnly = (run: Ran, line: RegExp): boolean =>
   !run.pastItsBound && run.exit === 0 && line.test(run.stderr);
 
-export const judgeAfterKill: JudgeAfterKill = ({ slices, copied, write }) => {
-  const byAdvice = saysParity(slices) && copied !== null;
+type AfterRuns = Parameters<JudgeAfterKill>[0];
+/** The first of the reads after a kill that went wrong; `toFinish`, that the first of them said a write is to be finished. */
+const wrongRead = ({ slices, copied }: AfterRuns, toFinish: boolean): Ran | undefined => {
+  if (toFinish) return undefined;
+  const reads = saysParity(slices) && copied !== null ? [copied.copy, copied.slices] : [slices];
+  return reads.find((run) => !worked(run));
+};
+/** A write that says nothing is right too, but where the read had said that it would finish one. */
+const wrote = (write: Ran, toFinish: boolean): boolean =>
+  saysOnly(write, FINISHED) || (worked(write) && !toFinish);
+
+export const judgeAfterKill: JudgeAfterKill = (runs) => {
+  const { slices, write } = runs;
   const toFinish = saysOnly(slices, TO_FINISH);
-  const reads = byAdvice ? [copied.copy, copied.slices] : [slices];
-  const finished = saysOnly(write, FINISHED);
-  // A write that says nothing is right too, but where the read had said that it would finish one.
-  const wrote = finished || (worked(write) && !toFinish);
-  const failed = toFinish ? undefined : reads.find((run) => !worked(run));
-  if (failed !== undefined || !wrote) {
-    return afterKillSchema.parse({ is: "broken", printed: printedBy(failed ?? write) });
+  const failed = wrongRead(runs, toFinish) ?? (wrote(write, toFinish) ? undefined : write);
+  if (failed !== undefined) {
+    return afterKillSchema.parse({ is: "broken", printed: printedBy(failed) });
   }
   if (toFinish) return { is: "finished-by-the-next-write" };
-  return byAdvice ? { is: "worked-by-its-advice", code: "STORE_PARITY" } : { is: "worked" };
+  return saysParity(slices)
+    ? { is: "worked-by-its-advice", code: "STORE_PARITY" }
+    : { is: "worked" };
 };
 
 type Killed = Parameters<JudgeKilled>[0];
