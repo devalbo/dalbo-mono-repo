@@ -2,13 +2,30 @@ import { join } from "node:path";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import type { Context } from "#src/adapters/ports.ts";
 import type { BuiltFrom } from "#src/workspace/shipped/build.contract.ts";
-import { filePathSchema, type RepoId, sharedBaseOf, type StoreFolder, whyOf } from "dalbo-facts";
+import {
+  filePathSchema,
+  type RepoId,
+  repoIdSchema,
+  sharedBaseOf,
+  type StoreFolder,
+  whyOf,
+} from "dalbo-facts";
 
 /** Why a build isn't released, by where what it was built from stood; settled as it was built (slice-045b, Design 9). */
-const NOT_FROM_WHAT_LANDED: Readonly<Record<BuiltFrom, ShownWords | null>> = {
+const NOT_FROM_WHAT_LANDED: Readonly<Record<Exclude<BuiltFrom, "archived">, ShownWords | null>> = {
   landed: null,
   "not-on-main": shownWords("it was built from a commit that hadn't landed on main"),
   uncommitted: shownWords("it was built with changes that weren't committed"),
+};
+
+/** dalbo's own repo. An archive can't say whether its commit landed: anywhere else that's whoever installs it to say, and here it isn't released (slice-078). */
+const OURS = repoIdSchema.parse("a5e9d7879587");
+
+const notReleased = (from: BuiltFrom, repo: RepoId): ShownWords | null => {
+  if (from !== "archived") return NOT_FROM_WHAT_LANDED[from];
+  return repo === OURS
+    ? shownWords("it was built from an archive, which can't say whether it landed")
+    : null;
 };
 
 /**
@@ -31,7 +48,7 @@ export const unreleasedOn = async (
   ]);
   if (real !== sharedReal) return null;
   const running = await ctx.itself.running(ctx.env.dalboFolder);
-  if (running.kind === "built") return NOT_FROM_WHAT_LANDED[running.build.from];
+  if (running.kind === "built") return notReleased(running.build.from, repo);
   if (running.kind === "built-unknown")
     return shownWords(`it can't say which build it is: ${running.why}`);
   try {

@@ -90,6 +90,7 @@ describe("what's said of a build", () => {
   it.each<readonly [Why, Extract<CameOf, { readonly is: "used" }>["folder"] | RegExp]>([
     [{ because: "not-landed", from: "not-on-main" }, /its commit isn't on main, and the main/u],
     [{ because: "not-landed", from: "uncommitted" }, /there are changes that weren't committed/u],
+    [{ because: "not-landed", from: "archived" }, /it's from an archive, which can't say/u],
     [
       { because: "library-not-named", libraries: [shownWords("one"), shownWords("two")] },
       /package\.json doesn't name: one; two$/u,

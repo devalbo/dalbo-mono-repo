@@ -1,4 +1,4 @@
-import type { FilePath } from "dalbo-facts";
+import { type Commit, commitSchema, type FilePath, type FileText } from "dalbo-facts";
 import { inByteOrderBy } from "dalbo-version-control";
 import type { Landed } from "#src/adapters/ports.ts";
 import { blobOf } from "#src/recording/conditions.ts";
@@ -32,6 +32,10 @@ export const contentOf = async (
   const content = await blobOf("SHA-256", new TextEncoder().encode(all));
   return builtContentSchema.parse(content);
 };
+
+/** The commit git writes in `archived.txt` as it makes an archive, which has no git to ask (slice-078); null in a checkout, where the file is as it's kept. */
+export const archivedAt = (text: FileText): Commit | null =>
+  commitSchema.safeParse(text.trim()).data ?? null;
 
 /** Where what's built stands: by the check a source has, or a lockfile that isn't committed (Design 9). None in no checkout. */
 export const builtFromOf = (landed: Landed, lockfileCommitted: boolean): BuiltFrom | null => {

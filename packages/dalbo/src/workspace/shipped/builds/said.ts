@@ -27,6 +27,7 @@ const didntRun = ({ tried, ended, said }: DidntRun): ShownWords => {
 const NOT_LANDED = {
   "not-on-main": "its commit isn't on main",
   uncommitted: "there are changes that weren't committed",
+  archived: "it's from an archive, which can't say whether it landed",
 };
 
 /** What's wrong with the build itself, in words. */

@@ -15,7 +15,8 @@ fileGroups:
   features: ["/docs/dalbo/features/**/*"]
   helpers: ["tests/helpers/**/*"]
   # The files dalbo ships beside its code, read by it and held to it by tests (cl-vk7/329#8; slice-031d).
-  written: ["schemas/**/*", "defaults/**/*"]
+  # And where an archive says its commit (slice-078).
+  written: ["schemas/**/*", "defaults/**/*", "archived.txt", "/.gitattributes"]
 tasks:
   # Every tag on a test, in every package and every feature, held to the one list (slice-031f). It's dalbo's, having
   # the catalog and quickpickle. It asks git which files; the inputs are for moon's cache alone.

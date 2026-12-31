@@ -7,6 +7,7 @@ const STANDS: Readonly<Record<BuiltFrom, ShownWords>> = {
   landed: shownWords("which landed on main"),
   "not-on-main": shownWords("which hadn't landed on main"),
   uncommitted: shownWords("with changes that weren't committed"),
+  archived: shownWords("as an archive of it"),
 };
 
 /** `dalbo --version`'s line. */

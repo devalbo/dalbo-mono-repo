@@ -1,11 +1,12 @@
 import { shownWords } from "dalbo-brands";
-import { filePathSchema } from "dalbo-facts";
+import { readFileSync } from "node:fs";
+import { filePathSchema, fileTextSchema } from "dalbo-facts";
 import { nodeFiles } from "#src/adapters/node/files.ts";
 import { nodeProcesses } from "#src/adapters/node/processes.ts";
 import { gitAsked } from "#src/adapters/git/git.ts";
 import { landedBy } from "#src/workspace/shipped/landed.ts";
-import { builtFromOf } from "#src/workspace/shipped/made.ts";
-import { type Begun, LOCKFILE, now, PACKAGE, refuse, ROOT } from "./places.ts";
+import { archivedAt, builtFromOf } from "#src/workspace/shipped/made.ts";
+import { type Begun, inside, LOCKFILE, now, PACKAGE, refuse, ROOT } from "./places.ts";
 
 /** What's asked of version control as a build begins: its commit, and whether what's built is what landed (slice-045b, Design 9). */
 
@@ -24,6 +25,9 @@ const lockfileCommitted = async (): Promise<boolean> => {
 
 /** Asked once, as it begins. */
 export const begun = async (): Promise<Begun> => {
+  const text = readFileSync(inside(PACKAGE, "archived.txt"), "utf8");
+  const archived = archivedAt(fileTextSchema.parse(text));
+  if (archived !== null) return { commit: archived, from: "archived", builtAt: now() };
   const landed = await landedBy(asks, nodeFiles)(PACKAGE);
   const committed = await lockfileCommitted();
   const from =

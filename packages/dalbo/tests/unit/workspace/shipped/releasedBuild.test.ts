@@ -31,6 +31,7 @@ describe("a build and the shared store", { tags: ["slice:045b"] }, () => {
     [builtFrom("landed"), null],
     [builtFrom("not-on-main"), shownWords("it was built from a commit that hadn't landed on main")],
     [builtFrom("uncommitted"), shownWords("it was built with changes that weren't committed")],
+    [builtFrom("archived"), null],
     [UNKNOWN, shownWords("it can't say which build it is: build.json is gone")],
   ])("%o: %s", async ([running, why]) => {
     // Arrange: git, asked at all, would fail, and that's a refusal of its own.
@@ -38,6 +39,18 @@ describe("a build and the shared store", { tags: ["slice:045b"] }, () => {
 
     // Act, Assert
     await expect(unreleasedOn(ctx, SHARED, REPO)).resolves.toBe(why);
+  });
+
+  it("is refused in dalbo's own repo from an archive, which can't say whether it landed", async () => {
+    // Arrange
+    const { ctx } = fakeContext({ code: { running: builtFrom("archived"), landed: "fails" } });
+    const own = repoIdSchema.parse("a5e9d7879587");
+    const shared = storeFolderSchema.parse(`/home/me/.local/share/dalbo/${own}`);
+
+    // Act, Assert
+    await expect(unreleasedOn(ctx, shared, own)).resolves.toBe(
+      "it was built from an archive, which can't say whether it landed",
+    );
   });
 
   it("is never refused on a store of its own", async () => {
